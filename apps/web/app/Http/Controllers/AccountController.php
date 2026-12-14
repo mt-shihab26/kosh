@@ -3,10 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountType;
-use App\Http\Controllers\Controller;
+use App\Http\Requests\Accounts\IndexAccountRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
 use App\Models\Account;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,12 +18,33 @@ class AccountController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request): Response
+    public function index(IndexAccountRequest $request): Response
     {
-        $accounts = $request->user()->accounts()->latest()->limit(100)->get();
+        $validated = $request->validated();
+
+        $filters = [
+            "search" => $validated["search"] ?? "",
+            "type" => $validated["type"] ?? "",
+            "status" => $validated["status"] ?? "all",
+            "sort" => $validated["sort"] ?? "latest",
+        ];
+
+        $accounts = $request->user()->accounts()
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
+            ->when($filters["type"], fn (Builder $q, string $type) => $q->where("type", $type))
+            ->when($filters["status"] === "active", fn (Builder $q) => $q->whereNull("archived_at"))
+            ->when($filters["status"] === "archived", fn (Builder $q) => $q->whereNotNull("archived_at"))
+            ->when($filters["sort"] === "latest", fn (Builder $q) => $q->latest())
+            ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->oldest())
+            ->when($filters["sort"] === "name_asc", fn (Builder $q) => $q->orderBy("name"))
+            ->when($filters["sort"] === "name_desc", fn (Builder $q) => $q->orderByDesc("name"))
+            ->limit(100)
+            ->get();
 
         return inertia("accounts/index", [
             "accounts" => $accounts,
+            "types" => $this->types(),
+            "filters" => $filters,
         ]);
     }
 
