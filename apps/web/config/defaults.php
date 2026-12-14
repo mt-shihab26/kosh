@@ -36,7 +36,13 @@ return [
         'Income' => [
             'description' => 'Money coming in',
             'categories' => [
-                'Salary' => ['description' => 'Pay, bonuses and allowances from your job'],
+                'Salary' => [
+                    'description' => 'Pay from your job',
+                    'categories' => [
+                        'Basic Pay' => ['description' => 'Your monthly salary'],
+                        'Bonus' => ['description' => 'Festival and performance bonuses'],
+                    ],
+                ],
                 'Business' => ['description' => 'Earnings from your own business or freelance work'],
                 'Returns' => ['description' => 'Interest, profit and dividends on your savings and investments'],
                 'Other Income' => ['description' => 'Gifts, refunds and anything else you receive'],
@@ -45,39 +51,143 @@ return [
         'Living' => [
             'description' => 'The essentials of everyday life',
             'categories' => [
-                'Food' => ['description' => 'Groceries and bazaar shopping'],
-                'Housing' => ['description' => 'Rent, service charge and home repairs'],
-                'Utilities' => ['description' => 'Electricity, gas, water, internet and mobile bills'],
-                'Transport' => ['description' => 'Fares, ride sharing, fuel and vehicle upkeep'],
-                'Health' => ['description' => 'Medicine, doctors, tests and hospital costs'],
+                'Food' => [
+                    'description' => 'Food you buy to cook at home',
+                    'categories' => [
+                        'Groceries' => [
+                            'description' => 'Bazaar and supermarket shopping',
+                            'categories' => [
+                                'Fish & Meat' => ['description' => 'Fish, chicken, beef and mutton'],
+                                'Vegetables & Fruits' => ['description' => 'Fresh produce from the bazaar'],
+                                'Staples' => ['description' => 'Rice, dal, oil and spices'],
+                            ],
+                        ],
+                        'Dairy & Eggs' => ['description' => 'Milk, yogurt and eggs'],
+                    ],
+                ],
+                'Housing' => [
+                    'description' => 'The place you live in',
+                    'categories' => [
+                        'Rent' => ['description' => 'Monthly house rent'],
+                        'Maintenance' => ['description' => 'Service charge, repairs and cleaning'],
+                    ],
+                ],
+                'Utilities' => [
+                    'description' => 'Recurring household bills',
+                    'categories' => [
+                        'Electricity' => ['description' => 'Bills and prepaid meter recharges'],
+                        'Gas' => ['description' => 'Line gas bill and LPG cylinders'],
+                        'Internet & Mobile' => [
+                            'description' => 'Staying connected',
+                            'categories' => [
+                                'Broadband' => ['description' => 'Home internet'],
+                                'Mobile Recharge' => ['description' => 'Talk time and data packs'],
+                            ],
+                        ],
+                    ],
+                ],
+                'Transport' => [
+                    'description' => 'Getting around',
+                    'categories' => [
+                        'Local' => [
+                            'description' => 'Getting around the city',
+                            'categories' => [
+                                'Rickshaw & CNG' => ['description' => 'Rickshaw and auto-rickshaw fares'],
+                                'Bus & Metro' => ['description' => 'Bus fares and metro rail'],
+                                'Ride Sharing' => ['description' => 'Uber, Pathao and other app rides'],
+                            ],
+                        ],
+                        'Intercity' => ['description' => 'Bus, train, launch and flight tickets'],
+                        'Own Vehicle' => ['description' => 'Fuel, servicing, parking and tolls'],
+                    ],
+                ],
+                'Health' => [
+                    'description' => 'Medical costs',
+                    'categories' => [
+                        'Medicine' => ['description' => 'Pharmacy and prescriptions'],
+                        'Doctor & Tests' => ['description' => 'Consultations, lab tests and scans'],
+                        'Hospital' => ['description' => 'Admission and treatment'],
+                    ],
+                ],
             ],
         ],
         'Lifestyle' => [
             'description' => 'Spending on yourself beyond the essentials',
             'categories' => [
-                'Eating Out' => ['description' => 'Restaurants, food delivery and snacks'],
-                'Shopping' => ['description' => 'Clothes, gadgets and things for your home'],
+                'Eating Out' => [
+                    'description' => 'Meals you do not cook yourself',
+                    'categories' => [
+                        'Restaurants' => ['description' => 'Dining in'],
+                        'Food Delivery' => ['description' => 'Foodpanda and other delivery'],
+                        'Snacks & Tea' => ['description' => 'Street food, tea and coffee'],
+                    ],
+                ],
+                'Shopping' => [
+                    'description' => 'Things you buy for yourself and your home',
+                    'categories' => [
+                        'Clothing' => ['description' => 'Clothes, shoes and accessories'],
+                        'Electronics' => ['description' => 'Phones, gadgets and appliances'],
+                        'Home' => ['description' => 'Furniture and household items'],
+                    ],
+                ],
                 'Personal Care' => ['description' => 'Toiletries, salon, grooming and fitness'],
-                'Entertainment' => ['description' => 'Streaming, outings, games and hobbies'],
+                'Entertainment' => [
+                    'description' => 'Fun and leisure',
+                    'categories' => [
+                        'Subscriptions' => ['description' => 'Streaming and app subscriptions'],
+                        'Outings' => ['description' => 'Movies, events and days out'],
+                    ],
+                ],
                 'Travel' => ['description' => 'Trips, tours and holidays'],
             ],
         ],
         'Family' => [
             'description' => 'The people around you and what you give',
             'categories' => [
-                'Education' => ['description' => 'School fees, tuition, courses and books'],
+                'Education' => [
+                    'description' => 'Learning for you or your children',
+                    'categories' => [
+                        'Tuition Fees' => ['description' => 'School, college and university fees'],
+                        'Coaching' => ['description' => 'Coaching centres and private tutors'],
+                        'Books & Supplies' => ['description' => 'Books, stationery and uniforms'],
+                    ],
+                ],
                 'Family Support' => ['description' => 'Money sent to parents and relatives'],
-                'Occasions' => ['description' => 'Eid, weddings, Qurbani, births and other events'],
-                'Gifts' => ['description' => 'Presents and salami for others'],
-                'Charity' => ['description' => 'Zakat, sadaqah and donations'],
+                'Occasions' => [
+                    'description' => 'Festivals and life events',
+                    'categories' => [
+                        'Eid' => ['description' => 'Eid shopping, salami and Qurbani'],
+                        'Weddings' => ['description' => 'Weddings and related events'],
+                    ],
+                ],
+                'Gifts' => ['description' => 'Presents for others'],
+                'Charity' => [
+                    'description' => 'Giving to those in need',
+                    'categories' => [
+                        'Zakat' => ['description' => 'Annual zakat'],
+                        'Sadaqah & Donations' => ['description' => 'Voluntary charity and donations'],
+                    ],
+                ],
             ],
         ],
         'Finance' => [
             'description' => 'Saving, borrowing and money obligations',
             'categories' => [
-                'Savings' => ['description' => 'DPS, FDR and money put aside for emergencies'],
-                'Investments' => ['description' => 'Sanchayapatra, stocks and other investments'],
-                'Loans' => ['description' => 'EMIs, credit card bills and repaying debts'],
+                'Savings' => [
+                    'description' => 'Money put aside',
+                    'categories' => [
+                        'DPS' => ['description' => 'Monthly deposit schemes'],
+                        'Emergency Fund' => ['description' => 'Savings for unexpected costs'],
+                    ],
+                ],
+                'Investments' => ['description' => 'FDR, sanchayapatra, stocks and other investments'],
+                'Loans' => [
+                    'description' => 'Repaying what you borrowed',
+                    'categories' => [
+                        'EMI' => ['description' => 'Instalments on loans and purchases'],
+                        'Credit Card' => ['description' => 'Credit card bills'],
+                    ],
+                ],
                 'Insurance' => ['description' => 'Life, health and vehicle insurance premiums'],
                 'Taxes & Fees' => ['description' => 'Income tax, bank charges and cash-out fees'],
             ],
