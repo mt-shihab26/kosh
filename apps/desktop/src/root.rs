@@ -1,10 +1,10 @@
-use gpui::{Context, IntoElement, ParentElement, Render, SharedString, Styled, Window, div, rgb};
+use gpui::{Context, IntoElement, ParentElement, Render, Styled, Window, div, rgb};
 
-pub struct AppRoot {
-    pub text: SharedString,
+pub struct Root {
+    //
 }
 
-impl Render for AppRoot {
+impl Render for Root {
     fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
         div()
             .size_full()
@@ -16,6 +16,6 @@ impl Render for AppRoot {
             .border_color(rgb(0x0000ff))
             .text_xl()
             .text_color(rgb(0xffffff))
-            .child(format!("Hello, {}!", self.text))
+            .child(format!("Hello, {}!", "World"))
     }
 }
