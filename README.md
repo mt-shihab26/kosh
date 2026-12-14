@@ -37,29 +37,3 @@ composer run dev
 ```
 
 This runs the Laravel server and Vite together. The app is served at the `APP_URL` in `.env` (`http://localhost:8000` by default).
-
-### Timezone
-
-Dates such as "today" are worked out on the server, which uses the `timezone` in `apps/web/config/app.php` (`UTC` by default). Change it to your own timezone (for example `Asia/Dhaka`) so that "today" matches your local day.
-
-## Scripts
-
-Run these from `apps/web`:
-
-| Command | What it does |
-| --- | --- |
-| `composer run dev` | Start the Laravel server and Vite |
-| `bun run build` | Build the frontend for production |
-| `bun run lint` | Lint and type-check the frontend |
-| `bun run format` | Format the frontend code |
-| `php artisan test` | Run the test suite |
-
-## Branches
-
-Work happens on `dev`, and `main` is the stable branch. To update `main` and rebase `dev` onto it, run from the repository root:
-
-```bash
-./rebase.sh
-```
-
-The script pulls `main`, rebases `dev` onto it, force-pushes `dev` (with lease) and returns you to the branch you started on.
