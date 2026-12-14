@@ -1,4 +1,3 @@
-import { wayfinder } from "@laravel/vite-plugin-wayfinder";
 import { defineConfig, lazyPlugins } from "vite-plus";
 
 import inertia from "@inertiajs/vite";
@@ -18,9 +17,6 @@ export default defineConfig({
         inertia(),
         react({ compiler: true }),
         tailwindcss(),
-        wayfinder({
-            formVariants: true,
-        }),
     ]),
     server: {
         watch: {

@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import AlertError from "@/components/alert-error";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { regenerateRecoveryCodes } from "@/routes/two-factor";
 
 type Props = {
     recoveryCodesList: string[];
@@ -72,7 +71,8 @@ export default function TwoFactorRecoveryCodes({
 
                     {canRegenerateCodes && (
                         <Form
-                            {...regenerateRecoveryCodes.form()}
+                            action={route("two-factor.regenerate-recovery-codes")}
+                            method="post"
                             options={{ preserveScroll: true }}
                             onSuccess={fetchRecoveryCodes}
                         >

@@ -1,4 +1,9 @@
+import type { route as ziggyRoute } from "ziggy-js";
 import type { Auth } from "@/types/auth";
+
+declare global {
+    var route: typeof ziggyRoute;
+}
 
 declare module "react" {
     interface InputHTMLAttributes<T> {
