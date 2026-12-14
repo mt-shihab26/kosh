@@ -8,7 +8,7 @@ type Props = Omit<ComponentProps<"form">, "onSubmit"> & {
  * Native <form> that cancels the browser submit and hands control to `onSubmit`,
  * so pages can submit with useForm (e.g. `post(route("login.store"))`).
  */
-export default function Form({ onSubmit, children, ...props }: Props) {
+export function Form({ onSubmit, children, ...props }: Props) {
     const handleSubmit = (event: FormEvent<HTMLFormElement>): void => {
         event.preventDefault();
         onSubmit();

@@ -1,9 +1,9 @@
-import { AppContent } from "@/components/app-content";
-import { AppHeader } from "@/components/app-header";
-import { AppShell } from "@/components/app-shell";
+import { AppContent } from "@/components/elements/app-content";
+import { AppHeader } from "@/components/elements/app-header";
+import { AppShell } from "@/components/elements/app-shell";
 import type { AppLayoutProps } from "@/types";
 
-export default function AppHeaderLayout({ children, breadcrumbs }: AppLayoutProps) {
+export function AppHeaderLayout({ children, breadcrumbs }: AppLayoutProps) {
     return (
         <AppShell variant="header">
             <AppHeader breadcrumbs={breadcrumbs} />

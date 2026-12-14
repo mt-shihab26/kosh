@@ -1,10 +1,10 @@
 import { useForm } from "@inertiajs/react";
 import { ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import Form from "@/components/form";
-import Heading from "@/components/heading";
-import TwoFactorRecoveryCodes from "@/components/two-factor-recovery-codes";
-import TwoFactorSetupModal from "@/components/two-factor-setup-modal";
+import { Form } from "@/components/elements/form";
+import { Heading } from "@/components/elements/heading";
+import { TwoFactorRecoveryCodes } from "@/components/elements/two-factor-recovery-codes";
+import { TwoFactorSetupModal } from "@/components/elements/two-factor-setup-modal";
 import { Button } from "@/components/ui/button";
 import { useTwoFactorAuth } from "@/hooks/use-two-factor-auth";
 
@@ -14,7 +14,7 @@ export type Props = {
     twoFactorEnabled?: boolean;
 };
 
-export default function ManageTwoFactor(props: Props) {
+export function ManageTwoFactor(props: Props) {
     const requiresConfirmation = props.requiresConfirmation ?? false;
     const twoFactorEnabled = props.twoFactorEnabled ?? false;
 

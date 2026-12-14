@@ -1,9 +1,9 @@
 import { useForm } from "@inertiajs/react";
 import { useRef } from "react";
-import Form from "@/components/form";
-import Heading from "@/components/heading";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
+import { Form } from "@/components/elements/form";
+import { Heading } from "@/components/elements/heading";
+import { InputError } from "@/components/elements/input-error";
+import { PasswordInput } from "@/components/elements/password-input";
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
-export default function DeleteUser() {
+export function DeleteUser() {
     const passwordInput = useRef<HTMLInputElement>(null);
 
     const { data, setData, delete: destroy, processing, errors, reset, resetAndClearErrors } =

@@ -1,11 +1,11 @@
 import { Head, useForm } from "@inertiajs/react";
-import Form from "@/components/form";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
+import { Form } from "@/components/elements/form";
+import { InputError } from "@/components/elements/input-error";
+import { PasswordInput } from "@/components/elements/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import PasskeyVerify from "@/components/passkey-verify";
+import { PasskeyVerify } from "@/components/elements/passkey-verify";
 
 export default function ConfirmPassword() {
     const { data, setData, post, processing, errors, reset } = useForm({

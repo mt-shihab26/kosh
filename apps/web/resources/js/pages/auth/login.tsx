@@ -1,14 +1,14 @@
 import { Head, useForm } from "@inertiajs/react";
-import Form from "@/components/form";
-import InputError from "@/components/input-error";
-import PasswordInput from "@/components/password-input";
-import TextLink from "@/components/text-link";
+import { Form } from "@/components/elements/form";
+import { InputError } from "@/components/elements/input-error";
+import { PasswordInput } from "@/components/elements/password-input";
+import { TextLink } from "@/components/elements/text-link";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import PasskeyVerify from "@/components/passkey-verify";
+import { PasskeyVerify } from "@/components/elements/passkey-verify";
 
 type Props = {
     status?: string;
