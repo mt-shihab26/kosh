@@ -3,6 +3,7 @@
 use App\Http\Controllers\Accounts\AccountController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Settings\AppearanceController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\SettingsController;
@@ -34,9 +35,12 @@ Route::prefix('/settings')->middleware('auth')->group(function () {
         Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('profile.destroy');
     });
 
-    Route::middleware('verified')->group(function () {
-        Route::get('/security', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('security.edit');
+    Route::prefix('/security')->middleware('verified')->group(function () {
+        Route::get('/', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('security.edit');
         Route::put('/password', [SecurityController::class, 'update'])->middleware('throttle:6,1')->name('user-password.update');
-        Route::inertia('/appearance', 'settings/appearance')->name('appearance.edit');
+    });
+
+    Route::prefix('/appearance')->middleware('verified')->group(function () {
+        Route::get('/', [AppearanceController::class, 'edit'])->name('appearance.edit');
     });
 });
