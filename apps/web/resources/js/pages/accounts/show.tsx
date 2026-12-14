@@ -1,0 +1,112 @@
+import {
+    Dialog,
+    DialogClose,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+
+import type { TAccount } from "@/types/models";
+
+import { useForm } from "@inertiajs/react";
+
+import { Link } from "@inertiajs/react";
+import { RiDeleteBinLine, RiEditLine, RiWallet3Line } from "@remixicon/react";
+import { AppLayout } from "@/layouts/app-layout";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
+
+const ShowAccount = ({ account }: { account: TAccount }) => {
+    const { delete: destroy, processing } = useForm({});
+
+    const deleteAccount = (): void => {
+        destroy(route("accounts.destroy", account.id));
+    };
+
+    return (
+        <AppLayout
+            title={account.name}
+            breadcrumbs={[
+                { title: "Accounts", href: route("accounts.index") },
+                { title: account.name, href: route("accounts.show", account.id) },
+            ]}
+        >
+            <div className="flex flex-col gap-6 p-4">
+                <div className="flex items-start justify-between gap-4">
+                    <div className="flex items-center gap-4">
+                        <div className="flex size-12 shrink-0 items-center justify-center bg-muted">
+                            <RiWallet3Line className="size-6 text-muted-foreground" />
+                        </div>
+                        <div className="flex flex-col gap-1">
+                            <h1 className="text-xl font-semibold tracking-tight">{account.name}</h1>
+                            <div className="flex items-center gap-3">
+                                <Badge>{account.type}</Badge>
+                                {account.archived_at && <Badge variant="secondary">Archived</Badge>}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
+                            render={<Link href={route("accounts.edit", account.id)} />}
+                        >
+                            <RiEditLine className="size-4" />
+                            Edit
+                        </Button>
+
+                        <Dialog>
+                            <DialogTrigger render={<Button variant="destructive" />}>
+                                <RiDeleteBinLine className="size-4" />
+                                Delete
+                            </DialogTrigger>
+                            <DialogContent>
+                                <DialogTitle>Delete account</DialogTitle>
+                                <DialogDescription>
+                                    Are you sure you want to delete "{account.name}"? This cannot be
+                                    undone.
+                                </DialogDescription>
+                                <DialogFooter className="gap-2">
+                                    <DialogClose render={<Button variant="secondary" />}>
+                                        Cancel
+                                    </DialogClose>
+                                    <Button
+                                        variant="destructive"
+                                        onClick={deleteAccount}
+                                        disabled={processing}
+                                    >
+                                        {processing && <Spinner />}
+                                        Delete account
+                                    </Button>
+                                </DialogFooter>
+                            </DialogContent>
+                        </Dialog>
+                    </div>
+                </div>
+
+                <dl className="grid gap-4 border p-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Description</dt>
+                        <dd>{account.description ?? "—"}</dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Created</dt>
+                        <dd>{new Date(account.created_at).toLocaleDateString()}</dd>
+                    </div>
+                    {account.archived_at && (
+                        <div className="flex flex-col gap-1">
+                            <dt className="text-sm text-muted-foreground">Archived</dt>
+                            <dd>{new Date(account.archived_at).toLocaleDateString()}</dd>
+                        </div>
+                    )}
+                </dl>
+            </div>
+        </AppLayout>
+    );
+};
+
+export default ShowAccount;

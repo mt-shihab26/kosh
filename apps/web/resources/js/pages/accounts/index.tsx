@@ -1,0 +1,73 @@
+import type { TAccount } from "@/types/models";
+
+import { Link } from "@inertiajs/react";
+import { RiAddLine, RiWallet3Line } from "@remixicon/react";
+import { AppLayout } from "@/layouts/app-layout";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const Accounts = ({ accounts }: { accounts: TAccount[] }) => {
+    return (
+        <AppLayout
+            title="Accounts"
+            breadcrumbs={[{ title: "Accounts", href: route("accounts.index") }]}
+        >
+            <div className="flex flex-col gap-6 p-4">
+                <div className="flex items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-xl font-semibold tracking-tight">Accounts</h1>
+                        <p className="text-sm text-muted-foreground">
+                            Cash, bank and MFS accounts you track
+                        </p>
+                    </div>
+                    <Button nativeButton={false} render={<Link href={route("accounts.create")} />}>
+                        <RiAddLine className="size-4" />
+                        New account
+                    </Button>
+                </div>
+
+                {accounts.length === 0 ? (
+                    <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
+                        <div className="flex size-12 items-center justify-center bg-muted">
+                            <RiWallet3Line className="size-6 text-muted-foreground" />
+                        </div>
+                        <p className="font-medium">No accounts yet</p>
+                        <p className="text-sm text-muted-foreground">
+                            Add your first account to start tracking money
+                        </p>
+                    </div>
+                ) : (
+                    <div className="flex flex-col divide-y border">
+                        {accounts.map((account) => (
+                            <Link
+                                key={account.id}
+                                href={route("accounts.show", account.id)}
+                                className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                            >
+                                <div className="flex size-10 shrink-0 items-center justify-center bg-muted">
+                                    <RiWallet3Line className="size-5 text-muted-foreground" />
+                                </div>
+                                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                    <span className="truncate font-medium">{account.name}</span>
+                                    {account.description && (
+                                        <span className="truncate text-sm text-muted-foreground">
+                                            {account.description}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    {account.archived_at && (
+                                        <Badge variant="secondary">Archived</Badge>
+                                    )}
+                                    <Badge>{account.type}</Badge>
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </AppLayout>
+    );
+};
+
+export default Accounts;

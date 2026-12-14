@@ -1,3 +1,5 @@
+import type { TAccountType } from "./enums";
+
 export type TUser = {
     id: string;
     name: string;
@@ -5,6 +7,17 @@ export type TUser = {
     avatar?: string;
     email_verified_at: string | null;
     two_factor_enabled?: boolean;
+    created_at: string;
+    updated_at: string;
+};
+
+export type TAccount = {
+    id: string;
+    user_id: string;
+    name: string;
+    type: TAccountType;
+    description: string | null;
+    archived_at: string | null;
     created_at: string;
     updated_at: string;
 };

@@ -1,0 +1,29 @@
+import type { TAccount } from "@/types/models";
+import type { TAccountTypeOption } from "@/types/options";
+
+import { AppLayout } from "@/layouts/app-layout";
+import { AccountForm } from "@/components/screens/accounts/account-form";
+
+const EditAccount = ({ account, types }: { account: TAccount; types: TAccountTypeOption[] }) => {
+    return (
+        <AppLayout
+            title={`Edit ${account.name}`}
+            breadcrumbs={[
+                { title: "Accounts", href: route("accounts.index") },
+                { title: account.name, href: route("accounts.show", account.id) },
+                { title: "Edit", href: route("accounts.edit", account.id) },
+            ]}
+        >
+            <div className="flex max-w-xl flex-col gap-6 p-4">
+                <div>
+                    <h1 className="text-xl font-semibold tracking-tight">Edit account</h1>
+                    <p className="text-sm text-muted-foreground">Update {account.name}</p>
+                </div>
+
+                <AccountForm account={account} types={types} />
+            </div>
+        </AppLayout>
+    );
+};
+
+export default EditAccount;

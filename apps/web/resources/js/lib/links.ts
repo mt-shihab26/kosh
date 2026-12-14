@@ -1,10 +1,22 @@
-import { RiBookOpenLine, RiGitRepositoryLine, RiLayoutGridLine, RiPaletteLine, RiShieldCheckLine, RiUserLine } from "@remixicon/react";
+import {
+    RiGitRepositoryLine,
+    RiLayoutGridLine,
+    RiPaletteLine,
+    RiShieldCheckLine,
+    RiUserLine,
+    RiWallet3Line,
+} from "@remixicon/react";
 
 export const mainLinks = [
     {
         title: "Dashboard",
         href: route("dashboard.index"),
         icon: RiLayoutGridLine,
+    },
+    {
+        title: "Accounts",
+        href: route("accounts.index"),
+        icon: RiWallet3Line,
     },
 ];
 
@@ -13,11 +25,6 @@ export const externalLinks = [
         title: "Repository",
         href: "https://github.com/laravel/react-starter-kit",
         icon: RiGitRepositoryLine,
-    },
-    {
-        title: "Documentation",
-        href: "https://laravel.com/docs/starter-kits#react",
-        icon: RiBookOpenLine,
     },
 ];
 
