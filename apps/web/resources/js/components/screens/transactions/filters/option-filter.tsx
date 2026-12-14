@@ -6,6 +6,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
+import { borderedInputClassName } from "@/components/forms/form-field";
+
 import { formatArchivedLabel } from "@/lib/formats";
 
 export const OptionFilter = ({
@@ -31,7 +33,7 @@ export const OptionFilter = ({
 
     return (
         <Select items={items} value={value} onValueChange={(selected) => onChange(selected ?? "")}>
-            <SelectTrigger aria-label={label} className="md:w-56">
+            <SelectTrigger aria-label={label} className={`md:w-56 ${borderedInputClassName}`}>
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>

@@ -6,6 +6,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
+import { borderedInputClassName } from "@/components/forms/form-field";
+
 type TSort = "latest" | "oldest" | "name_asc" | "name_desc";
 
 const sortOptions: { value: TSort; label: string }[] = [
@@ -24,7 +26,7 @@ export const SortFilter = ({
 }) => {
     return (
         <Select items={sortOptions} value={value} onValueChange={(sort) => onChange(sort as TSort)}>
-            <SelectTrigger aria-label="Sort" className="md:w-44">
+            <SelectTrigger aria-label="Sort" className={`md:w-44 ${borderedInputClassName}`}>
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>

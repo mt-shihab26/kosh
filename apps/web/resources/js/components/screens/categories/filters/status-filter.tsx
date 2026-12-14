@@ -6,6 +6,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
+import { borderedInputClassName } from "@/components/forms/form-field";
+
 type TStatus = "all" | "active" | "archived";
 
 const statusOptions: { value: TStatus; label: string }[] = [
@@ -27,7 +29,7 @@ export const StatusFilter = ({
             value={value}
             onValueChange={(status) => onChange(status as TStatus)}
         >
-            <SelectTrigger aria-label="Status" className="md:w-44">
+            <SelectTrigger aria-label="Status" className={`md:w-44 ${borderedInputClassName}`}>
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
