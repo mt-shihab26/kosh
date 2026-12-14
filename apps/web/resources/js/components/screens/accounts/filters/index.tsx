@@ -50,7 +50,7 @@ export const Filters = ({
     );
 
     return (
-        <div className="flex flex-col gap-3 border px-4 pt-1 pb-4">
+        <div className="flex flex-col gap-3 border p-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
                 <SearchFilter value={filters.search} onChange={changeSearch} />
 
