@@ -84,7 +84,8 @@ export const CategoryForm = ({
                     {processing && <Spinner />}
                     {category ? "Save changes" : "Create category"}
                 </Button>
-                <Button className="cursor-pointer"
+                <Button
+                    className="cursor-pointer"
                     variant="ghost"
                     nativeButton={false}
                     render={

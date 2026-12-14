@@ -69,7 +69,7 @@ export const TwoFactorRecoveryCodes = ({
                 <div className="flex flex-col gap-3 select-none sm:flex-row sm:items-center sm:justify-between">
                     <Button
                         onClick={toggleCodesVisibility}
-                        className="cursor-pointer w-fit"
+                        className="w-fit cursor-pointer"
                         aria-expanded={codesAreVisible}
                         aria-controls="recovery-codes-section"
                     >
@@ -79,7 +79,8 @@ export const TwoFactorRecoveryCodes = ({
 
                     {canRegenerateCodes && (
                         <Form onSubmit={regenerateCodes}>
-                            <Button className="cursor-pointer"
+                            <Button
+                                className="cursor-pointer"
                                 variant="secondary"
                                 type="submit"
                                 disabled={processing}

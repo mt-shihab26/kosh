@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\AccountType;
 use App\Enums\Currency;
 use App\Enums\TransactionType;
+use App\Support\Decimal;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -20,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string $name
  * @property AccountType $type
- * @property string $opening_balance
+ * @property numeric-string $opening_balance
  * @property Currency $currency
  * @property string|null $description
  * @property Carbon|null $archived_at
@@ -75,8 +76,8 @@ class Account extends Model
      */
     public function balance(): string
     {
-        $income = (string) ($this->transactions()->where('type', TransactionType::Income)->sum('amount') ?: '0');
-        $expense = (string) ($this->transactions()->where('type', TransactionType::Expense)->sum('amount') ?: '0');
+        $income = Decimal::from($this->transactions()->where('type', TransactionType::Income)->sum('amount'));
+        $expense = Decimal::from($this->transactions()->where('type', TransactionType::Expense)->sum('amount'));
 
         return bcsub(bcadd($this->opening_balance, $income, 2), $expense, 2);
     }

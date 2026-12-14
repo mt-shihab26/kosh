@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\TransactionType;
+use App\Support\Decimal;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -103,8 +104,8 @@ class Category extends Model
             ->first();
 
         return [
-            'income' => bcadd((string) ($totals->income ?? '0'), '0', 2),
-            'expense' => bcadd((string) ($totals->expense ?? '0'), '0', 2),
+            'income' => Decimal::from($totals->income ?? null),
+            'expense' => Decimal::from($totals->expense ?? null),
         ];
     }
 

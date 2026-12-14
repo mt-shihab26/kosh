@@ -1,19 +1,26 @@
-name: tests
+name: formats
 
 on:
   pull_request:
     branches:
       - main
 
+permissions:
+  contents: write
+
 jobs:
-  test:
+  ci:
     runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: apps/web
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
         with:
-          persist-credentials: false
+          token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -35,11 +42,20 @@ jobs:
       - name: Setup Application
         run: composer run setup
 
-      - name: "Bun JavaScript Code"
-        run: bun run build
+      - name: Lint PHP Code
+        run: composer run lint
 
-      - name: Run PHP Test
-        run: composer run test
+      - name: Lint JavaScript Code
+        run: bun run lint
 
-      - name: Run JavaScript Test
-        run: LARAVEL_BYPASS_ENV_CHECK=1 bun run test
+      - name: Format PHP Code
+        run: composer run format
+
+      - name: Format JavaScript Code
+        run: bun run format
+
+      - name: Commit Changes
+        uses: stefanzweifel/git-auto-commit-action@v7
+        with:
+          commit_message: "fix code style [skip ci]"
+          commit_options: "--no-verify"

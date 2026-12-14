@@ -29,7 +29,10 @@ export const StatusFilter = ({
             value={value}
             onValueChange={(status) => onChange(status as TStatus)}
         >
-            <SelectTrigger aria-label="Status" className={`cursor-pointer md:w-44 ${borderedInputClassName}`}>
+            <SelectTrigger
+                aria-label="Status"
+                className={`cursor-pointer md:w-44 ${borderedInputClassName}`}
+            >
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>

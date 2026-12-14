@@ -42,7 +42,7 @@ export const SelectInput = <TValue extends string>({
             >
                 <SelectTrigger
                     id={inputId}
-                    className={`cursor-pointer w-full ${borderedInputClassName}`}
+                    className={`w-full cursor-pointer ${borderedInputClassName}`}
                     aria-labelledby={label ? `${inputId}-label` : undefined}
                     aria-invalid={error ? true : undefined}
                 >
@@ -50,7 +50,11 @@ export const SelectInput = <TValue extends string>({
                 </SelectTrigger>
                 <SelectContent>
                     {options.map((option) => (
-                        <SelectItem className="cursor-pointer" key={option.value || "none"} value={option.value}>
+                        <SelectItem
+                            className="cursor-pointer"
+                            key={option.value || "none"}
+                            value={option.value}
+                        >
                             {option.label}
                         </SelectItem>
                     ))}

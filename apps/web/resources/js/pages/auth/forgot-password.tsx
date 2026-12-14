@@ -43,7 +43,7 @@ const ForgotPassword = ({ status }: { status?: string }) => {
                     <div className="my-6 flex items-center justify-start">
                         <Button
                             type="submit"
-                            className="cursor-pointer w-full"
+                            className="w-full cursor-pointer"
                             disabled={processing}
                             data-test="email-password-reset-link-button"
                         >

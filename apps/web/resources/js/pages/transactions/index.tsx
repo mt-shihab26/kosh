@@ -63,7 +63,8 @@ const Transactions = ({
                             Income, expenses and transfers between your accounts
                         </p>
                     </div>
-                    <Button className="cursor-pointer"
+                    <Button
+                        className="cursor-pointer"
                         nativeButton={false}
                         render={
                             <Link
@@ -157,7 +158,8 @@ const Transactions = ({
                             Showing {transactions.from}–{transactions.to} of {transactions.total}
                         </p>
                         <div className="flex items-center gap-2">
-                            <Button className="cursor-pointer"
+                            <Button
+                                className="cursor-pointer"
                                 variant="outline"
                                 disabled={!transactions.prev_page_url}
                                 nativeButton={false}
@@ -174,7 +176,8 @@ const Transactions = ({
                             <span className="text-sm text-muted-foreground">
                                 Page {transactions.current_page} of {transactions.last_page}
                             </span>
-                            <Button className="cursor-pointer"
+                            <Button
+                                className="cursor-pointer"
                                 variant="outline"
                                 disabled={!transactions.next_page_url}
                                 nativeButton={false}

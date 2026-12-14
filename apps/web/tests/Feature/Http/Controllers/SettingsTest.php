@@ -129,6 +129,7 @@ describe('settings.profile.update', function () {
             ->patch(route('settings.profile.update'), [
                 'name' => 'Test User',
                 'email' => 'test@example.com',
+                'current_password' => 'password',
             ]);
 
         $response
@@ -149,6 +150,7 @@ describe('settings.profile.update', function () {
             ->patch(route('settings.profile.update'), [
                 'name' => 'Test User',
                 'email' => 'Test@Example.com',
+                'current_password' => 'password',
             ])
             ->assertSessionHasNoErrors();
 

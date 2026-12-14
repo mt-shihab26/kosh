@@ -109,7 +109,8 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                         )}
 
                         <div className="flex items-center gap-4">
-                            <Button className="cursor-pointer"
+                            <Button
+                                className="cursor-pointer"
                                 type="submit"
                                 disabled={processing}
                                 data-test="update-profile-button"

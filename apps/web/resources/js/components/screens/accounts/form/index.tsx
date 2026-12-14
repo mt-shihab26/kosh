@@ -112,7 +112,8 @@ export const AccountForm = ({
                     {processing && <Spinner />}
                     {account ? "Save changes" : "Create account"}
                 </Button>
-                <Button className="cursor-pointer"
+                <Button
+                    className="cursor-pointer"
                     variant="ghost"
                     nativeButton={false}
                     render={

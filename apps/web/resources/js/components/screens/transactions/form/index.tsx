@@ -163,7 +163,8 @@ export const TransactionForm = ({
                     {processing && <Spinner />}
                     {transaction ? "Save changes" : "Create transaction"}
                 </Button>
-                <Button className="cursor-pointer"
+                <Button
+                    className="cursor-pointer"
                     variant="ghost"
                     nativeButton={false}
                     render={

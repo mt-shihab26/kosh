@@ -50,7 +50,7 @@ const ConfirmPassword = () => {
                     <div className="flex items-center">
                         <Button
                             type="submit"
-                            className="cursor-pointer w-full"
+                            className="w-full cursor-pointer"
                             disabled={processing}
                             data-test="confirm-password-button"
                         >
