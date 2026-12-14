@@ -1,23 +1,25 @@
-import { router } from "@inertiajs/react";
-import { useEffect } from "react";
+import { usePage } from "@inertiajs/react";
+import { useEffect, useRef } from "react";
 import { toast } from "sonner";
 
-type TFlashToast = {
-    type: "success" | "info" | "warning" | "error";
-    message: string;
-};
-
 export const useFlashToast = (): void => {
+    const { flash } = usePage().props.shared;
+
+    const lastFlash = useRef<typeof flash | null>(null);
+
     useEffect(() => {
-        return router.on("flash", (event) => {
-            const flash = (event as CustomEvent).detail?.flash;
-            const data = flash?.toast as TFlashToast | undefined;
+        if (!flash || lastFlash.current === flash) {
+            return;
+        }
 
-            if (!data) {
-                return;
+        lastFlash.current = flash;
+
+        for (const type of ["success", "error", "warning", "info"] as const) {
+            const message = flash[type];
+
+            if (typeof message === "string" && message.length > 0) {
+                toast[type](message);
             }
-
-            toast[data.type](data.message);
-        });
-    }, []);
+        }
+    }, [flash]);
 };

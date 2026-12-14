@@ -1,24 +1,31 @@
 import "@css/app.css";
 
+import type { ReactNode } from "react";
+
 import { createInertiaApp } from "@inertiajs/react";
 import { env } from "./lib/env";
 import { initializeTheme } from "@/hooks/use-appearance";
+import { useFlashToast } from "@/hooks/use-flash-toast";
 
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
+const Layout = ({ children }: { children: ReactNode }) => {
+    useFlashToast();
+
+    return (
+        <TooltipProvider delay={0}>
+            {children}
+            <Toaster />
+        </TooltipProvider>
+    );
+};
+
 void createInertiaApp({
+    layout: () => Layout,
     title: (title) => (title ? `${title} - ${env.APP_NAME}` : env.APP_NAME),
     strictMode: true,
     progress: { color: "var(--primary)" },
-    withApp(app) {
-        return (
-            <TooltipProvider delay={0}>
-                {app}
-                <Toaster />
-            </TooltipProvider>
-        );
-    },
 });
 
 if (env.DEV) {

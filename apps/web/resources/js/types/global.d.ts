@@ -20,6 +20,7 @@ declare module "@inertiajs/core" {
                 auth: {
                     user: TUser;
                 };
+                flash: Record<"success" | "error" | "warning" | "info", string | null>;
             };
         };
     }

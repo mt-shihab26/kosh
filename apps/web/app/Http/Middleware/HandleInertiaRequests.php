@@ -43,8 +43,24 @@ class HandleInertiaRequests extends Middleware
                 'auth' => [
                     'user' => $request->user(),
                 ],
+                'flash' => fn () => $this->flash($request),
             ],
 
+        ];
+    }
+
+    /**
+     * Get the session flash messages.
+     *
+     * @return array{info: string|null, warning: string|null, success: string|null, error: string|null}
+     */
+    private function flash(Request $request): array
+    {
+        return [
+            'info' => $request->session()->get('info'),
+            'warning' => $request->session()->get('warning'),
+            'success' => $request->session()->get('success'),
+            'error' => $request->session()->get('error'),
         ];
     }
 }
