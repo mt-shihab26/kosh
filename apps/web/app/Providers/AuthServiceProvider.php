@@ -28,27 +28,72 @@ class AuthServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        $this->configureActions();
-        $this->configureViews();
-        $this->configureRateLimiting();
+        $this->configureRegistration();
+        $this->configureLogin();
+        $this->configureTwoFactorChallenge();
+        $this->configurePasskeys();
+        $this->configurePasswordReset();
+        $this->configureEmailVerification();
+        $this->configurePasswordConfirmation();
     }
 
     /**
-     * Configure Fortify actions.
+     * Configure the sign up page and how new users are created.
      */
-    private function configureActions(): void
+    private function configureRegistration(): void
     {
-        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
+        Fortify::registerView(fn () => inertia('auth/register', [
+            'passwordRules' => Password::defaults()->toPasswordRulesString(),
+        ]));
+
         Fortify::createUsersUsing(CreateNewUser::class);
     }
 
     /**
-     * Configure Fortify views.
+     * Configure the login page and its rate limit.
      */
-    private function configureViews(): void
+    private function configureLogin(): void
     {
         Fortify::loginView(fn (Request $request) => inertia('auth/login', [
             'canResetPassword' => Features::enabled(Features::resetPasswords()),
+            'status' => $request->session()->get('status'),
+        ]));
+
+        RateLimiter::for('login', function (Request $request) {
+            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
+
+            return Limit::perMinute(5)->by($throttleKey);
+        });
+    }
+
+    /**
+     * Configure the two-factor challenge page and its rate limit.
+     */
+    private function configureTwoFactorChallenge(): void
+    {
+        Fortify::twoFactorChallengeView(fn () => inertia('auth/two-factor-challenge'));
+
+        RateLimiter::for('two-factor', function (Request $request) {
+            return Limit::perMinute(5)->by($request->session()->get('login.id'));
+        });
+    }
+
+    /**
+     * Configure the passkey rate limit.
+     */
+    private function configurePasskeys(): void
+    {
+        RateLimiter::for('passkeys', function (Request $request) {
+            return Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip());
+        });
+    }
+
+    /**
+     * Configure the forgot and reset password pages and how passwords are reset.
+     */
+    private function configurePasswordReset(): void
+    {
+        Fortify::requestPasswordResetLinkView(fn (Request $request) => inertia('auth/forgot-password', [
             'status' => $request->session()->get('status'),
         ]));
 
@@ -58,40 +103,24 @@ class AuthServiceProvider extends ServiceProvider
             'passwordRules' => Password::defaults()->toPasswordRulesString(),
         ]));
 
-        Fortify::requestPasswordResetLinkView(fn (Request $request) => inertia('auth/forgot-password', [
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::verifyEmailView(fn (Request $request) => inertia('auth/verify-email', [
-            'status' => $request->session()->get('status'),
-        ]));
-
-        Fortify::registerView(fn () => inertia('auth/register', [
-            'passwordRules' => Password::defaults()->toPasswordRulesString(),
-        ]));
-
-        Fortify::twoFactorChallengeView(fn () => inertia('auth/two-factor-challenge'));
-
-        Fortify::confirmPasswordView(fn () => inertia('auth/confirm-password'));
+        Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
     }
 
     /**
-     * Configure rate limiting.
+     * Configure the email verification page.
      */
-    private function configureRateLimiting(): void
+    private function configureEmailVerification(): void
     {
-        RateLimiter::for('two-factor', function (Request $request) {
-            return Limit::perMinute(5)->by($request->session()->get('login.id'));
-        });
+        Fortify::verifyEmailView(fn (Request $request) => inertia('auth/verify-email', [
+            'status' => $request->session()->get('status'),
+        ]));
+    }
 
-        RateLimiter::for('login', function (Request $request) {
-            $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
-
-            return Limit::perMinute(5)->by($throttleKey);
-        });
-
-        RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip());
-        });
+    /**
+     * Configure the password confirmation page.
+     */
+    private function configurePasswordConfirmation(): void
+    {
+        Fortify::confirmPasswordView(fn () => inertia('auth/confirm-password'));
     }
 }
