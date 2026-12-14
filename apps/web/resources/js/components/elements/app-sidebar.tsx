@@ -13,7 +13,7 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import type { TLink } from "@/types";
+import type { TLink } from "@/types/utils";
 
 const mainNavItems: TLink[] = [
     {

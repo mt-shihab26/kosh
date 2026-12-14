@@ -16,7 +16,7 @@ import { UserMenuContent } from "@/components/elements/user-menu-content";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 export function NavUser() {
-    const { auth } = usePage().props;
+    const { auth } = usePage().props.shared;
     const { state } = useSidebar();
     const isMobile = useIsMobile();
 

@@ -1,5 +1,5 @@
 import { AppSidebarLayout as AppLayoutTemplate } from "@/layouts/app/app-sidebar-layout";
-import type { TBreadcrumb } from "@/types";
+import type { TBreadcrumb } from "@/types/utils";
 
 export function AppLayout({
     breadcrumbs = [],

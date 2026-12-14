@@ -11,7 +11,7 @@ type AuthLayoutProps = {
 };
 
 export function AuthSplitLayout({ children, title, description }: AuthLayoutProps) {
-    const { name } = usePage().props;
+    const { name } = usePage().props.shared;
 
     return (
         <div className="relative grid h-dvh flex-col items-center justify-center px-8 sm:px-0 lg:max-w-none lg:grid-cols-2 lg:px-0">

@@ -16,7 +16,7 @@ export default function Profile({
     mustVerifyEmail: boolean;
     status?: string;
 }) {
-    const { auth } = usePage().props;
+    const { auth } = usePage().props.shared;
 
     const { data, setData, patch, processing, errors } = useForm({
         name: auth.user.name,

@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { UserInfo } from "@/components/elements/user-info";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
-import type { TUser } from "@/types";
+import type { TUser } from "@/types/models";
 
 type Props = {
     user: TUser;

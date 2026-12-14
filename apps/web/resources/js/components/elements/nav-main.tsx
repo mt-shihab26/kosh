@@ -7,7 +7,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import type { TLink } from "@/types";
+import type { TLink } from "@/types/utils";
 
 export function NavMain({ items }: { items: TLink[] }) {
     const { isCurrentUrl } = useCurrentUrl();

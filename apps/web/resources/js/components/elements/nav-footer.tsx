@@ -7,7 +7,7 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { toUrl } from "@/lib/utils";
-import type { TLink } from "@/types";
+import type { TLink } from "@/types/utils";
 
 export function NavFooter({
     items,

@@ -8,9 +8,9 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import type { TBreadcrumb as BreadcrumbItemType } from "@/types";
+import type { TBreadcrumb } from "@/types/utils";
 
-export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: BreadcrumbItemType[] }) {
+export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: TBreadcrumb[] }) {
     return (
         <>
             {breadcrumbs.length > 0 && (
