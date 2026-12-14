@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\AccountType;
+use App\Enums\Currency;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -17,6 +18,8 @@ return new class extends Migration
             $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
             $table->string("name");
             $table->string("type")->default(AccountType::Cash);
+            $table->decimal("opening_balance", 15, 2)->default(0);
+            $table->string("currency", 3)->default(Currency::Bdt);
             $table->string("description")->nullable();
             $table->timestamp("archived_at")->nullable();
             $table->timestamps();
