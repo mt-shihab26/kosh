@@ -1,3 +1,7 @@
+# Tests
+
+- Do not write, add or update tests until the user explicitly asks for them. This overrides the Boost "Test Enforcement" and Pest rules below.
+
 # Local Environment Notes
 
 - `composer run dev` (which runs `bun run dev` / Vite alongside `php artisan serve`) is always running in this environment. Do not run `bun run build` to check that a frontend change works — the dev server already serves the latest code via Vite HMR. Only run `bun run build` if the user explicitly asks for a production build.

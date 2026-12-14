@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\AccountType;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -74,11 +75,28 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Create the default accounts from config for the user.
+     */
+    public function createDefaultAccounts(): void
+    {
+        /** @var array<string, array{type: AccountType, description: string}> $accounts */
+        $accounts = config('defaults.accounts');
+
+        foreach ($accounts as $name => $account) {
+            $this->accounts()->create([
+                'name' => $name,
+                'type' => $account['type'],
+                'description' => $account['description'],
+            ]);
+        }
+    }
+
+    /**
      * Create the default categories from config for the user.
      */
     public function createDefaultCategories(): void
     {
-        $this->createCategories(config('categories.defaults'));
+        $this->createCategories(config('defaults.categories'));
     }
 
     /**

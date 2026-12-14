@@ -31,6 +31,7 @@ class CreateNewUser implements CreatesNewUsers
                 'password' => $input['password'],
             ]);
 
+            $user->createDefaultAccounts();
             $user->createDefaultCategories();
 
             return $user;

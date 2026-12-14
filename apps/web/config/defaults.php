@@ -1,6 +1,25 @@
 <?php
 
+use App\Enums\AccountType;
+
 return [
+
+    /*
+    |--------------------------------------------------------------------------
+    | Default Accounts
+    |--------------------------------------------------------------------------
+    |
+    | These accounts are created for every user when they sign up. Each key
+    | is an account name with its type and description.
+    |
+    */
+
+    'accounts' => [
+        'Wallet' => [
+            'type' => AccountType::Cash,
+            'description' => 'Cash you carry with you',
+        ],
+    ],
 
     /*
     |--------------------------------------------------------------------------
@@ -13,7 +32,7 @@ return [
     |
     */
 
-    'defaults' => [
+    'categories' => [
         'Income' => [
             'description' => 'Money coming in',
             'categories' => [

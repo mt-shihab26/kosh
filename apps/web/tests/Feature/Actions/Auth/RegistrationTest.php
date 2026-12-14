@@ -26,7 +26,7 @@ test('new users can register', function () {
 });
 
 test('new users get the default categories, nested to any depth', function () {
-    config()->set('categories.defaults', [
+    config()->set('defaults.categories', [
         'Food' => [
             'description' => 'Everything you eat',
             'categories' => [
