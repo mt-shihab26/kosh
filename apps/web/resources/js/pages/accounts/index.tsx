@@ -7,16 +7,19 @@ import { RiAddLine, RiWallet3Line } from "@remixicon/react";
 import { formatCurrency } from "@/lib/formats";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
+import { TotalBalance } from "@/components/elements/total-balance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 const Accounts = ({
     accounts,
+    balances,
     types,
     defaults,
     filters,
 }: {
     accounts: TAccount[];
+    balances: ComponentProps<typeof TotalBalance>["balances"];
     types: TAccountTypeOption[];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
@@ -47,6 +50,8 @@ const Accounts = ({
                         New account
                     </Button>
                 </div>
+
+                <TotalBalance balances={balances} className="border p-4" />
 
                 <Filters filters={filters} defaults={defaults} types={types} />
 
