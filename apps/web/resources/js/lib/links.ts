@@ -21,14 +21,14 @@ export const mainLinks = [
         icon: RiWallet3Line,
     },
     {
-        title: "Transactions",
-        href: route("transactions.index"),
-        icon: RiArrowLeftRightLine,
-    },
-    {
         title: "Categories",
         href: route("categories.index"),
         icon: RiPriceTag3Line,
+    },
+    {
+        title: "Transactions",
+        href: route("transactions.index"),
+        icon: RiArrowLeftRightLine,
     },
 ];
 
