@@ -26,7 +26,7 @@ class CategoryController extends Controller
 
         $defaults = [
             "search" => "",
-            "status" => "all",
+            "status" => "active",
             "sort" => "latest",
         ];
 

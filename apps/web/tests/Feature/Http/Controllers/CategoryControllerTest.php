@@ -73,6 +73,22 @@ test('the edit form leaves the category and its descendants out of the parent op
             ]));
 });
 
+test('index hides archived categories unless every status is requested', function () {
+    $active = Category::factory()->for($this->user)->create();
+    $archived = Category::factory()->for($this->user)->create(['archived_at' => now()]);
+
+    $this->actingAs($this->user)
+        ->get(route('categories.index'))
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('filters.status', 'active')
+            ->has('categories', 1)
+            ->where('categories.0.id', $active->id));
+
+    $this->actingAs($this->user)
+        ->get(route('categories.index', ['status' => 'all']))
+        ->assertInertia(fn (Assert $page) => $page->has('categories', 2));
+});
+
 test('a category can be archived', function () {
     $category = Category::factory()->for($this->user)->create();
 

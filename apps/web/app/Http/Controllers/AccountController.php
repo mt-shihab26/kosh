@@ -25,7 +25,7 @@ class AccountController extends Controller
         $defaults = [
             "search" => "",
             "type" => "",
-            "status" => "all",
+            "status" => "active",
             "sort" => "latest",
         ];
 
