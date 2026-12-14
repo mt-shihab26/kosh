@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\TransactionType;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -83,6 +84,34 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get the total balance of all the user's accounts, per currency.
+     *
+     * Each total is the accounts' opening balances plus their income minus their expenses.
+     *
+     * @return array<string, string>
+     */
+    public function balances(): array
+    {
+        $openingBalances = $this->accounts()
+            ->selectRaw('currency, sum(opening_balance) as total')
+            ->groupBy('currency')
+            ->toBase()
+            ->pluck('total', 'currency');
+
+        $movements = $this->transactions()
+            ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->selectRaw('accounts.currency as currency, sum(case when transactions.type = ? then transactions.amount else -transactions.amount end) as total', [TransactionType::Income->value])
+            ->groupBy('accounts.currency')
+            ->toBase()
+            ->pluck('total', 'currency');
+
+        return $openingBalances
+            ->map(fn ($total, string $currency): string => bcadd((string) ($total ?? '0'), (string) ($movements[$currency] ?? '0'), 2))
+            ->sortKeys()
+            ->all();
     }
 
     /**
