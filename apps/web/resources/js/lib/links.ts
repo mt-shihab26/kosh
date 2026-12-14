@@ -1,4 +1,5 @@
 import {
+    RiArrowLeftRightLine,
     RiGitRepositoryLine,
     RiLayoutGridLine,
     RiPaletteLine,
@@ -18,6 +19,11 @@ export const mainLinks = [
         title: "Accounts",
         href: route("accounts.index"),
         icon: RiWallet3Line,
+    },
+    {
+        title: "Transactions",
+        href: route("transactions.index"),
+        icon: RiArrowLeftRightLine,
     },
     {
         title: "Categories",
