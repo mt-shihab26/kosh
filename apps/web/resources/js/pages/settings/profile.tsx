@@ -1,6 +1,6 @@
 import { Link, useForm, usePage } from "@inertiajs/react";
 import { AppLayout } from "@/layouts/app-layout";
-import { SettingsLayout } from "@/layouts/settings/layout";
+import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 import { DeleteUser } from "@/components/elements/delete-user";
 import { Form } from "@/components/elements/form";
 import { Heading } from "@/components/elements/heading";

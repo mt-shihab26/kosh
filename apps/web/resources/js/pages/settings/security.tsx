@@ -1,16 +1,19 @@
-import { useForm } from "@inertiajs/react";
-import { AppLayout } from "@/layouts/app-layout";
-import { SettingsLayout } from "@/layouts/settings/layout";
 import type { ComponentProps } from "react";
+
 import { useRef } from "react";
+import { useForm } from "@inertiajs/react";
+
+import { AppLayout } from "@/layouts/app-layout";
 import { Form } from "@/components/elements/form";
 import { Heading } from "@/components/elements/heading";
 import { InputError } from "@/components/elements/input-error";
 import { PasswordInput } from "@/components/elements/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import { ManagePasskeys } from "@/components/elements/manage-passkeys";
-import { ManageTwoFactor } from "@/components/elements/manage-two-factor";
+
+import { SettingsLayout } from "@/components/screens/settings/settings-layout";
+import { ManagePasskeys } from "@/components/screens/settings/security/manage-passkeys";
+import { ManageTwoFactor } from "@/components/screens/settings/security/manage-two-factor";
 
 const Security = (
     props: {
@@ -132,7 +135,10 @@ const Security = (
                     twoFactorEnabled={props.twoFactorEnabled}
                 />
 
-                <ManagePasskeys canManagePasskeys={props.canManagePasskeys} passkeys={props.passkeys} />
+                <ManagePasskeys
+                    canManagePasskeys={props.canManagePasskeys}
+                    passkeys={props.passkeys}
+                />
             </SettingsLayout>
         </AppLayout>
     );

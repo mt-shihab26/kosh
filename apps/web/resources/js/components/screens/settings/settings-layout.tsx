@@ -1,11 +1,13 @@
-import { Link } from "@inertiajs/react";
 import type { PropsWithChildren } from "react";
+import type { TLink } from "@/types/utils";
+
+import { useCurrentUrl } from "@/hooks/use-current-url";
+import { cn, toUrl } from "@/lib/utils";
+
+import { Link } from "@inertiajs/react";
 import { Heading } from "@/components/elements/heading";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { useCurrentUrl } from "@/hooks/use-current-url";
-import { cn, toUrl } from "@/lib/utils";
-import type { TLink } from "@/types/utils";
 
 const sidebarNavItems: TLink[] = [
     {
@@ -40,15 +42,14 @@ export const SettingsLayout = ({ children }: PropsWithChildren) => {
                                 key={`${toUrl(item.href)}-${index}`}
                                 size="sm"
                                 variant="ghost"
-                                asChild
                                 className={cn("w-full justify-start", {
                                     "bg-muted": isCurrentOrParentUrl(item.href),
                                 })}
+                                nativeButton={false}
+                                render={<Link href={item.href} />}
                             >
-                                <Link href={item.href}>
-                                    {item.icon && <item.icon className="h-4 w-4" />}
-                                    {item.title}
-                                </Link>
+                                {item.icon && <item.icon className="h-4 w-4" />}
+                                {item.title}
                             </Button>
                         ))}
                     </nav>

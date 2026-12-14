@@ -1,5 +1,5 @@
 import { AppLayout } from "@/layouts/app-layout";
-import { SettingsLayout } from "@/layouts/settings/layout";
+import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 import { AppearanceTabs } from "@/components/elements/appearance-tabs";
 import { Heading } from "@/components/elements/heading";
 
