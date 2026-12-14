@@ -1,4 +1,6 @@
 import { Head, useForm } from "@inertiajs/react";
+import { AppLayout } from "@/layouts/app-layout";
+import { SettingsLayout } from "@/layouts/settings/layout";
 import { useRef } from "react";
 import { Form } from "@/components/elements/form";
 import { Heading } from "@/components/elements/heading";
@@ -130,11 +132,17 @@ export default function Security(props: Props) {
     );
 }
 
-Security.layout = {
-    breadcrumbs: [
+Security.layout = [
+    [
+        AppLayout,
         {
-            title: "Security settings",
-            href: route("security.edit"),
+            breadcrumbs: [
+                {
+                    title: "Security settings",
+                    href: route("security.edit"),
+                },
+            ],
         },
     ],
-};
+    SettingsLayout,
+];

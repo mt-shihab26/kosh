@@ -1,4 +1,5 @@
 import { Head, useForm } from "@inertiajs/react";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
 import { PasswordInput } from "@/components/elements/password-input";
@@ -118,7 +119,10 @@ export default function Register({ passwordRules }: Props) {
     );
 }
 
-Register.layout = {
-    title: "Create an account",
-    description: "Enter your details below to create your account",
-};
+Register.layout = [
+    AuthLayout,
+    {
+        title: "Create an account",
+        description: "Enter your details below to create your account",
+    },
+];

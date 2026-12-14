@@ -1,5 +1,6 @@
 // Components
 import { Head, useForm } from "@inertiajs/react";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { TextLink } from "@/components/elements/text-link";
 import { Button } from "@/components/ui/button";
@@ -37,7 +38,10 @@ export default function VerifyEmail({ status }: { status?: string }) {
     );
 }
 
-VerifyEmail.layout = {
-    title: "Email verification",
-    description: "Please verify your email address by clicking on the link we just emailed to you.",
-};
+VerifyEmail.layout = [
+    AuthLayout,
+    {
+        title: "Email verification",
+        description: "Please verify your email address by clicking on the link we just emailed to you.",
+    },
+];

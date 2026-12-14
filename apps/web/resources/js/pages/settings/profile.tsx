@@ -1,4 +1,6 @@
 import { Head, Link, useForm, usePage } from "@inertiajs/react";
+import { AppLayout } from "@/layouts/app-layout";
+import { SettingsLayout } from "@/layouts/settings/layout";
 import { DeleteUser } from "@/components/elements/delete-user";
 import { Form } from "@/components/elements/form";
 import { Heading } from "@/components/elements/heading";
@@ -116,11 +118,17 @@ export default function Profile({
     );
 }
 
-Profile.layout = {
-    breadcrumbs: [
+Profile.layout = [
+    [
+        AppLayout,
         {
-            title: "Profile settings",
-            href: route("profile.edit"),
+            breadcrumbs: [
+                {
+                    title: "Profile settings",
+                    href: route("profile.edit"),
+                },
+            ],
         },
     ],
-};
+    SettingsLayout,
+];

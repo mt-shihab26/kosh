@@ -1,4 +1,6 @@
 import { Head } from "@inertiajs/react";
+import { AppLayout } from "@/layouts/app-layout";
+import { SettingsLayout } from "@/layouts/settings/layout";
 import { AppearanceTabs } from "@/components/elements/appearance-tabs";
 import { Heading } from "@/components/elements/heading";
 
@@ -21,11 +23,17 @@ export default function Appearance() {
     );
 }
 
-Appearance.layout = {
-    breadcrumbs: [
+Appearance.layout = [
+    [
+        AppLayout,
         {
-            title: "Appearance settings",
-            href: route("appearance.edit"),
+            breadcrumbs: [
+                {
+                    title: "Appearance settings",
+                    href: route("appearance.edit"),
+                },
+            ],
         },
     ],
-};
+    SettingsLayout,
+];

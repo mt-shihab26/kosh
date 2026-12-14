@@ -1,4 +1,5 @@
 import { Head } from "@inertiajs/react";
+import { AppLayout } from "@/layouts/app-layout";
 import { PlaceholderPattern } from "@/components/ui/placeholder-pattern";
 
 export default function Dashboard() {
@@ -25,11 +26,14 @@ export default function Dashboard() {
     );
 }
 
-Dashboard.layout = {
-    breadcrumbs: [
-        {
-            title: "Dashboard",
-            href: route("dashboard"),
-        },
-    ],
-};
+Dashboard.layout = [
+    AppLayout,
+    {
+        breadcrumbs: [
+            {
+                title: "Dashboard",
+                href: route("dashboard"),
+            },
+        ],
+    },
+];

@@ -1,4 +1,5 @@
 import { Head, useForm } from "@inertiajs/react";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
 import { PasswordInput } from "@/components/elements/password-input";
@@ -65,8 +66,11 @@ export default function ConfirmPassword() {
     );
 }
 
-ConfirmPassword.layout = {
-    title: "Confirm password",
-    description:
-        "This is a secure area of the application. Please confirm your password before continuing.",
-};
+ConfirmPassword.layout = [
+    AuthLayout,
+    {
+        title: "Confirm password",
+        description:
+            "This is a secure area of the application. Please confirm your password before continuing.",
+    },
+];

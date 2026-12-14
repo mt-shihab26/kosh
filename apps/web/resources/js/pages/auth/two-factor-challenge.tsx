@@ -1,4 +1,5 @@
 import { Head, setLayoutProps, useForm } from "@inertiajs/react";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useMemo, useState } from "react";
 import { Form } from "@/components/elements/form";
@@ -127,3 +128,5 @@ export default function TwoFactorChallenge() {
         </>
     );
 }
+
+TwoFactorChallenge.layout = AuthLayout;

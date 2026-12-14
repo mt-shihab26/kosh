@@ -1,4 +1,5 @@
 import { Head, useForm } from "@inertiajs/react";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
 import { PasswordInput } from "@/components/elements/password-input";
@@ -117,7 +118,10 @@ export default function Login({ status, canResetPassword }: Props) {
     );
 }
 
-Login.layout = {
-    title: "Log in to your account",
-    description: "Enter your email and password below to log in",
-};
+Login.layout = [
+    AuthLayout,
+    {
+        title: "Log in to your account",
+        description: "Enter your email and password below to log in",
+    },
+];

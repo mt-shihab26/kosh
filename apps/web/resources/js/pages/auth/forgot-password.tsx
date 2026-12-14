@@ -1,5 +1,6 @@
 // Components
 import { Head, useForm } from "@inertiajs/react";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { LoaderCircle } from "lucide-react";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
@@ -64,7 +65,10 @@ export default function ForgotPassword({ status }: { status?: string }) {
     );
 }
 
-ForgotPassword.layout = {
-    title: "Forgot password",
-    description: "Enter your email to receive a password reset link",
-};
+ForgotPassword.layout = [
+    AuthLayout,
+    {
+        title: "Forgot password",
+        description: "Enter your email to receive a password reset link",
+    },
+];

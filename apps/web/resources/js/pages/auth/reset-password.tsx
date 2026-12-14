@@ -1,4 +1,5 @@
 import { Head, useForm } from "@inertiajs/react";
+import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
 import { PasswordInput } from "@/components/elements/password-input";
@@ -93,7 +94,10 @@ export default function ResetPassword({ token, email, passwordRules }: Props) {
     );
 }
 
-ResetPassword.layout = {
-    title: "Reset password",
-    description: "Please enter your new password below",
-};
+ResetPassword.layout = [
+    AuthLayout,
+    {
+        title: "Reset password",
+        description: "Please enter your new password below",
+    },
+];
