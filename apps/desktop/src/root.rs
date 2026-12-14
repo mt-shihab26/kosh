@@ -1,6 +1,6 @@
-use gpui::{AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, div, rgb};
+use gpui::{AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, div};
 
-use crate::counter::Counter;
+use crate::entities::Counter;
 
 pub struct Root {
     counter: Entity<Counter>,
@@ -21,11 +21,6 @@ impl Render for Root {
             .flex()
             .justify_center()
             .items_center()
-            .bg(rgb(0x505050))
-            .border_1()
-            .border_color(rgb(0x0000ff))
-            .text_xl()
-            .text_color(rgb(0xffffff))
             .child(self.counter.clone())
     }
 }
