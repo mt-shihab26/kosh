@@ -90,7 +90,7 @@ class CategoryController extends Controller
     {
         abort_unless($category->user_id === $request->user()->id, 404);
 
-        $category->load(["category", "categories" => fn ($q) => $q->orderBy("name")]);
+        $category->load(["category", "categories" => fn ($q) => $q->withCount("categories")->orderBy("name")]);
 
         return inertia("categories/show", [
             "category" => $category,

@@ -23,7 +23,10 @@ const ShowCategory = ({
     category,
     ancestors,
 }: {
-    category: TCategory & { category: TCategory | null; categories: TCategory[] };
+    category: TCategory & {
+        category: TCategory | null;
+        categories: (TCategory & { categories_count: number })[];
+    };
     ancestors: Pick<TCategory, "id" | "name">[];
 }) => {
     const { delete: destroy, processing } = useForm({});
@@ -126,7 +129,10 @@ const ShowCategory = ({
 
                 <div className="flex flex-col gap-3">
                     <div className="flex items-center justify-between gap-4">
-                        <h2 className="font-medium">Subcategories</h2>
+                        <h2 className="font-medium">
+                            Subcategories{" "}
+                            <span className="text-muted-foreground">({subcategories.length})</span>
+                        </h2>
                         <Button
                             variant="outline"
                             nativeButton={false}
@@ -155,9 +161,14 @@ const ShowCategory = ({
                                     className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/50"
                                 >
                                     <span className="truncate">{subcategory.name}</span>
-                                    {subcategory.archived_at && (
-                                        <Badge variant="secondary">Archived</Badge>
-                                    )}
+                                    <div className="flex items-center gap-3">
+                                        {subcategory.archived_at && (
+                                            <Badge variant="secondary">Archived</Badge>
+                                        )}
+                                        {subcategory.categories_count > 0 && (
+                                            <Badge>{subcategory.categories_count} subcategories</Badge>
+                                        )}
+                                    </div>
                                 </Link>
                             ))}
                         </div>
