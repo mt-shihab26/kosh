@@ -43,6 +43,7 @@ class HandleInertiaRequests extends Middleware
                 'auth' => [
                     'user' => $request->user(),
                 ],
+                'balances' => fn () => $request->user()?->balances() ?? [],
                 'flash' => fn () => $this->flash($request),
             ],
 

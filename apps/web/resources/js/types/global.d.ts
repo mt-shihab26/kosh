@@ -1,4 +1,5 @@
 import type { route as ziggyRoute } from "ziggy-js";
+import type { TCurrency } from "./enums";
 import type { TUser } from "./models";
 
 declare global {
@@ -17,6 +18,7 @@ declare module "@inertiajs/core" {
             shared: {
                 name: string;
                 sidebarOpen: boolean;
+                balances: Partial<Record<TCurrency, string>>;
                 auth: {
                     user: TUser;
                 };

@@ -31,6 +31,7 @@ import { AppLogo } from "./app-logo";
 import { NavIcon } from "./nav-icon";
 import { UserMenuContent } from "./user-menu-content";
 import { Breadcrumbs } from "./breadcrumbs";
+import { HeaderBalance } from "./header-balance";
 
 const activeItemStyles = "text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100";
 
@@ -40,7 +41,7 @@ export const AppHeader = ({
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const page = usePage();
-    const { auth } = page.props.shared;
+    const { auth, balances } = page.props.shared;
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 
@@ -145,6 +146,7 @@ export const AppHeader = ({
                     </div>
 
                     <div className="ml-auto flex items-center gap-2">
+                        <HeaderBalance balances={balances} />
                         <div className="relative flex items-center gap-1">
                             <Button
                                 variant="ghost"
