@@ -102,7 +102,7 @@ export const TwoFactorRecoveryCodes = ({
                             <>
                                 <div
                                     ref={codesSectionRef}
-                                    className="grid gap-1 rounded-lg bg-muted p-4 font-mono text-sm"
+                                    className="grid gap-1 bg-muted p-4 font-mono text-sm"
                                     role="list"
                                     aria-label="Recovery codes"
                                 >
@@ -124,7 +124,7 @@ export const TwoFactorRecoveryCodes = ({
                                             {Array.from({ length: 8 }, (_, index) => (
                                                 <div
                                                     key={index}
-                                                    className="h-4 animate-pulse rounded bg-muted-foreground/20"
+                                                    className="h-4 animate-pulse bg-muted-foreground/20"
                                                     aria-hidden="true"
                                                 />
                                             ))}
@@ -135,7 +135,7 @@ export const TwoFactorRecoveryCodes = ({
                                 <div className="text-xs text-muted-foreground select-none">
                                     <p id="regenerate-warning">
                                         Each recovery code can be used once to access your account
-                                        and will be removed after use. If you need more, click{" "}
+                                        and will be removed after use. If you need more, click{""}
                                         <span className="font-bold">Regenerate codes</span> above.
                                     </p>
                                 </div>

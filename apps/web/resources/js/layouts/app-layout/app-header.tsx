@@ -158,7 +158,7 @@ export const AppHeader = ({
                                                 href={toUrl(item.href)}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="group inline-flex h-9 w-9 items-center justify-center rounded-md bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+                                                className="group inline-flex h-9 w-9 items-center justify-center bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
                                             >
                                                 <span className="sr-only">{item.title}</span>
                                                 {item.icon && (
@@ -176,12 +176,12 @@ export const AppHeader = ({
                         <DropdownMenu>
                             <DropdownMenuTrigger
                                 render={
-                                    <Button variant="ghost" className="size-10 rounded-full p-1" />
+                                    <Button variant="ghost" className="size-10 p-1" />
                                 }
                             >
-                                <Avatar className="size-8 overflow-hidden rounded-full">
-                                    <AvatarImage src={auth.user?.avatar} alt={auth.user?.name} />
-                                    <AvatarFallback className="rounded-lg bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                                <Avatar className="size-8 overflow-hidden rounded-none after:rounded-none">
+                                    <AvatarImage className="rounded-none" src={auth.user?.avatar} alt={auth.user?.name} />
+                                    <AvatarFallback className="rounded-none bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
                                         {getInitials(auth.user?.name ?? "")}
                                     </AvatarFallback>
                                 </Avatar>

@@ -41,7 +41,7 @@ export const NavUser = () => {
                         <ChevronsUpDown className="ml-auto size-4" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+                        className="w-(--radix-dropdown-menu-trigger-width) min-w-56"
                         align="end"
                         side={isMobile ? "bottom" : state === "collapsed" ? "left" : "bottom"}
                     >

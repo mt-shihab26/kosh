@@ -11,7 +11,7 @@ import { PasskeyRegister } from "./passkey-register";
 const EmptyState = () => {
     return (
         <div className="p-8 text-center">
-            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-muted">
+            <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center bg-muted">
                 <KeyRound className="h-7 w-7 text-muted-foreground" />
             </div>
             <p className="font-medium">No passkeys yet</p>
@@ -51,7 +51,7 @@ export const ManagePasskeys = (props: {
                 description="Manage your passkeys for passwordless sign-in"
             />
 
-            <div className="overflow-hidden rounded-lg border border-border">
+            <div className="overflow-hidden border border-border">
                 {passkeys.length > 0 ? (
                     passkeys.map((passkey) => (
                         <PasskeyItem key={passkey.id} passkey={passkey} onDelete={handleDelete} />
