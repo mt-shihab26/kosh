@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { router } from "@inertiajs/react";
 
 import { KeyRound } from "lucide-react";
-import { Heading } from "@/components/elements/heading";
+import { Heading } from "@/components/screens/settings/heading";
 import { PasskeyItem } from "@/components/elements/passkey-item";
 import { PasskeyRegistration } from "@/components/elements/passkey-register";
 

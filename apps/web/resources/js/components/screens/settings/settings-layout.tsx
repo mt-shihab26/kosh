@@ -5,7 +5,7 @@ import { settingsLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { Heading } from "@/components/elements/heading";
+import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 

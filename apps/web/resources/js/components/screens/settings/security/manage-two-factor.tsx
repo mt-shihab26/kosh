@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ShieldCheck } from "lucide-react";
 import { Form } from "@/components/elements/form";
-import { Heading } from "@/components/elements/heading";
+import { Heading } from "@/components/screens/settings/heading";
 import { TwoFactorRecoveryCodes } from "@/components/elements/two-factor-recovery-codes";
 import { TwoFactorSetupModal } from "@/components/elements/two-factor-setup-modal";
 import { Button } from "@/components/ui/button";
