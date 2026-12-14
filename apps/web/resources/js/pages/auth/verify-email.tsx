@@ -1,10 +1,17 @@
 // Components
-import { Form, Head } from "@inertiajs/react";
+import { Head, useForm } from "@inertiajs/react";
+import Form from "@/components/form";
 import TextLink from "@/components/text-link";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
 export default function VerifyEmail({ status }: { status?: string }) {
+    const { post, processing } = useForm({});
+
+    const submit = (): void => {
+        post(route("verification.send"));
+    };
+
     return (
         <>
             <Head title="Email verification" />
@@ -16,19 +23,15 @@ export default function VerifyEmail({ status }: { status?: string }) {
                 </div>
             )}
 
-            <Form action={route("verification.send")} method="post" className="space-y-6 text-center">
-                {({ processing }) => (
-                    <>
-                        <Button disabled={processing} variant="secondary">
-                            {processing && <Spinner />}
-                            Resend verification email
-                        </Button>
+            <Form onSubmit={submit} className="space-y-6 text-center">
+                <Button disabled={processing} variant="secondary">
+                    {processing && <Spinner />}
+                    Resend verification email
+                </Button>
 
-                        <TextLink href={route("logout")} method="post" className="mx-auto block text-sm">
-                            Log out
-                        </TextLink>
-                    </>
-                )}
+                <TextLink href={route("logout")} method="post" className="mx-auto block text-sm">
+                    Log out
+                </TextLink>
             </Form>
         </>
     );

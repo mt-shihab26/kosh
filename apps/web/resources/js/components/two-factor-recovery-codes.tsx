@@ -1,7 +1,8 @@
-import { Form } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { Eye, EyeOff, LockKeyhole, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import AlertError from "@/components/alert-error";
+import Form from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -18,6 +19,14 @@ export default function TwoFactorRecoveryCodes({
 }: Props) {
     const [codesAreVisible, setCodesAreVisible] = useState<boolean>(false);
     const codesSectionRef = useRef<HTMLDivElement | null>(null);
+    const { post, processing } = useForm({});
+
+    const regenerateCodes = (): void => {
+        post(route("two-factor.regenerate-recovery-codes"), {
+            preserveScroll: true,
+            onSuccess: () => void fetchRecoveryCodes(),
+        });
+    };
     const canRegenerateCodes = recoveryCodesList.length > 0 && codesAreVisible;
 
     const toggleCodesVisibility = useCallback(async () => {
@@ -70,22 +79,15 @@ export default function TwoFactorRecoveryCodes({
                     </Button>
 
                     {canRegenerateCodes && (
-                        <Form
-                            action={route("two-factor.regenerate-recovery-codes")}
-                            method="post"
-                            options={{ preserveScroll: true }}
-                            onSuccess={fetchRecoveryCodes}
-                        >
-                            {({ processing }) => (
-                                <Button
-                                    variant="secondary"
-                                    type="submit"
-                                    disabled={processing}
-                                    aria-describedby="regenerate-warning"
-                                >
-                                    <RefreshCw /> Regenerate codes
-                                </Button>
-                            )}
+                        <Form onSubmit={regenerateCodes}>
+                            <Button
+                                variant="secondary"
+                                type="submit"
+                                disabled={processing}
+                                aria-describedby="regenerate-warning"
+                            >
+                                <RefreshCw /> Regenerate codes
+                            </Button>
                         </Form>
                     )}
                 </div>

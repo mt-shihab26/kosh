@@ -1,4 +1,5 @@
-import { Form, Head } from "@inertiajs/react";
+import { Head, useForm } from "@inertiajs/react";
+import Form from "@/components/form";
 import InputError from "@/components/input-error";
 import PasswordInput from "@/components/password-input";
 import { Button } from "@/components/ui/button";
@@ -13,70 +14,80 @@ type Props = {
 };
 
 export default function ResetPassword({ token, email, passwordRules }: Props) {
+    const { data, setData, post, processing, errors, reset } = useForm({
+        token,
+        email,
+        password: "",
+        password_confirmation: "",
+    });
+
+    const submit = (): void => {
+        post(route("password.update"), {
+            onSuccess: () => reset("password", "password_confirmation"),
+        });
+    };
+
     return (
         <>
             <Head title="Reset password" />
 
-            <Form
-                action={route("password.update")}
-                method="post"
-                transform={(data) => ({ ...data, token, email })}
-                resetOnSuccess={["password", "password_confirmation"]}
-            >
-                {({ processing, errors }) => (
-                    <div className="grid gap-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">Email</Label>
-                            <Input
-                                id="email"
-                                type="email"
-                                name="email"
-                                autoComplete="email"
-                                value={email}
-                                className="mt-1 block w-full"
-                                readOnly
-                            />
-                            <InputError message={errors.email} className="mt-2" />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">Password</Label>
-                            <PasswordInput
-                                id="password"
-                                name="password"
-                                autoComplete="new-password"
-                                className="mt-1 block w-full"
-                                autoFocus
-                                placeholder="Password"
-                                passwordrules={passwordRules}
-                            />
-                            <InputError message={errors.password} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">Confirm password</Label>
-                            <PasswordInput
-                                id="password_confirmation"
-                                name="password_confirmation"
-                                autoComplete="new-password"
-                                className="mt-1 block w-full"
-                                placeholder="Confirm password"
-                                passwordrules={passwordRules}
-                            />
-                            <InputError message={errors.password_confirmation} className="mt-2" />
-                        </div>
-
-                        <Button
-                            type="submit"
-                            className="mt-4 w-full"
-                            disabled={processing}
-                            data-test="reset-password-button"
-                        >
-                            {processing && <Spinner />}
-                            Reset password
-                        </Button>
+            <Form onSubmit={submit}>
+                <div className="grid gap-6">
+                    <div className="grid gap-2">
+                        <Label htmlFor="email">Email</Label>
+                        <Input
+                            id="email"
+                            type="email"
+                            name="email"
+                            autoComplete="email"
+                            value={data.email}
+                            className="mt-1 block w-full"
+                            readOnly
+                        />
+                        <InputError message={errors.email} className="mt-2" />
                     </div>
-                )}
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="password">Password</Label>
+                        <PasswordInput
+                            id="password"
+                            name="password"
+                            value={data.password}
+                            onChange={(e) => setData("password", e.target.value)}
+                            autoComplete="new-password"
+                            className="mt-1 block w-full"
+                            autoFocus
+                            placeholder="Password"
+                            passwordrules={passwordRules}
+                        />
+                        <InputError message={errors.password} />
+                    </div>
+
+                    <div className="grid gap-2">
+                        <Label htmlFor="password_confirmation">Confirm password</Label>
+                        <PasswordInput
+                            id="password_confirmation"
+                            name="password_confirmation"
+                            value={data.password_confirmation}
+                            onChange={(e) => setData("password_confirmation", e.target.value)}
+                            autoComplete="new-password"
+                            className="mt-1 block w-full"
+                            placeholder="Confirm password"
+                            passwordrules={passwordRules}
+                        />
+                        <InputError message={errors.password_confirmation} className="mt-2" />
+                    </div>
+
+                    <Button
+                        type="submit"
+                        className="mt-4 w-full"
+                        disabled={processing}
+                        data-test="reset-password-button"
+                    >
+                        {processing && <Spinner />}
+                        Reset password
+                    </Button>
+                </div>
             </Form>
         </>
     );

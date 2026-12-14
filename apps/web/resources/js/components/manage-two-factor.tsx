@@ -1,6 +1,7 @@
-import { Form } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import Form from "@/components/form";
 import Heading from "@/components/heading";
 import TwoFactorRecoveryCodes from "@/components/two-factor-recovery-codes";
 import TwoFactorSetupModal from "@/components/two-factor-setup-modal";
@@ -30,6 +31,18 @@ export default function ManageTwoFactor(props: Props) {
     } = useTwoFactorAuth();
     const [showSetupModal, setShowSetupModal] = useState<boolean>(false);
     const prevTwoFactorEnabled = useRef(twoFactorEnabled);
+    const disableForm = useForm({});
+    const enableForm = useForm({});
+
+    const disableTwoFactor = (): void => {
+        disableForm.delete(route("two-factor.disable"));
+    };
+
+    const enableTwoFactor = (): void => {
+        enableForm.post(route("two-factor.enable"), {
+            onSuccess: () => setShowSetupModal(true),
+        });
+    };
 
     useEffect(() => {
         if (prevTwoFactorEnabled.current && !twoFactorEnabled) {
@@ -58,12 +71,14 @@ export default function ManageTwoFactor(props: Props) {
                     </p>
 
                     <div className="relative inline">
-                        <Form action={route("two-factor.disable")} method="delete">
-                            {({ processing }) => (
-                                <Button variant="destructive" type="submit" disabled={processing}>
-                                    Disable 2FA
-                                </Button>
-                            )}
+                        <Form onSubmit={disableTwoFactor}>
+                            <Button
+                                variant="destructive"
+                                type="submit"
+                                disabled={disableForm.processing}
+                            >
+                                Disable 2FA
+                            </Button>
                         </Form>
                     </div>
 
@@ -88,14 +103,10 @@ export default function ManageTwoFactor(props: Props) {
                                 Continue setup
                             </Button>
                         ) : (
-                            <Form action={route("two-factor.enable")}
-                                method="post"
-                                onSuccess={() => setShowSetupModal(true)}>
-                                {({ processing }) => (
-                                    <Button type="submit" disabled={processing}>
-                                        Enable 2FA
-                                    </Button>
-                                )}
+                            <Form onSubmit={enableTwoFactor}>
+                                <Button type="submit" disabled={enableForm.processing}>
+                                    Enable 2FA
+                                </Button>
                             </Form>
                         )}
                     </div>
