@@ -29,7 +29,10 @@ const Categories = ({
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">Categories</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Categories{" "}
+                            <span className="text-muted-foreground">({categories.length})</span>
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Group your income and expenses
                         </p>

@@ -33,7 +33,10 @@ const Accounts = ({
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-xl font-semibold tracking-tight">Accounts</h1>
+                        <h1 className="text-xl font-semibold tracking-tight">
+                            Accounts{" "}
+                            <span className="text-muted-foreground">({accounts.length})</span>
+                        </h1>
                         <p className="text-sm text-muted-foreground">
                             Cash, bank and MFS accounts you track
                         </p>
