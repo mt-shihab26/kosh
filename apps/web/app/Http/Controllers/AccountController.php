@@ -9,6 +9,7 @@ use App\Http\Requests\Accounts\UpdateAccountRequest;
 use App\Models\Account;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Response;
 
 class AccountController extends Controller
@@ -80,7 +81,7 @@ class AccountController extends Controller
         $account->fill($request->safe()->except("archived"));
 
         if ($request->has("archived")) {
-            $account->archived_at = $request->boolean("archived") ? ($account->archived_at ?? now()) : null;
+            $account->archived_at = $request->boolean("archived") ? ($account->archived_at ?? Carbon::now()) : null;
         }
 
         $account->save();

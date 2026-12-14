@@ -22,7 +22,7 @@ class AccountFactory extends Factory
         $type = fake()->randomElement(AccountType::cases());
 
         return [
-            'user_id' => User::inRandomOrder()->first()?->id ?? User::factory(),
+            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
             'name' => $this->nameFor($type),
             'type' => $type,
             'description' => fake()->optional()->sentence(),
@@ -51,7 +51,7 @@ class AccountFactory extends Factory
      */
     public function mfs(): static
     {
-        return $this->ofType(AccountType::MFS);
+        return $this->ofType(AccountType::Mfs);
     }
 
     /**
@@ -83,7 +83,7 @@ class AccountFactory extends Factory
         return match ($type) {
             AccountType::Cash => fake()->randomElement(['Cash', 'Wallet', 'Petty Cash']),
             AccountType::Bank => fake()->randomElement(['DBBL', 'BRAC Bank', 'City Bank', 'Eastern Bank']).' '.fake()->randomElement(['Savings', 'Current']),
-            AccountType::MFS => fake()->randomElement(['bKash', 'Nagad', 'Rocket', 'Upay']),
+            AccountType::Mfs => fake()->randomElement(['bKash', 'Nagad', 'Rocket', 'Upay']),
         };
     }
 }

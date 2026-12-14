@@ -71,7 +71,7 @@ export const PasskeyRegister = ({ onSuccess }: { onSuccess: () => void }) => {
         <form
             onSubmit={(e) => {
                 e.preventDefault();
-                handleSubmit();
+                void handleSubmit();
             }}
             className="space-y-4 border border-border bg-muted/50 p-4"
         >
