@@ -29,7 +29,7 @@ export const mainLinks = [
 export const externalLinks = [
     {
         title: "Repository",
-        href: "https://github.com/laravel/react-starter-kit",
+        href: "https://github.com/mt-shihab26/kosh",
         icon: RiGitRepositoryLine,
     },
 ];
