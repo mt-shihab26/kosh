@@ -26,7 +26,7 @@ export type TUseCurrentUrlReturn = {
     whenCurrentUrl: TWhenCurrentUrlFn;
 };
 
-export function useCurrentUrl(): TUseCurrentUrlReturn {
+export const useCurrentUrl = (): TUseCurrentUrlReturn => {
     const page = usePage();
     const currentUrlPath = new URL(
         page.url,
@@ -78,4 +78,4 @@ export function useCurrentUrl(): TUseCurrentUrlReturn {
         isCurrentOrParentUrl,
         whenCurrentUrl,
     };
-}
+};

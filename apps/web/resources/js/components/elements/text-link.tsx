@@ -2,7 +2,7 @@ import { Link } from "@inertiajs/react";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/utils";
 
-export function TextLink({ className = "", children, ...props }: ComponentProps<typeof Link>) {
+export const TextLink = ({ className = "", children, ...props }: ComponentProps<typeof Link>) => {
     return (
         <Link
             className={cn(
@@ -14,4 +14,4 @@ export function TextLink({ className = "", children, ...props }: ComponentProps<
             {children}
         </Link>
     );
-}
+};

@@ -2,7 +2,7 @@ import { Head } from "@inertiajs/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { PlaceholderPattern } from "@/components/ui/placeholder-pattern";
 
-export default function Dashboard() {
+const Dashboard = () => {
     return (
         <>
             <Head title="Dashboard" />
@@ -24,7 +24,7 @@ export default function Dashboard() {
             </div>
         </>
     );
-}
+};
 
 Dashboard.layout = [
     AppLayout,
@@ -37,3 +37,5 @@ Dashboard.layout = [
         ],
     },
 ];
+
+export default Dashboard;

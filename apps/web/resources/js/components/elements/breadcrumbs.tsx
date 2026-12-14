@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import type { TBreadcrumb } from "@/types/utils";
 
-export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: TBreadcrumb[] }) {
+export const Breadcrumbs = ({ breadcrumbs }: { breadcrumbs: TBreadcrumb[] }) => {
     return (
         <>
             {breadcrumbs.length > 0 && (
@@ -39,4 +39,4 @@ export function Breadcrumbs({ breadcrumbs }: { breadcrumbs: TBreadcrumb[] }) {
             )}
         </>
     );
-}
+};

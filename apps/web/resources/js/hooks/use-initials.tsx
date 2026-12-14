@@ -2,11 +2,11 @@ import { useCallback } from "react";
 
 export type TGetInitialsFn = (fullName: string) => string;
 
-function getInitial(name: string): string {
+const getInitial = (name: string): string => {
     return Array.from(name)[0] ?? "";
-}
+};
 
-export function useInitials(): TGetInitialsFn {
+export const useInitials = (): TGetInitialsFn => {
     return useCallback((fullName: string): string => {
         const names = fullName.trim().split(/\s+/u).filter(Boolean);
 
@@ -23,4 +23,4 @@ export function useInitials(): TGetInitialsFn {
 
         return `${firstInitial}${lastInitial}`.toUpperCase();
     }, []);
-}
+};

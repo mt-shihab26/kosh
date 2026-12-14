@@ -5,9 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function PasskeyRegistration({ onSuccess }: {
+export const PasskeyRegistration = ({ onSuccess }: {
     onSuccess: () => void;
-}) {
+}) => {
     const [name, setName] = useState(() => {
         const ua = navigator.userAgent;
 
@@ -103,4 +103,4 @@ export function PasskeyRegistration({ onSuccess }: {
             </div>
         </form>
     );
-}
+};

@@ -19,10 +19,10 @@ export type TPasskey = {
     last_used_at_diff: string | null;
 };
 
-export function PasskeyItem({ passkey, onDelete }: {
+export const PasskeyItem = ({ passkey, onDelete }: {
     passkey: TPasskey;
     onDelete: (id: number, onError: () => void) => void;
-}) {
+}) => {
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleDelete = () => {
@@ -86,4 +86,4 @@ export function PasskeyItem({ passkey, onDelete }: {
             </Dialog>
         </div>
     );
-}
+};

@@ -9,7 +9,7 @@ import {
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import type { TLink } from "@/types/utils";
 
-export function NavMain({ items }: { items: TLink[] }) {
+export const NavMain = ({ items }: { items: TLink[] }) => {
     const { isCurrentUrl } = useCurrentUrl();
 
     return (
@@ -33,4 +33,4 @@ export function NavMain({ items }: { items: TLink[] }) {
             </SidebarMenu>
         </SidebarGroup>
     );
-}
+};

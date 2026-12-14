@@ -36,7 +36,7 @@ const footerNavItems: TLink[] = [
     },
 ];
 
-export function AppSidebar() {
+export const AppSidebar = () => {
     return (
         <Sidebar collapsible="icon" variant="inset">
             <SidebarHeader>
@@ -61,4 +61,4 @@ export function AppSidebar() {
             </SidebarFooter>
         </Sidebar>
     );
-}
+};

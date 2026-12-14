@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { OTP_MAX_LENGTH } from "@/hooks/use-two-factor-auth";
 
-export default function TwoFactorChallenge() {
+const TwoFactorChallenge = () => {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
 
     const { data, setData, post, processing, errors, reset, clearErrors, transform } = useForm({
@@ -127,6 +127,8 @@ export default function TwoFactorChallenge() {
             </div>
         </>
     );
-}
+};
 
 TwoFactorChallenge.layout = AuthLayout;
+
+export default TwoFactorChallenge;

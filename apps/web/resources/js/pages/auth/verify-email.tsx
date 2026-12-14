@@ -6,7 +6,7 @@ import { TextLink } from "@/components/elements/text-link";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-export default function VerifyEmail({ status }: { status?: string }) {
+const VerifyEmail = ({ status }: { status?: string }) => {
     const { post, processing } = useForm({});
 
     const submit = (): void => {
@@ -36,7 +36,7 @@ export default function VerifyEmail({ status }: { status?: string }) {
             </Form>
         </>
     );
-}
+};
 
 VerifyEmail.layout = [
     AuthLayout,
@@ -45,3 +45,5 @@ VerifyEmail.layout = [
         description: "Please verify your email address by clicking on the link we just emailed to you.",
     },
 ];
+
+export default VerifyEmail;

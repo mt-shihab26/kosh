@@ -3,12 +3,12 @@ import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 
 import type { ReactNode } from "react";
 
-export function AuthSplitLayout({ children, title, description }: {
+export const AuthSplitLayout = ({ children, title, description }: {
     children?: ReactNode;
     name?: string;
     title?: string;
     description?: string;
-}) {
+}) => {
     const { name } = usePage().props.shared;
 
     return (
@@ -37,4 +37,4 @@ export function AuthSplitLayout({ children, title, description }: {
             </div>
         </div>
     );
-}
+};

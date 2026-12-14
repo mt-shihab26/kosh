@@ -3,9 +3,9 @@ import { SidebarInset } from "@/components/ui/sidebar";
 
 type TAppVariant = "header" | "sidebar";
 
-export function AppContent({ variant = "sidebar", children, ...props }: React.ComponentProps<"main"> & {
+export const AppContent = ({ variant = "sidebar", children, ...props }: React.ComponentProps<"main"> & {
     variant?: TAppVariant;
-}) {
+}) => {
     if (variant === "sidebar") {
         return <SidebarInset {...props}>{children}</SidebarInset>;
     }
@@ -18,4 +18,4 @@ export function AppContent({ variant = "sidebar", children, ...props }: React.Co
             {children}
         </main>
     );
-}
+};

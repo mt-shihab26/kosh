@@ -9,13 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function Profile({
+const Profile = ({
     mustVerifyEmail,
     status,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
-}) {
+}) => {
     const { auth } = usePage().props.shared;
 
     const { data, setData, patch, processing, errors } = useForm({
@@ -111,7 +111,7 @@ export default function Profile({
             <DeleteUser />
         </>
     );
-}
+};
 
 Profile.layout = [
     [
@@ -127,3 +127,5 @@ Profile.layout = [
     ],
     SettingsLayout,
 ];
+
+export default Profile;

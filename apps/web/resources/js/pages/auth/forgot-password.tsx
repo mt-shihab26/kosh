@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export default function ForgotPassword({ status }: { status?: string }) {
+const ForgotPassword = ({ status }: { status?: string }) => {
     const { data, setData, post, processing, errors } = useForm({
         email: "",
     });
@@ -63,7 +63,7 @@ export default function ForgotPassword({ status }: { status?: string }) {
             </div>
         </>
     );
-}
+};
 
 ForgotPassword.layout = [
     AuthLayout,
@@ -72,3 +72,5 @@ ForgotPassword.layout = [
         description: "Enter your email to receive a password reset link",
     },
 ];
+
+export default ForgotPassword;

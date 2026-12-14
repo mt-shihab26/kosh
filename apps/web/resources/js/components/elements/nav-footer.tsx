@@ -9,13 +9,13 @@ import {
 import { toUrl } from "@/lib/utils";
 import type { TLink } from "@/types/utils";
 
-export function NavFooter({
+export const NavFooter = ({
     items,
     className,
     ...props
 }: ComponentPropsWithoutRef<typeof SidebarGroup> & {
     items: TLink[];
-}) {
+}) => {
     return (
         <SidebarGroup {...props} className={`group-data-[collapsible=icon]:p-0 ${className || ""}`}>
             <SidebarGroupContent>
@@ -41,4 +41,4 @@ export function NavFooter({
             </SidebarGroupContent>
         </SidebarGroup>
     );
-}
+};

@@ -8,11 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 
-export default function ResetPassword({ token, email, passwordRules }: {
+const ResetPassword = ({ token, email, passwordRules }: {
     token: string;
     email: string;
     passwordRules: string;
-}) {
+}) => {
     const { data, setData, post, processing, errors, reset } = useForm({
         token,
         email,
@@ -90,7 +90,7 @@ export default function ResetPassword({ token, email, passwordRules }: {
             </Form>
         </>
     );
-}
+};
 
 ResetPassword.layout = [
     AuthLayout,
@@ -99,3 +99,5 @@ ResetPassword.layout = [
         description: "Please enter your new password below",
     },
 ];
+
+export default ResetPassword;

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 
-export function PasskeyVerify({ routes, label, loadingLabel, separator }: {
+export const PasskeyVerify = ({ routes, label, loadingLabel, separator }: {
     routes?: {
         options: UrlMethodPair;
         submit: UrlMethodPair;
@@ -15,7 +15,7 @@ export function PasskeyVerify({ routes, label, loadingLabel, separator }: {
     label?: string;
     loadingLabel?: string;
     separator?: string;
-} = {}) {
+} = {}) => {
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         ...(routes && {
             routes: {
@@ -62,4 +62,4 @@ export function PasskeyVerify({ routes, label, loadingLabel, separator }: {
             </div>
         </>
     );
-}
+};

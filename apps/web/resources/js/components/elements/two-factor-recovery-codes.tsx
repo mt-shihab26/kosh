@@ -6,7 +6,7 @@ import { Form } from "@/components/elements/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function TwoFactorRecoveryCodes({
+export const TwoFactorRecoveryCodes = ({
     recoveryCodesList,
     fetchRecoveryCodes,
     errors,
@@ -14,7 +14,7 @@ export function TwoFactorRecoveryCodes({
     recoveryCodesList: string[];
     fetchRecoveryCodes: () => Promise<void>;
     errors: string[];
-}) {
+}) => {
     const [codesAreVisible, setCodesAreVisible] = useState<boolean>(false);
     const codesSectionRef = useRef<HTMLDivElement | null>(null);
     const { post, processing } = useForm({});
@@ -145,4 +145,4 @@ export function TwoFactorRecoveryCodes({
             </CardContent>
         </Card>
     );
-}
+};

@@ -3,12 +3,12 @@ import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 
 import type { ReactNode } from "react";
 
-export function AuthSimpleLayout({ children, title, description }: {
+export const AuthSimpleLayout = ({ children, title, description }: {
     children?: ReactNode;
     name?: string;
     title?: string;
     description?: string;
-}) {
+}) => {
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-6 md:p-10">
             <div className="w-full max-w-sm">
@@ -36,4 +36,4 @@ export function AuthSimpleLayout({ children, title, description }: {
             </div>
         </div>
     );
-}
+};

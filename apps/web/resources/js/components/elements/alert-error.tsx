@@ -1,7 +1,7 @@
 import { AlertCircleIcon } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-export function AlertError({ errors, title }: { errors: string[]; title?: string }) {
+export const AlertError = ({ errors, title }: { errors: string[]; title?: string }) => {
     return (
         <Alert variant="destructive">
             <AlertCircleIcon />
@@ -15,4 +15,4 @@ export function AlertError({ errors, title }: { errors: string[]; title?: string
             </AlertDescription>
         </Alert>
     );
-}
+};

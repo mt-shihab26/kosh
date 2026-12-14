@@ -6,10 +6,10 @@ import { AppSidebarHeader } from "@/components/elements/app-sidebar-header";
 import type { ReactNode } from "react";
 import type { TBreadcrumb } from "@/types/utils";
 
-export function AppSidebarLayout({ children, breadcrumbs = [] }: {
+export const AppSidebarLayout = ({ children, breadcrumbs = [] }: {
     children: ReactNode;
     breadcrumbs?: TBreadcrumb[];
-}) {
+}) => {
     return (
         <AppShell variant="sidebar">
             <AppSidebar />
@@ -19,4 +19,4 @@ export function AppSidebarLayout({ children, breadcrumbs = [] }: {
             </AppContent>
         </AppShell>
     );
-}
+};

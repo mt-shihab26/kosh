@@ -3,7 +3,7 @@ import type { PropsWithChildren } from "react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export function AuthCardLayout({
+export const AuthCardLayout = ({
     children,
     title,
     description,
@@ -11,7 +11,7 @@ export function AuthCardLayout({
     name?: string;
     title?: string;
     description?: string;
-}>) {
+}>) => {
     return (
         <div className="flex min-h-svh flex-col items-center justify-center gap-6 bg-muted p-6 md:p-10">
             <div className="flex w-full max-w-md flex-col gap-6">
@@ -33,4 +33,4 @@ export function AuthCardLayout({
             </div>
         </div>
     );
-}
+};

@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 
-export function DeleteUser() {
+export const DeleteUser = () => {
     const passwordInput = useRef<HTMLInputElement>(null);
 
     const { data, setData, delete: destroy, processing, errors, reset, resetAndClearErrors } =
@@ -100,4 +100,4 @@ export function DeleteUser() {
             </div>
         </div>
     );
-}
+};

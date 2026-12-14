@@ -5,10 +5,10 @@ import { SidebarProvider } from "@/components/ui/sidebar";
 type TAppVariant = "header" | "sidebar";
 
 
-export function AppShell({ children, variant = "sidebar" }: {
+export const AppShell = ({ children, variant = "sidebar" }: {
     children: ReactNode;
     variant?: TAppVariant;
-}) {
+}) => {
     const isOpen = usePage().props.shared.sidebarOpen;
 
     if (variant === "header") {
@@ -16,4 +16,4 @@ export function AppShell({ children, variant = "sidebar" }: {
     }
 
     return <SidebarProvider defaultOpen={isOpen}>{children}</SidebarProvider>;
-}
+};

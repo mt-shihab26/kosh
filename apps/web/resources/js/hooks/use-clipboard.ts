@@ -5,7 +5,7 @@ export type TCopiedValue = string | null;
 export type TCopyFn = (text: string) => Promise<boolean>;
 export type TUseClipboardReturn = [TCopiedValue, TCopyFn];
 
-export function useClipboard(): TUseClipboardReturn {
+export const useClipboard = (): TUseClipboardReturn => {
     const [copiedText, setCopiedText] = useState<TCopiedValue>(null);
 
     const copy: TCopyFn = async (text) => {
@@ -29,4 +29,4 @@ export function useClipboard(): TUseClipboardReturn {
     };
 
     return [copiedText, copy];
-}
+};

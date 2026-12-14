@@ -9,9 +9,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 
-export default function Register({ passwordRules }: {
+const Register = ({ passwordRules }: {
     passwordRules: string;
-}) {
+}) => {
     const { data, setData, post, processing, errors, reset } = useForm({
         name: "",
         email: "",
@@ -115,7 +115,7 @@ export default function Register({ passwordRules }: {
             </Form>
         </>
     );
-}
+};
 
 Register.layout = [
     AuthLayout,
@@ -124,3 +124,5 @@ Register.layout = [
         description: "Enter your details below to create your account",
     },
 ];
+
+export default Register;

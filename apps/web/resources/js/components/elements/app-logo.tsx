@@ -2,7 +2,7 @@ import { usePage } from "@inertiajs/react";
 
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 
-export function AppLogo() {
+export const AppLogo = () => {
     const { name } = usePage().props.shared;
 
     return (
@@ -15,4 +15,4 @@ export function AppLogo() {
             </div>
         </>
     );
-}
+};

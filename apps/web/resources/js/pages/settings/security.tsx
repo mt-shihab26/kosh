@@ -12,12 +12,12 @@ import { Label } from "@/components/ui/label";
 import { ManagePasskeys } from "@/components/elements/manage-passkeys";
 import { ManageTwoFactor } from "@/components/elements/manage-two-factor";
 
-export default function Security(
+const Security = (
     props: {
         passwordRules: string;
     } & ComponentProps<typeof ManagePasskeys> &
         ComponentProps<typeof ManageTwoFactor>,
-) {
+) => {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 
@@ -128,7 +128,7 @@ export default function Security(
             <ManagePasskeys canManagePasskeys={props.canManagePasskeys} passkeys={props.passkeys} />
         </>
     );
-}
+};
 
 Security.layout = [
     [
@@ -144,3 +144,5 @@ Security.layout = [
     ],
     SettingsLayout,
 ];
+
+export default Security;

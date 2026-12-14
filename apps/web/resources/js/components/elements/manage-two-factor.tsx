@@ -8,11 +8,11 @@ import { TwoFactorSetupModal } from "@/components/elements/two-factor-setup-moda
 import { Button } from "@/components/ui/button";
 import { useTwoFactorAuth } from "@/hooks/use-two-factor-auth";
 
-export function ManageTwoFactor(props: {
+export const ManageTwoFactor = (props: {
     canManageTwoFactor?: boolean;
     requiresConfirmation?: boolean;
     twoFactorEnabled?: boolean;
-}) {
+}) => {
     const requiresConfirmation = props.requiresConfirmation ?? false;
     const twoFactorEnabled = props.twoFactorEnabled ?? false;
 
@@ -124,4 +124,4 @@ export function ManageTwoFactor(props: {
             />
         </div>
     );
-}
+};

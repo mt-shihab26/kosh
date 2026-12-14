@@ -9,7 +9,7 @@ export type TFlashToast = {
 };
 
 
-export function useFlashToast(): void {
+export const useFlashToast = (): void => {
     useEffect(() => {
         return router.on("flash", (event) => {
             const flash = (event as CustomEvent).detail?.flash;
@@ -22,4 +22,4 @@ export function useFlashToast(): void {
             toast[data.type](data.message);
         });
     }, []);
-}
+};

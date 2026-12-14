@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { PasskeyVerify } from "@/components/elements/passkey-verify";
 
-export default function ConfirmPassword() {
+const ConfirmPassword = () => {
     const { data, setData, post, processing, errors, reset } = useForm({
         password: "",
     });
@@ -64,7 +64,7 @@ export default function ConfirmPassword() {
             </Form>
         </>
     );
-}
+};
 
 ConfirmPassword.layout = [
     AuthLayout,
@@ -74,3 +74,5 @@ ConfirmPassword.layout = [
             "This is a secure area of the application. Please confirm your password before continuing.",
     },
 ];
+
+export default ConfirmPassword;

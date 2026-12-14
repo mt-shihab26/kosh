@@ -1,6 +1,6 @@
 import { Head, Link, usePage } from "@inertiajs/react";
 
-export default function Welcome() {
+const Welcome = () => {
     const { auth } = usePage().props.shared;
 
     return (
@@ -379,4 +379,6 @@ export default function Welcome() {
             </div>
         </>
     );
-}
+};
+
+export default Welcome;

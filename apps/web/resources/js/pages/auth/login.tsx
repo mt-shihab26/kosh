@@ -11,10 +11,10 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { PasskeyVerify } from "@/components/elements/passkey-verify";
 
-export default function Login({ status, canResetPassword }: {
+const Login = ({ status, canResetPassword }: {
     status?: string;
     canResetPassword: boolean;
-}) {
+}) => {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
@@ -114,7 +114,7 @@ export default function Login({ status, canResetPassword }: {
             )}
         </>
     );
-}
+};
 
 Login.layout = [
     AuthLayout,
@@ -123,3 +123,5 @@ Login.layout = [
         description: "Enter your email and password below to log in",
     },
 ];
+
+export default Login;

@@ -18,10 +18,10 @@ const EmptyState = () => {
     );
 };
 
-export function ManagePasskeys(props: {
+export const ManagePasskeys = (props: {
     canManagePasskeys?: boolean;
     passkeys?: TPasskey[];
-}) {
+}) => {
     const passkeys = props.passkeys ?? [];
 
     const handleDelete = (id: number, onError: () => void) => {
@@ -60,4 +60,4 @@ export function ManagePasskeys(props: {
             <PasskeyRegistration onSuccess={handleRegisterSuccess} />
         </div>
     );
-}
+};

@@ -4,7 +4,7 @@ import { SettingsLayout } from "@/layouts/settings/layout";
 import { AppearanceTabs } from "@/components/elements/appearance-tabs";
 import { Heading } from "@/components/elements/heading";
 
-export default function Appearance() {
+const Appearance = () => {
     return (
         <>
             <Head title="Appearance settings" />
@@ -21,7 +21,7 @@ export default function Appearance() {
             </div>
         </>
     );
-}
+};
 
 Appearance.layout = [
     [
@@ -37,3 +37,5 @@ Appearance.layout = [
     ],
     SettingsLayout,
 ];
+
+export default Appearance;

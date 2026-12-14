@@ -25,7 +25,7 @@ const sidebarNavItems: TLink[] = [
     },
 ];
 
-export function SettingsLayout({ children }: PropsWithChildren) {
+export const SettingsLayout = ({ children }: PropsWithChildren) => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
@@ -62,4 +62,4 @@ export function SettingsLayout({ children }: PropsWithChildren) {
             </div>
         </div>
     );
-}
+};

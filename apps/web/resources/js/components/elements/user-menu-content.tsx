@@ -10,9 +10,9 @@ import { UserInfo } from "@/components/elements/user-info";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
 import type { TUser } from "@/types/models";
 
-export function UserMenuContent({ user }: {
+export const UserMenuContent = ({ user }: {
     user: TUser;
-}) {
+}) => {
     const cleanup = useMobileNavigation();
 
     const handleLogout = () => {
@@ -57,4 +57,4 @@ export function UserMenuContent({ user }: {
             </DropdownMenuItem>
         </>
     );
-}
+};

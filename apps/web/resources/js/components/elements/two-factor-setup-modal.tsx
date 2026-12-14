@@ -19,7 +19,7 @@ import { useAppearance } from "@/hooks/use-appearance";
 import { useClipboard } from "@/hooks/use-clipboard";
 import { OTP_MAX_LENGTH } from "@/hooks/use-two-factor-auth";
 
-function GridScanIcon() {
+const GridScanIcon = () => {
     return (
         <div className="mb-3 rounded-full border border-border bg-card p-0.5 shadow-sm">
             <div className="relative overflow-hidden rounded-full border border-border bg-muted p-2.5">
@@ -43,9 +43,9 @@ function GridScanIcon() {
             </div>
         </div>
     );
-}
+};
 
-function TwoFactorSetupStep({
+const TwoFactorSetupStep = ({
     qrCodeSvg,
     manualSetupKey,
     buttonText,
@@ -57,7 +57,7 @@ function TwoFactorSetupStep({
     buttonText: string;
     onNextStep: () => void;
     errors: string[];
-}) {
+}) => {
     const { resolvedAppearance } = useAppearance();
     const [copiedText, copy] = useClipboard();
     const IconComponent = copiedText === manualSetupKey ? Check : Copy;
@@ -132,15 +132,15 @@ function TwoFactorSetupStep({
             )}
         </>
     );
-}
+};
 
-function TwoFactorVerificationStep({
+const TwoFactorVerificationStep = ({
     onClose,
     onBack,
 }: {
     onClose: () => void;
     onBack: () => void;
-}) {
+}) => {
     const { data, setData, post, processing, errors, reset } = useForm({
         code: "",
     });
@@ -207,9 +207,9 @@ function TwoFactorVerificationStep({
             </div>
         </Form>
     );
-}
+};
 
-export function TwoFactorSetupModal({
+export const TwoFactorSetupModal = ({
     isOpen,
     onClose,
     requiresConfirmation,
@@ -229,7 +229,7 @@ export function TwoFactorSetupModal({
     clearSetupData: () => void;
     fetchSetupData: () => Promise<void>;
     errors: string[];
-}) {
+}) => {
     const [showVerificationStep, setShowVerificationStep] = useState<boolean>(false);
 
     const modalConfig = useMemo<{
@@ -328,4 +328,4 @@ export function TwoFactorSetupModal({
             </DialogContent>
         </Dialog>
     );
-}
+};

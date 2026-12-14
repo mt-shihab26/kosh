@@ -2,7 +2,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useInitials } from "@/hooks/use-initials";
 import type { TUser } from "@/types/models";
 
-export function UserInfo({ user, showEmail = false }: { user: TUser; showEmail?: boolean }) {
+export const UserInfo = ({ user, showEmail = false }: { user: TUser; showEmail?: boolean }) => {
     const getInitials = useInitials();
 
     return (
@@ -21,4 +21,4 @@ export function UserInfo({ user, showEmail = false }: { user: TUser; showEmail?:
             </div>
         </>
     );
-}
+};

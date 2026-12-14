@@ -70,7 +70,7 @@ const mediaQuery = (): MediaQueryList | null => {
 
 const handleSystemThemeChange = (): void => applyTheme(currentAppearance);
 
-export function initializeTheme(): void {
+export const initializeTheme = (): void => {
     if (typeof window === "undefined") {
         return;
     }
@@ -85,9 +85,9 @@ export function initializeTheme(): void {
 
     // Set up system theme change listener
     mediaQuery()?.addEventListener("change", handleSystemThemeChange);
-}
+};
 
-export function useAppearance(): TUseAppearanceReturn {
+export const useAppearance = (): TUseAppearanceReturn => {
     const appearance: TAppearance = useSyncExternalStore(
         subscribe,
         () => currentAppearance,
@@ -110,4 +110,4 @@ export function useAppearance(): TUseAppearanceReturn {
     };
 
     return { appearance, resolvedAppearance, updateAppearance } as const;
-}
+};
