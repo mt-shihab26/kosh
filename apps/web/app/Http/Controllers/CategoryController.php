@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Response;
 
@@ -125,7 +126,19 @@ class CategoryController extends Controller
             $category->archived_at = $request->boolean("archived") ? ($category->archived_at ?? Carbon::now()) : null;
         }
 
-        $category->save();
+        DB::transaction(function () use ($category): void {
+            $category->save();
+
+            if (! $category->wasChanged("archived_at")) {
+                return;
+            }
+
+            if ($category->archived_at !== null) {
+                $category->archiveDescendants();
+            } else {
+                $category->unarchiveDescendants();
+            }
+        });
 
         return to_route("categories.show", $category)->with("success", __("Category updated."));
     }

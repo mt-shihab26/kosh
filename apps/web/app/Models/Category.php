@@ -92,6 +92,26 @@ class Category extends Model
     }
 
     /**
+     * Archive every category nested under this one, at any depth, that is not archived yet.
+     */
+    public function archiveDescendants(): void
+    {
+        static::whereIn('id', $this->descendantIds())
+            ->whereNull('archived_at')
+            ->update(['archived_at' => $this->archived_at ?? Carbon::now()]);
+    }
+
+    /**
+     * Unarchive every category nested under this one, at any depth.
+     */
+    public function unarchiveDescendants(): void
+    {
+        static::whereIn('id', $this->descendantIds())
+            ->whereNotNull('archived_at')
+            ->update(['archived_at' => null]);
+    }
+
+    /**
      * Get the categories above this one, from the top-level category down.
      *
      * @return array<int, Category>
