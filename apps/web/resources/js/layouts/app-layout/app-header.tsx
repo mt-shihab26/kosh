@@ -28,6 +28,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/co
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 import { AppLogo } from "./app-logo";
+import { NavIcon } from "./nav-icon";
 import { UserMenuContent } from "./user-menu-content";
 import { Breadcrumbs } from "./breadcrumbs";
 
@@ -59,7 +60,7 @@ export const AppHeader = ({
                                     />
                                 }
                             >
-                                <Menu className="h-5 w-5" />
+                                <NavIcon icon={Menu} />
                             </SheetTrigger>
                             <SheetContent
                                 side="left"
@@ -78,7 +79,7 @@ export const AppHeader = ({
                                                     href={item.href}
                                                     className="flex items-center space-x-2 font-medium"
                                                 >
-                                                    {item.icon && <item.icon className="h-5 w-5" />}
+                                                    {item.icon && <NavIcon icon={item.icon} />}
                                                     <span>{item.title}</span>
                                                 </Link>
                                             ))}
@@ -93,7 +94,7 @@ export const AppHeader = ({
                                                     rel="noopener noreferrer"
                                                     className="flex items-center space-x-2 font-medium"
                                                 >
-                                                    {item.icon && <item.icon className="h-5 w-5" />}
+                                                    {item.icon && <NavIcon icon={item.icon} />}
                                                     <span>{item.title}</span>
                                                 </a>
                                             ))}
@@ -129,7 +130,7 @@ export const AppHeader = ({
                                                 "h-9 cursor-pointer px-3",
                                             )}
                                         >
-                                            {item.icon && <item.icon className="mr-2 h-4 w-4" />}
+                                            {item.icon && <NavIcon icon={item.icon} className="mr-2" />}
                                             {item.title}
                                         </Link>
                                         {isCurrentUrl(item.href) && (
@@ -148,7 +149,7 @@ export const AppHeader = ({
                                 size="icon"
                                 className="group h-9 w-9 cursor-pointer"
                             >
-                                <Search className="size-5! opacity-80 group-hover:opacity-100" />
+                                <NavIcon icon={Search} className="opacity-80 group-hover:opacity-100" />
                             </Button>
                             <div className="ml-1 hidden gap-1 lg:flex">
                                 {externalLinks.map((item) => (
@@ -162,7 +163,10 @@ export const AppHeader = ({
                                             >
                                                 <span className="sr-only">{item.title}</span>
                                                 {item.icon && (
-                                                    <item.icon className="size-5 opacity-80 group-hover:opacity-100" />
+                                                    <NavIcon
+                                                        icon={item.icon}
+                                                        className="opacity-80 group-hover:opacity-100"
+                                                    />
                                                 )}
                                             </a>
                                         </TooltipTrigger>
@@ -173,7 +177,7 @@ export const AppHeader = ({
                                 ))}
                             </div>
                         </div>
-                        <DropdownMenu>
+                        <DropdownMenu modal={false}>
                             <DropdownMenuTrigger
                                 render={
                                     <Button variant="ghost" className="size-10 p-1" />

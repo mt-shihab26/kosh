@@ -9,6 +9,7 @@ import {
 import type { TLink } from "@/types/utils";
 
 import { useCurrentUrl } from "@/hooks/use-current-url";
+import { NavIcon } from "./nav-icon";
 
 import { Link } from "@inertiajs/react";
 
@@ -26,7 +27,12 @@ export const NavMain = ({ items }: { items: TLink[] }) => {
                             tooltip={{ children: item.title }}
                             render={<Link href={item.href} prefetch />}
                         >
-                            {item.icon && <item.icon />}
+                            {item.icon && (
+                                <NavIcon
+                                    icon={item.icon}
+                                    className="size-6 group-data-[collapsible=icon]:-m-1"
+                                />
+                            )}
                             <span>{item.title}</span>
                         </SidebarMenuButton>
                     </SidebarMenuItem>

@@ -10,6 +10,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import type { TLink } from "@/types/utils";
 
 import { toUrl } from "@/lib/utils";
+import { NavIcon } from "./nav-icon";
 
 export const NavFooter = ({
     items,
@@ -34,7 +35,12 @@ export const NavFooter = ({
                                     />
                                 }
                             >
-                                {item.icon && <item.icon className="h-5 w-5" />}
+                                {item.icon && (
+                                    <NavIcon
+                                        icon={item.icon}
+                                        className="size-6 group-data-[collapsible=icon]:-m-1"
+                                    />
+                                )}
                                 <span>{item.title}</span>
                             </SidebarMenuButton>
                         </SidebarMenuItem>
