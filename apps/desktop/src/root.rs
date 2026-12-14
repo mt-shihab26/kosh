@@ -1,7 +1,17 @@
-use gpui::{Context, IntoElement, ParentElement, Render, Styled, Window, div, rgb};
+use gpui::{AppContext, Context, Entity, IntoElement, ParentElement, Render, Styled, Window, div, rgb};
+
+use crate::counter::Counter;
 
 pub struct Root {
-    //
+    counter: Entity<Counter>,
+}
+
+impl Root {
+    pub fn new(cx: &mut Context<Self>) -> Self {
+        Self {
+            counter: cx.new(|_| Counter { count: 0 }),
+        }
+    }
 }
 
 impl Render for Root {
@@ -16,6 +26,6 @@ impl Render for Root {
             .border_color(rgb(0x0000ff))
             .text_xl()
             .text_color(rgb(0xffffff))
-            .child(format!("Hello, {}!", "World"))
+            .child(self.counter.clone())
     }
 }
