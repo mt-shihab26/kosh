@@ -9,6 +9,7 @@
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
 @theme inline {
+    --font-sans: var(--font-mono);
     --font-heading: var(--font-mono);
     --font-mono: "JetBrains Mono Variable", monospace;
     --color-sidebar-ring: var(--sidebar-ring);
