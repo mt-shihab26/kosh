@@ -126,7 +126,7 @@ const ShowAccount = ({
                         <dt className="text-sm text-muted-foreground">Transactions</dt>
                         <dd>
                             <Link
-                                href={route("transactions.index", { account_id: account.id })}
+                                href={route("transactions.index", { account_id: account.id, from: "", to: "" })}
                                 className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
                             >
                                 <RiArrowLeftRightLine className="size-4 text-muted-foreground" />

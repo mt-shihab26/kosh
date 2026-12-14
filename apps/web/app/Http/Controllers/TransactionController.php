@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Inertia\Response;
@@ -30,8 +31,8 @@ class TransactionController extends Controller
             "type" => "",
             "account_id" => "",
             "category_id" => "",
-            "from" => "",
-            "to" => "",
+            "from" => Carbon::today()->toDateString(),
+            "to" => Carbon::today()->toDateString(),
             "sort" => "latest",
         ];
 
@@ -40,8 +41,8 @@ class TransactionController extends Controller
             "type" => $validated["type"] ?? $defaults["type"],
             "account_id" => $validated["account_id"] ?? $defaults["account_id"],
             "category_id" => $validated["category_id"] ?? $defaults["category_id"],
-            "from" => $validated["from"] ?? $defaults["from"],
-            "to" => $validated["to"] ?? $defaults["to"],
+            "from" => $request->has("from") ? ($validated["from"] ?? "") : $defaults["from"],
+            "to" => $request->has("to") ? ($validated["to"] ?? "") : $defaults["to"],
             "sort" => $validated["sort"] ?? $defaults["sort"],
         ];
 

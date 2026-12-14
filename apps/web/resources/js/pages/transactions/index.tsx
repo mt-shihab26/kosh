@@ -95,12 +95,12 @@ const Transactions = ({
                         <p className="font-medium">
                             {isFiltered
                                 ? "No transactions match your filters"
-                                : "No transactions yet"}
+                                : "No transactions today"}
                         </p>
                         <p className="text-sm text-muted-foreground">
                             {isFiltered
                                 ? "Try a different search or clear the filters"
-                                : "Record your first income, expense or transfer"}
+                                : "Record today's income, expenses and transfers, or pick another date range"}
                         </p>
                     </div>
                 ) : (
