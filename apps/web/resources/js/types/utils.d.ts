@@ -1,9 +1,9 @@
 import type { InertiaLinkProps } from "@inertiajs/react";
-import type { LucideIcon } from "lucide-react";
+import type { RemixiconComponentType } from "@remixicon/react";
 
 export type TLink = {
     title: string;
     href: NonNullable<InertiaLinkProps["href"]>;
-    icon?: LucideIcon | null;
+    icon?: RemixiconComponentType | null;
     isActive?: boolean;
 };

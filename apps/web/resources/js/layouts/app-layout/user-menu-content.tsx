@@ -11,7 +11,7 @@ import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
 
 import { Link } from "@inertiajs/react";
-import { LogOut, Settings } from "lucide-react";
+import { RiLogoutBoxRLine, RiSettings3Line } from "@remixicon/react";
 
 import { UserInfo } from "./user-info";
 
@@ -44,7 +44,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                         />
                     }
                 >
-                    <Settings className="mr-2" />
+                    <RiSettings3Line className="mr-2" />
                     Settings
                 </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -61,7 +61,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                     />
                 }
             >
-                <LogOut className="mr-2" />
+                <RiLogoutBoxRLine className="mr-2" />
                 Log out
             </DropdownMenuItem>
         </>

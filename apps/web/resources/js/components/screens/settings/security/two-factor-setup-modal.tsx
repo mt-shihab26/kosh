@@ -11,7 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useAppearance } from "@/hooks/use-appearance";
 import { useClipboard } from "@/hooks/use-clipboard";
 
-import { Check, Copy, ScanLine } from "lucide-react";
+import { RiCheckLine, RiFileCopyLine, RiQrScan2Line } from "@remixicon/react";
 import { AlertError } from "@/components/elements/alert-error";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
@@ -42,7 +42,7 @@ const GridScanIcon = () => {
                         />
                     ))}
                 </div>
-                <ScanLine className="relative z-20 size-6 text-foreground" />
+                <RiQrScan2Line className="relative z-20 size-6 text-foreground" />
             </div>
         </div>
     );
@@ -63,7 +63,7 @@ const TwoFactorSetupStep = ({
 }) => {
     const { resolvedAppearance } = useAppearance();
     const [copiedText, copy] = useClipboard();
-    const IconComponent = copiedText === manualSetupKey ? Check : Copy;
+    const IconComponent = copiedText === manualSetupKey ? RiCheckLine : RiFileCopyLine;
 
     return (
         <>

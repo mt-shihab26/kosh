@@ -1,7 +1,7 @@
 import { useForm } from "@inertiajs/react";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-import { LoaderCircle } from "lucide-react";
+import { RiLoaderLine } from "@remixicon/react";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
 import { Button } from "@/components/ui/button";
@@ -53,7 +53,7 @@ const ForgotPassword = ({ status }: { status?: string }) => {
                             disabled={processing}
                             data-test="email-password-reset-link-button"
                         >
-                            {processing && <LoaderCircle className="h-4 w-4 animate-spin" />}
+                            {processing && <RiLoaderLine className="h-4 w-4 animate-spin" />}
                             Email password reset link
                         </Button>
                     </div>

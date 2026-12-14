@@ -20,7 +20,7 @@ import { externalLinks, mainLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { Menu, Search } from "lucide-react";
+import { RiMenuLine, RiSearchLine } from "@remixicon/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -60,7 +60,7 @@ export const AppHeader = ({
                                     />
                                 }
                             >
-                                <NavIcon icon={Menu} />
+                                <NavIcon icon={RiMenuLine} />
                             </SheetTrigger>
                             <SheetContent
                                 side="left"
@@ -149,7 +149,7 @@ export const AppHeader = ({
                                 size="icon"
                                 className="group h-9 w-9 cursor-pointer"
                             >
-                                <NavIcon icon={Search} className="opacity-80 group-hover:opacity-100" />
+                                <NavIcon icon={RiSearchLine} className="opacity-80 group-hover:opacity-100" />
                             </Button>
                             <div className="ml-1 hidden gap-1 lg:flex">
                                 {externalLinks.map((item) => (

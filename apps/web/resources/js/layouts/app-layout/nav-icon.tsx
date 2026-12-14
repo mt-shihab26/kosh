@@ -1,8 +1,8 @@
-import type { LucideIcon } from "lucide-react";
+import type { RemixiconComponentType } from "@remixicon/react";
 
 import { cn } from "@/lib/utils";
 
-export const NavIcon = ({ icon: Icon, className }: { icon: LucideIcon; className?: string }) => {
+export const NavIcon = ({ icon: Icon, className }: { icon: RemixiconComponentType; className?: string }) => {
     return (
         <span
             className={cn(

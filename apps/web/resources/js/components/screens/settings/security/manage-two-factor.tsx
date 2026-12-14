@@ -2,7 +2,7 @@ import { useForm } from "@inertiajs/react";
 import { useTwoFactorAuth } from "@/hooks/use-two-factor-auth";
 import { useEffect, useRef, useState } from "react";
 
-import { ShieldCheck } from "lucide-react";
+import { RiShieldCheckLine } from "@remixicon/react";
 import { Form } from "@/components/elements/form";
 import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
@@ -99,7 +99,7 @@ export const ManageTwoFactor = (props: {
                     <div>
                         {hasSetupData ? (
                             <Button onClick={() => setShowSetupModal(true)}>
-                                <ShieldCheck />
+                                <RiShieldCheckLine />
                                 Continue setup
                             </Button>
                         ) : (

@@ -1,7 +1,7 @@
 import { useForm } from "@inertiajs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { Eye, EyeOff, LockKeyhole, RefreshCw } from "lucide-react";
+import { RiEyeLine, RiEyeOffLine, RiLockLine, RiRefreshLine } from "@remixicon/react";
 import { AlertError } from "@/components/elements/alert-error";
 import { Form } from "@/components/elements/form";
 import { Button } from "@/components/ui/button";
@@ -51,13 +51,13 @@ export const TwoFactorRecoveryCodes = ({
         }
     }, [recoveryCodesList.length, fetchRecoveryCodes]);
 
-    const RecoveryCodeIconComponent = codesAreVisible ? EyeOff : Eye;
+    const RecoveryCodeIconComponent = codesAreVisible ? RiEyeOffLine : RiEyeLine;
 
     return (
         <Card>
             <CardHeader>
                 <CardTitle className="flex gap-3">
-                    <LockKeyhole className="size-4" aria-hidden="true" />
+                    <RiLockLine className="size-4" aria-hidden="true" />
                     2FA recovery codes
                 </CardTitle>
                 <CardDescription>
@@ -85,7 +85,7 @@ export const TwoFactorRecoveryCodes = ({
                                 disabled={processing}
                                 aria-describedby="regenerate-warning"
                             >
-                                <RefreshCw /> Regenerate codes
+                                <RiRefreshLine /> Regenerate codes
                             </Button>
                         </Form>
                     )}

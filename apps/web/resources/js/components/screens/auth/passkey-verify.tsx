@@ -3,7 +3,7 @@ import type { UrlMethodPair } from "@inertiajs/core";
 import { router } from "@inertiajs/react";
 import { usePasskeyVerify } from "@laravel/passkeys/react";
 
-import { KeyRound } from "lucide-react";
+import { RiKey2Line } from "@remixicon/react";
 import { InputError } from "@/components/elements/input-error";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
@@ -49,7 +49,7 @@ export const PasskeyVerify = ({
                     onClick={verify}
                     disabled={isLoading}
                 >
-                    {isLoading ? <Spinner /> : <KeyRound className="h-4 w-4" />}
+                    {isLoading ? <Spinner /> : <RiKey2Line className="h-4 w-4" />}
                     {isLoading
                         ? (loadingLabel ?? "Authenticating...")
                         : (label ?? "Sign in with a passkey")}

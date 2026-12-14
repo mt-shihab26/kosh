@@ -8,7 +8,7 @@ import { useSidebar } from "@/components/ui/sidebar";
 import { usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-import { ChevronsUpDown } from "lucide-react";
+import { RiExpandUpDownLine } from "@remixicon/react";
 import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
 
 import { UserInfo } from "./user-info";
@@ -38,7 +38,7 @@ export const NavUser = () => {
                         }
                     >
                         <UserInfo user={auth.user} />
-                        <ChevronsUpDown className="ml-auto size-4" />
+                        <RiExpandUpDownLine className="ml-auto size-4" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         className="w-(--radix-dropdown-menu-trigger-width) min-w-56"

@@ -1,10 +1,10 @@
-import { AlertCircleIcon } from "lucide-react";
+import { RiErrorWarningLine } from "@remixicon/react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 export const AlertError = ({ errors, title }: { errors: string[]; title?: string }) => {
     return (
         <Alert variant="destructive">
-            <AlertCircleIcon />
+            <RiErrorWarningLine />
             <AlertTitle>{title || "Something went wrong."}</AlertTitle>
             <AlertDescription>
                 <ul className="list-inside list-disc text-sm">
