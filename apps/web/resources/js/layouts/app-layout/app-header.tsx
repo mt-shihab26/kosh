@@ -77,7 +77,7 @@ export const AppHeader = ({
                                                 <Link
                                                     key={item.title}
                                                     href={item.href}
-                                                    className="flex items-center space-x-2 font-medium"
+                                                    className="flex items-center gap-2 font-medium"
                                                 >
                                                     {item.icon && <NavIcon icon={item.icon} />}
                                                     <span>{item.title}</span>
@@ -92,7 +92,7 @@ export const AppHeader = ({
                                                     href={toUrl(item.href)}
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    className="flex items-center space-x-2 font-medium"
+                                                    className="flex items-center gap-2 font-medium"
                                                 >
                                                     {item.icon && <NavIcon icon={item.icon} />}
                                                     <span>{item.title}</span>
@@ -108,15 +108,15 @@ export const AppHeader = ({
                     <Link
                         href={route("dashboard")}
                         prefetch
-                        className="flex items-center space-x-2"
+                        className="flex items-center gap-2"
                     >
                         <AppLogo />
                     </Link>
 
                     {/* Desktop Navigation */}
-                    <div className="ml-6 hidden h-full items-center space-x-6 lg:flex">
+                    <div className="ml-6 hidden h-full items-center gap-6 lg:flex">
                         <NavigationMenu className="flex h-full items-stretch">
-                            <NavigationMenuList className="flex h-full items-stretch space-x-2">
+                            <NavigationMenuList className="flex h-full items-stretch gap-2">
                                 {mainLinks.map((item, index) => (
                                     <NavigationMenuItem
                                         key={index}
@@ -142,8 +142,8 @@ export const AppHeader = ({
                         </NavigationMenu>
                     </div>
 
-                    <div className="ml-auto flex items-center space-x-2">
-                        <div className="relative flex items-center space-x-1">
+                    <div className="ml-auto flex items-center gap-2">
+                        <div className="relative flex items-center gap-1">
                             <Button
                                 variant="ghost"
                                 size="icon"
@@ -177,7 +177,7 @@ export const AppHeader = ({
                                 ))}
                             </div>
                         </div>
-                        <DropdownMenu modal={false}>
+                        <DropdownMenu>
                             <DropdownMenuTrigger
                                 render={
                                     <Button variant="ghost" className="size-10 p-1" />

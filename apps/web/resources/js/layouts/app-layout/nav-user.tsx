@@ -27,7 +27,7 @@ export const NavUser = () => {
     return (
         <SidebarMenu>
             <SidebarMenuItem>
-                <DropdownMenu modal={false}>
+                <DropdownMenu>
                     <DropdownMenuTrigger
                         render={
                             <SidebarMenuButton
