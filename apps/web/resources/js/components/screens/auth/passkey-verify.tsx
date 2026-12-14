@@ -49,7 +49,7 @@ export const PasskeyVerify = ({
                     onClick={verify}
                     disabled={isLoading}
                 >
-                    {isLoading ? <Spinner /> : <RiKey2Line className="h-4 w-4" />}
+                    {isLoading ? <Spinner /> : <RiKey2Line className="size-4.5" />}
                     {isLoading
                         ? (loadingLabel ?? "Authenticating...")
                         : (label ?? "Sign in with a passkey")}

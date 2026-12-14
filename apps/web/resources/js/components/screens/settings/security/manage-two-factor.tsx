@@ -99,7 +99,7 @@ export const ManageTwoFactor = (props: {
                     <div>
                         {hasSetupData ? (
                             <Button onClick={() => setShowSetupModal(true)}>
-                                <RiShieldCheckLine />
+                                <RiShieldCheckLine className="size-4" />
                                 Continue setup
                             </Button>
                         ) : (

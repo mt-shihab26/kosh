@@ -28,7 +28,7 @@ export const PasswordInput = ({
                 aria-label={showPassword ? "Hide password" : "Show password"}
                 tabIndex={-1}
             >
-                {showPassword ? <RiEyeOffLine className="size-4" /> : <RiEyeLine className="size-4" />}
+                {showPassword ? <RiEyeOffLine className="size-4.5" /> : <RiEyeLine className="size-4.5" />}
             </button>
         </div>
     );

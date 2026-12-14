@@ -10,7 +10,7 @@ export const NavIcon = ({ icon: Icon, className }: { icon: RemixiconComponentTyp
                 className,
             )}
         >
-            <Icon className="size-4" />
+            <Icon className="size-4.5" />
         </span>
     );
 };

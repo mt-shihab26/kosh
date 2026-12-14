@@ -53,7 +53,7 @@ const ForgotPassword = ({ status }: { status?: string }) => {
                             disabled={processing}
                             data-test="email-password-reset-link-button"
                         >
-                            {processing && <RiLoaderLine className="h-4 w-4 animate-spin" />}
+                            {processing && <RiLoaderLine className="size-4.5 animate-spin" />}
                             Email password reset link
                         </Button>
                     </div>

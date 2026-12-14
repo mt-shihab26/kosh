@@ -42,7 +42,7 @@ const GridScanIcon = () => {
                         />
                     ))}
                 </div>
-                <RiQrScan2Line className="relative z-20 size-6 text-foreground" />
+                <RiQrScan2Line className="relative z-20 size-6.5 text-foreground" />
             </div>
         </div>
     );
@@ -125,7 +125,7 @@ const TwoFactorSetupStep = ({
                                         onClick={() => copy(manualSetupKey)}
                                         className="border-l border-border px-3 hover:bg-muted"
                                     >
-                                        <IconComponent className="w-4" />
+                                        <IconComponent className="size-4.5" />
                                     </button>
                                 </>
                             )}

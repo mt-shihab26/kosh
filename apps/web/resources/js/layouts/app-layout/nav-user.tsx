@@ -38,7 +38,7 @@ export const NavUser = () => {
                         }
                     >
                         <UserInfo user={auth.user} />
-                        <RiExpandUpDownLine className="ml-auto size-4" />
+                        <RiExpandUpDownLine className="ml-auto size-4.5" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
                         className="w-(--radix-dropdown-menu-trigger-width) min-w-56"

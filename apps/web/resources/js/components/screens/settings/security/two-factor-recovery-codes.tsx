@@ -57,7 +57,7 @@ export const TwoFactorRecoveryCodes = ({
         <Card>
             <CardHeader>
                 <CardTitle className="flex gap-3">
-                    <RiLockLine className="size-4" aria-hidden="true" />
+                    <RiLockLine className="size-4.5" aria-hidden="true" />
                     2FA recovery codes
                 </CardTitle>
                 <CardDescription>
@@ -73,7 +73,7 @@ export const TwoFactorRecoveryCodes = ({
                         aria-expanded={codesAreVisible}
                         aria-controls="recovery-codes-section"
                     >
-                        <RecoveryCodeIconComponent className="size-4" aria-hidden="true" />
+                        <RecoveryCodeIconComponent className="size-4.5" aria-hidden="true" />
                         {codesAreVisible ? "Hide" : "View"} recovery codes
                     </Button>
 
@@ -85,7 +85,7 @@ export const TwoFactorRecoveryCodes = ({
                                 disabled={processing}
                                 aria-describedby="regenerate-warning"
                             >
-                                <RiRefreshLine /> Regenerate codes
+                                <RiRefreshLine className="size-4" /> Regenerate codes
                             </Button>
                         </Form>
                     )}

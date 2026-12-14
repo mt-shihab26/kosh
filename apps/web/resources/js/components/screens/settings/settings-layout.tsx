@@ -30,7 +30,7 @@ export const SettingsLayout = ({ children }: { children: ReactNode }) => {
                                 nativeButton={false}
                                 render={<Link href={item.href} />}
                             >
-                                {item.icon && <item.icon className="h-4 w-4" />}
+                                {item.icon && <item.icon className="size-4.5" />}
                                 {item.title}
                             </Button>
                         ))}

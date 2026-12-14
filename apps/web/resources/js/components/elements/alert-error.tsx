@@ -4,7 +4,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 export const AlertError = ({ errors, title }: { errors: string[]; title?: string }) => {
     return (
         <Alert variant="destructive">
-            <RiErrorWarningLine />
+            <RiErrorWarningLine className="size-4.5" />
             <AlertTitle>{title || "Something went wrong."}</AlertTitle>
             <AlertDescription>
                 <ul className="list-inside list-disc text-sm">

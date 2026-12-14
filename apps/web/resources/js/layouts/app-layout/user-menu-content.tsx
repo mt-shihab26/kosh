@@ -44,7 +44,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                         />
                     }
                 >
-                    <RiSettings3Line className="mr-2" />
+                    <RiSettings3Line className="mr-2 size-4" />
                     Settings
                 </DropdownMenuItem>
             </DropdownMenuGroup>
@@ -61,7 +61,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                     />
                 }
             >
-                <RiLogoutBoxRLine className="mr-2" />
+                <RiLogoutBoxRLine className="mr-2 size-4" />
                 Log out
             </DropdownMenuItem>
         </>
