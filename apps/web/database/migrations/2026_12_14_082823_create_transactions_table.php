@@ -18,7 +18,7 @@ return new class extends Migration
             $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
             $table->foreignUuid("account_id")->constrained();
             $table->foreignUuid("category_id")->nullable()->constrained();
-            $table->uuid("transfer_id")->nullable()->index();
+            $table->foreignUuid("transaction_id")->nullable()->index()->constrained("transactions")->cascadeOnDelete();
 
             $table->string("type")->default(TransactionType::Expense);
             $table->decimal("amount", 15, 2);
