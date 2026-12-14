@@ -2,7 +2,7 @@ import type { DateRange } from "react-day-picker";
 
 import { useState } from "react";
 
-import { RiCalendarLine } from "@remixicon/react";
+import { RiArrowDownSLine, RiCalendarLine } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 import { formatDateInput, formatDateRange } from "@/lib/formats";
 import { borderedInputClassName } from "@/components/forms/form-field";
@@ -117,6 +117,7 @@ export const DateRangeFilter = ({
             >
                 <RiCalendarLine className="size-4 text-muted-foreground" />
                 {labelFor(value)}
+                <RiArrowDownSLine className="ml-auto size-4 text-muted-foreground" />
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto p-0">
                 <div className="flex flex-col sm:flex-row">
