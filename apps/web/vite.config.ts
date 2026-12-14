@@ -30,12 +30,25 @@ export default defineConfig({
     ]),
     server: {
         watch: {
-            ignored: ["**/.agents/**", "**/.claude/**", "**/.cursor/**", "**/.junie/**", "**/vendor/**"],
+            ignored: [
+                "**/.agents/**",
+                "**/.claude/**",
+                "**/.cursor/**",
+                "**/.junie/**",
+                "**/vendor/**",
+            ],
         },
     },
 
     lint: {
-        ignorePatterns: ["node_modules/**", "public/**", "bootstrap/ssr/**", "storage/**", "target/**", "markup/**"],
+        ignorePatterns: [
+            "node_modules/**",
+            "public/**",
+            "bootstrap/ssr/**",
+            "storage/**",
+            "target/**",
+            "markup/**",
+        ],
         options: {
             denyWarnings: true,
             typeAware: true,
@@ -49,7 +62,17 @@ export default defineConfig({
         semi: true,
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: "css",
-        ignorePatterns: ["AGENTS.md", "**/storage/**", "**/target/**", "**/.agents/**", "**/.claude/**", "**/.cursor/**", "**/.junie/**", "resources/views/**", "resources/js/components/ui/**"],
+        ignorePatterns: [
+            "AGENTS.md",
+            "**/storage/**",
+            "**/target/**",
+            "**/.agents/**",
+            "**/.claude/**",
+            "**/.cursor/**",
+            "**/.junie/**",
+            "resources/views/**",
+            "resources/js/components/ui/**",
+        ],
         sortTailwindcss: { stylesheet: "resources/css/app.css" },
         overrides: [
             {
