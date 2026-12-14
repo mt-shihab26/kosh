@@ -1,7 +1,11 @@
 <?php
 
-test('returns a successful response', function () {
-    $response = $this->get(route('home'));
+use function Pest\Laravel\get;
 
-    $response->assertOk();
+describe('home', function () {
+    it('returns a successful response', function () {
+        $response = get(route('home'));
+
+        $response->assertOk();
+    });
 });

@@ -6,104 +6,110 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\URL;
 use Laravel\Fortify\Features;
 
+use function Pest\Laravel\actingAs;
+
 beforeEach(function () {
-    $this->skipUnlessFortifyHas(Features::emailVerification());
+    skipUnlessFortifyHas(Features::emailVerification());
 });
 
-test('email verification screen can be rendered', function () {
-    $user = User::factory()->unverified()->create();
+describe('verification.notice', function () {
+    it('renders the email verification screen', function () {
+        $user = User::factory()->unverified()->create();
 
-    $response = $this->actingAs($user)->get(route('verification.notice'));
+        $response = actingAs($user)->get(route('verification.notice'));
 
-    $response->assertOk();
+        $response->assertOk();
+    });
+
+    it('redirects unverified users to the email verification prompt', function () {
+        $user = User::factory()->unverified()->create();
+
+        $response = actingAs($user)->get(route('settings.appearance.edit'));
+
+        $response->assertRedirect(route('verification.notice'));
+    });
+
+    it('redirects verified users to the dashboard from the verification prompt', function () {
+        $user = User::factory()->create();
+
+        Event::fake();
+
+        $response = actingAs($user)->get(route('verification.notice'));
+
+        Event::assertNotDispatched(Verified::class);
+        $response->assertRedirect(route('dashboard.index', absolute: false));
+    });
 });
 
-test('unverified users are redirected to the email verification prompt', function () {
-    $user = User::factory()->unverified()->create();
+describe('verification.verify', function () {
+    it('verifies the email', function () {
+        $user = User::factory()->unverified()->create();
 
-    $response = $this->actingAs($user)->get(route('settings.appearance.edit'));
+        Event::fake();
 
-    $response->assertRedirect(route('verification.notice'));
-});
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)],
+        );
 
-test('email can be verified', function () {
-    $user = User::factory()->unverified()->create();
+        $response = actingAs($user)->get($verificationUrl);
 
-    Event::fake();
+        Event::assertDispatched(Verified::class);
 
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => $user->id, 'hash' => sha1($user->email)],
-    );
+        expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+        $response->assertRedirect(route('dashboard.index', absolute: false).'?verified=1');
+    });
 
-    $response = $this->actingAs($user)->get($verificationUrl);
+    it('does not verify the email with an invalid hash', function () {
+        $user = User::factory()->unverified()->create();
 
-    Event::assertDispatched(Verified::class);
+        Event::fake();
 
-    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
-    $response->assertRedirect(route('dashboard.index', absolute: false).'?verified=1');
-});
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1('wrong-email')],
+        );
 
-test('email is not verified with invalid hash', function () {
-    $user = User::factory()->unverified()->create();
+        actingAs($user)->get($verificationUrl);
 
-    Event::fake();
+        Event::assertNotDispatched(Verified::class);
+        expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+    });
 
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => $user->id, 'hash' => sha1('wrong-email')],
-    );
+    it('does not verify the email with an invalid user id', function () {
+        $user = User::factory()->unverified()->create();
 
-    $this->actingAs($user)->get($verificationUrl);
+        Event::fake();
 
-    Event::assertNotDispatched(Verified::class);
-    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
-});
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => 123, 'hash' => sha1($user->email)],
+        );
 
-test('email is not verified with invalid user id', function () {
-    $user = User::factory()->unverified()->create();
+        actingAs($user)->get($verificationUrl);
 
-    Event::fake();
+        Event::assertNotDispatched(Verified::class);
+        expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
+    });
 
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => 123, 'hash' => sha1($user->email)],
-    );
+    it('redirects already verified users without firing the event again', function () {
+        $user = User::factory()->create();
 
-    $this->actingAs($user)->get($verificationUrl);
+        Event::fake();
 
-    Event::assertNotDispatched(Verified::class);
-    expect($user->fresh()->hasVerifiedEmail())->toBeFalse();
-});
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)],
+        );
 
-test('verified user is redirected to dashboard from verification prompt', function () {
-    $user = User::factory()->create();
+        actingAs($user)->get($verificationUrl)
+            ->assertRedirect(route('dashboard.index', absolute: false).'?verified=1');
 
-    Event::fake();
-
-    $response = $this->actingAs($user)->get(route('verification.notice'));
-
-    Event::assertNotDispatched(Verified::class);
-    $response->assertRedirect(route('dashboard.index', absolute: false));
-});
-
-test('already verified user visiting verification link is redirected without firing event again', function () {
-    $user = User::factory()->create();
-
-    Event::fake();
-
-    $verificationUrl = URL::temporarySignedRoute(
-        'verification.verify',
-        now()->addMinutes(60),
-        ['id' => $user->id, 'hash' => sha1($user->email)],
-    );
-
-    $this->actingAs($user)->get($verificationUrl)
-        ->assertRedirect(route('dashboard.index', absolute: false).'?verified=1');
-
-    Event::assertNotDispatched(Verified::class);
-    expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+        Event::assertNotDispatched(Verified::class);
+        expect($user->fresh()->hasVerifiedEmail())->toBeTrue();
+    });
 });

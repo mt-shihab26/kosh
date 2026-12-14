@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Fortify\Features;
 use Tests\TestCase;
 
 /*
@@ -44,7 +45,12 @@ expect()->extend('toBeOne', function () {
 |
 */
 
-function something()
+/**
+ * Skip the current test when the given Fortify feature is disabled.
+ */
+function skipUnlessFortifyHas(string $feature, ?string $message = null): void
 {
-    // ..
+    if (! Features::enabled($feature)) {
+        test()->markTestSkipped($message ?? "Fortify feature [{$feature}] is not enabled.");
+    }
 }

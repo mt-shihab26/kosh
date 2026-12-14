@@ -3,20 +3,25 @@
 use App\Models\User;
 use Inertia\Testing\AssertableInertia as Assert;
 
-test('confirm password screen can be rendered', function () {
-    $user = User::factory()->create();
+use function Pest\Laravel\actingAs;
+use function Pest\Laravel\get;
 
-    $response = $this->actingAs($user)->get(route('password.confirm'));
+describe('password.confirm', function () {
+    it('renders the confirm password screen', function () {
+        $user = User::factory()->create();
 
-    $response->assertOk();
+        $response = actingAs($user)->get(route('password.confirm'));
 
-    $response->assertInertia(fn (Assert $page) => $page
-        ->component('auth/confirm-password'),
-    );
-});
+        $response->assertOk();
 
-test('password confirmation requires authentication', function () {
-    $response = $this->get(route('password.confirm'));
+        $response->assertInertia(fn (Assert $page) => $page
+            ->component('auth/confirm-password'),
+        );
+    });
 
-    $response->assertRedirect(route('login'));
+    it('requires authentication', function () {
+        $response = get(route('password.confirm'));
+
+        $response->assertRedirect(route('login'));
+    });
 });
