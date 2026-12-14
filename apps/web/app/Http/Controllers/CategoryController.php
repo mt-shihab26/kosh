@@ -54,6 +54,8 @@ class CategoryController extends Controller
             $this->attachAncestors($categories, $request->user());
         }
 
+        $categories->each(fn (Category $category) => $category->setAttribute("totals", $category->totals()));
+
         return inertia("categories/index", [
             "categories" => $categories,
             "defaults" => $defaults,
@@ -96,6 +98,9 @@ class CategoryController extends Controller
         abort_unless($category->user_id === $request->user()->id, 404);
 
         $category->load(["category", "categories" => fn ($q) => $q->withCount("categories")->orderBy("name")]);
+        $category->loadCount("transactions");
+        $category->setAttribute("totals", $category->totals());
+        $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $subcategory->totals()));
 
         return inertia("categories/show", [
             "category" => $category,
@@ -156,6 +161,10 @@ class CategoryController extends Controller
 
         if ($category->categories()->exists()) {
             return back()->with("error", __("Delete or move its subcategories first."));
+        }
+
+        if ($category->transactions()->exists()) {
+            return back()->with("error", __("Move its transactions to another category first."));
         }
 
         $category->delete();

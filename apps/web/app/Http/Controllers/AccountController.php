@@ -85,8 +85,11 @@ class AccountController extends Controller
     {
         abort_unless($account->user_id === $request->user()->id, 404);
 
+        $account->loadCount("transactions");
+
         return inertia("accounts/show", [
             "account" => $account,
+            "balance" => $account->balance(),
         ]);
     }
 
@@ -128,6 +131,10 @@ class AccountController extends Controller
     public function destroy(Request $request, Account $account): RedirectResponse
     {
         abort_unless($account->user_id === $request->user()->id, 404);
+
+        if ($account->transactions()->exists()) {
+            return back()->with("error", __("Delete or move its transactions first."));
+        }
 
         $account->delete();
 
