@@ -7,6 +7,7 @@ import { Link } from "@inertiajs/react";
 import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/categories/filters";
+import { CategoryTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -18,6 +19,7 @@ const Categories = ({
     categories: (TCategory & {
         ancestors?: Pick<TCategory, "id" | "name">[];
         categories_count: number;
+        totals: ComponentProps<typeof CategoryTotals>["totals"];
     })[];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
@@ -92,6 +94,7 @@ const Categories = ({
                                     )}
                                 </div>
                                 <div className="flex items-center gap-3">
+                                    <CategoryTotals totals={category.totals} />
                                     {category.archived_at && (
                                         <Badge variant="secondary">Archived</Badge>
                                     )}

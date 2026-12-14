@@ -9,13 +9,21 @@ import {
 } from "@/components/ui/dialog";
 
 import type { TCategory } from "@/types/models";
+import type { ComponentProps } from "react";
 
 import { useForm } from "@inertiajs/react";
-import { formatCount, formatDate } from "@/lib/formats";
+import { formatCount, formatDate, formatSignedCurrency } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiAddLine, RiDeleteBinLine, RiEditLine, RiPriceTag3Line } from "@remixicon/react";
+import {
+    RiAddLine,
+    RiArrowLeftRightLine,
+    RiDeleteBinLine,
+    RiEditLine,
+    RiPriceTag3Line,
+} from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
+import { CategoryTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -25,8 +33,13 @@ const ShowCategory = ({
     ancestors,
 }: {
     category: TCategory & {
+        transactions_count: number;
         category: TCategory | null;
-        categories: (TCategory & { categories_count: number })[];
+        totals: ComponentProps<typeof CategoryTotals>["totals"];
+        categories: (TCategory & {
+            categories_count: number;
+            totals: ComponentProps<typeof CategoryTotals>["totals"];
+        })[];
     };
     ancestors: Pick<TCategory, "id" | "name">[];
 }) => {
@@ -93,7 +106,9 @@ const ShowCategory = ({
                                 <DialogDescription>
                                     {subcategories.length > 0
                                         ? `"${category.name}" has subcategories. Delete or move them first.`
-                                        : `Are you sure you want to delete "${category.name}"? This cannot be undone.`}
+                                        : category.transactions_count > 0
+                                          ? `"${category.name}" has transactions. Move them to another category first.`
+                                          : `Are you sure you want to delete "${category.name}"? This cannot be undone.`}
                                 </DialogDescription>
                                 <DialogFooter className="gap-2">
                                     <DialogClose render={<Button variant="secondary" />}>
@@ -102,7 +117,11 @@ const ShowCategory = ({
                                     <Button
                                         variant="destructive"
                                         onClick={deleteCategory}
-                                        disabled={processing || subcategories.length > 0}
+                                        disabled={
+                                            processing ||
+                                            subcategories.length > 0 ||
+                                            category.transactions_count > 0
+                                        }
                                     >
                                         {processing && <Spinner />}
                                         Delete category
@@ -114,6 +133,30 @@ const ShowCategory = ({
                 </div>
 
                 <dl className="grid gap-4 border p-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Income</dt>
+                        <dd className="font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
+                            {formatSignedCurrency(Number(category.totals.income), true)}
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Expense</dt>
+                        <dd className="font-medium text-destructive tabular-nums">
+                            {formatSignedCurrency(Number(category.totals.expense), false)}
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Transactions</dt>
+                        <dd>
+                            <Link
+                                href={route("transactions.index", { category_id: category.id })}
+                                className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
+                            >
+                                <RiArrowLeftRightLine className="size-4 text-muted-foreground" />
+                                {formatCount(category.transactions_count, "transaction")}
+                            </Link>
+                        </dd>
+                    </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Description</dt>
                         <dd>{category.description ?? "—"}</dd>
@@ -165,6 +208,7 @@ const ShowCategory = ({
                                 >
                                     <span className="truncate">{subcategory.name}</span>
                                     <div className="flex items-center gap-3">
+                                        <CategoryTotals totals={subcategory.totals} />
                                         {subcategory.archived_at && (
                                             <Badge variant="secondary">Archived</Badge>
                                         )}

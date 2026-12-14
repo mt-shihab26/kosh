@@ -11,16 +11,28 @@ import {
 import type { TAccount } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
-import { formatCurrency, formatDate } from "@/lib/formats";
+import { formatCount, formatCurrency, formatDate } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiDeleteBinLine, RiEditLine, RiWallet3Line } from "@remixicon/react";
+import {
+    RiAddLine,
+    RiArrowLeftRightLine,
+    RiDeleteBinLine,
+    RiEditLine,
+    RiWallet3Line,
+} from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-const ShowAccount = ({ account }: { account: TAccount }) => {
+const ShowAccount = ({
+    account,
+    balance,
+}: {
+    account: TAccount & { transactions_count: number };
+    balance: string;
+}) => {
     const { delete: destroy, processing } = useForm({});
 
     const deleteAccount = (): void => {
@@ -54,6 +66,19 @@ const ShowAccount = ({ account }: { account: TAccount }) => {
                         <Button
                             variant="outline"
                             nativeButton={false}
+                            render={
+                                <Link
+                                    href={route("transactions.create", { account: account.id })}
+                                />
+                            }
+                        >
+                            <RiAddLine className="size-4" />
+                            Add transaction
+                        </Button>
+
+                        <Button
+                            variant="outline"
+                            nativeButton={false}
                             render={<Link href={route("accounts.edit", account.id)} />}
                         >
                             <RiEditLine className="size-4" />
@@ -68,8 +93,9 @@ const ShowAccount = ({ account }: { account: TAccount }) => {
                             <DialogContent>
                                 <DialogTitle>Delete account</DialogTitle>
                                 <DialogDescription>
-                                    Are you sure you want to delete "{account.name}"? This cannot be
-                                    undone.
+                                    {account.transactions_count > 0
+                                        ? `"${account.name}" has transactions. Delete or move them first.`
+                                        : `Are you sure you want to delete "${account.name}"? This cannot be undone.`}
                                 </DialogDescription>
                                 <DialogFooter className="gap-2">
                                     <DialogClose render={<Button variant="secondary" />}>
@@ -78,7 +104,7 @@ const ShowAccount = ({ account }: { account: TAccount }) => {
                                     <Button
                                         variant="destructive"
                                         onClick={deleteAccount}
-                                        disabled={processing}
+                                        disabled={processing || account.transactions_count > 0}
                                     >
                                         {processing && <Spinner />}
                                         Delete account
@@ -90,6 +116,24 @@ const ShowAccount = ({ account }: { account: TAccount }) => {
                 </div>
 
                 <dl className="grid gap-4 border p-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Current balance</dt>
+                        <dd className="font-medium tabular-nums">
+                            {formatCurrency(Number(balance), account.currency)}
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Transactions</dt>
+                        <dd>
+                            <Link
+                                href={route("transactions.index", { account_id: account.id })}
+                                className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
+                            >
+                                <RiArrowLeftRightLine className="size-4 text-muted-foreground" />
+                                {formatCount(account.transactions_count, "transaction")}
+                            </Link>
+                        </dd>
+                    </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Opening balance</dt>
                         <dd className="font-medium tabular-nums">
