@@ -1,8 +1,9 @@
-import * as React from "react";
-import { createHighlighterCore, type GrammarState, type HighlighterCore } from "shiki/core";
-import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import type { GrammarState, HighlighterCore } from "shiki/core";
 
-// Add the languages you need. Each one loads the first time it is used.
+import { createHighlighterCore } from "shiki/core";
+import { createJavaScriptRegexEngine } from "shiki/engine/javascript";
+import { tokenSpans } from "@/components/elements/highlighter.tsx";
+
 const languages = {
     bash: () => import("shiki/langs/shellscript.mjs"),
     css: () => import("shiki/langs/css.mjs"),
@@ -92,17 +93,7 @@ export async function loadHighlighter(language: string) {
                     : tokenize(code);
 
             return {
-                lines: tokens.map((line) =>
-                    line.map((token, index) => (
-                        <span
-                            key={index}
-                            style={token.htmlStyle as React.CSSProperties}
-                            className="text-(--shiki-light) dark:text-(--shiki-dark)"
-                        >
-                            {token.content}
-                        </span>
-                    )),
-                ),
+                lines: tokenSpans(tokens),
                 state: shiki.getLastGrammarState(tokens),
             };
         },
