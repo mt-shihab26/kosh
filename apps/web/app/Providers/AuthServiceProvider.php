@@ -91,9 +91,7 @@ class AuthServiceProvider extends ServiceProvider
         });
 
         RateLimiter::for('passkeys', function (Request $request) {
-            return Limit::perMinute(10)->by(
-                ($request->input('credential.id') ?: $request->session()->getId()).'|'.$request->ip(),
-            );
+            return Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip());
         });
     }
 }

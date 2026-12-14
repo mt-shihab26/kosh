@@ -30,6 +30,27 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
+            'current_password' => [Rule::requiredIf($this->isChangingEmail()), 'nullable', 'string', 'current_password'],
         ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'current_password.required' => __('Enter your current password to change your email address.'),
+        ];
+    }
+
+    /**
+     * Determine if the request changes the user's email address.
+     */
+    private function isChangingEmail(): bool
+    {
+        return $this->input('email') !== $this->user()->email;
     }
 }

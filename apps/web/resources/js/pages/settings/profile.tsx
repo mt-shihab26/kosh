@@ -4,6 +4,7 @@ import { Link } from "@inertiajs/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { TextInput } from "@/components/forms/text-input";
+import { PasswordInput } from "@/components/forms/password-input";
 import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
 
@@ -13,14 +14,18 @@ import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) => {
     const { auth } = usePage().props.shared;
 
-    const { data, setData, patch, processing, errors } = useForm({
+    const { data, setData, patch, processing, errors, reset } = useForm({
         name: auth.user.name,
         email: auth.user.email,
+        current_password: "",
     });
+
+    const isChangingEmail = data.email.toLowerCase() !== auth.user.email.toLowerCase();
 
     const submit = (): void => {
         patch(route("settings.profile.update"), {
             preserveScroll: true,
+            onFinish: () => reset("current_password"),
         });
     };
 
@@ -67,6 +72,19 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             autoComplete="username"
                             placeholder="Email address"
                         />
+
+                        {isChangingEmail && (
+                            <PasswordInput
+                                label="Current password"
+                                name="current_password"
+                                value={data.current_password}
+                                onChange={(value) => setData("current_password", value)}
+                                error={errors.current_password}
+                                required
+                                autoComplete="current-password"
+                                placeholder="Confirm your password to change your email"
+                            />
+                        )}
 
                         {mustVerifyEmail && auth.user.email_verified_at === null && (
                             <div>
