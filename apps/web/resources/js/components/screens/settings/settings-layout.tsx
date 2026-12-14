@@ -1,31 +1,13 @@
 import type { PropsWithChildren } from "react";
-import type { TLink } from "@/types/utils";
 
 import { useCurrentUrl } from "@/hooks/use-current-url";
+import { settingsLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
 import { Heading } from "@/components/elements/heading";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-
-const sidebarNavItems: TLink[] = [
-    {
-        title: "Profile",
-        href: route("profile.edit"),
-        icon: null,
-    },
-    {
-        title: "Security",
-        href: route("security.edit"),
-        icon: null,
-    },
-    {
-        title: "Appearance",
-        href: route("appearance.edit"),
-        icon: null,
-    },
-];
 
 export const SettingsLayout = ({ children }: PropsWithChildren) => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
@@ -37,7 +19,7 @@ export const SettingsLayout = ({ children }: PropsWithChildren) => {
             <div className="flex flex-col lg:flex-row lg:space-x-12">
                 <aside className="w-full max-w-xl lg:w-48">
                     <nav className="flex flex-col space-y-1 space-x-0" aria-label="Settings">
-                        {sidebarNavItems.map((item, index) => (
+                        {settingsLinks.map((item, index) => (
                             <Button
                                 key={`${toUrl(item.href)}-${index}`}
                                 size="sm"
