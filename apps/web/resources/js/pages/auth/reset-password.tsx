@@ -1,4 +1,5 @@
 import { useForm } from "@inertiajs/react";
+
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
@@ -8,7 +9,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 
-const ResetPassword = ({ token, email, passwordRules }: {
+const ResetPassword = ({
+    token,
+    email,
+    passwordRules,
+}: {
     token: string;
     email: string;
     passwordRules: string;
@@ -27,10 +32,7 @@ const ResetPassword = ({ token, email, passwordRules }: {
     };
 
     return (
-        <AuthLayout
-            title="Reset password"
-            description="Please enter your new password below"
-        >
+        <AuthLayout title="Reset password" description="Please enter your new password below">
             <Form onSubmit={submit}>
                 <div className="grid gap-6">
                     <div className="grid gap-2">

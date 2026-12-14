@@ -1,10 +1,11 @@
-// Components
 import { useForm } from "@inertiajs/react";
+
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
-import { TextLink } from "@/components/screens/auth/text-link";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+
+import { TextLink } from "@/components/screens/auth/text-link";
 
 const VerifyEmail = ({ status }: { status?: string }) => {
     const { post, processing } = useForm({});

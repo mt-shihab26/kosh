@@ -1,13 +1,15 @@
 import { useForm } from "@inertiajs/react";
-import { AuthLayout } from "@/layouts/auth-layout";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useMemo, useState } from "react";
+
+import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+
 import { OTP_MAX_LENGTH } from "@/hooks/use-two-factor-auth";
+import { REGEXP_ONLY_DIGITS } from "input-otp";
 
 const TwoFactorChallenge = () => {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
@@ -47,9 +49,7 @@ const TwoFactorChallenge = () => {
 
     const submit = (): void => {
         transform((formData) =>
-            showRecoveryInput
-                ? { recovery_code: formData.recovery_code }
-                : { code: formData.code },
+            showRecoveryInput ? { recovery_code: formData.recovery_code } : { code: formData.code },
         );
 
         post(route("two-factor.login.store"), {
@@ -63,10 +63,7 @@ const TwoFactorChallenge = () => {
     };
 
     return (
-        <AuthLayout
-            title={authConfigContent.title}
-            description={authConfigContent.description}
-        >
+        <AuthLayout title={authConfigContent.title} description={authConfigContent.description}>
             <div className="space-y-6">
                 <Form onSubmit={submit} className="space-y-4">
                     {showRecoveryInput ? (

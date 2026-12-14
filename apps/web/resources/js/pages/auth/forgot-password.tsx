@@ -4,10 +4,11 @@ import { AuthLayout } from "@/layouts/auth-layout";
 import { LoaderCircle } from "lucide-react";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
-import { TextLink } from "@/components/screens/auth/text-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+
+import { TextLink } from "@/components/screens/auth/text-link";
 
 const ForgotPassword = ({ status }: { status?: string }) => {
     const { data, setData, post, processing, errors } = useForm({
