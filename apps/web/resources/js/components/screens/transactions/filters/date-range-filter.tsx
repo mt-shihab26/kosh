@@ -110,7 +110,7 @@ export const DateRangeFilter = ({
         <Popover open={open} onOpenChange={changeOpen}>
             <PopoverTrigger
                 aria-label="Date range"
-                className={cn(
+                className={cn("cursor-pointer",
                     "flex h-10 shrink-0 items-center gap-2 border text-sm whitespace-nowrap",
                     borderedInputClassName,
                 )}
@@ -131,7 +131,7 @@ export const DateRangeFilter = ({
                                 <button
                                     key={preset.label}
                                     type="button"
-                                    className={cn(
+                                    className={cn("cursor-pointer",
                                         "px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
                                         isActive && "bg-muted font-medium",
                                     )}
@@ -159,10 +159,10 @@ export const DateRangeFilter = ({
                                 {labelFor(pending)}
                             </span>
                             <div className="flex items-center gap-2">
-                                <Button variant="ghost" onClick={() => setOpen(false)}>
+                                <Button className="cursor-pointer" variant="ghost" onClick={() => setOpen(false)}>
                                     Cancel
                                 </Button>
-                                <Button onClick={update}>Update</Button>
+                                <Button className="cursor-pointer" onClick={update}>Update</Button>
                             </div>
                         </div>
                     </div>
