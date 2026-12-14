@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 export const AuthSimpleLayout = ({ children, title, description }: {
     children?: ReactNode;
     name?: string;
-    title?: string;
+    title: string;
     description?: string;
 }) => {
     return (

@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
@@ -26,8 +26,10 @@ const Register = ({ passwordRules }: {
     };
 
     return (
-        <>
-            <Head title="Register" />
+        <AuthLayout
+            title="Create an account"
+            description="Enter your details below to create your account"
+        >
             <Form onSubmit={submit} className="flex flex-col gap-6">
                 <fieldset disabled={processing} className="grid gap-6">
                     <div className="grid gap-2">
@@ -113,16 +115,8 @@ const Register = ({ passwordRules }: {
                     </TextLink>
                 </div>
             </Form>
-        </>
+        </AuthLayout>
     );
 };
-
-Register.layout = [
-    AuthLayout,
-    {
-        title: "Create an account",
-        description: "Enter your details below to create your account",
-    },
-];
 
 export default Register;

@@ -1,5 +1,5 @@
 // Components
-import { Head, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { TextLink } from "@/components/elements/text-link";
@@ -14,9 +14,10 @@ const VerifyEmail = ({ status }: { status?: string }) => {
     };
 
     return (
-        <>
-            <Head title="Email verification" />
-
+        <AuthLayout
+            title="Email verification"
+            description="Please verify your email address by clicking on the link we just emailed to you."
+        >
             {status === "verification-link-sent" && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">
                     A new verification link has been sent to the email address you provided during
@@ -34,16 +35,8 @@ const VerifyEmail = ({ status }: { status?: string }) => {
                     Log out
                 </TextLink>
             </Form>
-        </>
+        </AuthLayout>
     );
 };
-
-VerifyEmail.layout = [
-    AuthLayout,
-    {
-        title: "Email verification",
-        description: "Please verify your email address by clicking on the link we just emailed to you.",
-    },
-];
 
 export default VerifyEmail;

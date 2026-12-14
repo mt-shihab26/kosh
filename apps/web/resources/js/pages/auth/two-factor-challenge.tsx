@@ -1,4 +1,4 @@
-import { Head, setLayoutProps, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useMemo, useState } from "react";
@@ -39,11 +39,6 @@ const TwoFactorChallenge = () => {
         };
     }, [showRecoveryInput]);
 
-    setLayoutProps({
-        title: authConfigContent.title,
-        description: authConfigContent.description,
-    });
-
     const toggleRecoveryMode = (): void => {
         setShowRecoveryInput(!showRecoveryInput);
         clearErrors();
@@ -68,9 +63,10 @@ const TwoFactorChallenge = () => {
     };
 
     return (
-        <>
-            <Head title="Two-factor authentication" />
-
+        <AuthLayout
+            title={authConfigContent.title}
+            description={authConfigContent.description}
+        >
             <div className="space-y-6">
                 <Form onSubmit={submit} className="space-y-4">
                     {showRecoveryInput ? (
@@ -125,10 +121,8 @@ const TwoFactorChallenge = () => {
                     </div>
                 </Form>
             </div>
-        </>
+        </AuthLayout>
     );
 };
-
-TwoFactorChallenge.layout = AuthLayout;
 
 export default TwoFactorChallenge;

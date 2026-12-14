@@ -1,5 +1,5 @@
 // Components
-import { Head, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { LoaderCircle } from "lucide-react";
 import { Form } from "@/components/elements/form";
@@ -19,9 +19,10 @@ const ForgotPassword = ({ status }: { status?: string }) => {
     };
 
     return (
-        <>
-            <Head title="Forgot password" />
-
+        <AuthLayout
+            title="Forgot password"
+            description="Enter your email to receive a password reset link"
+        >
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>
             )}
@@ -61,16 +62,8 @@ const ForgotPassword = ({ status }: { status?: string }) => {
                     <TextLink href={route("login")}>log in</TextLink>
                 </div>
             </div>
-        </>
+        </AuthLayout>
     );
 };
-
-ForgotPassword.layout = [
-    AuthLayout,
-    {
-        title: "Forgot password",
-        description: "Enter your email to receive a password reset link",
-    },
-];
 
 export default ForgotPassword;

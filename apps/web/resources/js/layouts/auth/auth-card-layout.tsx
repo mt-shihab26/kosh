@@ -9,7 +9,7 @@ export const AuthCardLayout = ({
     description,
 }: PropsWithChildren<{
     name?: string;
-    title?: string;
+    title: string;
     description?: string;
 }>) => {
     return (

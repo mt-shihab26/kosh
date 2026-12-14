@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
@@ -28,9 +28,10 @@ const Login = ({ status, canResetPassword }: {
     };
 
     return (
-        <>
-            <Head title="Log in" />
-
+        <AuthLayout
+            title="Log in to your account"
+            description="Enter your email and password below to log in"
+        >
             <PasskeyVerify />
 
             <Form onSubmit={submit} className="flex flex-col gap-6">
@@ -112,16 +113,8 @@ const Login = ({ status, canResetPassword }: {
             {status && (
                 <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>
             )}
-        </>
+        </AuthLayout>
     );
 };
-
-Login.layout = [
-    AuthLayout,
-    {
-        title: "Log in to your account",
-        description: "Enter your email and password below to log in",
-    },
-];
 
 export default Login;

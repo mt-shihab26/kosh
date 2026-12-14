@@ -1,4 +1,4 @@
-import { Head, useForm } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
 import { InputError } from "@/components/elements/input-error";
@@ -20,9 +20,10 @@ const ConfirmPassword = () => {
     };
 
     return (
-        <>
-            <Head title="Confirm password" />
-
+        <AuthLayout
+            title="Confirm password"
+            description="This is a secure area of the application. Please confirm your password before continuing."
+        >
             <PasskeyVerify
                 routes={{
                     options: { url: route("passkey.confirm-options"), method: "get" },
@@ -62,17 +63,8 @@ const ConfirmPassword = () => {
                     </div>
                 </div>
             </Form>
-        </>
+        </AuthLayout>
     );
 };
-
-ConfirmPassword.layout = [
-    AuthLayout,
-    {
-        title: "Confirm password",
-        description:
-            "This is a secure area of the application. Please confirm your password before continuing.",
-    },
-];
 
 export default ConfirmPassword;
