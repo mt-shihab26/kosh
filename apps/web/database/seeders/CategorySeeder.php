@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
@@ -15,9 +16,7 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        Category::factory(8)->create()->each(function (Category $category): void {
-            Category::factory(fake()->numberBetween(0, 3))->childOf($category)->create();
-        });
+        User::all()->each(fn (User $user) => $user->createDefaultCategories());
 
         Category::factory(2)->archived()->create();
     }

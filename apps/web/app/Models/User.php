@@ -30,6 +30,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Collection<int, Account> $accounts
+ * @property-read Collection<int, Category> $categories
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -60,5 +61,32 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function accounts(): HasMany
     {
         return $this->hasMany(Account::class);
+    }
+
+    /**
+     * Get the categories owned by the user.
+     *
+     * @return HasMany<Category, $this>
+     */
+    public function categories(): HasMany
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    /**
+     * Create the default categories from config for the user.
+     */
+    public function createDefaultCategories(): void
+    {
+        foreach (config('categories.defaults') as $name => $children) {
+            $category = $this->categories()->create(['name' => $name]);
+
+            foreach ($children as $childName) {
+                $this->categories()->create([
+                    'category_id' => $category->id,
+                    'name' => $childName,
+                ]);
+            }
+        }
     }
 }
