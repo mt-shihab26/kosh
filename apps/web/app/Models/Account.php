@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccountType;
 use App\Enums\Currency;
+use App\Enums\TransactionType;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -67,5 +68,16 @@ class Account extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get the current balance: the opening balance plus income minus expenses.
+     */
+    public function balance(): string
+    {
+        $income = (string) ($this->transactions()->where('type', TransactionType::Income)->sum('amount') ?: '0');
+        $expense = (string) ($this->transactions()->where('type', TransactionType::Expense)->sum('amount') ?: '0');
+
+        return bcsub(bcadd($this->opening_balance, $income, 2), $expense, 2);
     }
 }

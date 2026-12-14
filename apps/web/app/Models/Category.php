@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TransactionType;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -82,6 +83,26 @@ class Category extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get the income and expense totals of the category, including every category nested under it.
+     *
+     * @return array{income: string, expense: string}
+     */
+    public function totals(): array
+    {
+        $totals = Transaction::query()
+            ->whereIn('category_id', [$this->id, ...$this->descendantIds()])
+            ->selectRaw('sum(case when type = ? then amount else 0 end) as income', [TransactionType::Income->value])
+            ->selectRaw('sum(case when type = ? then amount else 0 end) as expense', [TransactionType::Expense->value])
+            ->toBase()
+            ->first();
+
+        return [
+            'income' => bcadd((string) ($totals->income ?? '0'), '0', 2),
+            'expense' => bcadd((string) ($totals->expense ?? '0'), '0', 2),
+        ];
     }
 
     /**
