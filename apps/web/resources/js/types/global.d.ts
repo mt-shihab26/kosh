@@ -18,7 +18,7 @@ declare module "@inertiajs/core" {
             shared: {
                 name: string;
                 sidebarOpen: boolean;
-                balances: Partial<Record<TCurrency, string>>;
+                cashBalances: Partial<Record<TCurrency, string>>;
                 auth: {
                     user: TUser;
                 };

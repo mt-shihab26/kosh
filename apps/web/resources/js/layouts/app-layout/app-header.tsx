@@ -20,7 +20,7 @@ import { externalLinks, mainLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { RiMenuLine, RiSearchLine } from "@remixicon/react";
+import { RiMenuLine } from "@remixicon/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -41,7 +41,7 @@ export const AppHeader = ({
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const page = usePage();
-    const { auth, balances } = page.props.shared;
+    const { auth, cashBalances } = page.props.shared;
     const getInitials = useInitials();
     const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
 
@@ -146,19 +146,9 @@ export const AppHeader = ({
                     </div>
 
                     <div className="ml-auto flex items-center gap-2">
-                        <HeaderBalance balances={balances} />
+                        <HeaderBalance balances={cashBalances} />
                         <div className="relative flex items-center gap-1">
-                            <Button
-                                variant="ghost"
-                                size="icon"
-                                className="group h-9 w-9 cursor-pointer"
-                            >
-                                <NavIcon
-                                    icon={RiSearchLine}
-                                    className="opacity-80 group-hover:opacity-100"
-                                />
-                            </Button>
-                            <div className="ml-1 hidden gap-1 lg:flex">
+                            <div className="hidden gap-1 lg:flex">
                                 {externalLinks.map((item) => (
                                     <Tooltip key={item.title}>
                                         <TooltipTrigger>

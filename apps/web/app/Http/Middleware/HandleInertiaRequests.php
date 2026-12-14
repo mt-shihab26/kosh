@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\AccountType;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -43,7 +44,7 @@ class HandleInertiaRequests extends Middleware
                 'auth' => [
                     'user' => $request->user(),
                 ],
-                'balances' => fn () => $request->user()?->balances() ?? [],
+                'cashBalances' => fn () => $request->user()?->balances(AccountType::Cash) ?? [],
                 'flash' => fn () => $this->flash($request),
             ],
 
