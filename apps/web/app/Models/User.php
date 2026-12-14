@@ -90,12 +90,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * Get the total balance of the user's accounts, per currency, optionally only of one account type.
      *
      * Each total is the accounts' opening balances plus their income minus their expenses.
+     * Archived accounts are left out, as if they were deleted.
      *
      * @return array<string, string>
      */
     public function balances(?AccountType $type = null): array
     {
         $openingBalances = $this->accounts()
+            ->whereNull('archived_at')
             ->when($type, fn ($q, AccountType $type) => $q->where('type', $type))
             ->selectRaw('currency, sum(opening_balance) as total')
             ->groupBy('currency')
@@ -104,6 +106,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
         $movements = $this->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.archived_at')
             ->when($type, fn ($q, AccountType $type) => $q->where('accounts.type', $type))
             ->selectRaw('accounts.currency as currency, sum(case when transactions.type = ? then transactions.amount else -transactions.amount end) as total', [TransactionType::Income->value])
             ->groupBy('accounts.currency')

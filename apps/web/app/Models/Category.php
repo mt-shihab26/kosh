@@ -88,12 +88,15 @@ class Category extends Model
     /**
      * Get the income and expense totals of the category, including every category nested under it.
      *
+     * Transactions on archived accounts are left out, as if the accounts were deleted.
+     *
      * @return array{income: string, expense: string}
      */
     public function totals(): array
     {
         $totals = Transaction::query()
             ->whereIn('category_id', [$this->id, ...$this->descendantIds()])
+            ->whereHas('account', fn ($q) => $q->whereNull('archived_at'))
             ->selectRaw('sum(case when type = ? then amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when type = ? then amount else 0 end) as expense', [TransactionType::Expense->value])
             ->toBase()
