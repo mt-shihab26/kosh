@@ -1,7 +1,6 @@
 import { Palette, ShieldCheck, UserRound } from "lucide-react";
-import type { TLink } from "@/types/utils";
 
-export const settingsLinks: TLink[] = [
+export const settingsLinks = [
     {
         title: "Profile",
         href: route("profile.edit"),

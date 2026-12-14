@@ -1,4 +1,4 @@
-import type { PropsWithChildren } from "react";
+import type { ReactNode } from "react";
 
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { settingsLinks } from "@/lib/links";
@@ -9,7 +9,7 @@ import { Heading } from "@/components/elements/heading";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-export const SettingsLayout = ({ children }: PropsWithChildren) => {
+export const SettingsLayout = ({ children }: { children: ReactNode }) => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
