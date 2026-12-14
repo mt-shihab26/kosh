@@ -68,7 +68,7 @@ const ResetPassword = ({
 
                     <Button
                         type="submit"
-                        className="cursor-pointer mt-4 w-full"
+                        className="mt-4 w-full cursor-pointer"
                         disabled={processing}
                         data-test="reset-password-button"
                     >

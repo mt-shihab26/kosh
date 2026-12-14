@@ -85,7 +85,7 @@ const TwoFactorChallenge = () => {
                         />
                     )}
 
-                    <Button type="submit" className="cursor-pointer w-full" disabled={processing}>
+                    <Button type="submit" className="w-full cursor-pointer" disabled={processing}>
                         Continue
                     </Button>
 

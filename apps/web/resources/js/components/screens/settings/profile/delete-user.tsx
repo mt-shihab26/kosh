@@ -54,7 +54,13 @@ export const DeleteUser = () => {
 
                 <Dialog>
                     <DialogTrigger
-                        render={<Button className="cursor-pointer" variant="destructive" data-test="delete-user-button" />}
+                        render={
+                            <Button
+                                className="cursor-pointer"
+                                variant="destructive"
+                                data-test="delete-user-button"
+                            />
+                        }
                     >
                         Delete account
                     </DialogTrigger>
@@ -82,7 +88,8 @@ export const DeleteUser = () => {
                             <DialogFooter className="gap-2">
                                 <DialogClose
                                     render={
-                                        <Button className="cursor-pointer"
+                                        <Button
+                                            className="cursor-pointer"
                                             variant="secondary"
                                             onClick={() => resetAndClearErrors()}
                                         />
@@ -91,7 +98,8 @@ export const DeleteUser = () => {
                                     Cancel
                                 </DialogClose>
 
-                                <Button className="cursor-pointer"
+                                <Button
+                                    className="cursor-pointer"
                                     type="submit"
                                     variant="destructive"
                                     disabled={processing}

@@ -81,7 +81,7 @@ const Login = ({ status, canResetPassword }: { status?: string; canResetPassword
 
                     <Button
                         type="submit"
-                        className="cursor-pointer mt-4 w-full"
+                        className="mt-4 w-full cursor-pointer"
                         tabIndex={4}
                         disabled={processing}
                         data-test="login-button"

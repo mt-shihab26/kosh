@@ -87,7 +87,8 @@ const ShowCategory = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Button className="cursor-pointer"
+                        <Button
+                            className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
                             render={<Link href={route("categories.edit", category.id)} />}
@@ -97,7 +98,9 @@ const ShowCategory = ({
                         </Button>
 
                         <Dialog>
-                            <DialogTrigger render={<Button className="cursor-pointer" variant="destructive" />}>
+                            <DialogTrigger
+                                render={<Button className="cursor-pointer" variant="destructive" />}
+                            >
                                 <RiDeleteBinLine className="size-4" />
                                 Delete
                             </DialogTrigger>
@@ -111,10 +114,18 @@ const ShowCategory = ({
                                           : `Are you sure you want to delete "${category.name}"? This cannot be undone.`}
                                 </DialogDescription>
                                 <DialogFooter className="gap-2">
-                                    <DialogClose render={<Button className="cursor-pointer" variant="secondary" />}>
+                                    <DialogClose
+                                        render={
+                                            <Button
+                                                className="cursor-pointer"
+                                                variant="secondary"
+                                            />
+                                        }
+                                    >
                                         Cancel
                                     </DialogClose>
-                                    <Button className="cursor-pointer"
+                                    <Button
+                                        className="cursor-pointer"
                                         variant="destructive"
                                         onClick={deleteCategory}
                                         disabled={
@@ -149,7 +160,11 @@ const ShowCategory = ({
                         <dt className="text-sm text-muted-foreground">Transactions</dt>
                         <dd>
                             <Link
-                                href={route("transactions.index", { category_id: category.id, from: "", to: "" })}
+                                href={route("transactions.index", {
+                                    category_id: category.id,
+                                    from: "",
+                                    to: "",
+                                })}
                                 className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
                             >
                                 <RiArrowLeftRightLine className="size-4 text-muted-foreground" />
@@ -179,7 +194,8 @@ const ShowCategory = ({
                             Subcategories{" "}
                             <span className="text-muted-foreground">({subcategories.length})</span>
                         </h2>
-                        <Button className="cursor-pointer"
+                        <Button
+                            className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
                             render={

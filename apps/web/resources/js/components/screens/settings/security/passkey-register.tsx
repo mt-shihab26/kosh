@@ -89,10 +89,19 @@ export const PasskeyRegister = ({ onSuccess }: { onSuccess: () => void }) => {
             </div>
 
             <div className="flex gap-2">
-                <Button className="cursor-pointer" type="submit" disabled={isLoading || !name.trim()}>
+                <Button
+                    className="cursor-pointer"
+                    type="submit"
+                    disabled={isLoading || !name.trim()}
+                >
                     {isLoading ? "Registering..." : "Register passkey"}
                 </Button>
-                <Button className="cursor-pointer" type="button" variant="ghost" onClick={handleCancel}>
+                <Button
+                    className="cursor-pointer"
+                    type="button"
+                    variant="ghost"
+                    onClick={handleCancel}
+                >
                     Cancel
                 </Button>
             </div>

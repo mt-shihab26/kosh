@@ -27,7 +27,8 @@ export const CheckboxInput = ({
     return (
         <div className={cn("grid gap-2", className)}>
             <div className="flex items-center gap-3">
-                <Checkbox className="cursor-pointer"
+                <Checkbox
+                    className="cursor-pointer"
                     id={inputId}
                     checked={checked}
                     onCheckedChange={(value) => onChange(value)}

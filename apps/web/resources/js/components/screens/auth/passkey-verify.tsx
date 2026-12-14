@@ -45,7 +45,7 @@ export const PasskeyVerify = ({
                 <Button
                     type="button"
                     variant="outline"
-                    className="cursor-pointer w-full"
+                    className="w-full cursor-pointer"
                     onClick={verify}
                     disabled={isLoading}
                 >

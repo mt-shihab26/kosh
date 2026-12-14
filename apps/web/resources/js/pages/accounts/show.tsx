@@ -63,7 +63,8 @@ const ShowAccount = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Button className="cursor-pointer"
+                        <Button
+                            className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
                             render={
@@ -76,7 +77,8 @@ const ShowAccount = ({
                             Add transaction
                         </Button>
 
-                        <Button className="cursor-pointer"
+                        <Button
+                            className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
                             render={<Link href={route("accounts.edit", account.id)} />}
@@ -86,7 +88,9 @@ const ShowAccount = ({
                         </Button>
 
                         <Dialog>
-                            <DialogTrigger render={<Button className="cursor-pointer" variant="destructive" />}>
+                            <DialogTrigger
+                                render={<Button className="cursor-pointer" variant="destructive" />}
+                            >
                                 <RiDeleteBinLine className="size-4" />
                                 Delete
                             </DialogTrigger>
@@ -98,10 +102,18 @@ const ShowAccount = ({
                                         : `Are you sure you want to delete "${account.name}"? This cannot be undone.`}
                                 </DialogDescription>
                                 <DialogFooter className="gap-2">
-                                    <DialogClose render={<Button className="cursor-pointer" variant="secondary" />}>
+                                    <DialogClose
+                                        render={
+                                            <Button
+                                                className="cursor-pointer"
+                                                variant="secondary"
+                                            />
+                                        }
+                                    >
                                         Cancel
                                     </DialogClose>
-                                    <Button className="cursor-pointer"
+                                    <Button
+                                        className="cursor-pointer"
                                         variant="destructive"
                                         onClick={deleteAccount}
                                         disabled={processing || account.transactions_count > 0}
@@ -126,7 +138,11 @@ const ShowAccount = ({
                         <dt className="text-sm text-muted-foreground">Transactions</dt>
                         <dd>
                             <Link
-                                href={route("transactions.index", { account_id: account.id, from: "", to: "" })}
+                                href={route("transactions.index", {
+                                    account_id: account.id,
+                                    from: "",
+                                    to: "",
+                                })}
                                 className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
                             >
                                 <RiArrowLeftRightLine className="size-4 text-muted-foreground" />

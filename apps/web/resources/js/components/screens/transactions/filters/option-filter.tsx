@@ -33,12 +33,19 @@ export const OptionFilter = ({
 
     return (
         <Select items={items} value={value} onValueChange={(selected) => onChange(selected ?? "")}>
-            <SelectTrigger aria-label={label} className={`cursor-pointer md:w-56 ${borderedInputClassName}`}>
+            <SelectTrigger
+                aria-label={label}
+                className={`cursor-pointer md:w-56 ${borderedInputClassName}`}
+            >
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
                 {items.map((item) => (
-                    <SelectItem className="cursor-pointer" key={item.value || "all"} value={item.value}>
+                    <SelectItem
+                        className="cursor-pointer"
+                        key={item.value || "all"}
+                        value={item.value}
+                    >
                         {item.label}
                     </SelectItem>
                 ))}

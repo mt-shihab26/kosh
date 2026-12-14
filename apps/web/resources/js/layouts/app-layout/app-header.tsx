@@ -52,12 +52,13 @@ export const AppHeader = ({
                     {/* Mobile Menu */}
                     <div className="lg:hidden">
                         <Sheet>
-                            <SheetTrigger className="cursor-pointer"
+                            <SheetTrigger
+                                className="cursor-pointer"
                                 render={
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="cursor-pointer mr-2 h-8.5 w-8.5"
+                                        className="mr-2 h-8.5 w-8.5 cursor-pointer"
                                     />
                                 }
                             >
@@ -176,7 +177,12 @@ export const AppHeader = ({
                         </div>
                         <DropdownMenu>
                             <DropdownMenuTrigger
-                                render={<Button variant="ghost" className="cursor-pointer size-10 p-1" />}
+                                render={
+                                    <Button
+                                        variant="ghost"
+                                        className="size-10 cursor-pointer p-1"
+                                    />
+                                }
                             >
                                 <Avatar className="size-8 overflow-hidden rounded-none after:rounded-none">
                                     <AvatarImage

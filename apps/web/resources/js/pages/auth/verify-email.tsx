@@ -27,7 +27,12 @@ const VerifyEmail = ({ status }: { status?: string }) => {
             )}
 
             <Form onSubmit={submit} className="space-y-6 text-center">
-                <Button className="cursor-pointer" type="submit" disabled={processing} variant="secondary">
+                <Button
+                    className="cursor-pointer"
+                    type="submit"
+                    disabled={processing}
+                    variant="secondary"
+                >
                     {processing && <Spinner />}
                     Resend verification email
                 </Button>
