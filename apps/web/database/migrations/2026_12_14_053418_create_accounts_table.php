@@ -14,7 +14,7 @@ return new class extends Migration
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUlid("user_id")->constrained()->cascadeOnUpdate()->cascadeOnUpdate();
+            $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
             $table->string("name");
             $table->string("type")->default(AccountType::Cash);
             $table->string("description")->nullable();
