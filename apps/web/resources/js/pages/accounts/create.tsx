@@ -1,7 +1,7 @@
 import type { TAccountTypeOption } from "@/types/options";
 
 import { AppLayout } from "@/layouts/app-layout";
-import { AccountForm } from "@/components/screens/accounts/account-form";
+import { AccountForm } from "@/components/screens/accounts/form";
 
 const CreateAccount = ({ types }: { types: TAccountTypeOption[] }) => {
     return (

@@ -2,7 +2,7 @@ import type { TAccount } from "@/types/models";
 import type { TAccountTypeOption } from "@/types/options";
 
 import { AppLayout } from "@/layouts/app-layout";
-import { AccountForm } from "@/components/screens/accounts/account-form";
+import { AccountForm } from "@/components/screens/accounts/form";
 
 const EditAccount = ({ account, types }: { account: TAccount; types: TAccountTypeOption[] }) => {
     return (
