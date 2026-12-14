@@ -1,54 +1,41 @@
-import { Link, usePage } from "@inertiajs/react";
-import { BookOpen, Folder, LayoutGrid, Menu, Search } from "lucide-react";
-import { AppLogo } from "@/components/elements/app-logo";
-import { AppLogoIcon } from "@/components/elements/app-logo-icon";
-import { Breadcrumbs } from "@/components/elements/breadcrumbs";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+
 import {
     NavigationMenu,
     NavigationMenuItem,
     NavigationMenuList,
-    navigationMenuTriggerStyle,
 } from "@/components/ui/navigation-menu";
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { UserMenuContent } from "@/components/elements/user-menu-content";
+
+import type { ComponentProps } from "react";
+
+import { usePage } from "@inertiajs/react";
+import { navigationMenuTriggerStyle } from "@/components/ui/navigation-menu";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { useInitials } from "@/hooks/use-initials";
+import { externalLinks, mainLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
-import type { ComponentProps } from "react";
-import type { TLink } from "@/types/utils";
 
-const mainNavItems: TLink[] = [
-    {
-        title: "Dashboard",
-        href: route("dashboard"),
-        icon: LayoutGrid,
-    },
-];
+import { Link } from "@inertiajs/react";
+import { Menu, Search } from "lucide-react";
+import { AppLogoIcon } from "@/components/elements/app-logo-icon";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-const rightNavItems: TLink[] = [
-    {
-        title: "Repository",
-        href: "https://github.com/laravel/react-starter-kit",
-        icon: Folder,
-    },
-    {
-        title: "Documentation",
-        href: "https://laravel.com/docs/starter-kits#react",
-        icon: BookOpen,
-    },
-];
+import { AppLogo } from "./app-logo";
+import { UserMenuContent } from "./user-menu-content";
+import { Breadcrumbs } from "./breadcrumbs";
 
 const activeItemStyles = "text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100";
 
-export const AppHeader = ({ breadcrumbs = [] }: {
+export const AppHeader = ({
+    breadcrumbs = [],
+}: {
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const page = usePage();
@@ -68,7 +55,7 @@ export const AppHeader = ({ breadcrumbs = [] }: {
                                     <Button
                                         variant="ghost"
                                         size="icon"
-                                        className="mr-2 h-[34px] w-[34px]"
+                                        className="mr-2 h-8.5 w-8.5"
                                     />
                                 }
                             >
@@ -85,7 +72,7 @@ export const AppHeader = ({ breadcrumbs = [] }: {
                                 <div className="flex h-full flex-1 flex-col space-y-4 p-4">
                                     <div className="flex h-full flex-col justify-between text-sm">
                                         <div className="flex flex-col space-y-4">
-                                            {mainNavItems.map((item) => (
+                                            {mainLinks.map((item) => (
                                                 <Link
                                                     key={item.title}
                                                     href={item.href}
@@ -98,7 +85,7 @@ export const AppHeader = ({ breadcrumbs = [] }: {
                                         </div>
 
                                         <div className="flex flex-col space-y-4">
-                                            {rightNavItems.map((item) => (
+                                            {externalLinks.map((item) => (
                                                 <a
                                                     key={item.title}
                                                     href={toUrl(item.href)}
@@ -117,7 +104,11 @@ export const AppHeader = ({ breadcrumbs = [] }: {
                         </Sheet>
                     </div>
 
-                    <Link href={route("dashboard")} prefetch className="flex items-center space-x-2">
+                    <Link
+                        href={route("dashboard")}
+                        prefetch
+                        className="flex items-center space-x-2"
+                    >
                         <AppLogo />
                     </Link>
 
@@ -125,7 +116,7 @@ export const AppHeader = ({ breadcrumbs = [] }: {
                     <div className="ml-6 hidden h-full items-center space-x-6 lg:flex">
                         <NavigationMenu className="flex h-full items-stretch">
                             <NavigationMenuList className="flex h-full items-stretch space-x-2">
-                                {mainNavItems.map((item, index) => (
+                                {mainLinks.map((item, index) => (
                                     <NavigationMenuItem
                                         key={index}
                                         className="relative flex h-full items-center"
@@ -157,10 +148,10 @@ export const AppHeader = ({ breadcrumbs = [] }: {
                                 size="icon"
                                 className="group h-9 w-9 cursor-pointer"
                             >
-                                <Search className="!size-5 opacity-80 group-hover:opacity-100" />
+                                <Search className="size-5! opacity-80 group-hover:opacity-100" />
                             </Button>
                             <div className="ml-1 hidden gap-1 lg:flex">
-                                {rightNavItems.map((item) => (
+                                {externalLinks.map((item) => (
                                     <Tooltip key={item.title}>
                                         <TooltipTrigger>
                                             <a

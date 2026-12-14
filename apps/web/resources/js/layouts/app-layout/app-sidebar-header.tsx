@@ -1,8 +1,12 @@
-import { Breadcrumbs } from "@/components/elements/breadcrumbs";
-import { SidebarTrigger } from "@/components/ui/sidebar";
 import type { ComponentProps } from "react";
 
-export const AppSidebarHeader = ({ breadcrumbs = [] }: {
+import { SidebarTrigger } from "@/components/ui/sidebar";
+
+import { Breadcrumbs } from "./breadcrumbs";
+
+export const AppSidebarHeader = ({
+    breadcrumbs = [],
+}: {
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     return (

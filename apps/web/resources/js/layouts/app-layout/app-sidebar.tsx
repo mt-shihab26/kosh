@@ -1,9 +1,3 @@
-import { Link } from "@inertiajs/react";
-import { BookOpen, FolderGit2, LayoutGrid } from "lucide-react";
-import { AppLogo } from "@/components/elements/app-logo";
-import { NavFooter } from "@/components/elements/nav-footer";
-import { NavMain } from "@/components/elements/nav-main";
-import { NavUser } from "@/components/elements/nav-user";
 import {
     Sidebar,
     SidebarContent,
@@ -13,28 +7,15 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import type { ComponentProps } from "react";
 
-const mainNavItems: ComponentProps<typeof NavMain>["items"] = [
-    {
-        title: "Dashboard",
-        href: route("dashboard"),
-        icon: LayoutGrid,
-    },
-];
+import { externalLinks, mainLinks } from "@/lib/links";
 
-const footerNavItems: ComponentProps<typeof NavFooter>["items"] = [
-    {
-        title: "Repository",
-        href: "https://github.com/laravel/react-starter-kit",
-        icon: FolderGit2,
-    },
-    {
-        title: "Documentation",
-        href: "https://laravel.com/docs/starter-kits#react",
-        icon: BookOpen,
-    },
-];
+import { Link } from "@inertiajs/react";
+
+import { AppLogo } from "./app-logo";
+import { NavFooter } from "./nav-footer";
+import { NavMain } from "./nav-main";
+import { NavUser } from "./nav-user";
 
 export const AppSidebar = () => {
     return (
@@ -53,11 +34,11 @@ export const AppSidebar = () => {
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                <NavMain items={mainLinks} />
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={footerNavItems} className="mt-auto" />
+                <NavFooter items={externalLinks} className="mt-auto" />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

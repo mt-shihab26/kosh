@@ -1,10 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { AppContent } from "@/layouts/app-layout/app-content";
-import { AppHeader } from "@/components/elements/app-header";
-import { AppShell } from "@/components/elements/app-shell";
+import { AppContent } from "./app-content";
+import { AppHeader } from "./app-header";
+import { AppShell } from "./app-shell";
 
-const AppHeaderLayout = ({ children, breadcrumbs }: {
+export const AppHeaderLayout = ({
+    children,
+    breadcrumbs,
+}: {
     children: ReactNode;
     breadcrumbs?: ComponentProps<typeof AppHeader>["breadcrumbs"];
 }) => {

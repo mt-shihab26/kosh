@@ -1,9 +1,14 @@
-import * as React from "react";
+import type { ComponentProps } from "react";
+
 import { SidebarInset } from "@/components/ui/sidebar";
 
 type TAppVariant = "header" | "sidebar";
 
-export const AppContent = ({ variant = "sidebar", children, ...props }: React.ComponentProps<"main"> & {
+export const AppContent = ({
+    variant = "sidebar",
+    children,
+    ...props
+}: ComponentProps<"main"> & {
     variant?: TAppVariant;
 }) => {
     if (variant === "sidebar") {

@@ -1,23 +1,23 @@
-import { usePage } from "@inertiajs/react";
-import { ChevronsUpDown } from "lucide-react";
 import {
     DropdownMenu,
     DropdownMenuContent,
     DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import {
-    SidebarMenu,
-    SidebarMenuButton,
-    SidebarMenuItem,
-    useSidebar,
-} from "@/components/ui/sidebar";
-import { UserInfo } from "@/components/elements/user-info";
-import { UserMenuContent } from "@/components/elements/user-menu-content";
+
+import { useSidebar } from "@/components/ui/sidebar";
+import { usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
+
+import { ChevronsUpDown } from "lucide-react";
+import { SidebarMenu, SidebarMenuButton, SidebarMenuItem } from "@/components/ui/sidebar";
+
+import { UserInfo } from "./user-info";
+import { UserMenuContent } from "./user-menu-content";
 
 export const NavUser = () => {
     const { auth } = usePage().props.shared;
     const { state } = useSidebar();
+
     const isMobile = useIsMobile();
 
     if (!auth.user) {

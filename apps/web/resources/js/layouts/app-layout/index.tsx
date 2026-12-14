@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { Head } from "@inertiajs/react";
-import { AppSidebarLayout } from "@/layouts/app-layout/app-sidebar-layout";
+import { AppSidebarLayout } from "./app-sidebar-layout";
 
 export const AppLayout = ({
     title,

@@ -1,11 +1,14 @@
-import { AppContent } from "@/layouts/app-layout/app-content";
-import { AppShell } from "@/components/elements/app-shell";
-import { AppSidebar } from "@/components/elements/app-sidebar";
-import { AppSidebarHeader } from "@/components/elements/app-sidebar-header";
-
 import type { ComponentProps, ReactNode } from "react";
 
-export const AppSidebarLayout = ({ children, breadcrumbs = [] }: {
+import { AppContent } from "./app-content";
+import { AppShell } from "./app-shell";
+import { AppSidebar } from "./app-sidebar";
+import { AppSidebarHeader } from "./app-sidebar-header";
+
+export const AppSidebarLayout = ({
+    children,
+    breadcrumbs = [],
+}: {
     children: ReactNode;
     breadcrumbs?: ComponentProps<typeof AppSidebarHeader>["breadcrumbs"];
 }) => {

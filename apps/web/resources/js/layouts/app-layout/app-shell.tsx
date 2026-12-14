@@ -1,11 +1,15 @@
-import { usePage } from "@inertiajs/react";
 import type { ReactNode } from "react";
+
+import { usePage } from "@inertiajs/react";
+
 import { SidebarProvider } from "@/components/ui/sidebar";
 
 type TAppVariant = "header" | "sidebar";
 
-
-export const AppShell = ({ children, variant = "sidebar" }: {
+export const AppShell = ({
+    children,
+    variant = "sidebar",
+}: {
     children: ReactNode;
     variant?: TAppVariant;
 }) => {

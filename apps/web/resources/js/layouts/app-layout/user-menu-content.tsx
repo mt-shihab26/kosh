@@ -1,18 +1,21 @@
-import { Link, router } from "@inertiajs/react";
-import { LogOut, Settings } from "lucide-react";
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
-import { UserInfo } from "@/components/elements/user-info";
-import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
+
 import type { TUser } from "@/types/models";
 
-export const UserMenuContent = ({ user }: {
-    user: TUser;
-}) => {
+import { router } from "@inertiajs/react";
+import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
+
+import { Link } from "@inertiajs/react";
+import { LogOut, Settings } from "lucide-react";
+
+import { UserInfo } from "./user-info";
+
+export const UserMenuContent = ({ user }: { user: TUser }) => {
     const cleanup = useMobileNavigation();
 
     const handleLogout = () => {
