@@ -47,7 +47,7 @@ class TransactionController extends Controller
         ];
 
         $categoryIds = $filters["category_id"]
-            ? [$filters["category_id"], ...$request->user()->categories()->findOrFail($filters["category_id"])->descendantIds()]
+            ? [$filters["category_id"], ...$request->user()->categories()->whereKey($filters["category_id"])->firstOrFail()->descendantIds()]
             : [];
 
         $transactions = $request->user()->transactions()

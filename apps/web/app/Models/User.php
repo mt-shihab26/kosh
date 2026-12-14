@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccountType;
 use App\Enums\TransactionType;
+use App\Support\Decimal;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -114,7 +115,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->pluck('total', 'currency');
 
         return $openingBalances
-            ->map(fn ($total, string $currency): string => bcadd((string) ($total ?? '0'), (string) ($movements[$currency] ?? '0'), 2))
+            ->map(fn ($total, string $currency): string => bcadd(Decimal::from($total), Decimal::from($movements[$currency] ?? null), 2))
             ->sortKeys()
             ->all();
     }
