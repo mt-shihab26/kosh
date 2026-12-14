@@ -40,7 +40,7 @@ export const PasskeyVerify = ({
     }
 
     return (
-        <>
+        <div className="flex flex-col gap-4">
             <div className="grid gap-2">
                 <Button
                     type="button"
@@ -57,7 +57,7 @@ export const PasskeyVerify = ({
                 {error && <InputError message={error} className="text-center" />}
             </div>
 
-            <div className="relative my-6">
+            <div className="relative">
                 <div className="absolute inset-0 flex items-center">
                     <Separator className="w-full" />
                 </div>
@@ -67,6 +67,6 @@ export const PasskeyVerify = ({
                     </span>
                 </div>
             </div>
-        </>
+        </div>
     );
 };
