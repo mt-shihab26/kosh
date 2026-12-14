@@ -6,7 +6,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\SettingsController;
-use Illuminate\Auth\Middleware\RequirePassword;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -26,17 +25,17 @@ Route::prefix('/accounts')->middleware(['auth', 'verified'])->group(function () 
     Route::delete('{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
 });
 
-Route::prefix('/settings')->middleware(['auth'])->group(function () {
+Route::prefix('/settings')->middleware('auth')->group(function () {
     Route::get('/', [SettingsController::class, 'index']);
 
     Route::prefix('/profile')->group(function () {
         Route::get('/', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::patch('/', [ProfileController::class, 'update'])->name('profile.update');
-        Route::delete('/', [ProfileController::class, 'destroy'])->middleware(['verified'])->name('profile.destroy');
+        Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('profile.destroy');
     });
 
-    Route::middleware(['verified'])->group(function () {
-        Route::get('/security', [SecurityController::class, 'edit'])->middleware(RequirePassword::class)->name('security.edit');
+    Route::middleware('verified')->group(function () {
+        Route::get('/security', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('security.edit');
         Route::put('/password', [SecurityController::class, 'update'])->middleware('throttle:6,1')->name('user-password.update');
         Route::inertia('/appearance', 'settings/appearance')->name('appearance.edit');
     });
