@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Spinner } from "@/components/ui/spinner";
 
-type Props = {
+export function PasskeyVerify({ routes, label, loadingLabel, separator }: {
     routes?: {
         options: UrlMethodPair;
         submit: UrlMethodPair;
@@ -15,9 +15,7 @@ type Props = {
     label?: string;
     loadingLabel?: string;
     separator?: string;
-};
-
-export function PasskeyVerify({ routes, label, loadingLabel, separator }: Props = {}) {
+} = {}) {
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
         ...(routes && {
             routes: {

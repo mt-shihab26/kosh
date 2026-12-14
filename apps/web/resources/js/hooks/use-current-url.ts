@@ -2,38 +2,38 @@ import type { InertiaLinkProps } from "@inertiajs/react";
 import { usePage } from "@inertiajs/react";
 import { toUrl } from "@/lib/utils";
 
-export type IsCurrentUrlFn = (
+export type TIsCurrentUrlFn = (
     urlToCheck: NonNullable<InertiaLinkProps["href"]>,
     currentUrl?: string,
     startsWith?: boolean,
 ) => boolean;
 
-export type IsCurrentOrParentUrlFn = (
+export type TIsCurrentOrParentUrlFn = (
     urlToCheck: NonNullable<InertiaLinkProps["href"]>,
     currentUrl?: string,
 ) => boolean;
 
-export type WhenCurrentUrlFn = <TIfTrue, TIfFalse = null>(
+export type TWhenCurrentUrlFn = <TIfTrue, TIfFalse = null>(
     urlToCheck: NonNullable<InertiaLinkProps["href"]>,
     ifTrue: TIfTrue,
     ifFalse?: TIfFalse,
 ) => TIfTrue | TIfFalse;
 
-export type UseCurrentUrlReturn = {
+export type TUseCurrentUrlReturn = {
     currentUrl: string;
-    isCurrentUrl: IsCurrentUrlFn;
-    isCurrentOrParentUrl: IsCurrentOrParentUrlFn;
-    whenCurrentUrl: WhenCurrentUrlFn;
+    isCurrentUrl: TIsCurrentUrlFn;
+    isCurrentOrParentUrl: TIsCurrentOrParentUrlFn;
+    whenCurrentUrl: TWhenCurrentUrlFn;
 };
 
-export function useCurrentUrl(): UseCurrentUrlReturn {
+export function useCurrentUrl(): TUseCurrentUrlReturn {
     const page = usePage();
     const currentUrlPath = new URL(
         page.url,
         typeof window !== "undefined" ? window.location.origin : "http://localhost",
     ).pathname;
 
-    const isCurrentUrl: IsCurrentUrlFn = (
+    const isCurrentUrl: TIsCurrentUrlFn = (
         urlToCheck: NonNullable<InertiaLinkProps["href"]>,
         currentUrl?: string,
         startsWith: boolean = false,
@@ -57,14 +57,14 @@ export function useCurrentUrl(): UseCurrentUrlReturn {
         }
     };
 
-    const isCurrentOrParentUrl: IsCurrentOrParentUrlFn = (
+    const isCurrentOrParentUrl: TIsCurrentOrParentUrlFn = (
         urlToCheck: NonNullable<InertiaLinkProps["href"]>,
         currentUrl?: string,
     ) => {
         return isCurrentUrl(urlToCheck, currentUrl, true);
     };
 
-    const whenCurrentUrl: WhenCurrentUrlFn = <TIfTrue, TIfFalse = null>(
+    const whenCurrentUrl: TWhenCurrentUrlFn = <TIfTrue, TIfFalse = null>(
         urlToCheck: NonNullable<InertiaLinkProps["href"]>,
         ifTrue: TIfTrue,
         ifFalse: TIfFalse = null as TIfFalse,

@@ -24,10 +24,6 @@ import { useInitials } from "@/hooks/use-initials";
 import { cn, toUrl } from "@/lib/utils";
 import type { TBreadcrumb, TLink } from "@/types/utils";
 
-type Props = {
-    breadcrumbs?: TBreadcrumb[];
-};
-
 const mainNavItems: TLink[] = [
     {
         title: "Dashboard",
@@ -51,7 +47,9 @@ const rightNavItems: TLink[] = [
 
 const activeItemStyles = "text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100";
 
-export function AppHeader({ breadcrumbs = [] }: Props) {
+export function AppHeader({ breadcrumbs = [] }: {
+    breadcrumbs?: TBreadcrumb[];
+}) {
     const page = usePage();
     const { auth } = page.props.shared;
     const getInitials = useInitials();

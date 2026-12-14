@@ -3,14 +3,12 @@ import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 
 import type { ReactNode } from "react";
 
-type AuthLayoutProps = {
+export function AuthSplitLayout({ children, title, description }: {
     children?: ReactNode;
     name?: string;
     title?: string;
     description?: string;
-};
-
-export function AuthSplitLayout({ children, title, description }: AuthLayoutProps) {
+}) {
     const { name } = usePage().props.shared;
 
     return (

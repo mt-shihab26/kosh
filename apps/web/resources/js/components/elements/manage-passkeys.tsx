@@ -4,11 +4,6 @@ import { Heading } from "@/components/elements/heading";
 import { PasskeyItem, type TPasskey } from "@/components/elements/passkey-item";
 import { PasskeyRegistration } from "@/components/elements/passkey-register";
 
-export type Props = {
-    canManagePasskeys?: boolean;
-    passkeys?: TPasskey[];
-};
-
 const EmptyState = () => {
     return (
         <div className="p-8 text-center">
@@ -23,7 +18,10 @@ const EmptyState = () => {
     );
 };
 
-export function ManagePasskeys(props: Props) {
+export function ManagePasskeys(props: {
+    canManagePasskeys?: boolean;
+    passkeys?: TPasskey[];
+}) {
     const passkeys = props.passkeys ?? [];
 
     const handleDelete = (id: number, onError: () => void) => {

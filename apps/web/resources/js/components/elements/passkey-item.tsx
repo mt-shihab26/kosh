@@ -19,12 +19,10 @@ export type TPasskey = {
     last_used_at_diff: string | null;
 };
 
-type Props = {
+export function PasskeyItem({ passkey, onDelete }: {
     passkey: TPasskey;
     onDelete: (id: number, onError: () => void) => void;
-};
-
-export function PasskeyItem({ passkey, onDelete }: Props) {
+}) {
     const [isDeleting, setIsDeleting] = useState(false);
 
     const handleDelete = () => {

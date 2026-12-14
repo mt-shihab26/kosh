@@ -5,11 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-type Props = {
+export function PasskeyRegistration({ onSuccess }: {
     onSuccess: () => void;
-};
-
-export function PasskeyRegistration({ onSuccess }: Props) {
+}) {
     const [name, setName] = useState(() => {
         const ua = navigator.userAgent;
 

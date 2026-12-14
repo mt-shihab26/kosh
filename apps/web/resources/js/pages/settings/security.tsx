@@ -1,6 +1,7 @@
 import { Head, useForm } from "@inertiajs/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { SettingsLayout } from "@/layouts/settings/layout";
+import type { ComponentProps } from "react";
 import { useRef } from "react";
 import { Form } from "@/components/elements/form";
 import { Heading } from "@/components/elements/heading";
@@ -8,18 +9,15 @@ import { InputError } from "@/components/elements/input-error";
 import { PasswordInput } from "@/components/elements/password-input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import type { Props as ManagePasskeysProps } from "@/components/elements/manage-passkeys";
 import { ManagePasskeys } from "@/components/elements/manage-passkeys";
-import type { Props as ManageTwoFactorProps } from "@/components/elements/manage-two-factor";
 import { ManageTwoFactor } from "@/components/elements/manage-two-factor";
 
-// oxfmt-ignore
-type Props = {
-    passwordRules: string;
-} & ManagePasskeysProps &
-    ManageTwoFactorProps;
-
-export default function Security(props: Props) {
+export default function Security(
+    props: {
+        passwordRules: string;
+    } & ComponentProps<typeof ManagePasskeys> &
+        ComponentProps<typeof ManageTwoFactor>,
+) {
     const passwordInput = useRef<HTMLInputElement>(null);
     const currentPasswordInput = useRef<HTMLInputElement>(null);
 

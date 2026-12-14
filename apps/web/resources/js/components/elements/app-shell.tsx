@@ -2,15 +2,13 @@ import { usePage } from "@inertiajs/react";
 import type { ReactNode } from "react";
 import { SidebarProvider } from "@/components/ui/sidebar";
 
-type AppVariant = "header" | "sidebar";
+type TAppVariant = "header" | "sidebar";
 
 
-type Props = {
+export function AppShell({ children, variant = "sidebar" }: {
     children: ReactNode;
-    variant?: AppVariant;
-};
-
-export function AppShell({ children, variant = "sidebar" }: Props) {
+    variant?: TAppVariant;
+}) {
     const isOpen = usePage().props.shared.sidebarOpen;
 
     if (variant === "header") {

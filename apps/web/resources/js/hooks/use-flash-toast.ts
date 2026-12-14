@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { toast } from "sonner";
 
 
-export type FlashToast = {
+export type TFlashToast = {
     type: "success" | "info" | "warning" | "error";
     message: string;
 };
@@ -13,7 +13,7 @@ export function useFlashToast(): void {
     useEffect(() => {
         return router.on("flash", (event) => {
             const flash = (event as CustomEvent).detail?.flash;
-            const data = flash?.toast as FlashToast | undefined;
+            const data = flash?.toast as TFlashToast | undefined;
 
             if (!data) {
                 return;

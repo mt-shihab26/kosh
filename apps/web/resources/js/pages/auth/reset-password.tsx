@@ -8,13 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 
-type Props = {
+export default function ResetPassword({ token, email, passwordRules }: {
     token: string;
     email: string;
     passwordRules: string;
-};
-
-export default function ResetPassword({ token, email, passwordRules }: Props) {
+}) {
     const { data, setData, post, processing, errors, reset } = useForm({
         token,
         email,

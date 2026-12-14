@@ -11,12 +11,10 @@ import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 import { PasskeyVerify } from "@/components/elements/passkey-verify";
 
-type Props = {
+export default function Login({ status, canResetPassword }: {
     status?: string;
     canResetPassword: boolean;
-};
-
-export default function Login({ status, canResetPassword }: Props) {
+}) {
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
