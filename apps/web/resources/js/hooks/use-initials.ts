@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-export type TGetInitialsFn = (fullName: string) => string;
+type TGetInitialsFn = (fullName: string) => string;
 
 const getInitial = (name: string): string => {
     return Array.from(name)[0] ?? "";

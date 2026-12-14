@@ -1,19 +1,32 @@
-import * as React from "react";
+import { useSyncExternalStore } from "react";
 
 const MOBILE_BREAKPOINT = 768;
 
-export const useIsMobile = () => {
-    const [isMobile, setIsMobile] = React.useState<boolean | undefined>(undefined);
+const mql =
+    typeof window === "undefined"
+        ? undefined
+        : window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
 
-    React.useEffect(() => {
-        const mql = window.matchMedia(`(max-width: ${MOBILE_BREAKPOINT - 1}px)`);
-        const onChange = () => {
-            setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-        };
-        mql.addEventListener("change", onChange);
-        setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-        return () => mql.removeEventListener("change", onChange);
-    }, []);
+const mediaQueryListener = (callback: (event: MediaQueryListEvent) => void) => {
+    if (!mql) {
+        return () => {};
+    }
 
-    return !!isMobile;
+    mql.addEventListener("change", callback);
+
+    return () => {
+        mql.removeEventListener("change", callback);
+    };
+};
+
+const isSmallerThanBreakpoint = (): boolean => {
+    return mql?.matches ?? false;
+};
+
+const getServerSnapshot = (): boolean => {
+    return false;
+};
+
+export const useIsMobile = (): boolean => {
+    return useSyncExternalStore(mediaQueryListener, isSmallerThanBreakpoint, getServerSnapshot);
 };

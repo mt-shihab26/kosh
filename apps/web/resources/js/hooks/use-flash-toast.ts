@@ -2,12 +2,10 @@ import { router } from "@inertiajs/react";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
-
-export type TFlashToast = {
+type TFlashToast = {
     type: "success" | "info" | "warning" | "error";
     message: string;
 };
-
 
 export const useFlashToast = (): void => {
     useEffect(() => {

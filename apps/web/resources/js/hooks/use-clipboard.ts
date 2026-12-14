@@ -1,9 +1,8 @@
-// Credit: https://usehooks-ts.com/
 import { useState } from "react";
 
-export type TCopiedValue = string | null;
-export type TCopyFn = (text: string) => Promise<boolean>;
-export type TUseClipboardReturn = [TCopiedValue, TCopyFn];
+type TCopiedValue = string | null;
+type TCopyFn = (text: string) => Promise<boolean>;
+type TUseClipboardReturn = [TCopiedValue, TCopyFn];
 
 export const useClipboard = (): TUseClipboardReturn => {
     const [copiedText, setCopiedText] = useState<TCopiedValue>(null);

@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-export type TCleanupFn = () => void;
+type TCleanupFn = () => void;
 
 export const useMobileNavigation = (): TCleanupFn => {
     return useCallback(() => {

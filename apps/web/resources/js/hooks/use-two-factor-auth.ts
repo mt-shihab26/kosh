@@ -1,7 +1,7 @@
 import { useHttp } from "@inertiajs/react";
 import { useCallback, useState } from "react";
 
-export type TUseTwoFactorAuthReturn = {
+type TUseTwoFactorAuthReturn = {
     qrCodeSvg: string | null;
     manualSetupKey: string | null;
     recoveryCodesList: string[];

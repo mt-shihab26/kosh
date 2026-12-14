@@ -1,9 +1,9 @@
 import { useSyncExternalStore } from "react";
 
-export type TResolvedAppearance = "light" | "dark";
+type TResolvedAppearance = "light" | "dark";
 export type TAppearance = TResolvedAppearance | "system";
 
-export type TUseAppearanceReturn = {
+type TUseAppearanceReturn = {
     readonly appearance: TAppearance;
     readonly resolvedAppearance: TResolvedAppearance;
     readonly updateAppearance: (mode: TAppearance) => void;
