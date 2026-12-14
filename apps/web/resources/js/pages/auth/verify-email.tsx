@@ -2,7 +2,7 @@
 import { useForm } from "@inertiajs/react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Form } from "@/components/elements/form";
-import { TextLink } from "@/components/elements/text-link";
+import { TextLink } from "@/components/screens/auth/text-link";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
