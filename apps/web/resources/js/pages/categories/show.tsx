@@ -11,6 +11,7 @@ import {
 import type { TCategory } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
+import { formatCount, formatDate } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiDeleteBinLine, RiEditLine, RiPriceTag3Line } from "@remixicon/react";
@@ -56,7 +57,9 @@ const ShowCategory = ({
                             <RiPriceTag3Line className="size-6 text-muted-foreground" />
                         </div>
                         <div className="flex flex-col gap-1">
-                            <h1 className="text-xl font-semibold tracking-tight">{category.name}</h1>
+                            <h1 className="text-xl font-semibold tracking-tight">
+                                {category.name}
+                            </h1>
                             <div className="flex items-center gap-3">
                                 {category.category ? (
                                     <Badge variant="outline">{category.category.name}</Badge>
@@ -117,12 +120,12 @@ const ShowCategory = ({
                     </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Created</dt>
-                        <dd>{new Date(category.created_at).toLocaleDateString()}</dd>
+                        <dd>{formatDate(category.created_at)}</dd>
                     </div>
                     {category.archived_at && (
                         <div className="flex flex-col gap-1">
                             <dt className="text-sm text-muted-foreground">Archived</dt>
-                            <dd>{new Date(category.archived_at).toLocaleDateString()}</dd>
+                            <dd>{formatDate(category.archived_at)}</dd>
                         </div>
                     )}
                 </dl>
@@ -166,7 +169,13 @@ const ShowCategory = ({
                                             <Badge variant="secondary">Archived</Badge>
                                         )}
                                         {subcategory.categories_count > 0 && (
-                                            <Badge>{subcategory.categories_count} subcategories</Badge>
+                                            <Badge>
+                                                {formatCount(
+                                                    subcategory.categories_count,
+                                                    "subcategory",
+                                                    "subcategories",
+                                                )}
+                                            </Badge>
                                         )}
                                     </div>
                                 </Link>

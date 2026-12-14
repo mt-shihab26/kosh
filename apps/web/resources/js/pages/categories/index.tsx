@@ -1,6 +1,8 @@
 import type { TCategory } from "@/types/models";
 import type { ComponentProps } from "react";
 
+import { formatCount, formatPath } from "@/lib/formats";
+
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
@@ -20,9 +22,7 @@ const Categories = ({
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
 }) => {
-    const isFiltered =
-        filters.search !== defaults.search ||
-        filters.status !== defaults.status;
+    const isFiltered = filters.search !== defaults.search || filters.status !== defaults.status;
 
     return (
         <AppLayout
@@ -40,7 +40,10 @@ const Categories = ({
                             Group your income and expenses
                         </p>
                     </div>
-                    <Button nativeButton={false} render={<Link href={route("categories.create")} />}>
+                    <Button
+                        nativeButton={false}
+                        render={<Link href={route("categories.create")} />}
+                    >
                         <RiAddLine className="size-4" />
                         New category
                     </Button>
@@ -76,9 +79,9 @@ const Categories = ({
                                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                                     {category.ancestors && category.ancestors.length > 0 && (
                                         <span className="truncate text-xs text-muted-foreground">
-                                            {category.ancestors
-                                                .map((ancestor) => ancestor.name)
-                                                .join(" › ")}
+                                            {formatPath(
+                                                category.ancestors.map((ancestor) => ancestor.name),
+                                            )}
                                         </span>
                                     )}
                                     <span className="truncate font-medium">{category.name}</span>
@@ -93,7 +96,13 @@ const Categories = ({
                                         <Badge variant="secondary">Archived</Badge>
                                     )}
                                     {category.categories_count > 0 && (
-                                        <Badge>{category.categories_count} subcategories</Badge>
+                                        <Badge>
+                                            {formatCount(
+                                                category.categories_count,
+                                                "subcategory",
+                                                "subcategories",
+                                            )}
+                                        </Badge>
                                     )}
                                 </div>
                             </Link>

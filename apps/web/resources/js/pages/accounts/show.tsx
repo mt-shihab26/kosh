@@ -11,6 +11,7 @@ import {
 import type { TAccount } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
+import { formatDate } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { RiDeleteBinLine, RiEditLine, RiWallet3Line } from "@remixicon/react";
@@ -95,12 +96,12 @@ const ShowAccount = ({ account }: { account: TAccount }) => {
                     </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Created</dt>
-                        <dd>{new Date(account.created_at).toLocaleDateString()}</dd>
+                        <dd>{formatDate(account.created_at)}</dd>
                     </div>
                     {account.archived_at && (
                         <div className="flex flex-col gap-1">
                             <dt className="text-sm text-muted-foreground">Archived</dt>
-                            <dd>{new Date(account.archived_at).toLocaleDateString()}</dd>
+                            <dd>{formatDate(account.archived_at)}</dd>
                         </div>
                     )}
                 </dl>
