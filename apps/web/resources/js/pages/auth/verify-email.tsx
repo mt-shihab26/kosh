@@ -1,7 +1,7 @@
 import { useForm } from "@inertiajs/react";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-import { Form } from "@/components/elements/form";
+import { Form } from "@/components/forms/form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 

@@ -1,12 +1,10 @@
 import { useForm } from "@inertiajs/react";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-import { Form } from "@/components/elements/form";
-import { InputError } from "@/components/elements/input-error";
-import { PasswordInput } from "@/components/elements/password-input";
+import { Form } from "@/components/forms/form";
+import { TextInput } from "@/components/forms/text-input";
+import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 
 import { TextLink } from "@/components/screens/auth/text-link";
@@ -32,70 +30,57 @@ const Register = ({ passwordRules }: { passwordRules: string }) => {
         >
             <Form onSubmit={submit} className="flex flex-col gap-6">
                 <fieldset disabled={processing} className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="name">Name</Label>
-                        <Input
-                            id="name"
-                            type="text"
-                            required
-                            autoFocus
-                            tabIndex={1}
-                            autoComplete="name"
-                            name="name"
-                            value={data.name}
-                            onChange={(e) => setData("name", e.target.value)}
-                            placeholder="Full name"
-                        />
-                        <InputError message={errors.name} className="mt-2" />
-                    </div>
+                    <TextInput
+                        label="Name"
+                        required
+                        autoFocus
+                        tabIndex={1}
+                        autoComplete="name"
+                        name="name"
+                        value={data.name}
+                        onChange={(value) => setData("name", value)}
+                        error={errors.name}
+                        placeholder="Full name"
+                    />
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            required
-                            tabIndex={2}
-                            autoComplete="email"
-                            name="email"
-                            value={data.email}
-                            onChange={(e) => setData("email", e.target.value)}
-                            placeholder="email@example.com"
-                        />
-                        <InputError message={errors.email} />
-                    </div>
+                    <TextInput
+                        label="Email address"
+                        type="email"
+                        required
+                        tabIndex={2}
+                        autoComplete="email"
+                        name="email"
+                        value={data.email}
+                        onChange={(value) => setData("email", value)}
+                        error={errors.email}
+                        placeholder="email@example.com"
+                    />
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="password">Password</Label>
-                        <PasswordInput
-                            id="password"
-                            required
-                            tabIndex={3}
-                            autoComplete="new-password"
-                            name="password"
-                            value={data.password}
-                            onChange={(e) => setData("password", e.target.value)}
-                            placeholder="Password"
-                            passwordrules={passwordRules}
-                        />
-                        <InputError message={errors.password} />
-                    </div>
+                    <PasswordInput
+                        label="Password"
+                        required
+                        tabIndex={3}
+                        autoComplete="new-password"
+                        name="password"
+                        value={data.password}
+                        onChange={(value) => setData("password", value)}
+                        error={errors.password}
+                        placeholder="Password"
+                        passwordrules={passwordRules}
+                    />
 
-                    <div className="grid gap-2">
-                        <Label htmlFor="password_confirmation">Confirm password</Label>
-                        <PasswordInput
-                            id="password_confirmation"
-                            required
-                            tabIndex={4}
-                            autoComplete="new-password"
-                            name="password_confirmation"
-                            value={data.password_confirmation}
-                            onChange={(e) => setData("password_confirmation", e.target.value)}
-                            placeholder="Confirm password"
-                            passwordrules={passwordRules}
-                        />
-                        <InputError message={errors.password_confirmation} />
-                    </div>
+                    <PasswordInput
+                        label="Confirm password"
+                        required
+                        tabIndex={4}
+                        autoComplete="new-password"
+                        name="password_confirmation"
+                        value={data.password_confirmation}
+                        onChange={(value) => setData("password_confirmation", value)}
+                        error={errors.password_confirmation}
+                        placeholder="Confirm password"
+                        passwordrules={passwordRules}
+                    />
 
                     <Button
                         type="submit"

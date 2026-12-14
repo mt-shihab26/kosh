@@ -1,10 +1,8 @@
 import { usePasskeyRegister } from "@laravel/passkeys/react";
 import { useState } from "react";
 
-import { InputError } from "@/components/elements/input-error";
+import { TextInput } from "@/components/forms/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 export const PasskeyRegister = ({ onSuccess }: { onSuccess: () => void }) => {
     const [name, setName] = useState(() => {
@@ -76,22 +74,19 @@ export const PasskeyRegister = ({ onSuccess }: { onSuccess: () => void }) => {
             className="space-y-4 border border-border bg-muted/50 p-4"
         >
             <div className="grid gap-2">
-                <Label htmlFor="passkey-name">Passkey name</Label>
-                <Input
+                <TextInput
                     id="passkey-name"
-                    type="text"
+                    label="Passkey name"
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    onChange={setName}
+                    error={error ?? undefined}
                     placeholder="e.g., MacBook Pro, iPhone"
-                    className="mt-1 block w-full border-foreground/20"
                     autoFocus
                 />
                 <p className="text-xs text-muted-foreground">
                     A name helps you identify this passkey later.
                 </p>
             </div>
-
-            {error && <InputError message={error} />}
 
             <div className="flex gap-2">
                 <Button type="submit" disabled={isLoading || !name.trim()}>

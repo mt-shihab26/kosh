@@ -4,12 +4,10 @@ import { useRef } from "react";
 import { useForm } from "@inertiajs/react";
 
 import { AppLayout } from "@/layouts/app-layout";
-import { Form } from "@/components/elements/form";
+import { Form } from "@/components/forms/form";
 import { Heading } from "@/components/screens/settings/heading";
-import { InputError } from "@/components/elements/input-error";
-import { PasswordInput } from "@/components/elements/password-input";
+import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 import { ManagePasskeys } from "@/components/screens/settings/security/manage-passkeys";
@@ -69,57 +67,39 @@ const Security = (
                     />
 
                     <Form onSubmit={submit} className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="current_password">Current password</Label>
+                        <PasswordInput
+                            label="Current password"
+                            ref={currentPasswordInput}
+                            name="current_password"
+                            value={data.current_password}
+                            onChange={(value) => setData("current_password", value)}
+                            error={errors.current_password}
+                            autoComplete="current-password"
+                            placeholder="Current password"
+                        />
 
-                            <PasswordInput
-                                id="current_password"
-                                ref={currentPasswordInput}
-                                name="current_password"
-                                value={data.current_password}
-                                onChange={(e) => setData("current_password", e.target.value)}
-                                className="mt-1 block w-full"
-                                autoComplete="current-password"
-                                placeholder="Current password"
-                            />
+                        <PasswordInput
+                            label="New password"
+                            ref={passwordInput}
+                            name="password"
+                            value={data.password}
+                            onChange={(value) => setData("password", value)}
+                            error={errors.password}
+                            autoComplete="new-password"
+                            placeholder="New password"
+                            passwordrules={props.passwordRules}
+                        />
 
-                            <InputError message={errors.current_password} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="password">New password</Label>
-
-                            <PasswordInput
-                                id="password"
-                                ref={passwordInput}
-                                name="password"
-                                value={data.password}
-                                onChange={(e) => setData("password", e.target.value)}
-                                className="mt-1 block w-full"
-                                autoComplete="new-password"
-                                placeholder="New password"
-                                passwordrules={props.passwordRules}
-                            />
-
-                            <InputError message={errors.password} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="password_confirmation">Confirm password</Label>
-
-                            <PasswordInput
-                                id="password_confirmation"
-                                name="password_confirmation"
-                                value={data.password_confirmation}
-                                onChange={(e) => setData("password_confirmation", e.target.value)}
-                                className="mt-1 block w-full"
-                                autoComplete="new-password"
-                                placeholder="Confirm password"
-                                passwordrules={props.passwordRules}
-                            />
-
-                            <InputError message={errors.password_confirmation} />
-                        </div>
+                        <PasswordInput
+                            label="Confirm password"
+                            name="password_confirmation"
+                            value={data.password_confirmation}
+                            onChange={(value) => setData("password_confirmation", value)}
+                            error={errors.password_confirmation}
+                            autoComplete="new-password"
+                            placeholder="Confirm password"
+                            passwordrules={props.passwordRules}
+                        />
 
                         <div className="flex items-center gap-4">
                             <Button type="submit" disabled={processing} data-test="update-password-button">

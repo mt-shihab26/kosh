@@ -11,12 +11,10 @@ import {
 import { useForm } from "@inertiajs/react";
 import { useRef } from "react";
 
-import { Form } from "@/components/elements/form";
+import { Form } from "@/components/forms/form";
 import { Heading } from "@/components/screens/settings/heading";
-import { InputError } from "@/components/elements/input-error";
-import { PasswordInput } from "@/components/elements/password-input";
+import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 
 export const DeleteUser = () => {
     const passwordInput = useRef<HTMLInputElement>(null);
@@ -69,23 +67,17 @@ export const DeleteUser = () => {
                         </DialogDescription>
 
                         <Form onSubmit={submit} className="space-y-6">
-                            <div className="grid gap-2">
-                                <Label htmlFor="password" className="sr-only">
-                                    Password
-                                </Label>
-
-                                <PasswordInput
-                                    id="password"
-                                    name="password"
-                                    ref={passwordInput}
-                                    value={data.password}
-                                    onChange={(e) => setData("password", e.target.value)}
-                                    placeholder="Password"
-                                    autoComplete="current-password"
-                                />
-
-                                <InputError message={errors.password} />
-                            </div>
+                            <PasswordInput
+                                label="Password"
+                                hideLabel
+                                name="password"
+                                ref={passwordInput}
+                                value={data.password}
+                                onChange={(value) => setData("password", value)}
+                                error={errors.password}
+                                placeholder="Password"
+                                autoComplete="current-password"
+                            />
 
                             <DialogFooter className="gap-2">
                                 <DialogClose

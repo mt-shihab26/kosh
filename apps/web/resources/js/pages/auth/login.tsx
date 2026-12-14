@@ -1,13 +1,11 @@
 import { useForm } from "@inertiajs/react";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-import { Form } from "@/components/elements/form";
-import { InputError } from "@/components/elements/input-error";
-import { PasswordInput } from "@/components/elements/password-input";
+import { Form } from "@/components/forms/form";
+import { CheckboxInput } from "@/components/forms/checkbox-input";
+import { TextInput } from "@/components/forms/text-input";
+import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 
 import { PasskeyVerify } from "@/components/screens/auth/passkey-verify";
@@ -35,59 +33,51 @@ const Login = ({ status, canResetPassword }: { status?: string; canResetPassword
 
             <Form onSubmit={submit} className="flex flex-col gap-6">
                 <div className="grid gap-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            name="email"
-                            value={data.email}
-                            onChange={(e) => setData("email", e.target.value)}
-                            required
-                            autoFocus
-                            tabIndex={1}
-                            autoComplete="email"
-                            placeholder="email@example.com"
-                        />
-                        <InputError message={errors.email} />
-                    </div>
+                    <TextInput
+                        label="Email address"
+                        type="email"
+                        name="email"
+                        value={data.email}
+                        onChange={(value) => setData("email", value)}
+                        error={errors.email}
+                        required
+                        autoFocus
+                        tabIndex={1}
+                        autoComplete="email"
+                        placeholder="email@example.com"
+                    />
 
-                    <div className="grid gap-2">
-                        <div className="flex items-center">
-                            <Label htmlFor="password">Password</Label>
-                            {canResetPassword && (
+                    <PasswordInput
+                        label="Password"
+                        action={
+                            canResetPassword && (
                                 <TextLink
                                     href={route("password.request")}
-                                    className="ml-auto text-sm"
+                                    className="text-sm"
                                     tabIndex={5}
                                 >
                                     Forgot your password?
                                 </TextLink>
-                            )}
-                        </div>
-                        <PasswordInput
-                            id="password"
-                            name="password"
-                            value={data.password}
-                            onChange={(e) => setData("password", e.target.value)}
-                            required
-                            tabIndex={2}
-                            autoComplete="current-password"
-                            placeholder="Password"
-                        />
-                        <InputError message={errors.password} />
-                    </div>
+                            )
+                        }
+                        name="password"
+                        value={data.password}
+                        onChange={(value) => setData("password", value)}
+                        error={errors.password}
+                        required
+                        tabIndex={2}
+                        autoComplete="current-password"
+                        placeholder="Password"
+                    />
 
-                    <div className="flex items-center space-x-3">
-                        <Checkbox
-                            id="remember"
-                            name="remember"
-                            checked={data.remember}
-                            onCheckedChange={(checked) => setData("remember", checked)}
-                            tabIndex={3}
-                        />
-                        <Label htmlFor="remember">Remember me</Label>
-                    </div>
+                    <CheckboxInput
+                        label="Remember me"
+                        name="remember"
+                        checked={data.remember}
+                        onChange={(checked) => setData("remember", checked)}
+                        error={errors.remember}
+                        tabIndex={3}
+                    />
 
                     <Button
                         type="submit"

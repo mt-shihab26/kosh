@@ -2,14 +2,11 @@ import { useForm } from "@inertiajs/react";
 import { useMemo, useState } from "react";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-import { Form } from "@/components/elements/form";
-import { InputError } from "@/components/elements/input-error";
+import { Form } from "@/components/forms/form";
+import { OtpInput } from "@/components/forms/otp-input";
+import { TextInput } from "@/components/forms/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
-import { OTP_MAX_LENGTH } from "@/hooks/use-two-factor-auth";
-import { REGEXP_ONLY_DIGITS } from "input-otp";
 
 const TwoFactorChallenge = () => {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
@@ -67,39 +64,26 @@ const TwoFactorChallenge = () => {
             <div className="space-y-6">
                 <Form onSubmit={submit} className="space-y-4">
                     {showRecoveryInput ? (
-                        <>
-                            <Input
-                                name="recovery_code"
-                                type="text"
-                                value={data.recovery_code}
-                                onChange={(e) => setData("recovery_code", e.target.value)}
-                                placeholder="Enter recovery code"
-                                autoFocus={showRecoveryInput}
-                                required
-                            />
-                            <InputError message={errors.recovery_code} />
-                        </>
+                        <TextInput
+                            label="Recovery code"
+                            hideLabel
+                            name="recovery_code"
+                            value={data.recovery_code}
+                            onChange={(value) => setData("recovery_code", value)}
+                            error={errors.recovery_code}
+                            placeholder="Enter recovery code"
+                            autoFocus={showRecoveryInput}
+                            required
+                        />
                     ) : (
-                        <div className="flex flex-col items-center justify-center space-y-3 text-center">
-                            <div className="flex w-full items-center justify-center">
-                                <InputOTP
-                                    name="code"
-                                    maxLength={OTP_MAX_LENGTH}
-                                    value={data.code}
-                                    onChange={(value) => setData("code", value)}
-                                    disabled={processing}
-                                    pattern={REGEXP_ONLY_DIGITS}
-                                    autoFocus
-                                >
-                                    <InputOTPGroup>
-                                        {Array.from({ length: OTP_MAX_LENGTH }, (_, index) => (
-                                            <InputOTPSlot key={index} index={index} />
-                                        ))}
-                                    </InputOTPGroup>
-                                </InputOTP>
-                            </div>
-                            <InputError message={errors.code} />
-                        </div>
+                        <OtpInput
+                            name="code"
+                            value={data.code}
+                            onChange={(value) => setData("code", value)}
+                            error={errors.code}
+                            disabled={processing}
+                            autoFocus
+                        />
                     )}
 
                     <Button type="submit" className="w-full" disabled={processing}>

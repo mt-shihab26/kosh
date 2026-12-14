@@ -3,7 +3,7 @@ import { useTwoFactorAuth } from "@/hooks/use-two-factor-auth";
 import { useEffect, useRef, useState } from "react";
 
 import { RiShieldCheckLine } from "@remixicon/react";
-import { Form } from "@/components/elements/form";
+import { Form } from "@/components/forms/form";
 import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
 

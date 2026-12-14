@@ -2,8 +2,8 @@ import { useForm } from "@inertiajs/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { RiEyeLine, RiEyeOffLine, RiLockLine, RiRefreshLine } from "@remixicon/react";
-import { AlertError } from "@/components/elements/alert-error";
-import { Form } from "@/components/elements/form";
+import { AlertError } from "@/components/forms/alert-error";
+import { Form } from "@/components/forms/form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 

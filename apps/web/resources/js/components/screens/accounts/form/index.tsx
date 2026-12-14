@@ -5,15 +5,13 @@ import type { TAccountTypeOption } from "@/types/options";
 import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
-import { Form } from "@/components/elements/form";
-import { InputError } from "@/components/elements/input-error";
+import { Form } from "@/components/forms/form";
+import { CheckboxInput } from "@/components/forms/checkbox-input";
+import { RadioInput } from "@/components/forms/radio-input";
+import { TextInput } from "@/components/forms/text-input";
+import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
-import { Textarea } from "@/components/ui/textarea";
 
 export const AccountForm = ({
     account,
@@ -41,62 +39,43 @@ export const AccountForm = ({
 
     return (
         <Form onSubmit={submit} className="flex flex-col gap-6">
-            <div className="grid gap-2">
-                <Label htmlFor="name">Name</Label>
-                <Input
-                    id="name"
-                    name="name"
-                    value={data.name}
-                    onChange={(e) => setData("name", e.target.value)}
-                    required
-                    autoFocus
-                    placeholder="e.g. bKash, DBBL Savings"
-                />
-                <InputError message={errors.name} />
-            </div>
+            <TextInput
+                label="Name"
+                name="name"
+                value={data.name}
+                onChange={(value) => setData("name", value)}
+                error={errors.name}
+                required
+                autoFocus
+                placeholder="e.g. bKash, DBBL Savings"
+            />
 
-            <div className="grid gap-2">
-                <Label id="type-label">Type</Label>
-                <RadioGroup
-                    name="type"
-                    aria-labelledby="type-label"
-                    aria-invalid={errors.type ? true : undefined}
-                    className="flex flex-wrap items-center gap-6"
-                    value={data.type}
-                    onValueChange={(value) => setData("type", value as TAccountType)}
-                >
-                    {types.map((type) => (
-                        <Label key={type.value} className="flex items-center gap-2 font-normal">
-                            <RadioGroupItem value={type.value} />
-                            {type.label}
-                        </Label>
-                    ))}
-                </RadioGroup>
-                <InputError message={errors.type} />
-            </div>
+            <RadioInput<TAccountType>
+                label="Type"
+                name="type"
+                options={types}
+                value={data.type}
+                onChange={(value) => setData("type", value)}
+                error={errors.type}
+            />
 
-            <div className="grid gap-2">
-                <Label htmlFor="description">Description</Label>
-                <Textarea
-                    id="description"
-                    name="description"
-                    value={data.description}
-                    onChange={(e) => setData("description", e.target.value)}
-                    placeholder="Optional"
-                />
-                <InputError message={errors.description} />
-            </div>
+            <TextareaInput
+                label="Description"
+                name="description"
+                value={data.description}
+                onChange={(value) => setData("description", value)}
+                error={errors.description}
+                placeholder="Optional"
+            />
 
             {account && (
-                <div className="flex items-center gap-3">
-                    <Checkbox
-                        id="archived"
-                        name="archived"
-                        checked={data.archived}
-                        onCheckedChange={(checked) => setData("archived", checked)}
-                    />
-                    <Label htmlFor="archived">Archived</Label>
-                </div>
+                <CheckboxInput
+                    label="Archived"
+                    name="archived"
+                    checked={data.archived}
+                    onChange={(checked) => setData("archived", checked)}
+                    error={errors.archived}
+                />
             )}
 
             <div className="flex items-center gap-3">

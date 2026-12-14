@@ -2,11 +2,9 @@ import { useForm } from "@inertiajs/react";
 
 import { AuthLayout } from "@/layouts/auth-layout";
 import { RiLoaderLine } from "@remixicon/react";
-import { Form } from "@/components/elements/form";
-import { InputError } from "@/components/elements/input-error";
+import { Form } from "@/components/forms/form";
+import { TextInput } from "@/components/forms/text-input";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 import { TextLink } from "@/components/screens/auth/text-link";
 
@@ -30,21 +28,17 @@ const ForgotPassword = ({ status }: { status?: string }) => {
 
             <div className="space-y-6">
                 <Form onSubmit={submit}>
-                    <div className="grid gap-2">
-                        <Label htmlFor="email">Email address</Label>
-                        <Input
-                            id="email"
-                            type="email"
-                            name="email"
-                            value={data.email}
-                            onChange={(e) => setData("email", e.target.value)}
-                            autoComplete="off"
-                            autoFocus
-                            placeholder="email@example.com"
-                        />
-
-                        <InputError message={errors.email} />
-                    </div>
+                    <TextInput
+                        label="Email address"
+                        type="email"
+                        name="email"
+                        value={data.email}
+                        onChange={(value) => setData("email", value)}
+                        error={errors.email}
+                        autoComplete="off"
+                        autoFocus
+                        placeholder="email@example.com"
+                    />
 
                     <div className="my-6 flex items-center justify-start">
                         <Button

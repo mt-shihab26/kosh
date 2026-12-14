@@ -1,11 +1,9 @@
 import { useForm } from "@inertiajs/react";
 
 import { AuthLayout } from "@/layouts/auth-layout";
-import { Form } from "@/components/elements/form";
-import { InputError } from "@/components/elements/input-error";
-import { PasswordInput } from "@/components/elements/password-input";
+import { Form } from "@/components/forms/form";
+import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
 
 import { PasskeyVerify } from "@/components/screens/auth/passkey-verify";
@@ -38,20 +36,16 @@ const ConfirmPassword = () => {
 
             <Form onSubmit={submit}>
                 <div className="space-y-6">
-                    <div className="grid gap-2">
-                        <Label htmlFor="password">Password</Label>
-                        <PasswordInput
-                            id="password"
-                            name="password"
-                            value={data.password}
-                            onChange={(e) => setData("password", e.target.value)}
-                            placeholder="Password"
-                            autoComplete="current-password"
-                            autoFocus
-                        />
-
-                        <InputError message={errors.password} />
-                    </div>
+                    <PasswordInput
+                        label="Password"
+                        name="password"
+                        value={data.password}
+                        onChange={(value) => setData("password", value)}
+                        error={errors.password}
+                        placeholder="Password"
+                        autoComplete="current-password"
+                        autoFocus
+                    />
 
                     <div className="flex items-center">
                         <Button

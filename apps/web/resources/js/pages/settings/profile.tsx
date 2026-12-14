@@ -2,12 +2,10 @@ import { useForm, usePage } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { AppLayout } from "@/layouts/app-layout";
-import { Form } from "@/components/elements/form";
+import { Form } from "@/components/forms/form";
+import { TextInput } from "@/components/forms/text-input";
 import { Heading } from "@/components/screens/settings/heading";
-import { InputError } from "@/components/elements/input-error";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
@@ -47,40 +45,28 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                     />
 
                     <Form onSubmit={submit} className="space-y-6">
-                        <div className="grid gap-2">
-                            <Label htmlFor="name">Name</Label>
+                        <TextInput
+                            label="Name"
+                            value={data.name}
+                            onChange={(value) => setData("name", value)}
+                            error={errors.name}
+                            name="name"
+                            required
+                            autoComplete="name"
+                            placeholder="Full name"
+                        />
 
-                            <Input
-                                id="name"
-                                className="mt-1 block w-full"
-                                value={data.name}
-                                onChange={(e) => setData("name", e.target.value)}
-                                name="name"
-                                required
-                                autoComplete="name"
-                                placeholder="Full name"
-                            />
-
-                            <InputError className="mt-2" message={errors.name} />
-                        </div>
-
-                        <div className="grid gap-2">
-                            <Label htmlFor="email">Email address</Label>
-
-                            <Input
-                                id="email"
-                                type="email"
-                                className="mt-1 block w-full"
-                                value={data.email}
-                                onChange={(e) => setData("email", e.target.value)}
-                                name="email"
-                                required
-                                autoComplete="username"
-                                placeholder="Email address"
-                            />
-
-                            <InputError className="mt-2" message={errors.email} />
-                        </div>
+                        <TextInput
+                            label="Email address"
+                            type="email"
+                            value={data.email}
+                            onChange={(value) => setData("email", value)}
+                            error={errors.email}
+                            name="email"
+                            required
+                            autoComplete="username"
+                            placeholder="Email address"
+                        />
 
                         {mustVerifyEmail && auth.user.email_verified_at === null && (
                             <div>

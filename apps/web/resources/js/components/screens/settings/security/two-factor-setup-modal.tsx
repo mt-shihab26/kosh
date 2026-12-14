@@ -12,14 +12,12 @@ import { useAppearance } from "@/hooks/use-appearance";
 import { useClipboard } from "@/hooks/use-clipboard";
 
 import { RiCheckLine, RiFileCopyLine, RiQrScan2Line } from "@remixicon/react";
-import { AlertError } from "@/components/elements/alert-error";
-import { Form } from "@/components/elements/form";
-import { InputError } from "@/components/elements/input-error";
+import { AlertError } from "@/components/forms/alert-error";
+import { Form } from "@/components/forms/form";
+import { OtpInput } from "@/components/forms/otp-input";
 import { Button } from "@/components/ui/button";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Spinner } from "@/components/ui/spinner";
 
-import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { OTP_MAX_LENGTH } from "@/hooks/use-two-factor-auth";
 
 const GridScanIcon = () => {
@@ -169,24 +167,16 @@ const TwoFactorVerificationStep = ({
     return (
         <Form onSubmit={submit}>
             <div ref={pinInputContainerRef} className="relative w-full space-y-3">
-                <div className="flex w-full flex-col items-center space-y-3 py-2">
-                    <InputOTP
+                <div className="py-2">
+                    <OtpInput
                         id="otp"
                         name="code"
-                        maxLength={OTP_MAX_LENGTH}
                         value={data.code}
                         onChange={(value) => setData("code", value)}
+                        error={errors.code}
                         disabled={processing}
-                        pattern={REGEXP_ONLY_DIGITS}
                         autoFocus
-                    >
-                        <InputOTPGroup>
-                            {Array.from({ length: OTP_MAX_LENGTH }, (_, index) => (
-                                <InputOTPSlot key={index} index={index} />
-                            ))}
-                        </InputOTPGroup>
-                    </InputOTP>
-                    <InputError message={errors.code} />
+                    />
                 </div>
 
                 <div className="flex w-full space-x-5">
