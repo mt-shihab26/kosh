@@ -1,7 +1,7 @@
 use gpui::{App, AppContext, QuitMode, TaskExt, Window, WindowOptions};
 use gpui_platform::application;
 
-use kosh::root::Root;
+use kosh::Root;
 
 fn main() {
     application()

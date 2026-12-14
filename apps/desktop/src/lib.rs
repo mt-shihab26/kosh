@@ -1,2 +1,3 @@
 mod entities;
-pub mod root;
+
+pub use entities::Root;
