@@ -1,3 +1,5 @@
+import "@css/app.css";
+
 import { createInertiaApp } from "@inertiajs/react";
 import { env } from "./lib/env";
 import { initializeTheme } from "@/hooks/use-appearance";
@@ -18,5 +20,19 @@ void createInertiaApp({
         );
     },
 });
+
+if (env.DEV) {
+    const observer = new MutationObserver(() => {
+        const iframe = document.querySelector(
+            "#inertia-error-dialog iframe",
+        ) as HTMLIFrameElement | null;
+        if (iframe && iframe.getAttribute("sandbox") === "allow-scripts") {
+            const content = iframe.srcdoc;
+            iframe.setAttribute("sandbox", "allow-scripts allow-same-origin");
+            iframe.srcdoc = content;
+        }
+    });
+    observer.observe(document.body, { childList: true });
+}
 
 initializeTheme();
