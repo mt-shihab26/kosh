@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  * @property-read User $user
  * @property-read Category|null $category
  * @property-read Collection<int, Category> $categories
+ * @property-read Collection<int, Transaction> $transactions
  */
 #[Fillable(['category_id', 'name', 'description', 'archived_at'])]
 class Category extends Model
@@ -71,6 +72,16 @@ class Category extends Model
     public function categories(): HasMany
     {
         return $this->hasMany(Category::class, 'category_id');
+    }
+
+    /**
+     * Get the transactions filed under the category.
+     *
+     * @return HasMany<Transaction, $this>
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
     }
 
     /**
