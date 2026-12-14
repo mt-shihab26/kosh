@@ -1,0 +1,89 @@
+<?php
+
+namespace Database\Factories;
+
+use App\Enums\AccountType;
+use App\Models\Account;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+
+/**
+ * @extends Factory<Account>
+ */
+class AccountFactory extends Factory
+{
+    /**
+     * Define the model's default state.
+     *
+     * @return array<string, mixed>
+     */
+    public function definition(): array
+    {
+        $type = fake()->randomElement(AccountType::cases());
+
+        return [
+            'user_id' => User::inRandomOrder()->first()?->id ?? User::factory(),
+            'name' => $this->nameFor($type),
+            'type' => $type,
+            'description' => fake()->optional()->sentence(),
+            'archived_at' => null,
+        ];
+    }
+
+    /**
+     * Indicate that the account holds physical cash.
+     */
+    public function cash(): static
+    {
+        return $this->ofType(AccountType::Cash);
+    }
+
+    /**
+     * Indicate that the account is a bank account.
+     */
+    public function bank(): static
+    {
+        return $this->ofType(AccountType::Bank);
+    }
+
+    /**
+     * Indicate that the account is a mobile financial service wallet.
+     */
+    public function mfs(): static
+    {
+        return $this->ofType(AccountType::MFS);
+    }
+
+    /**
+     * Indicate that the account has been archived.
+     */
+    public function archived(): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'archived_at' => now(),
+        ]);
+    }
+
+    /**
+     * Set the account type along with a matching name.
+     */
+    private function ofType(AccountType $type): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'type' => $type,
+            'name' => $this->nameFor($type),
+        ]);
+    }
+
+    /**
+     * Get a realistic account name for the given type.
+     */
+    private function nameFor(AccountType $type): string
+    {
+        return match ($type) {
+            AccountType::Cash => fake()->randomElement(['Cash', 'Wallet', 'Petty Cash']),
+            AccountType::Bank => fake()->randomElement(['DBBL', 'BRAC Bank', 'City Bank', 'Eastern Bank']).' '.fake()->randomElement(['Savings', 'Current']),
+            AccountType::MFS => fake()->randomElement(['bKash', 'Nagad', 'Rocket', 'Upay']),
+        };
+    }
+}
