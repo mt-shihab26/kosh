@@ -2,3 +2,8 @@
 bun = "1.4"
 node = "26.12"
 php = "8.5"
+
+[env]
+# Xdebug ships with mise's PHP but is off by default. "debug" only starts a
+# session when triggered (XDEBUG_TRIGGER / browser extension), so normal runs stay fast.
+XDEBUG_MODE = "debug"

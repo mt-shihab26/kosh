@@ -3,11 +3,14 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,7 +37,13 @@ class AppServiceProvider extends ServiceProvider
     {
         DevCommands::inline();
 
+        if (app()->isLocal()) {
+            ServeCommand::$passthroughVariables[] = 'STATIC_PHP_PREFIX';
+        }
+
         Date::use(CarbonImmutable::class);
+
+        Inertia::disableSsr(fn (): bool => Vite::isRunningHot());
 
         DB::prohibitDestructiveCommands(
             app()->isProduction(),
