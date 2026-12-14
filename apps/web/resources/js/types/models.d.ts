@@ -21,3 +21,17 @@ export type TAccount = {
     created_at: string;
     updated_at: string;
 };
+
+export type TCategory = {
+    id: string;
+    user_id: string;
+    category_id: string | null;
+    name: string;
+    description: string | null;
+    archived_at: string | null;
+    created_at: string;
+    updated_at: string;
+    category?: TCategory | null;
+    categories?: TCategory[];
+    categories_count?: number;
+};

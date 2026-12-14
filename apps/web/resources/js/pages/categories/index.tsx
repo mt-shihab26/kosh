@@ -1,0 +1,103 @@
+import type { TCategory } from "@/types/models";
+import type { TCategoryOption } from "@/types/options";
+import type { ComponentProps } from "react";
+
+import { Link } from "@inertiajs/react";
+import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
+import { AppLayout } from "@/layouts/app-layout";
+import { Filters } from "@/components/screens/categories/filters";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+
+const Categories = ({
+    categories,
+    parents,
+    defaults,
+    filters,
+}: {
+    categories: TCategory[];
+    parents: TCategoryOption[];
+    defaults: ComponentProps<typeof Filters>["defaults"];
+    filters: ComponentProps<typeof Filters>["filters"];
+}) => {
+    const isFiltered =
+        filters.search !== defaults.search ||
+        filters.category !== defaults.category ||
+        filters.status !== defaults.status;
+
+    return (
+        <AppLayout
+            title="Categories"
+            breadcrumbs={[{ title: "Categories", href: route("categories.index") }]}
+        >
+            <div className="flex flex-col gap-6 p-4">
+                <div className="flex items-center justify-between gap-4">
+                    <div>
+                        <h1 className="text-xl font-semibold tracking-tight">Categories</h1>
+                        <p className="text-sm text-muted-foreground">
+                            Group your income and expenses
+                        </p>
+                    </div>
+                    <Button nativeButton={false} render={<Link href={route("categories.create")} />}>
+                        <RiAddLine className="size-4" />
+                        New category
+                    </Button>
+                </div>
+
+                <Filters filters={filters} defaults={defaults} parents={parents} />
+
+                {categories.length === 0 ? (
+                    <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
+                        <div className="flex size-12 items-center justify-center bg-muted">
+                            <RiPriceTag3Line className="size-6 text-muted-foreground" />
+                        </div>
+                        <p className="font-medium">
+                            {isFiltered ? "No categories match your filters" : "No categories yet"}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                            {isFiltered
+                                ? "Try a different search or clear the filters"
+                                : "Add your first category to organise your money"}
+                        </p>
+                    </div>
+                ) : (
+                    <div className="flex flex-col divide-y border">
+                        {categories.map((category) => (
+                            <Link
+                                key={category.id}
+                                href={route("categories.show", category.id)}
+                                className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                            >
+                                <div className="flex size-10 shrink-0 items-center justify-center bg-muted">
+                                    <RiPriceTag3Line className="size-5 text-muted-foreground" />
+                                </div>
+                                <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                    <span className="truncate font-medium">{category.name}</span>
+                                    {category.description && (
+                                        <span className="truncate text-sm text-muted-foreground">
+                                            {category.description}
+                                        </span>
+                                    )}
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    {category.archived_at && (
+                                        <Badge variant="secondary">Archived</Badge>
+                                    )}
+                                    {category.category ? (
+                                        <Badge variant="outline">{category.category.name}</Badge>
+                                    ) : (
+                                        <Badge>
+                                            {category.categories_count ?? 0} subcategories
+                                        </Badge>
+                                    )}
+                                </div>
+                            </Link>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </AppLayout>
+    );
+};
+
+export default Categories;

@@ -2,6 +2,7 @@ import {
     RiGitRepositoryLine,
     RiLayoutGridLine,
     RiPaletteLine,
+    RiPriceTag3Line,
     RiShieldCheckLine,
     RiUserLine,
     RiWallet3Line,
@@ -17,6 +18,11 @@ export const mainLinks = [
         title: "Accounts",
         href: route("accounts.index"),
         icon: RiWallet3Line,
+    },
+    {
+        title: "Categories",
+        href: route("categories.index"),
+        icon: RiPriceTag3Line,
     },
 ];
 

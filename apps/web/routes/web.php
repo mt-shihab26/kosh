@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SettingsController;
@@ -21,6 +22,16 @@ Route::prefix('/accounts')->middleware(['auth', 'verified'])->group(function () 
     Route::get('{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit');
     Route::patch('{account}', [AccountController::class, 'update'])->name('accounts.update');
     Route::delete('{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
+});
+
+Route::prefix('/categories')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [CategoryController::class, 'index'])->name('categories.index');
+    Route::get('create', [CategoryController::class, 'create'])->name('categories.create');
+    Route::post('/', [CategoryController::class, 'store'])->name('categories.store');
+    Route::get('{category}', [CategoryController::class, 'show'])->name('categories.show');
+    Route::get('{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
+    Route::patch('{category}', [CategoryController::class, 'update'])->name('categories.update');
+    Route::delete('{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
 });
 
 Route::prefix('/settings')->middleware('auth')->group(function () {
