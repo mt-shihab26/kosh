@@ -1,3 +1,5 @@
+import type { TTransactionType } from "@/types/enums";
+
 type TDateInput = string | number | Date;
 
 const LOCALE = "en-BD";
@@ -98,4 +100,56 @@ export const formatCount = (count: number, singular: string, plural = `${singula
  */
 export const formatPath = (names: string[]): string => {
     return names.join(" › ");
+};
+
+/**
+ * Format an amount of money with a leading sign, as "+BDT 500.00" or "−BDT 500.00".
+ */
+export const formatSignedCurrency = (
+    value: number,
+    isPositive: boolean,
+    currency = CURRENCY,
+): string => {
+    return `${isPositive ? "+" : "−"}${formatCurrency(value, currency)}`;
+};
+
+/**
+ * Format a date as the "YYYY-MM-DD" value a date input expects, in local time.
+ */
+export const formatDateInput = (value: TDateInput = new Date()): string => {
+    const date = toDate(value);
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${date.getFullYear()}-${month}-${day}`;
+};
+
+/**
+ * Format an option label, marking it when it is archived, as "bKash (archived)".
+ */
+export const formatArchivedLabel = (label: string, archived: boolean): string => {
+    return archived ? `${label} (archived)` : label;
+};
+
+/**
+ * Format a transaction's title: its description, "Transfer to bKash" / "Transfer from bKash"
+ * for a transfer, or else its category name or type.
+ */
+export const formatTransactionTitle = (transaction: {
+    type: TTransactionType;
+    description: string | null;
+    category: { name: string } | null;
+    otherAccountName: string | null;
+}): string => {
+    if (transaction.description) {
+        return transaction.description;
+    }
+
+    if (transaction.otherAccountName !== null) {
+        return transaction.type === "income"
+            ? `Transfer from ${transaction.otherAccountName}`
+            : `Transfer to ${transaction.otherAccountName}`;
+    }
+
+    return transaction.category?.name ?? (transaction.type === "income" ? "Income" : "Expense");
 };
