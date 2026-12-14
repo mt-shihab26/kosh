@@ -5,7 +5,6 @@ import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
-import { InputError } from "@/components/forms/input-error";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
@@ -54,15 +53,12 @@ export const CategoryForm = ({
                 placeholder="e.g. Groceries, Rent"
             />
 
-            <div className="grid gap-1">
-                <ParentSelect
-                    value={data.category_id}
-                    categories={parents}
-                    invalid={Boolean(errors.category_id)}
-                    onChange={(value) => setData("category_id", value)}
-                />
-                <InputError message={errors.category_id} />
-            </div>
+            <ParentSelect
+                value={data.category_id}
+                categories={parents}
+                error={errors.category_id}
+                onChange={(value) => setData("category_id", value)}
+            />
 
             <TextareaInput
                 label="Description"

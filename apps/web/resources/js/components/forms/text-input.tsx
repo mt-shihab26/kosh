@@ -2,7 +2,7 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { useId } from "react";
 
-import { FormField } from "./form-field";
+import { borderedInputClassName, FormField } from "./form-field";
 import { Input } from "@/components/ui/input";
 
 export const TextInput = ({
@@ -37,6 +37,7 @@ export const TextInput = ({
             className={className}
         >
             <Input
+                className={borderedInputClassName}
                 id={inputId}
                 type={type}
                 value={value}

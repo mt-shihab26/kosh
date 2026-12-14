@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 import { useId } from "react";
 
-import { FormField } from "./form-field";
+import { borderedInputClassName, FormField } from "./form-field";
 import { Textarea } from "@/components/ui/textarea";
 
 export const TextareaInput = ({
@@ -25,6 +25,7 @@ export const TextareaInput = ({
     return (
         <FormField id={inputId} label={label} error={error} className={className}>
             <Textarea
+                className={borderedInputClassName}
                 id={inputId}
                 value={value}
                 onChange={(e) => onChange(e.target.value)}

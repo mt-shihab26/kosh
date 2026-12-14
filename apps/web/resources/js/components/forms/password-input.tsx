@@ -2,8 +2,9 @@ import type { ComponentProps, ReactNode } from "react";
 
 import { useId } from "react";
 import { usePasswordVisibility } from "@/hooks/use-password-visibility";
+import { cn } from "@/lib/utils";
 
-import { FormField } from "./form-field";
+import { borderedInputClassName, FormField } from "./form-field";
 import { Input } from "@/components/ui/input";
 import { RiEyeLine, RiEyeOffLine } from "@remixicon/react";
 
@@ -42,7 +43,7 @@ export const PasswordInput = ({
                 <Input
                     id={inputId}
                     type={showPassword ? "text" : "password"}
-                    className="pr-10"
+                    className={cn(borderedInputClassName, "pr-10")}
                     value={value}
                     onChange={(e) => onChange(e.target.value)}
                     aria-invalid={error ? true : undefined}

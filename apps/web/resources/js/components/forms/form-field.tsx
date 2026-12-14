@@ -37,3 +37,6 @@ export const FormField = ({
         </div>
     );
 };
+
+export const borderedInputClassName =
+    "border-input px-3 focus-visible:border-ring aria-invalid:border-destructive dark:aria-invalid:border-destructive/50";

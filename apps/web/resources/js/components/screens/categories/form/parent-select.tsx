@@ -1,24 +1,16 @@
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-
 import type { TCategory } from "@/types/models";
 
-import { Label } from "@/components/ui/label";
+import { SelectInput } from "@/components/forms/select-input";
 
 export const ParentSelect = ({
     value,
     categories,
-    invalid,
+    error,
     onChange,
 }: {
     value: string;
     categories: Pick<TCategory, "id" | "name" | "category_id">[];
-    invalid?: boolean;
+    error?: string;
     onChange: (value: string) => void;
 }) => {
     const path: typeof categories = [];
@@ -39,42 +31,21 @@ export const ParentSelect = ({
 
     return (
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6">
-            {levels.map(({ depth, parent, options }) => {
-                const items = [
-                    { value: "", label: parent ? "No subcategory" : "None (top-level)" },
-                    ...options.map((option) => ({ value: option.id, label: option.name })),
-                ];
-
-                return (
-                    <div key={parent?.id ?? "root"} className="flex flex-col gap-1 sm:min-w-40 sm:flex-1">
-                        <Label id={`parent-${depth}-label`}>
-                            {parent ? `Inside ${parent.name}` : "Parent category"}
-                        </Label>
-                        <Select
-                            items={items}
-                            value={path[depth]?.id ?? ""}
-                            onValueChange={(selected) =>
-                                onChange(selected || (parent?.id ?? ""))
-                            }
-                        >
-                            <SelectTrigger
-                                className="w-full"
-                                aria-labelledby={`parent-${depth}-label`}
-                                aria-invalid={invalid ? true : undefined}
-                            >
-                                <SelectValue />
-                            </SelectTrigger>
-                            <SelectContent>
-                                {items.map((item) => (
-                                    <SelectItem key={item.value || "none"} value={item.value}>
-                                        {item.label}
-                                    </SelectItem>
-                                ))}
-                            </SelectContent>
-                        </Select>
-                    </div>
-                );
-            })}
+            {levels.map(({ depth, parent, options }, index) => (
+                <SelectInput
+                    key={parent?.id ?? "root"}
+                    id={`parent-${depth}`}
+                    label={parent ? `Inside ${parent.name}` : "Parent category"}
+                    className="sm:min-w-40 sm:flex-1"
+                    error={index === levels.length - 1 ? error : undefined}
+                    options={[
+                        { value: "", label: parent ? "No subcategory" : "None (top-level)" },
+                        ...options.map((option) => ({ value: option.id, label: option.name })),
+                    ]}
+                    value={path[depth]?.id ?? ""}
+                    onChange={(selected) => onChange(selected || (parent?.id ?? ""))}
+                />
+            ))}
         </div>
     );
 };
