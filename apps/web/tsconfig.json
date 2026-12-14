@@ -9,15 +9,8 @@
         "target": "ESNext",
         "module": "ESNext",
         "moduleResolution": "bundler",
-        "lib": [
-            "ESNext",
-            "DOM",
-            "DOM.Iterable"
-        ],
-        "types": [
-            "vite/client",
-            "node"
-        ],
+        "lib": ["ESNext", "DOM", "DOM.Iterable"],
+        "types": ["vite/client", "node"],
         "allowJs": true,
         "noEmit": true,
         "isolatedModules": true,
@@ -30,18 +23,10 @@
         "skipLibCheck": true,
         "jsx": "react-jsx",
         "paths": {
-            "@/*": [
-                "./resources/js/*"
-            ],
-            "@css/*": [
-                "./resources/css/*"
-            ],
-            "@assets/*": [
-                "./resources/assets/*"
-            ],
-            "ziggy-js": [
-                "./vendor/tightenco/ziggy"
-            ]
+            "@/*": ["./resources/js/*"],
+            "@css/*": ["./resources/css/*"],
+            "@assets/*": ["./resources/assets/*"],
+            "ziggy-js": ["./vendor/tightenco/ziggy"]
         }
     }
 }

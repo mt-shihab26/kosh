@@ -57,6 +57,8 @@ export default defineConfig({
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: "css",
         ignorePatterns: [
+            ".mcp.json",
+            "boost.json",
             "AGENTS.md",
             "**/storage/**",
             "**/target/**",
