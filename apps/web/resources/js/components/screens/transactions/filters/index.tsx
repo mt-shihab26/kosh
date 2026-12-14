@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
-import { DateFilter } from "./date-filter";
+import { DateRangeFilter } from "./date-range-filter";
 import { OptionFilter } from "./option-filter";
 import { SearchFilter } from "./search-filter";
 import { RiCloseLine } from "@remixicon/react";
@@ -58,8 +58,13 @@ export const Filters = ({
     );
 
     return (
-        <div className="flex flex-col gap-3 border px-4 pt-1 pb-4">
+        <div className="flex flex-col gap-3 border p-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
+                <DateRangeFilter
+                    value={{ from: filters.from, to: filters.to }}
+                    onChange={({ from, to }) => applyFilters({ ...filters, from, to }, defaults)}
+                />
+
                 <SearchFilter value={filters.search} onChange={changeSearch} />
 
                 <SortFilter
@@ -90,20 +95,6 @@ export const Filters = ({
                     value={filters.category_id}
                     options={categories}
                     onChange={(category_id) => applyFilters({ ...filters, category_id }, defaults)}
-                />
-
-                <DateFilter
-                    label="From"
-                    value={filters.from}
-                    max={filters.to}
-                    onChange={(from) => applyFilters({ ...filters, from }, defaults)}
-                />
-
-                <DateFilter
-                    label="To"
-                    value={filters.to}
-                    min={filters.from}
-                    onChange={(to) => applyFilters({ ...filters, to }, defaults)}
                 />
             </div>
 

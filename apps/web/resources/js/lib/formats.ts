@@ -153,3 +153,21 @@ export const formatTransactionTitle = (transaction: {
 
     return transaction.category?.name ?? (transaction.type === "income" ? "Income" : "Expense");
 };
+
+/**
+ * Format a date range from two "YYYY-MM-DD" values, as "Dec 1, 2026 – Dec 14, 2026",
+ * or a single date when both ends are the same day.
+ */
+export const formatDateRange = (from: string, to: string): string => {
+    const toLocalDate = (value: string): Date => {
+        const [year, month, day] = value.split("-").map(Number);
+
+        return new Date(year, month - 1, day);
+    };
+
+    if (from === to) {
+        return formatDate(toLocalDate(from));
+    }
+
+    return `${from ? formatDate(toLocalDate(from)) : "…"} – ${to ? formatDate(toLocalDate(to)) : "…"}`;
+};
