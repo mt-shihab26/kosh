@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiWallet3Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
-import { AccountFilters } from "@/components/screens/accounts/account-filters";
+import { Filters } from "@/components/screens/accounts/filters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -17,8 +17,8 @@ const Accounts = ({
 }: {
     accounts: TAccount[];
     types: TAccountTypeOption[];
-    defaults: ComponentProps<typeof AccountFilters>["defaults"];
-    filters: ComponentProps<typeof AccountFilters>["filters"];
+    defaults: ComponentProps<typeof Filters>["defaults"];
+    filters: ComponentProps<typeof Filters>["filters"];
 }) => {
     const isFiltered =
         filters.search !== defaults.search ||
@@ -44,7 +44,7 @@ const Accounts = ({
                     </Button>
                 </div>
 
-                <AccountFilters filters={filters} defaults={defaults} types={types} />
+                <Filters filters={filters} defaults={defaults} types={types} />
 
                 {accounts.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
