@@ -8,6 +8,7 @@ use App\Http\Requests\Categories\UpdateCategoryRequest;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -63,8 +64,12 @@ class CategoryController extends Controller
      */
     public function create(Request $request): Response
     {
+        $parents = $this->parents($request->user());
+        $parentId = $request->query("category");
+
         return inertia("categories/create", [
-            "parents" => $this->parents($request->user()),
+            "parents" => $parents,
+            "parentId" => collect($parents)->contains("value", $parentId) ? $parentId : null,
         ]);
     }
 
@@ -89,6 +94,7 @@ class CategoryController extends Controller
 
         return inertia("categories/show", [
             "category" => $category,
+            "ancestors" => array_map(fn (Category $ancestor): array => ["id" => $ancestor->id, "name" => $ancestor->name], $category->ancestors()),
         ]);
     }
 
@@ -98,8 +104,6 @@ class CategoryController extends Controller
     public function edit(Request $request, Category $category): Response
     {
         abort_unless($category->user_id === $request->user()->id, 404);
-
-        $category->loadCount("categories");
 
         return inertia("categories/edit", [
             "category" => $category,
@@ -142,18 +146,41 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get the user's top-level categories as parent options.
+     * Get the user's categories as parent options, labelled with their full path.
+     *
+     * Leaves out the given category and everything nested under it, since a
+     * category cannot be moved under itself.
      *
      * @return array<int, array{value: string, label: string}>
      */
     private function parents(User $user, ?Category $except = null): array
     {
-        return $user->categories()
-            ->whereNull("category_id")
-            ->when($except, fn (Builder $q, Category $category) => $q->whereKeyNot($category->id))
-            ->orderBy("name")
-            ->get(["id", "name"])
-            ->map(fn (Category $category): array => ["value" => $category->id, "label" => $category->name])
+        $categories = $user->categories()->get(["id", "name", "category_id"])->keyBy("id");
+        $excludedIds = $except ? [$except->id, ...$except->descendantIds()] : [];
+
+        return $categories
+            ->reject(fn (Category $category): bool => in_array($category->id, $excludedIds, true))
+            ->map(fn (Category $category): array => ["value" => $category->id, "label" => $this->path($category, $categories)])
+            ->sortBy("label", SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
             ->all();
+    }
+
+    /**
+     * Get the category's name prefixed with the names of its parents.
+     *
+     * @param  Collection<string, Category>  $categories
+     */
+    private function path(Category $category, Collection $categories): string
+    {
+        $names = [$category->name];
+        $parentId = $category->category_id;
+
+        while ($parentId !== null && $categories->has($parentId)) {
+            array_unshift($names, $categories[$parentId]->name);
+            $parentId = $categories[$parentId]->category_id;
+        }
+
+        return implode(" › ", $names);
     }
 }

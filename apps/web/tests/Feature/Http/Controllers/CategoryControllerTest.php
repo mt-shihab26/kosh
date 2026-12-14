@@ -19,7 +19,7 @@ test('index lists only the user\'s categories and filters by parent', function (
         ->assertInertia(fn (Assert $page) => $page
             ->component('categories/index')
             ->has('categories', 3)
-            ->has('parents', 2));
+            ->has('parents', 3));
 
     $this->actingAs($this->user)
         ->get(route('categories.index', ['category' => $food->id]))
@@ -28,35 +28,51 @@ test('index lists only the user\'s categories and filters by parent', function (
             ->where('categories.0.id', $groceries->id));
 });
 
-test('a category can be created under a parent', function () {
+test('a category can be created under a subcategory', function () {
     $food = Category::factory()->for($this->user)->create();
+    $groceries = Category::factory()->childOf($food)->create();
 
     $this->actingAs($this->user)
-        ->post(route('categories.store'), ['name' => 'Snacks', 'category_id' => $food->id])
+        ->post(route('categories.store'), ['name' => 'Vegetables', 'category_id' => $groceries->id])
         ->assertRedirect();
 
-    expect($food->categories()->pluck('name')->all())->toBe(['Snacks']);
+    expect($groceries->categories()->pluck('name')->all())->toBe(['Vegetables']);
 });
 
-test('the parent must be the user\'s own top-level category', function (Closure $makeParent) {
-    $parent = $makeParent($this->user);
+test('the parent must be the user\'s own category', function () {
+    $others = Category::factory()->for(User::factory())->create();
 
     $this->actingAs($this->user)
-        ->post(route('categories.store'), ['name' => 'Snacks', 'category_id' => $parent->id])
+        ->post(route('categories.store'), ['name' => 'Snacks', 'category_id' => $others->id])
         ->assertSessionHasErrors('category_id');
-})->with([
-    'another user\'s category' => [fn (User $user) => Category::factory()->for(User::factory())->create()],
-    'a subcategory' => [fn (User $user) => Category::factory()->childOf(Category::factory()->for($user)->create())->create()],
-]);
+});
 
-test('a category with subcategories cannot be moved under another category', function () {
+test('a category cannot be moved under itself or anything nested under it', function () {
     $food = Category::factory()->for($this->user)->create();
-    Category::factory()->childOf($food)->create();
-    $travel = Category::factory()->for($this->user)->create();
+    $groceries = Category::factory()->childOf($food)->create();
+    $vegetables = Category::factory()->childOf($groceries)->create();
+
+    foreach ([$food, $groceries, $vegetables] as $parent) {
+        $this->actingAs($this->user)
+            ->patch(route('categories.update', $food), ['name' => $food->name, 'category_id' => $parent->id])
+            ->assertSessionHasErrors('category_id');
+    }
+
+    expect($food->fresh()->category_id)->toBeNull();
+});
+
+test('the edit form leaves the category and its descendants out of the parent options', function () {
+    $food = Category::factory()->for($this->user)->create(['name' => 'Food']);
+    $groceries = Category::factory()->childOf($food)->create(['name' => 'Groceries']);
+    Category::factory()->childOf($groceries)->create(['name' => 'Vegetables']);
+    $travel = Category::factory()->for($this->user)->create(['name' => 'Travel']);
 
     $this->actingAs($this->user)
-        ->patch(route('categories.update', $food), ['name' => $food->name, 'category_id' => $travel->id])
-        ->assertSessionHasErrors('category_id');
+        ->get(route('categories.edit', $groceries))
+        ->assertInertia(fn (Assert $page) => $page->where('parents', [
+            ['value' => $food->id, 'label' => 'Food'],
+            ['value' => $travel->id, 'label' => 'Travel'],
+        ]));
 });
 
 test('a category can be archived', function () {
@@ -97,4 +113,22 @@ test('another user\'s category is not found', function () {
     $this->actingAs($this->user)->get(route('categories.edit', $category))->assertNotFound();
     $this->actingAs($this->user)->patch(route('categories.update', $category), ['name' => 'X'])->assertNotFound();
     $this->actingAs($this->user)->delete(route('categories.destroy', $category))->assertNotFound();
+});
+
+test('the create form preselects the parent only when it is the user\'s category', function () {
+    $food = Category::factory()->for($this->user)->create();
+    $groceries = Category::factory()->childOf($food)->create();
+    $others = Category::factory()->for(User::factory())->create();
+
+    $this->actingAs($this->user)
+        ->get(route('categories.create', ['category' => $food->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('parentId', $food->id));
+
+    $this->actingAs($this->user)
+        ->get(route('categories.create', ['category' => $groceries->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('parentId', $groceries->id));
+
+    $this->actingAs($this->user)
+        ->get(route('categories.create', ['category' => $others->id]))
+        ->assertInertia(fn (Assert $page) => $page->where('parentId', null));
 });

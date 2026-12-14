@@ -24,12 +24,14 @@ import { Textarea } from "@/components/ui/textarea";
 export const CategoryForm = ({
     category,
     parents,
+    parentId,
 }: {
-    category?: TCategory & { categories_count: number };
+    category?: TCategory;
     parents: TCategoryOption[];
+    parentId?: string | null;
 }) => {
     const { data, setData, transform, post, patch, processing, errors } = useForm({
-        category_id: category?.category_id ?? "",
+        category_id: category?.category_id ?? parentId ?? "",
         name: category?.name ?? "",
         description: category?.description ?? "",
         archived: category ? category.archived_at !== null : false,
@@ -37,7 +39,6 @@ export const CategoryForm = ({
 
     transform((data) => ({ ...data, category_id: data.category_id || null }));
 
-    const hasSubcategories = (category?.categories_count ?? 0) > 0;
     const parentOptions = [{ value: "", label: "None (top-level)" }, ...parents];
 
     const submit = (): void => {
@@ -72,7 +73,6 @@ export const CategoryForm = ({
                     items={parentOptions}
                     value={data.category_id}
                     onValueChange={(value) => setData("category_id", value ?? "")}
-                    disabled={hasSubcategories}
                 >
                     <SelectTrigger
                         aria-labelledby="category_id-label"
@@ -88,11 +88,6 @@ export const CategoryForm = ({
                         ))}
                     </SelectContent>
                 </Select>
-                {hasSubcategories && (
-                    <p className="text-sm text-muted-foreground">
-                        This category has subcategories, so it stays top-level
-                    </p>
-                )}
                 <InputError message={errors.category_id} />
             </div>
 

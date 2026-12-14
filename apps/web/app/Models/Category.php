@@ -72,4 +72,40 @@ class Category extends Model
     {
         return $this->hasMany(Category::class, 'category_id');
     }
+
+    /**
+     * Get the ids of every category nested under this one, at any depth.
+     *
+     * @return array<int, string>
+     */
+    public function descendantIds(): array
+    {
+        $descendantIds = [];
+        $parentIds = [$this->id];
+
+        while ($parentIds !== []) {
+            $parentIds = static::whereIn('category_id', $parentIds)->pluck('id')->all();
+            $descendantIds = [...$descendantIds, ...$parentIds];
+        }
+
+        return $descendantIds;
+    }
+
+    /**
+     * Get the categories above this one, from the top-level category down.
+     *
+     * @return array<int, Category>
+     */
+    public function ancestors(): array
+    {
+        $ancestors = [];
+        $parent = $this->category;
+
+        while ($parent !== null) {
+            array_unshift($ancestors, $parent);
+            $parent = $parent->category;
+        }
+
+        return $ancestors;
+    }
 }

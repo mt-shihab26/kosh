@@ -32,11 +32,9 @@ class UpdateCategoryRequest extends FormRequest
             'category_id' => [
                 'nullable',
                 'uuid',
-                Rule::notIn([$category->id]),
-                Rule::prohibitedIf(fn (): bool => $category->categories()->exists()),
+                Rule::notIn([$category->id, ...$category->descendantIds()]),
                 Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)
-                    ->whereNull('category_id')),
+                    ->where('user_id', $this->user()->id)),
             ],
             'name' => ['required', 'string', 'max:255'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -52,7 +50,7 @@ class UpdateCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'category_id.prohibited' => __('A category with subcategories cannot be moved under another category.'),
+            'category_id.not_in' => __('A category cannot be moved under itself or one of its subcategories.'),
         ];
     }
 }

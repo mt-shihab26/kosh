@@ -82,12 +82,11 @@ const Categories = ({
                                     {category.archived_at && (
                                         <Badge variant="secondary">Archived</Badge>
                                     )}
-                                    {category.category ? (
+                                    {category.category && (
                                         <Badge variant="outline">{category.category.name}</Badge>
-                                    ) : (
-                                        <Badge>
-                                            {category.categories_count} subcategories
-                                        </Badge>
+                                    )}
+                                    {category.categories_count > 0 && (
+                                        <Badge>{category.categories_count} subcategories</Badge>
                                     )}
                                 </div>
                             </Link>

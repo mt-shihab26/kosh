@@ -5,8 +5,10 @@ import { CategoryForm } from "@/components/screens/categories/category-form";
 
 const CreateCategory = ({
     parents,
+    parentId,
 }: {
     parents: ComponentProps<typeof CategoryForm>["parents"];
+    parentId: ComponentProps<typeof CategoryForm>["parentId"];
 }) => {
     return (
         <AppLayout
@@ -24,7 +26,7 @@ const CreateCategory = ({
                     </p>
                 </div>
 
-                <CategoryForm parents={parents} />
+                <CategoryForm parents={parents} parentId={parentId} />
             </div>
         </AppLayout>
     );
