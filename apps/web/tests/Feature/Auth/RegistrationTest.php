@@ -25,10 +25,26 @@ test('new users can register', function () {
     $response->assertRedirect(route('dashboard.index', absolute: false));
 });
 
-test('new users get the default categories', function () {
+test('new users get the default categories, nested to any depth', function () {
     config()->set('categories.defaults', [
-        'Food' => ['Groceries', 'Restaurants'],
-        'Travel' => [],
+        'Food' => [
+            'description' => 'Everything you eat',
+            'categories' => [
+                'Groceries' => [
+                    'description' => 'Daily shopping',
+                    'categories' => [
+                        'Fresh Produce' => [
+                            'description' => 'From the bazaar',
+                            'categories' => [
+                                'Vegetables' => ['description' => 'Greens'],
+                            ],
+                        ],
+                    ],
+                ],
+                'Restaurants' => ['description' => 'Eating out'],
+            ],
+        ],
+        'Travel' => ['description' => 'Trips'],
     ]);
 
     $this->post(route('register.store'), [
@@ -39,10 +55,10 @@ test('new users get the default categories', function () {
     ]);
 
     $user = User::where('email', 'test@example.com')->firstOrFail();
-    $food = $user->categories()->where('name', 'Food')->firstOrFail();
+    $vegetables = $user->categories()->where('name', 'Vegetables')->firstOrFail();
 
-    expect($user->categories()->count())->toBe(4)
-        ->and($food->category_id)->toBeNull()
-        ->and($food->categories()->pluck('name')->sort()->values()->all())->toBe(['Groceries', 'Restaurants'])
-        ->and($user->categories()->where('name', 'Travel')->value('category_id'))->toBeNull();
+    expect($user->categories()->count())->toBe(6)
+        ->and($vegetables->description)->toBe('Greens')
+        ->and(array_map(fn ($category) => $category->name, $vegetables->ancestors()))->toBe(['Food', 'Groceries', 'Fresh Produce'])
+        ->and($user->categories()->whereNull('category_id')->orderBy('name')->pluck('description', 'name')->all())->toBe(['Food' => 'Everything you eat', 'Travel' => 'Trips']);
 });

@@ -78,15 +78,24 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function createDefaultCategories(): void
     {
-        foreach (config('categories.defaults') as $name => $children) {
-            $category = $this->categories()->create(['name' => $name]);
+        $this->createCategories(config('categories.defaults'));
+    }
 
-            foreach ($children as $childName) {
-                $this->categories()->create([
-                    'category_id' => $category->id,
-                    'name' => $childName,
-                ]);
-            }
+    /**
+     * Create the given categories, and their nested subcategories, under a parent.
+     *
+     * @param  array<string, array{description: string, categories?: array<string, mixed>}>  $categories
+     */
+    private function createCategories(array $categories, ?string $parentId = null): void
+    {
+        foreach ($categories as $name => $category) {
+            $created = $this->categories()->create([
+                'category_id' => $parentId,
+                'name' => $name,
+                'description' => $category['description'],
+            ]);
+
+            $this->createCategories($category['categories'] ?? [], $created->id);
         }
     }
 }
