@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 
-import { AppContent } from "@/components/elements/app-content";
+import { AppContent } from "@/layouts/app-layout/app-content";
 import { AppHeader } from "@/components/elements/app-header";
 import { AppShell } from "@/components/elements/app-shell";
 

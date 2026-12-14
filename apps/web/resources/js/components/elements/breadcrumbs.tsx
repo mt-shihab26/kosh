@@ -1,5 +1,3 @@
-import { Link } from "@inertiajs/react";
-import { Fragment } from "react";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -8,7 +6,16 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import type { TBreadcrumb } from "@/types/utils";
+
+import type { InertiaLinkProps } from "@inertiajs/react";
+
+import { Link } from "@inertiajs/react";
+import { Fragment } from "react";
+
+type TBreadcrumb = {
+    title: string;
+    href: NonNullable<InertiaLinkProps["href"]>;
+};
 
 export const Breadcrumbs = ({ breadcrumbs }: { breadcrumbs: TBreadcrumb[] }) => {
     return (

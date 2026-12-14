@@ -1,4 +1,4 @@
-import { AppContent } from "@/components/elements/app-content";
+import { AppContent } from "@/layouts/app-layout/app-content";
 import { AppShell } from "@/components/elements/app-shell";
 import { AppSidebar } from "@/components/elements/app-sidebar";
 import { AppSidebarHeader } from "@/components/elements/app-sidebar-header";

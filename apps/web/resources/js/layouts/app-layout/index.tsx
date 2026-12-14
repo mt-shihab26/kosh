@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { Head } from "@inertiajs/react";
-import { AppSidebarLayout as AppLayoutTemplate } from "@/layouts/app/app-sidebar-layout";
+import { AppSidebarLayout } from "@/layouts/app-layout/app-sidebar-layout";
 
 export const AppLayout = ({
     title,
@@ -9,13 +9,13 @@ export const AppLayout = ({
     children,
 }: {
     title: string;
-    breadcrumbs?: ComponentProps<typeof AppLayoutTemplate>["breadcrumbs"];
+    breadcrumbs?: ComponentProps<typeof AppSidebarLayout>["breadcrumbs"];
     children: React.ReactNode;
 }) => {
     return (
-        <AppLayoutTemplate breadcrumbs={breadcrumbs}>
+        <AppSidebarLayout breadcrumbs={breadcrumbs}>
             <Head title={title} />
             {children}
-        </AppLayoutTemplate>
+        </AppSidebarLayout>
     );
 };
