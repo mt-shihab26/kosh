@@ -1,12 +1,30 @@
 import type { TAccount } from "@/types/models";
+import type { TAccountTypeOption } from "@/types/options";
+import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiWallet3Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
+import { AccountFilters } from "@/components/screens/accounts/account-filters";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
-const Accounts = ({ accounts }: { accounts: TAccount[] }) => {
+const Accounts = ({
+    accounts,
+    types,
+    defaults,
+    filters,
+}: {
+    accounts: TAccount[];
+    types: TAccountTypeOption[];
+    defaults: ComponentProps<typeof AccountFilters>["defaults"];
+    filters: ComponentProps<typeof AccountFilters>["filters"];
+}) => {
+    const isFiltered =
+        filters.search !== defaults.search ||
+        filters.type !== defaults.type ||
+        filters.status !== defaults.status;
+
     return (
         <AppLayout
             title="Accounts"
@@ -26,14 +44,20 @@ const Accounts = ({ accounts }: { accounts: TAccount[] }) => {
                     </Button>
                 </div>
 
+                <AccountFilters filters={filters} defaults={defaults} types={types} />
+
                 {accounts.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
                         <div className="flex size-12 items-center justify-center bg-muted">
                             <RiWallet3Line className="size-6 text-muted-foreground" />
                         </div>
-                        <p className="font-medium">No accounts yet</p>
+                        <p className="font-medium">
+                            {isFiltered ? "No accounts match your filters" : "No accounts yet"}
+                        </p>
                         <p className="text-sm text-muted-foreground">
-                            Add your first account to start tracking money
+                            {isFiltered
+                                ? "Try a different search or clear the filters"
+                                : "Add your first account to start tracking money"}
                         </p>
                     </div>
                 ) : (

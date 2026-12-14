@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -56,20 +56,22 @@ export const AccountForm = ({
             </div>
 
             <div className="grid gap-2">
-                <Label htmlFor="type">Type</Label>
-                <NativeSelect
-                    id="type"
+                <Label id="type-label">Type</Label>
+                <RadioGroup
                     name="type"
-                    className="w-full"
+                    aria-labelledby="type-label"
+                    aria-invalid={errors.type ? true : undefined}
+                    className="flex flex-wrap items-center gap-6"
                     value={data.type}
-                    onChange={(e) => setData("type", e.target.value as TAccountType)}
+                    onValueChange={(value) => setData("type", value as TAccountType)}
                 >
                     {types.map((type) => (
-                        <option key={type.value} value={type.value}>
+                        <Label key={type.value} className="flex items-center gap-2 font-normal">
+                            <RadioGroupItem value={type.value} />
                             {type.label}
-                        </option>
+                        </Label>
                     ))}
-                </NativeSelect>
+                </RadioGroup>
                 <InputError message={errors.type} />
             </div>
 
