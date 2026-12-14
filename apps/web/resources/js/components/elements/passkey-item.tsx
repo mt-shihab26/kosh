@@ -13,7 +13,7 @@ import { useState } from "react";
 import { KeyRound, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-export type TPasskey = {
+type TPasskey = {
     id: number;
     name: string;
     authenticator: string | null;

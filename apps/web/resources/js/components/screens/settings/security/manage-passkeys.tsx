@@ -1,8 +1,10 @@
+import type { ComponentProps } from "react";
+
 import { router } from "@inertiajs/react";
 
 import { KeyRound } from "lucide-react";
 import { Heading } from "@/components/elements/heading";
-import { PasskeyItem, type TPasskey } from "@/components/elements/passkey-item";
+import { PasskeyItem } from "@/components/elements/passkey-item";
 import { PasskeyRegistration } from "@/components/elements/passkey-register";
 
 const EmptyState = () => {
@@ -21,7 +23,7 @@ const EmptyState = () => {
 
 export const ManagePasskeys = (props: {
     canManagePasskeys?: boolean;
-    passkeys?: TPasskey[];
+    passkeys?: ComponentProps<typeof PasskeyItem>["passkey"][];
 }) => {
     const passkeys = props.passkeys ?? [];
 
