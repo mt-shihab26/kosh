@@ -106,7 +106,7 @@ export const AppHeader = ({
                     </div>
 
                     <Link
-                        href={route("dashboard")}
+                        href={route("dashboard.index")}
                         prefetch
                         className="flex items-center gap-2"
                     >

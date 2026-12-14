@@ -34,7 +34,7 @@ export const DeleteUser = () => {
     });
 
     const submit = (): void => {
-        destroy(route("profile.destroy"), {
+        destroy(route("settings.profile.destroy"), {
             preserveScroll: true,
             onError: () => passwordInput.current?.focus(),
             onSuccess: () => reset(),

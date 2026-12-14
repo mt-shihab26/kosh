@@ -3,7 +3,7 @@ import { RiBookOpenLine, RiGitRepositoryLine, RiLayoutGridLine, RiPaletteLine, R
 export const mainLinks = [
     {
         title: "Dashboard",
-        href: route("dashboard"),
+        href: route("dashboard.index"),
         icon: RiLayoutGridLine,
     },
 ];
@@ -24,17 +24,17 @@ export const externalLinks = [
 export const settingsLinks = [
     {
         title: "Profile",
-        href: route("profile.edit"),
+        href: route("settings.profile.edit"),
         icon: RiUserLine,
     },
     {
         title: "Security",
-        href: route("security.edit"),
+        href: route("settings.security.edit"),
         icon: RiShieldCheckLine,
     },
     {
         title: "Appearance",
-        href: route("appearance.edit"),
+        href: route("settings.appearance.edit"),
         icon: RiPaletteLine,
     },
 ];

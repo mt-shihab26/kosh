@@ -8,7 +8,7 @@ const Dashboard = () => {
             breadcrumbs={[
                 {
                     title: "Dashboard",
-                    href: route("dashboard"),
+                    href: route("dashboard.index"),
                 },
             ]}
         >

@@ -11,7 +11,7 @@ const Appearance = () => {
             breadcrumbs={[
                 {
                     title: "Appearance settings",
-                    href: route("appearance.edit"),
+                    href: route("settings.appearance.edit"),
                 },
             ]}
         >

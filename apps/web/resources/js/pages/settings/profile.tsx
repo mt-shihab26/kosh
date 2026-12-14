@@ -21,7 +21,7 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
     });
 
     const submit = (): void => {
-        patch(route("profile.update"), {
+        patch(route("settings.profile.update"), {
             preserveScroll: true,
         });
     };
@@ -32,7 +32,7 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
             breadcrumbs={[
                 {
                     title: "Profile settings",
-                    href: route("profile.edit"),
+                    href: route("settings.profile.edit"),
                 },
             ]}
         >

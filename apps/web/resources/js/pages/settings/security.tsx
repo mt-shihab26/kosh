@@ -31,7 +31,7 @@ const Security = (
     });
 
     const submit = (): void => {
-        put(route("user-password.update"), {
+        put(route("settings.security.password.update"), {
             preserveScroll: true,
             onSuccess: () => reset(),
             onError: (errors) => {
@@ -54,7 +54,7 @@ const Security = (
             breadcrumbs={[
                 {
                     title: "Security settings",
-                    href: route("security.edit"),
+                    href: route("settings.security.edit"),
                 },
             ]}
         >

@@ -25,7 +25,7 @@ export const AppSidebar = () => {
                     <SidebarMenuItem>
                         <SidebarMenuButton
                             size="lg"
-                            render={<Link href={route("dashboard")} prefetch />}
+                            render={<Link href={route("dashboard.index")} prefetch />}
                         >
                             <AppLogo />
                         </SidebarMenuButton>

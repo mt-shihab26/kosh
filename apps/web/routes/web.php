@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys'])->name('well-known.passkeys');
 
-Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+Route::prefix("dashboard")->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
 });
 
 Route::prefix('/accounts')->middleware(['auth', 'verified'])->group(function () {
@@ -27,20 +27,20 @@ Route::prefix('/accounts')->middleware(['auth', 'verified'])->group(function () 
 });
 
 Route::prefix('/settings')->middleware('auth')->group(function () {
-    Route::get('/', [SettingsController::class, 'index']);
+    Route::get('/', [SettingsController::class, 'index'])->name('settings.index');
 
     Route::prefix('/profile')->group(function () {
-        Route::get('/', [ProfileController::class, 'edit'])->name('profile.edit');
-        Route::patch('/', [ProfileController::class, 'update'])->name('profile.update');
-        Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('profile.destroy');
+        Route::get('/', [ProfileController::class, 'edit'])->name('settings.profile.edit');
+        Route::patch('/', [ProfileController::class, 'update'])->name('settings.profile.update');
+        Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('settings.profile.destroy');
     });
 
     Route::prefix('/security')->middleware('verified')->group(function () {
-        Route::get('/', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('security.edit');
-        Route::put('/password', [SecurityController::class, 'update'])->middleware('throttle:6,1')->name('user-password.update');
+        Route::get('/', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('settings.security.edit');
+        Route::put('/password', [SecurityController::class, 'update'])->middleware('throttle:6,1')->name('settings.security.password.update');
     });
 
     Route::prefix('/appearance')->middleware('verified')->group(function () {
-        Route::get('/', [AppearanceController::class, 'edit'])->name('appearance.edit');
+        Route::get('/', [AppearanceController::class, 'edit'])->name('settings.appearance.edit');
     });
 });
