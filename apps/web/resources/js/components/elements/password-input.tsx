@@ -1,8 +1,10 @@
-import { Eye, EyeOff } from "lucide-react";
 import type { ComponentProps, Ref } from "react";
+
 import { usePasswordVisibility } from "@/hooks/use-password-visibility";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+
+import { Input } from "@/components/ui/input";
+import { Eye, EyeOff } from "lucide-react";
 
 export const PasswordInput = ({
     className,
