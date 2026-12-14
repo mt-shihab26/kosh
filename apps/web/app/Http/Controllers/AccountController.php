@@ -22,11 +22,18 @@ class AccountController extends Controller
     {
         $validated = $request->validated();
 
+        $defaults = [
+            "search" => "",
+            "type" => "",
+            "status" => "all",
+            "sort" => "latest",
+        ];
+
         $filters = [
-            "search" => $validated["search"] ?? "",
-            "type" => $validated["type"] ?? "",
-            "status" => $validated["status"] ?? "all",
-            "sort" => $validated["sort"] ?? "latest",
+            "search" => $validated["search"] ?? $defaults["search"],
+            "type" => $validated["type"] ?? $defaults["type"],
+            "status" => $validated["status"] ?? $defaults["status"],
+            "sort" => $validated["sort"] ?? $defaults["sort"],
         ];
 
         $accounts = $request->user()->accounts()
@@ -44,6 +51,7 @@ class AccountController extends Controller
         return inertia("accounts/index", [
             "accounts" => $accounts,
             "types" => $this->types(),
+            "defaults" => $defaults,
             "filters" => $filters,
         ]);
     }
