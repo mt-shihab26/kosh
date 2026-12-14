@@ -10,18 +10,15 @@ import { Button } from "@/components/ui/button";
 
 const Categories = ({
     categories,
-    parents,
     defaults,
     filters,
 }: {
-    categories: (TCategory & { category: TCategory | null; categories_count: number })[];
-    parents: ComponentProps<typeof Filters>["parents"];
+    categories: (TCategory & { categories_count: number })[];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
 }) => {
     const isFiltered =
         filters.search !== defaults.search ||
-        filters.category !== defaults.category ||
         filters.status !== defaults.status;
 
     return (
@@ -43,7 +40,7 @@ const Categories = ({
                     </Button>
                 </div>
 
-                <Filters filters={filters} defaults={defaults} parents={parents} />
+                <Filters filters={filters} defaults={defaults} />
 
                 {categories.length === 0 ? (
                     <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
@@ -81,9 +78,6 @@ const Categories = ({
                                 <div className="flex items-center gap-3">
                                     {category.archived_at && (
                                         <Badge variant="secondary">Archived</Badge>
-                                    )}
-                                    {category.category && (
-                                        <Badge variant="outline">{category.category.name}</Badge>
                                     )}
                                     {category.categories_count > 0 && (
                                         <Badge>{category.categories_count} subcategories</Badge>

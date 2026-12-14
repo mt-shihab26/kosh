@@ -26,23 +26,20 @@ class CategoryController extends Controller
 
         $defaults = [
             "search" => "",
-            "category" => "",
             "status" => "all",
             "sort" => "latest",
         ];
 
         $filters = [
             "search" => $validated["search"] ?? $defaults["search"],
-            "category" => $validated["category"] ?? $defaults["category"],
             "status" => $validated["status"] ?? $defaults["status"],
             "sort" => $validated["sort"] ?? $defaults["sort"],
         ];
 
         $categories = $request->user()->categories()
-            ->with("category")
+            ->whereNull("category_id")
             ->withCount("categories")
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
-            ->when($filters["category"], fn (Builder $q, string $category) => $q->where("category_id", $category))
             ->when($filters["status"] === "active", fn (Builder $q) => $q->whereNull("archived_at"))
             ->when($filters["status"] === "archived", fn (Builder $q) => $q->whereNotNull("archived_at"))
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->latest())
@@ -54,7 +51,6 @@ class CategoryController extends Controller
 
         return inertia("categories/index", [
             "categories" => $categories,
-            "parents" => $this->parents($request->user()),
             "defaults" => $defaults,
             "filters" => $filters,
         ]);
@@ -164,22 +160,6 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get the user's categories as parent options, labelled with their full path.
-     *
-     * @return array<int, array{value: string, label: string}>
-     */
-    private function parents(User $user): array
-    {
-        $categories = $user->categories()->get(["id", "name", "category_id"])->keyBy("id");
-
-        return $categories
-            ->map(fn (Category $category): array => ["value" => $category->id, "label" => $this->path($category, $categories)])
-            ->sortBy("label", SORT_NATURAL | SORT_FLAG_CASE)
-            ->values()
-            ->all();
-    }
-
-    /**
      * Get the user's categories that the form can pick as a parent.
      *
      * Leaves out the given category and everything nested under it, since a
@@ -195,23 +175,5 @@ class CategoryController extends Controller
             ->whereNotIn("id", $excludedIds)
             ->orderBy("name")
             ->get(["id", "name", "category_id"]);
-    }
-
-    /**
-     * Get the category's name prefixed with the names of its parents.
-     *
-     * @param  Collection<string, Category>  $categories
-     */
-    private function path(Category $category, Collection $categories): string
-    {
-        $names = [$category->name];
-        $parentId = $category->category_id;
-
-        while ($parentId !== null && $categories->has($parentId)) {
-            array_unshift($names, $categories[$parentId]->name);
-            $parentId = $categories[$parentId]->category_id;
-        }
-
-        return implode(" › ", $names);
     }
 }

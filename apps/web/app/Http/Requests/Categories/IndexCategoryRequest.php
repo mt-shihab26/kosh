@@ -25,7 +25,6 @@ class IndexCategoryRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'category' => ['nullable', 'uuid'],
             'status' => ['nullable', Rule::in(['all', 'active', 'archived'])],
             'sort' => ['nullable', Rule::in(['latest', 'oldest', 'name_asc', 'name_desc'])],
         ];

@@ -7,7 +7,7 @@ import { env } from "./lib/env";
 import { initializeTheme } from "@/hooks/use-appearance";
 import { useFlashToast } from "@/hooks/use-flash-toast";
 
-import { Toaster } from "@/components/ui/sonner";
+import { Toaster } from "@/components/elements/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 const Layout = ({ children }: { children: ReactNode }) => {

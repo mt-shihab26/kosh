@@ -8,24 +8,20 @@ beforeEach(function () {
     $this->user = User::factory()->create();
 });
 
-test('index lists only the user\'s categories and filters by parent', function () {
+test('index lists only the user\'s top-level categories', function () {
     $food = Category::factory()->for($this->user)->create(['name' => 'Food']);
-    $groceries = Category::factory()->childOf($food)->create(['name' => 'Groceries']);
-    Category::factory()->for($this->user)->create(['name' => 'Travel']);
+    Category::factory()->childOf($food)->create(['name' => 'Groceries']);
+    $travel = Category::factory()->for($this->user)->create(['name' => 'Travel']);
     Category::factory()->for(User::factory())->create(['name' => 'Someone else']);
 
     $this->actingAs($this->user)
-        ->get(route('categories.index'))
+        ->get(route('categories.index', ['sort' => 'name_asc']))
         ->assertInertia(fn (Assert $page) => $page
             ->component('categories/index')
-            ->has('categories', 3)
-            ->has('parents', 3));
-
-    $this->actingAs($this->user)
-        ->get(route('categories.index', ['category' => $food->id]))
-        ->assertInertia(fn (Assert $page) => $page
-            ->has('categories', 1)
-            ->where('categories.0.id', $groceries->id));
+            ->has('categories', 2)
+            ->where('categories.0.id', $food->id)
+            ->where('categories.1.id', $travel->id)
+            ->missing('parents'));
 });
 
 test('a category can be created under a subcategory', function () {
