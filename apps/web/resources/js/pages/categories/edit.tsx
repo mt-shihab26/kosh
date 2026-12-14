@@ -1,13 +1,16 @@
+import type { TCategory } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
-import { CategoryForm } from "@/components/screens/categories/category-form";
+import { CategoryForm } from "@/components/screens/categories/form";
 
 const EditCategory = ({
     category,
+    ancestors,
     parents,
 }: {
     category: NonNullable<ComponentProps<typeof CategoryForm>["category"]>;
+    ancestors: Pick<TCategory, "id" | "name">[];
     parents: ComponentProps<typeof CategoryForm>["parents"];
 }) => {
     return (
@@ -15,6 +18,10 @@ const EditCategory = ({
             title={`Edit ${category.name}`}
             breadcrumbs={[
                 { title: "Categories", href: route("categories.index") },
+                ...ancestors.map((ancestor) => ({
+                    title: ancestor.name,
+                    href: route("categories.show", ancestor.id),
+                })),
                 { title: category.name, href: route("categories.show", category.id) },
                 { title: "Edit", href: route("categories.edit", category.id) },
             ]}

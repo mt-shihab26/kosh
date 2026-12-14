@@ -69,10 +69,12 @@ test('the edit form leaves the category and its descendants out of the parent op
 
     $this->actingAs($this->user)
         ->get(route('categories.edit', $groceries))
-        ->assertInertia(fn (Assert $page) => $page->where('parents', [
-            ['value' => $food->id, 'label' => 'Food'],
-            ['value' => $travel->id, 'label' => 'Travel'],
-        ]));
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('ancestors', [['id' => $food->id, 'name' => 'Food']])
+            ->where('parents', [
+                ['id' => $food->id, 'name' => 'Food', 'category_id' => null],
+                ['id' => $travel->id, 'name' => 'Travel', 'category_id' => null],
+            ]));
 });
 
 test('a category can be archived', function () {
@@ -126,9 +128,14 @@ test('the create form preselects the parent only when it is the user\'s category
 
     $this->actingAs($this->user)
         ->get(route('categories.create', ['category' => $groceries->id]))
-        ->assertInertia(fn (Assert $page) => $page->where('parentId', $groceries->id));
+        ->assertInertia(fn (Assert $page) => $page
+            ->where('parentId', $groceries->id)
+            ->where('ancestors', [
+                ['id' => $food->id, 'name' => $food->name],
+                ['id' => $groceries->id, 'name' => $groceries->name],
+            ]));
 
     $this->actingAs($this->user)
         ->get(route('categories.create', ['category' => $others->id]))
-        ->assertInertia(fn (Assert $page) => $page->where('parentId', null));
+        ->assertInertia(fn (Assert $page) => $page->where('parentId', null)->where('ancestors', []));
 });

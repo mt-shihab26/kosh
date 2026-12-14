@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 use Inertia\Response;
 
 class CategoryController extends Controller
@@ -64,12 +65,15 @@ class CategoryController extends Controller
      */
     public function create(Request $request): Response
     {
-        $parents = $this->parents($request->user());
         $parentId = $request->query("category");
+        $parent = is_string($parentId) && Str::isUuid($parentId)
+            ? $request->user()->categories()->find($parentId)
+            : null;
 
         return inertia("categories/create", [
-            "parents" => $parents,
-            "parentId" => collect($parents)->contains("value", $parentId) ? $parentId : null,
+            "parents" => $this->parentCategories($request->user()),
+            "parentId" => $parent?->id,
+            "ancestors" => $parent ? [...$this->ancestors($parent), ["id" => $parent->id, "name" => $parent->name]] : [],
         ]);
     }
 
@@ -94,7 +98,7 @@ class CategoryController extends Controller
 
         return inertia("categories/show", [
             "category" => $category,
-            "ancestors" => array_map(fn (Category $ancestor): array => ["id" => $ancestor->id, "name" => $ancestor->name], $category->ancestors()),
+            "ancestors" => $this->ancestors($category),
         ]);
     }
 
@@ -107,7 +111,8 @@ class CategoryController extends Controller
 
         return inertia("categories/edit", [
             "category" => $category,
-            "parents" => $this->parents($request->user(), $category),
+            "ancestors" => $this->ancestors($category),
+            "parents" => $this->parentCategories($request->user(), $category),
         ]);
     }
 
@@ -146,24 +151,50 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get the user's categories as parent options, labelled with their full path.
+     * Get the categories above the given one, from the top-level category down, for breadcrumbs.
      *
-     * Leaves out the given category and everything nested under it, since a
-     * category cannot be moved under itself.
+     * @return array<int, array{id: string, name: string}>
+     */
+    private function ancestors(Category $category): array
+    {
+        return array_map(
+            fn (Category $ancestor): array => ["id" => $ancestor->id, "name" => $ancestor->name],
+            $category->ancestors(),
+        );
+    }
+
+    /**
+     * Get the user's categories as parent options, labelled with their full path.
      *
      * @return array<int, array{value: string, label: string}>
      */
-    private function parents(User $user, ?Category $except = null): array
+    private function parents(User $user): array
     {
         $categories = $user->categories()->get(["id", "name", "category_id"])->keyBy("id");
-        $excludedIds = $except ? [$except->id, ...$except->descendantIds()] : [];
 
         return $categories
-            ->reject(fn (Category $category): bool => in_array($category->id, $excludedIds, true))
             ->map(fn (Category $category): array => ["value" => $category->id, "label" => $this->path($category, $categories)])
             ->sortBy("label", SORT_NATURAL | SORT_FLAG_CASE)
             ->values()
             ->all();
+    }
+
+    /**
+     * Get the user's categories that the form can pick as a parent.
+     *
+     * Leaves out the given category and everything nested under it, since a
+     * category cannot be moved under itself.
+     *
+     * @return Collection<int, Category>
+     */
+    private function parentCategories(User $user, ?Category $except = null): Collection
+    {
+        $excludedIds = $except ? [$except->id, ...$except->descendantIds()] : [];
+
+        return $user->categories()
+            ->whereNotIn("id", $excludedIds)
+            ->orderBy("name")
+            ->get(["id", "name", "category_id"]);
     }
 
     /**

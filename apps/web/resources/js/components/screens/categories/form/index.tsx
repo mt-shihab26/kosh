@@ -1,13 +1,5 @@
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from "@/components/ui/select";
-
 import type { TCategory } from "@/types/models";
-import type { TCategoryOption } from "@/types/options";
+import type { ComponentProps } from "react";
 
 import { useForm } from "@inertiajs/react";
 
@@ -18,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ParentSelect } from "./parent-select";
 import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -27,7 +20,7 @@ export const CategoryForm = ({
     parentId,
 }: {
     category?: TCategory;
-    parents: TCategoryOption[];
+    parents: ComponentProps<typeof ParentSelect>["categories"];
     parentId?: string | null;
 }) => {
     const { data, setData, transform, post, patch, processing, errors } = useForm({
@@ -38,8 +31,6 @@ export const CategoryForm = ({
     });
 
     transform((data) => ({ ...data, category_id: data.category_id || null }));
-
-    const parentOptions = [{ value: "", label: "None (top-level)" }, ...parents];
 
     const submit = (): void => {
         if (category) {
@@ -53,7 +44,7 @@ export const CategoryForm = ({
 
     return (
         <Form onSubmit={submit} className="flex flex-col gap-6">
-            <div className="grid gap-2">
+            <div className="grid gap-1">
                 <Label htmlFor="name">Name</Label>
                 <Input
                     id="name"
@@ -67,31 +58,17 @@ export const CategoryForm = ({
                 <InputError message={errors.name} />
             </div>
 
-            <div className="grid gap-2">
-                <Label id="category_id-label">Parent category</Label>
-                <Select
-                    items={parentOptions}
+            <div className="grid gap-1">
+                <ParentSelect
                     value={data.category_id}
-                    onValueChange={(value) => setData("category_id", value ?? "")}
-                >
-                    <SelectTrigger
-                        aria-labelledby="category_id-label"
-                        aria-invalid={errors.category_id ? true : undefined}
-                    >
-                        <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {parentOptions.map((option) => (
-                            <SelectItem key={option.value || "none"} value={option.value}>
-                                {option.label}
-                            </SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                    categories={parents}
+                    invalid={Boolean(errors.category_id)}
+                    onChange={(value) => setData("category_id", value)}
+                />
                 <InputError message={errors.category_id} />
             </div>
 
-            <div className="grid gap-2">
+            <div className="grid gap-1">
                 <Label htmlFor="description">Description</Label>
                 <Textarea
                     id="description"
