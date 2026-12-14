@@ -38,7 +38,6 @@ class CategoryController extends Controller
         ];
 
         $categories = $request->user()->categories()
-            ->with("category:id,name")
             ->when(! $filters["search"], fn (Builder $q) => $q->whereNull("category_id"))
             ->withCount("categories")
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
@@ -50,6 +49,10 @@ class CategoryController extends Controller
             ->when($filters["sort"] === "name_desc", fn (Builder $q) => $q->orderByDesc("name"))
             ->limit(100)
             ->get();
+
+        if ($filters["search"]) {
+            $this->attachAncestors($categories, $request->user());
+        }
 
         return inertia("categories/index", [
             "categories" => $categories,
@@ -158,6 +161,31 @@ class CategoryController extends Controller
         $category->delete();
 
         return to_route("categories.index")->with("success", __("Category deleted."));
+    }
+
+    /**
+     * Attach each category's ancestors, from the top-level category down, as an "ancestors" attribute.
+     *
+     * Loads all of the user's categories once and walks up from there, so it
+     * runs a single query however deep the results are nested.
+     *
+     * @param  Collection<int, Category>  $categories
+     */
+    private function attachAncestors(Collection $categories, User $user): void
+    {
+        $all = $user->categories()->get(["id", "name", "category_id"])->keyBy("id");
+
+        foreach ($categories as $category) {
+            $ancestors = [];
+            $parentId = $category->category_id;
+
+            while ($parentId !== null && $all->has($parentId)) {
+                array_unshift($ancestors, ["id" => $parentId, "name" => $all[$parentId]->name]);
+                $parentId = $all[$parentId]->category_id;
+            }
+
+            $category->setAttribute("ancestors", $ancestors);
+        }
     }
 
     /**

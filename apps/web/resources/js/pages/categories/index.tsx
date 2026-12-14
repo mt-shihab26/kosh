@@ -14,7 +14,7 @@ const Categories = ({
     filters,
 }: {
     categories: (TCategory & {
-        category: Pick<TCategory, "id" | "name"> | null;
+        ancestors?: Pick<TCategory, "id" | "name">[];
         categories_count: number;
     })[];
     defaults: ComponentProps<typeof Filters>["defaults"];
@@ -74,6 +74,13 @@ const Categories = ({
                                     <RiPriceTag3Line className="size-5 text-muted-foreground" />
                                 </div>
                                 <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                    {category.ancestors && category.ancestors.length > 0 && (
+                                        <span className="truncate text-xs text-muted-foreground">
+                                            {category.ancestors
+                                                .map((ancestor) => ancestor.name)
+                                                .join(" › ")}
+                                        </span>
+                                    )}
                                     <span className="truncate font-medium">{category.name}</span>
                                     {category.description && (
                                         <span className="truncate text-sm text-muted-foreground">
@@ -84,9 +91,6 @@ const Categories = ({
                                 <div className="flex items-center gap-3">
                                     {category.archived_at && (
                                         <Badge variant="secondary">Archived</Badge>
-                                    )}
-                                    {category.category && (
-                                        <Badge variant="outline">{category.category.name}</Badge>
                                     )}
                                     {category.categories_count > 0 && (
                                         <Badge>{category.categories_count} subcategories</Badge>
