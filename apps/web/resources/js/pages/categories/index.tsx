@@ -1,5 +1,4 @@
 import type { TCategory } from "@/types/models";
-import type { TCategoryOption } from "@/types/options";
 import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
@@ -15,8 +14,8 @@ const Categories = ({
     defaults,
     filters,
 }: {
-    categories: TCategory[];
-    parents: TCategoryOption[];
+    categories: (TCategory & { category: TCategory | null; categories_count: number })[];
+    parents: ComponentProps<typeof Filters>["parents"];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
 }) => {
@@ -87,7 +86,7 @@ const Categories = ({
                                         <Badge variant="outline">{category.category.name}</Badge>
                                     ) : (
                                         <Badge>
-                                            {category.categories_count ?? 0} subcategories
+                                            {category.categories_count} subcategories
                                         </Badge>
                                     )}
                                 </div>

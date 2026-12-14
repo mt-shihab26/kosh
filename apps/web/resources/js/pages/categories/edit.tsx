@@ -1,5 +1,4 @@
-import type { TCategory } from "@/types/models";
-import type { TCategoryOption } from "@/types/options";
+import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
 import { CategoryForm } from "@/components/screens/categories/category-form";
@@ -8,8 +7,8 @@ const EditCategory = ({
     category,
     parents,
 }: {
-    category: TCategory;
-    parents: TCategoryOption[];
+    category: NonNullable<ComponentProps<typeof CategoryForm>["category"]>;
+    parents: ComponentProps<typeof CategoryForm>["parents"];
 }) => {
     return (
         <AppLayout

@@ -1,9 +1,13 @@
-import type { TCategoryOption } from "@/types/options";
+import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
 import { CategoryForm } from "@/components/screens/categories/category-form";
 
-const CreateCategory = ({ parents }: { parents: TCategoryOption[] }) => {
+const CreateCategory = ({
+    parents,
+}: {
+    parents: ComponentProps<typeof CategoryForm>["parents"];
+}) => {
     return (
         <AppLayout
             title="New category"

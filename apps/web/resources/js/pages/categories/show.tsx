@@ -19,14 +19,18 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-const ShowCategory = ({ category }: { category: TCategory }) => {
+const ShowCategory = ({
+    category,
+}: {
+    category: TCategory & { category: TCategory | null; categories: TCategory[] };
+}) => {
     const { delete: destroy, processing } = useForm({});
 
     const deleteCategory = (): void => {
         destroy(route("categories.destroy", category.id));
     };
 
-    const subcategories = category.categories ?? [];
+    const subcategories = category.categories;
 
     return (
         <AppLayout

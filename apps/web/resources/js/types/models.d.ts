@@ -31,7 +31,4 @@ export type TCategory = {
     archived_at: string | null;
     created_at: string;
     updated_at: string;
-    category?: TCategory | null;
-    categories?: TCategory[];
-    categories_count?: number;
 };

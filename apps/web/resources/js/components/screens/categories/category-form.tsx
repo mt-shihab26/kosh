@@ -25,7 +25,7 @@ export const CategoryForm = ({
     category,
     parents,
 }: {
-    category?: TCategory;
+    category?: TCategory & { categories_count: number };
     parents: TCategoryOption[];
 }) => {
     const { data, setData, transform, post, patch, processing, errors } = useForm({
