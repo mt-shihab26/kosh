@@ -46,7 +46,9 @@ export const TransactionForm = ({
         accountId ?? accounts.find((account) => !account.archived)?.value ?? "";
 
     const { data, setData, transform, post, patch, processing, errors } = useForm({
-        type: (other ? "transfer" : (transaction?.type ?? "expense")) as TTransactionTypeOption["value"],
+        type: (other
+            ? "transfer"
+            : (transaction?.type ?? "expense")) as TTransactionTypeOption["value"],
         account_id: transaction
             ? isIncomingSide
                 ? other.account_id

@@ -4,11 +4,7 @@ import { Link } from "@inertiajs/react";
 import { RiMoneyDollarCircleLine } from "@remixicon/react";
 import { formatCurrency } from "@/lib/formats";
 
-export const HeaderBalance = ({
-    balances,
-}: {
-    balances: Partial<Record<TCurrency, string>>;
-}) => {
+export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency, string>> }) => {
     const entries = Object.entries(balances) as [TCurrency, string][];
 
     return (

@@ -18,7 +18,9 @@ export const TransactionIcon = ({
               : RiArrowUpLine;
 
     return (
-        <div className={cn("flex size-10 shrink-0 items-center justify-center bg-muted", className)}>
+        <div
+            className={cn("flex size-10 shrink-0 items-center justify-center bg-muted", className)}
+        >
             <Icon className="size-5 text-muted-foreground" />
         </div>
     );
