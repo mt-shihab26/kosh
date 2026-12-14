@@ -22,13 +22,13 @@ import { UserMenuContent } from "@/components/elements/user-menu-content";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { useInitials } from "@/hooks/use-initials";
 import { cn, toUrl } from "@/lib/utils";
-import type { BreadcrumbItem, NavItem } from "@/types";
+import type { TBreadcrumb, TLink } from "@/types";
 
 type Props = {
-    breadcrumbs?: BreadcrumbItem[];
+    breadcrumbs?: TBreadcrumb[];
 };
 
-const mainNavItems: NavItem[] = [
+const mainNavItems: TLink[] = [
     {
         title: "Dashboard",
         href: route("dashboard"),
@@ -36,7 +36,7 @@ const mainNavItems: NavItem[] = [
     },
 ];
 
-const rightNavItems: NavItem[] = [
+const rightNavItems: TLink[] = [
     {
         title: "Repository",
         href: "https://github.com/laravel/react-starter-kit",

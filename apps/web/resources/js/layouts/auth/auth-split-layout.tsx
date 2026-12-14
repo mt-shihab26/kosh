@@ -1,6 +1,14 @@
 import { Link, usePage } from "@inertiajs/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
-import type { AuthLayoutProps } from "@/types";
+
+import type { ReactNode } from "react";
+
+type AuthLayoutProps = {
+    children?: ReactNode;
+    name?: string;
+    title?: string;
+    description?: string;
+};
 
 export function AuthSplitLayout({ children, title, description }: AuthLayoutProps) {
     const { name } = usePage().props;

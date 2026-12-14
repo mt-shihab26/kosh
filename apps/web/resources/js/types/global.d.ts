@@ -1,5 +1,5 @@
 import type { route as ziggyRoute } from "ziggy-js";
-import type { Auth } from "@/types/auth";
+import type { TUser } from "./models";
 
 declare global {
     var route: typeof ziggyRoute;
@@ -14,10 +14,13 @@ declare module "react" {
 declare module "@inertiajs/core" {
     export interface InertiaConfig {
         sharedPageProps: {
-            name: string;
-            auth: Auth;
-            sidebarOpen: boolean;
-            [key: string]: unknown;
+            shared: {
+                name: string;
+                sidebarOpen: boolean;
+                auth: {
+                    user: TUser;
+                };
+            };
         };
     }
 }

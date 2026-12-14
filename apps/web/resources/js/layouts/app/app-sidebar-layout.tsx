@@ -2,7 +2,14 @@ import { AppContent } from "@/components/elements/app-content";
 import { AppShell } from "@/components/elements/app-shell";
 import { AppSidebar } from "@/components/elements/app-sidebar";
 import { AppSidebarHeader } from "@/components/elements/app-sidebar-header";
-import type { AppLayoutProps } from "@/types";
+
+import type { ReactNode } from "react";
+import type { TBreadcrumb } from "@/types/utils";
+
+type AppLayoutProps = {
+    children: ReactNode;
+    breadcrumbs?: TBreadcrumb[];
+};
 
 export function AppSidebarLayout({ children, breadcrumbs = [] }: AppLayoutProps) {
     return (

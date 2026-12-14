@@ -1,11 +1,11 @@
 import { AppSidebarLayout as AppLayoutTemplate } from "@/layouts/app/app-sidebar-layout";
-import type { BreadcrumbItem } from "@/types";
+import type { TBreadcrumb } from "@/types";
 
 export function AppLayout({
     breadcrumbs = [],
     children,
 }: {
-    breadcrumbs?: BreadcrumbItem[];
+    breadcrumbs?: TBreadcrumb[];
     children: React.ReactNode;
 }) {
     return <AppLayoutTemplate breadcrumbs={breadcrumbs}>{children}</AppLayoutTemplate>;

@@ -1,6 +1,14 @@
 import { Link } from "@inertiajs/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
-import type { AuthLayoutProps } from "@/types";
+
+import type { ReactNode } from "react";
+
+export type AuthLayoutProps = {
+    children?: ReactNode;
+    name?: string;
+    title?: string;
+    description?: string;
+};
 
 export function AuthSimpleLayout({ children, title, description }: AuthLayoutProps) {
     return (
