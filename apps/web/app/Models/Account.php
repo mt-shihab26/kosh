@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\AccountType;
+use Database\Factories\AccountFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * @property string $id
+ * @property string $user_id
+ * @property string $name
+ * @property AccountType $type
+ * @property string|null $description
+ * @property Carbon|null $archived_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User $user
+ */
+#[Fillable(['name', 'type', 'description', 'archived_at'])]
+class Account extends Model
+{
+    /** @use HasFactory<AccountFactory> */
+    use HasFactory, HasUuids;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => AccountType::class,
+            'archived_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Get the user that owns the account.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}
