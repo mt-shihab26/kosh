@@ -4,8 +4,9 @@ import { router } from "@inertiajs/react";
 
 import { KeyRound } from "lucide-react";
 import { Heading } from "@/components/screens/settings/heading";
-import { PasskeyItem } from "@/components/elements/passkey-item";
-import { PasskeyRegistration } from "@/components/elements/passkey-register";
+
+import { PasskeyItem } from "./passkey-item";
+import { PasskeyRegister } from "./passkey-register";
 
 const EmptyState = () => {
     return (
@@ -60,7 +61,7 @@ export const ManagePasskeys = (props: {
                 )}
             </div>
 
-            <PasskeyRegistration onSuccess={handleRegisterSuccess} />
+            <PasskeyRegister onSuccess={handleRegisterSuccess} />
         </div>
     );
 };
