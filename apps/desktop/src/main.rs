@@ -1,28 +1,7 @@
-use gpui::{
-    App, AppContext, Bounds, Context, IntoElement, ParentElement, QuitMode, Render, SharedString,
-    Styled, TaskExt, Window, WindowBounds, WindowOptions, div, px, rgb, size,
-};
+use gpui::{App, AppContext, Bounds, QuitMode, TaskExt, WindowBounds, WindowOptions, px, size};
 use gpui_platform::application;
 
-struct HelloWorld {
-    text: SharedString,
-}
-
-impl Render for HelloWorld {
-    fn render(&mut self, _window: &mut Window, _cx: &mut Context<Self>) -> impl IntoElement {
-        div()
-            .size_full()
-            .flex()
-            .justify_center()
-            .items_center()
-            .bg(rgb(0x505050))
-            .border_1()
-            .border_color(rgb(0x0000ff))
-            .text_xl()
-            .text_color(rgb(0xffffff))
-            .child(format!("Hello, {}!", self.text))
-    }
-}
+use kosh::app::AppRoot;
 
 fn main() {
     application()
@@ -35,7 +14,7 @@ fn main() {
                     ..Default::default()
                 },
                 |_, cx| {
-                    cx.new(|_| HelloWorld {
+                    cx.new(|_| AppRoot {
                         text: "World".into(),
                     })
                 },
