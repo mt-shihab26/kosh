@@ -9,7 +9,7 @@ pub struct Root {
 impl Root {
     pub fn new(cx: &mut Context<Self>) -> Self {
         Self {
-            counter: cx.new(|_| Counter { count: 0 }),
+            counter: cx.new(|_| Counter::new()),
         }
     }
 }

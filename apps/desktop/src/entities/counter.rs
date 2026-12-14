@@ -4,7 +4,13 @@ use gpui::{
 };
 
 pub struct Counter {
-    pub count: i32,
+    count: i32,
+}
+
+impl Counter {
+    pub fn new() -> Self {
+        Self { count: 0 }
+    }
 }
 
 impl Render for Counter {

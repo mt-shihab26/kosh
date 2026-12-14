@@ -1,2 +1,2 @@
-pub mod entities;
+mod entities;
 pub mod root;
