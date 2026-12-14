@@ -16,13 +16,17 @@ return new class extends Migration
         Schema::create('accounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
+
             $table->string("name");
             $table->string("type")->default(AccountType::Cash);
             $table->decimal("opening_balance", 15, 2)->default(0);
             $table->string("currency", 3)->default(Currency::Bdt);
             $table->string("description")->nullable();
             $table->timestamp("archived_at")->nullable();
+
             $table->timestamps();
+
+            $table->index(["user_id", "archived_at"]);
         });
     }
 

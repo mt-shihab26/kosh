@@ -13,12 +13,18 @@ return new class extends Migration
     {
         Schema::create('categories', function (Blueprint $table) {
             $table->uuid('id')->primary();
+
             $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
             $table->foreignUuid('category_id')->nullable()->constrained('categories')->restrictOnDelete();
+
             $table->string("name");
             $table->string("description")->nullable();
             $table->timestamp("archived_at")->nullable();
+
             $table->timestamps();
+
+            $table->index("category_id");
+            $table->index(["user_id", "archived_at"]);
         });
     }
 
