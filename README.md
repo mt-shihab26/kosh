@@ -1,15 +1,15 @@
 # Kosh
 
-A personal finance tracker for your accounts, categories and transactions. Built for Bangladeshi taka (BDT) first, with support for other currencies.
+A personal finance tracker that helps you see where your money comes from, where it goes and how much you have.
 
 ## Features
 
-- **Accounts**: cash, bank and MFS accounts with an opening balance and currency. Each account shows its current balance (opening balance + income − expenses).
-- **Categories**: nested categories and subcategories, each with income and expense totals that include everything nested under it.
-- **Transactions**: income, expenses and transfers between accounts. A transfer is stored as two linked rows: an expense on one account and income on the other.
-- **Filters**: search, type, account, category and a date range picker with presets (Today, Last 7 days, This month, …). The transactions list shows today by default.
-- **Balances**: the total balance of all accounts on the dashboard and accounts list, and the cash balance in the header. Archived accounts are left out of every total.
-- **Authentication**: registration, email verification, password reset, two-factor authentication and passkeys (Laravel Fortify).
+- **Accounts**: keep track of each place you hold money and its balance.
+- **Categories**: group your income and expenses, with categories inside categories.
+- **Transactions**: record money coming in, going out and moving between accounts.
+- **Filters**: find transactions by text, type, account, category or date.
+- **Balances**: see how much you have across all your accounts at a glance.
+- **Authentication**: sign up, sign in and keep your account secure.
 
 ## Stack
 
