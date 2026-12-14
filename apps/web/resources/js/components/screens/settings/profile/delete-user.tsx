@@ -1,10 +1,3 @@
-import { useForm } from "@inertiajs/react";
-import { useRef } from "react";
-import { Form } from "@/components/elements/form";
-import { Heading } from "@/components/elements/heading";
-import { InputError } from "@/components/elements/input-error";
-import { PasswordInput } from "@/components/elements/password-input";
-import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogClose,
@@ -14,15 +7,31 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
+
+import { useForm } from "@inertiajs/react";
+import { useRef } from "react";
+
+import { Form } from "@/components/elements/form";
+import { Heading } from "@/components/elements/heading";
+import { InputError } from "@/components/elements/input-error";
+import { PasswordInput } from "@/components/elements/password-input";
+import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 
 export const DeleteUser = () => {
     const passwordInput = useRef<HTMLInputElement>(null);
 
-    const { data, setData, delete: destroy, processing, errors, reset, resetAndClearErrors } =
-        useForm({
-            password: "",
-        });
+    const {
+        data,
+        setData,
+        delete: destroy,
+        processing,
+        errors,
+        reset,
+        resetAndClearErrors,
+    } = useForm({
+        password: "",
+    });
 
     const submit = (): void => {
         destroy(route("profile.destroy"), {

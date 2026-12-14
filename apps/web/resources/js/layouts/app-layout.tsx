@@ -1,6 +1,6 @@
 import { Head } from "@inertiajs/react";
 import { AppSidebarLayout as AppLayoutTemplate } from "@/layouts/app/app-sidebar-layout";
-import type { TBreadcrumb } from "@/types/utils";
+import type { ComponentProps } from "react";
 
 export const AppLayout = ({
     title,
@@ -8,7 +8,7 @@ export const AppLayout = ({
     children,
 }: {
     title: string;
-    breadcrumbs?: TBreadcrumb[];
+    breadcrumbs?: ComponentProps<typeof AppLayoutTemplate>["breadcrumbs"];
     children: React.ReactNode;
 }) => {
     return (

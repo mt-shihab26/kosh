@@ -1,7 +1,7 @@
-import { Link, useForm, usePage } from "@inertiajs/react";
+import { useForm, usePage } from "@inertiajs/react";
+
+import { Link } from "@inertiajs/react";
 import { AppLayout } from "@/layouts/app-layout";
-import { SettingsLayout } from "@/components/screens/settings/settings-layout";
-import { DeleteUser } from "@/components/elements/delete-user";
 import { Form } from "@/components/elements/form";
 import { Heading } from "@/components/elements/heading";
 import { InputError } from "@/components/elements/input-error";
@@ -9,13 +9,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-const Profile = ({
-    mustVerifyEmail,
-    status,
-}: {
-    mustVerifyEmail: boolean;
-    status?: string;
-}) => {
+import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
+import { SettingsLayout } from "@/components/screens/settings/settings-layout";
+
+const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) => {
     const { auth } = usePage().props.shared;
 
     const { data, setData, patch, processing, errors } = useForm({

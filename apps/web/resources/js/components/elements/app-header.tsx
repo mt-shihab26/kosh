@@ -22,7 +22,8 @@ import { UserMenuContent } from "@/components/elements/user-menu-content";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { useInitials } from "@/hooks/use-initials";
 import { cn, toUrl } from "@/lib/utils";
-import type { TBreadcrumb, TLink } from "@/types/utils";
+import type { ComponentProps } from "react";
+import type { TLink } from "@/types/utils";
 
 const mainNavItems: TLink[] = [
     {
@@ -48,7 +49,7 @@ const rightNavItems: TLink[] = [
 const activeItemStyles = "text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100";
 
 export const AppHeader = ({ breadcrumbs = [] }: {
-    breadcrumbs?: TBreadcrumb[];
+    breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const page = usePage();
     const { auth } = page.props.shared;

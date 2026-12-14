@@ -3,7 +3,7 @@ import type { PropsWithChildren } from "react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-export const AuthCardLayout = ({
+const AuthCardLayout = ({
     children,
     title,
     description,

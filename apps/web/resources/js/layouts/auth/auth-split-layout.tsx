@@ -3,7 +3,7 @@ import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 
 import type { ReactNode } from "react";
 
-export const AuthSplitLayout = ({ children, title, description }: {
+const AuthSplitLayout = ({ children, title, description }: {
     children?: ReactNode;
     name?: string;
     title: string;

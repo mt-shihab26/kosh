@@ -13,9 +13,9 @@ import {
     SidebarMenuButton,
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import type { TLink } from "@/types/utils";
+import type { ComponentProps } from "react";
 
-const mainNavItems: TLink[] = [
+const mainNavItems: ComponentProps<typeof NavMain>["items"] = [
     {
         title: "Dashboard",
         href: route("dashboard"),
@@ -23,7 +23,7 @@ const mainNavItems: TLink[] = [
     },
 ];
 
-const footerNavItems: TLink[] = [
+const footerNavItems: ComponentProps<typeof NavFooter>["items"] = [
     {
         title: "Repository",
         href: "https://github.com/laravel/react-starter-kit",

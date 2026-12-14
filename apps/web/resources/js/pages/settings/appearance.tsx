@@ -1,7 +1,8 @@
 import { AppLayout } from "@/layouts/app-layout";
-import { SettingsLayout } from "@/components/screens/settings/settings-layout";
-import { AppearanceTabs } from "@/components/elements/appearance-tabs";
 import { Heading } from "@/components/elements/heading";
+
+import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
+import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
 const Appearance = () => {
     return (

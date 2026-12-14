@@ -1,14 +1,13 @@
 import type { LucideIcon } from "lucide-react";
-import { Monitor, Moon, Sun } from "lucide-react";
 import type { HTMLAttributes } from "react";
 import type { TAppearance } from "@/hooks/use-appearance";
+
 import { useAppearance } from "@/hooks/use-appearance";
 import { cn } from "@/lib/utils";
 
-export const AppearanceTabs = ({
-    className = "",
-    ...props
-}: HTMLAttributes<HTMLDivElement>) => {
+import { Monitor, Moon, Sun } from "lucide-react";
+
+export const AppearanceTabs = ({ className = "", ...props }: HTMLAttributes<HTMLDivElement>) => {
     const { appearance, updateAppearance } = useAppearance();
 
     const tabs: { value: TAppearance; icon: LucideIcon; label: string }[] = [
