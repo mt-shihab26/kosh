@@ -9,7 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Spinner } from "@/components/ui/spinner";
-import { PasskeyVerify } from "@/components/elements/passkey-verify";
+import { PasskeyVerify } from "@/components/screens/auth/passkey-verify";
 
 const Login = ({ status, canResetPassword }: {
     status?: string;
