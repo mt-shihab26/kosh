@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Transactions;
 
 use Illuminate\Contracts\Validation\ValidationRule;
+use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTransactionRequest extends FormRequest
 {
@@ -12,18 +14,57 @@ class StoreTransactionRequest extends FormRequest
      */
     public function authorize(): bool
     {
-        return false;
+        return true;
     }
 
     /**
      * Get the validation rules that apply to the request.
+     *
+     * A transfer moves money from account_id to to_account_id and has no category.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            //
+            'type' => ['required', Rule::in(['income', 'expense', 'transfer'])],
+            'account_id' => [
+                'required',
+                'uuid',
+                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                    ->where('user_id', $this->user()->id)),
+            ],
+            'to_account_id' => [
+                'exclude_unless:type,transfer',
+                'required',
+                'uuid',
+                'different:account_id',
+                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                    ->where('user_id', $this->user()->id)),
+            ],
+            'category_id' => [
+                'exclude_if:type,transfer',
+                'nullable',
+                'uuid',
+                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                    ->where('user_id', $this->user()->id)),
+            ],
+            'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
+            'occurred_at' => ['required', 'date_format:Y-m-d'],
+            'description' => ['nullable', 'string', 'max:255'],
+        ];
+    }
+
+    /**
+     * Get custom messages for validator errors.
+     *
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return [
+            'to_account_id.required' => __('Choose the account the money goes to.'),
+            'to_account_id.different' => __('A transfer needs two different accounts.'),
         ];
     }
 }

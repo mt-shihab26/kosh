@@ -2,65 +2,331 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\TransactionType;
+use App\Http\Requests\Transactions\IndexTransactionRequest;
 use App\Http\Requests\Transactions\StoreTransactionRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
+use App\Models\Category;
 use App\Models\Transaction;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Inertia\Response;
 
 class TransactionController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(IndexTransactionRequest $request): Response
     {
-        //
+        $validated = $request->validated();
+
+        $defaults = [
+            "search" => "",
+            "type" => "",
+            "account_id" => "",
+            "category_id" => "",
+            "from" => "",
+            "to" => "",
+            "sort" => "latest",
+        ];
+
+        $filters = [
+            "search" => $validated["search"] ?? $defaults["search"],
+            "type" => $validated["type"] ?? $defaults["type"],
+            "account_id" => $validated["account_id"] ?? $defaults["account_id"],
+            "category_id" => $validated["category_id"] ?? $defaults["category_id"],
+            "from" => $validated["from"] ?? $defaults["from"],
+            "to" => $validated["to"] ?? $defaults["to"],
+            "sort" => $validated["sort"] ?? $defaults["sort"],
+        ];
+
+        $categoryIds = $filters["category_id"]
+            ? [$filters["category_id"], ...$request->user()->categories()->findOrFail($filters["category_id"])->descendantIds()]
+            : [];
+
+        $transactions = $request->user()->transactions()
+            ->with(["account:id,name,currency", "category:id,name", "transaction:id,account_id", "transaction.account:id,name"])
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("description", "%{$search}%")->orWhereHas("category", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))))
+            ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
+            ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
+            ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
+            ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->whereIn("category_id", $categoryIds))
+            ->when($filters["from"], fn (Builder $q, string $from) => $q->whereDate("occurred_at", ">=", $from))
+            ->when($filters["to"], fn (Builder $q, string $to) => $q->whereDate("occurred_at", "<=", $to))
+            ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
+            ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
+            ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount"))
+            ->when($filters["sort"] === "amount_asc", fn (Builder $q) => $q->orderBy("amount"))
+            ->paginate(50)
+            ->withQueryString();
+
+        return inertia("transactions/index", [
+            "transactions" => $transactions,
+            "types" => $this->types(),
+            "accounts" => $this->accountOptions($request->user()),
+            "categories" => $this->categoryOptions($request->user()),
+            "defaults" => $defaults,
+            "filters" => $filters,
+        ]);
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request): Response
     {
-        //
+        $accountId = $request->query("account");
+        $account = is_string($accountId) && Str::isUuid($accountId)
+            ? $request->user()->accounts()->find($accountId)
+            : null;
+
+        return inertia("transactions/create", [
+            "types" => $this->types(),
+            "accounts" => $this->accountOptions($request->user()),
+            "categories" => $this->categoryOptions($request->user()),
+            "accountId" => $account?->id,
+        ]);
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(StoreTransactionRequest $request)
+    public function store(StoreTransactionRequest $request): RedirectResponse
     {
-        //
+        $validated = $request->validated();
+
+        $transaction = DB::transaction(function () use ($request, $validated): Transaction {
+            if ($validated["type"] === "transfer") {
+                return $this->saveTransfer($request->user(), $validated);
+            }
+
+            return $request->user()->transactions()->create([
+                ...$this->sharedAttributes($validated),
+                "type" => $validated["type"],
+                "account_id" => $validated["account_id"],
+                "category_id" => $validated["category_id"] ?? null,
+            ]);
+        });
+
+        return to_route("transactions.show", $transaction)->with("success", __("Transaction created."));
     }
 
     /**
      * Display the specified resource.
      */
-    public function show(Transaction $transaction)
+    public function show(Request $request, Transaction $transaction): Response
     {
-        //
+        abort_unless($transaction->user_id === $request->user()->id, 404);
+
+        $transaction->load(["account", "category", "transaction.account"]);
+
+        return inertia("transactions/show", [
+            "transaction" => $transaction,
+            "categoryAncestors" => $this->categoryAncestors($transaction->category),
+        ]);
     }
 
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(Transaction $transaction)
+    public function edit(Request $request, Transaction $transaction): Response
     {
-        //
+        abort_unless($transaction->user_id === $request->user()->id, 404);
+
+        $transaction->load("transaction:id,account_id,type");
+
+        return inertia("transactions/edit", [
+            "transaction" => $transaction,
+            "types" => $this->types(),
+            "accounts" => $this->accountOptions($request->user()),
+            "categories" => $this->categoryOptions($request->user()),
+        ]);
     }
 
     /**
      * Update the specified resource in storage.
+     *
+     * Turning a transfer into income or expense deletes its other side, and
+     * turning income or expense into a transfer creates one.
      */
-    public function update(UpdateTransactionRequest $request, Transaction $transaction)
+    public function update(UpdateTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
-        //
+        abort_unless($transaction->user_id === $request->user()->id, 404);
+
+        $validated = $request->validated();
+
+        DB::transaction(function () use ($request, $validated, $transaction): void {
+            $other = $transaction->transaction;
+
+            if ($validated["type"] === "transfer") {
+                $isIncomingSide = $other !== null && $transaction->type === TransactionType::Income;
+
+                $this->saveTransfer(
+                    $request->user(),
+                    $validated,
+                    $isIncomingSide ? $other : $transaction,
+                    $isIncomingSide ? $transaction : $other,
+                );
+
+                return;
+            }
+
+            $transaction->fill([
+                ...$this->sharedAttributes($validated),
+                "type" => $validated["type"],
+                "account_id" => $validated["account_id"],
+                "category_id" => $validated["category_id"] ?? null,
+                "transaction_id" => null,
+            ])->save();
+
+            $other?->delete();
+        });
+
+        return to_route("transactions.show", $transaction)->with("success", __("Transaction updated."));
     }
 
     /**
      * Remove the specified resource from storage.
+     *
+     * Deleting one side of a transfer deletes the other side with it.
      */
-    public function destroy(Transaction $transaction)
+    public function destroy(Request $request, Transaction $transaction): RedirectResponse
     {
-        //
+        abort_unless($transaction->user_id === $request->user()->id, 404);
+
+        $transaction->delete();
+
+        return to_route("transactions.index")->with("success", __("Transaction deleted."));
+    }
+
+    /**
+     * Create or update both sides of a transfer and link them to each other.
+     *
+     * The outgoing side is an expense on the source account and the incoming
+     * side is income on the destination account.
+     *
+     * @param  array<string, mixed>  $validated
+     */
+    private function saveTransfer(User $user, array $validated, ?Transaction $outgoing = null, ?Transaction $incoming = null): Transaction
+    {
+        $attributes = [...$this->sharedAttributes($validated), "category_id" => null];
+
+        $outgoing ??= new Transaction;
+        $outgoing->fill([...$attributes, "type" => TransactionType::Expense, "account_id" => $validated["account_id"]]);
+        $outgoing->user()->associate($user);
+        $outgoing->save();
+
+        $incoming ??= new Transaction;
+        $incoming->fill([...$attributes, "type" => TransactionType::Income, "account_id" => $validated["to_account_id"], "transaction_id" => $outgoing->id]);
+        $incoming->user()->associate($user);
+        $incoming->save();
+
+        if ($outgoing->transaction_id !== $incoming->id) {
+            $outgoing->update(["transaction_id" => $incoming->id]);
+        }
+
+        return $outgoing;
+    }
+
+    /**
+     * Get the attributes both sides of a transfer share with a plain transaction.
+     *
+     * @param  array<string, mixed>  $validated
+     * @return array{amount: mixed, occurred_at: mixed, description: mixed}
+     */
+    private function sharedAttributes(array $validated): array
+    {
+        return [
+            "amount" => $validated["amount"],
+            "occurred_at" => $validated["occurred_at"],
+            "description" => $validated["description"] ?? null,
+        ];
+    }
+
+    /**
+     * Get the transaction types, plus transfer, as options for the form.
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    private function types(): array
+    {
+        return [
+            ...array_map(
+                fn (TransactionType $type): array => ["value" => $type->value, "label" => $type->label()],
+                TransactionType::cases(),
+            ),
+            ["value" => "transfer", "label" => __("Transfer")],
+        ];
+    }
+
+    /**
+     * Get the user's accounts as options for the form and filters.
+     *
+     * @return array<int, array{value: string, label: string, currency: string, archived: bool}>
+     */
+    private function accountOptions(User $user): array
+    {
+        return $user->accounts()
+            ->orderBy("name")
+            ->get(["id", "name", "currency", "archived_at"])
+            ->map(fn ($account): array => [
+                "value" => $account->id,
+                "label" => $account->name,
+                "currency" => $account->currency->value,
+                "archived" => $account->archived_at !== null,
+            ])
+            ->all();
+    }
+
+    /**
+     * Get the user's categories as options for the form and filters, labelled with their full path.
+     *
+     * @return array<int, array{value: string, label: string, archived: bool}>
+     */
+    private function categoryOptions(User $user): array
+    {
+        $all = $user->categories()->get(["id", "name", "category_id", "archived_at"])->keyBy("id");
+
+        return $all
+            ->map(function (Category $category) use ($all): array {
+                $names = [$category->name];
+                $parentId = $category->category_id;
+
+                while ($parentId !== null && $all->has($parentId)) {
+                    array_unshift($names, $all[$parentId]->name);
+                    $parentId = $all[$parentId]->category_id;
+                }
+
+                return [
+                    "value" => $category->id,
+                    "label" => implode(" › ", $names),
+                    "archived" => $category->archived_at !== null,
+                ];
+            })
+            ->sortBy("label", SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Get the categories above the given one, from the top-level category down.
+     *
+     * @return array<int, array{id: string, name: string}>
+     */
+    private function categoryAncestors(?Category $category): array
+    {
+        if ($category === null) {
+            return [];
+        }
+
+        return array_map(
+            fn (Category $ancestor): array => ["id" => $ancestor->id, "name" => $ancestor->name],
+            $category->ancestors(),
+        );
     }
 }

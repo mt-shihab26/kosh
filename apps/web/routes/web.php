@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -32,6 +33,16 @@ Route::prefix('/categories')->middleware(['auth', 'verified'])->group(function (
     Route::get('{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
     Route::patch('{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+});
+
+Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('create', [TransactionController::class, 'create'])->name('transactions.create');
+    Route::post('/', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::get('{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    Route::get('{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
+    Route::patch('{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+    Route::delete('{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
 });
 
 Route::prefix('/settings')->middleware('auth')->group(function () {
