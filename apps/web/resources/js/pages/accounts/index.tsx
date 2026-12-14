@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiWallet3Line } from "@remixicon/react";
+import { formatCurrency } from "@/lib/formats";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
 import { Badge } from "@/components/ui/badge";
@@ -87,6 +88,9 @@ const Accounts = ({
                                         <Badge variant="secondary">Archived</Badge>
                                     )}
                                     <Badge>{account.type}</Badge>
+                                    <span className="font-medium tabular-nums">
+                                        {formatCurrency(Number(account.opening_balance), account.currency)}
+                                    </span>
                                 </div>
                             </Link>
                         ))}

@@ -11,7 +11,7 @@ import {
 import type { TAccount } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
-import { formatDate } from "@/lib/formats";
+import { formatCurrency, formatDate } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { RiDeleteBinLine, RiEditLine, RiWallet3Line } from "@remixicon/react";
@@ -90,6 +90,16 @@ const ShowAccount = ({ account }: { account: TAccount }) => {
                 </div>
 
                 <dl className="grid gap-4 border p-4 sm:grid-cols-2">
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Opening balance</dt>
+                        <dd className="font-medium tabular-nums">
+                            {formatCurrency(Number(account.opening_balance), account.currency)}
+                        </dd>
+                    </div>
+                    <div className="flex flex-col gap-1">
+                        <dt className="text-sm text-muted-foreground">Currency</dt>
+                        <dd>{account.currency}</dd>
+                    </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Description</dt>
                         <dd>{account.description ?? "—"}</dd>

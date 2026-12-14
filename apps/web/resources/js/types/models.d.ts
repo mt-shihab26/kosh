@@ -1,4 +1,4 @@
-import type { TAccountType } from "./enums";
+import type { TAccountType, TCurrency } from "./enums";
 
 export type TUser = {
     id: string;
@@ -16,6 +16,8 @@ export type TAccount = {
     user_id: string;
     name: string;
     type: TAccountType;
+    opening_balance: string;
+    currency: TCurrency;
     description: string | null;
     archived_at: string | null;
     created_at: string;

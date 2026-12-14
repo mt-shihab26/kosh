@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Accounts;
 
 use App\Enums\AccountType;
+use App\Enums\Currency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,6 +28,8 @@ class StoreAccountRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'type' => ['required', Rule::enum(AccountType::class)],
+            'opening_balance' => ['required', 'numeric', 'decimal:0,2', 'between:-9999999999999.99,9999999999999.99'],
+            'currency' => ['required', Rule::enum(Currency::class)],
             'description' => ['nullable', 'string', 'max:255'],
         ];
     }

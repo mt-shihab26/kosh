@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\Currency;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -16,13 +17,15 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string $name
  * @property AccountType $type
+ * @property string $opening_balance
+ * @property Currency $currency
  * @property string|null $description
  * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $user
  */
-#[Fillable(['name', 'type', 'description', 'archived_at'])]
+#[Fillable(['name', 'type', 'opening_balance', 'currency', 'description', 'archived_at'])]
 class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */
@@ -37,6 +40,8 @@ class Account extends Model
     {
         return [
             'type' => AccountType::class,
+            'opening_balance' => 'decimal:2',
+            'currency' => Currency::class,
             'archived_at' => 'datetime',
         ];
     }

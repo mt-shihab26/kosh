@@ -1,9 +1,15 @@
-import type { TAccountTypeOption } from "@/types/options";
+import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
 import { AccountForm } from "@/components/screens/accounts/form";
 
-const CreateAccount = ({ types }: { types: TAccountTypeOption[] }) => {
+const CreateAccount = ({
+    types,
+    currencies,
+}: {
+    types: ComponentProps<typeof AccountForm>["types"];
+    currencies: ComponentProps<typeof AccountForm>["currencies"];
+}) => {
     return (
         <AppLayout
             title="New account"
@@ -20,7 +26,7 @@ const CreateAccount = ({ types }: { types: TAccountTypeOption[] }) => {
                     </p>
                 </div>
 
-                <AccountForm types={types} />
+                <AccountForm types={types} currencies={currencies} />
             </div>
         </AppLayout>
     );

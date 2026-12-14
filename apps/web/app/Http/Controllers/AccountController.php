@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\AccountType;
+use App\Enums\Currency;
 use App\Http\Requests\Accounts\IndexAccountRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
@@ -63,6 +64,7 @@ class AccountController extends Controller
     {
         return inertia("accounts/create", [
             "types" => $this->types(),
+            "currencies" => $this->currencies(),
         ]);
     }
 
@@ -98,6 +100,7 @@ class AccountController extends Controller
         return inertia("accounts/edit", [
             "account" => $account,
             "types" => $this->types(),
+            "currencies" => $this->currencies(),
         ]);
     }
 
@@ -141,6 +144,19 @@ class AccountController extends Controller
         return array_map(
             fn (AccountType $type): array => ["value" => $type->value, "label" => $type->label()],
             AccountType::cases(),
+        );
+    }
+
+    /**
+     * Get the currencies as options for the form.
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    private function currencies(): array
+    {
+        return array_map(
+            fn (Currency $currency): array => ["value" => $currency->value, "label" => $currency->label()],
+            Currency::cases(),
         );
     }
 }

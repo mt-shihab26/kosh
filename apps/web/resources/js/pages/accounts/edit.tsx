@@ -1,10 +1,18 @@
 import type { TAccount } from "@/types/models";
-import type { TAccountTypeOption } from "@/types/options";
+import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
 import { AccountForm } from "@/components/screens/accounts/form";
 
-const EditAccount = ({ account, types }: { account: TAccount; types: TAccountTypeOption[] }) => {
+const EditAccount = ({
+    account,
+    types,
+    currencies,
+}: {
+    account: TAccount;
+    types: ComponentProps<typeof AccountForm>["types"];
+    currencies: ComponentProps<typeof AccountForm>["currencies"];
+}) => {
     return (
         <AppLayout
             title={`Edit ${account.name}`}
@@ -20,7 +28,7 @@ const EditAccount = ({ account, types }: { account: TAccount; types: TAccountTyp
                     <p className="text-sm text-muted-foreground">Update {account.name}</p>
                 </div>
 
-                <AccountForm account={account} types={types} />
+                <AccountForm account={account} types={types} currencies={currencies} />
             </div>
         </AppLayout>
     );

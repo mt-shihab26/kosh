@@ -1,6 +1,6 @@
-import type { TAccountType } from "@/types/enums";
+import type { TAccountType, TCurrency } from "@/types/enums";
 import type { TAccount } from "@/types/models";
-import type { TAccountTypeOption } from "@/types/options";
+import type { TAccountTypeOption, TCurrencyOption } from "@/types/options";
 
 import { useForm } from "@inertiajs/react";
 
@@ -8,6 +8,7 @@ import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
 import { RadioInput } from "@/components/forms/radio-input";
+import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
@@ -16,13 +17,17 @@ import { Spinner } from "@/components/ui/spinner";
 export const AccountForm = ({
     account,
     types,
+    currencies,
 }: {
     account?: TAccount;
     types: TAccountTypeOption[];
+    currencies: TCurrencyOption[];
 }) => {
     const { data, setData, post, patch, processing, errors } = useForm({
         name: account?.name ?? "",
         type: account?.type ?? types[0]?.value ?? "cash",
+        opening_balance: account?.opening_balance ?? "0",
+        currency: account?.currency ?? ("BDT" as TCurrency),
         description: account?.description ?? "",
         archived: account ? account.archived_at !== null : false,
     });
@@ -58,6 +63,30 @@ export const AccountForm = ({
                 onChange={(value) => setData("type", value)}
                 error={errors.type}
             />
+
+            <div className="grid gap-6 sm:grid-cols-2">
+                <TextInput
+                    label="Opening balance"
+                    name="opening_balance"
+                    type="number"
+                    step="0.01"
+                    inputMode="decimal"
+                    value={data.opening_balance}
+                    onChange={(value) => setData("opening_balance", value)}
+                    error={errors.opening_balance}
+                    required
+                    placeholder="0.00"
+                />
+
+                <SelectInput<TCurrency>
+                    label="Currency"
+                    name="currency"
+                    options={currencies}
+                    value={data.currency}
+                    onChange={(value) => setData("currency", value)}
+                    error={errors.currency}
+                />
+            </div>
 
             <TextareaInput
                 label="Description"
