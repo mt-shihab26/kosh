@@ -38,7 +38,8 @@ class CategoryController extends Controller
         ];
 
         $categories = $request->user()->categories()
-            ->whereNull("category_id")
+            ->with("category:id,name")
+            ->when(! $filters["search"], fn (Builder $q) => $q->whereNull("category_id"))
             ->withCount("categories")
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
             ->when($filters["status"] === "active", fn (Builder $q) => $q->whereNull("archived_at"))

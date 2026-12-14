@@ -13,7 +13,10 @@ const Categories = ({
     defaults,
     filters,
 }: {
-    categories: (TCategory & { categories_count: number })[];
+    categories: (TCategory & {
+        category: Pick<TCategory, "id" | "name"> | null;
+        categories_count: number;
+    })[];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
 }) => {
@@ -81,6 +84,9 @@ const Categories = ({
                                 <div className="flex items-center gap-3">
                                     {category.archived_at && (
                                         <Badge variant="secondary">Archived</Badge>
+                                    )}
+                                    {category.category && (
+                                        <Badge variant="outline">{category.category.name}</Badge>
                                     )}
                                     {category.categories_count > 0 && (
                                         <Badge>{category.categories_count} subcategories</Badge>
