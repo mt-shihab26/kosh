@@ -7,7 +7,6 @@ import { OtpInput } from "@/components/forms/otp-input";
 import { TextInput } from "@/components/forms/text-input";
 import { Button } from "@/components/ui/button";
 
-
 const TwoFactorChallenge = () => {
     const [showRecoveryInput, setShowRecoveryInput] = useState<boolean>(false);
 

@@ -20,9 +20,7 @@ type TFilters = {
 
 const applyFilters = (filters: TFilters, defaults: TFilters): void => {
     const query = Object.fromEntries(
-        Object.entries(filters).filter(
-            ([key, value]) => value !== defaults[key as keyof TFilters],
-        ),
+        Object.entries(filters).filter(([key, value]) => value !== defaults[key as keyof TFilters]),
     );
 
     router.get(route("accounts.index"), query, {

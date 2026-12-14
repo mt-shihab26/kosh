@@ -89,7 +89,10 @@ const Accounts = ({
                                     )}
                                     <Badge>{account.type}</Badge>
                                     <span className="font-medium tabular-nums">
-                                        {formatCurrency(Number(account.opening_balance), account.currency)}
+                                        {formatCurrency(
+                                            Number(account.opening_balance),
+                                            account.currency,
+                                        )}
                                     </span>
                                 </div>
                             </Link>

@@ -21,9 +21,7 @@ const CreateAccount = ({
             <div className="flex max-w-xl flex-col gap-6 p-4">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight">New account</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Add a cash, bank or MFS account
-                    </p>
+                    <p className="text-sm text-muted-foreground">Add a cash, bank or MFS account</p>
                 </div>
 
                 <AccountForm types={types} currencies={currencies} />

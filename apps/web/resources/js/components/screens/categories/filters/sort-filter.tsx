@@ -23,11 +23,7 @@ export const SortFilter = ({
     onChange: (value: TSort) => void;
 }) => {
     return (
-        <Select
-            items={sortOptions}
-            value={value}
-            onValueChange={(sort) => onChange(sort as TSort)}
-        >
+        <Select items={sortOptions} value={value} onValueChange={(sort) => onChange(sort as TSort)}>
             <SelectTrigger aria-label="Sort" className="md:w-44">
                 <SelectValue />
             </SelectTrigger>

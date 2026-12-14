@@ -61,7 +61,10 @@ export const useTwoFactorAuth = (): TUseTwoFactorAuthReturn => {
 
     const fetchSetupKey = useCallback(async (): Promise<void> => {
         try {
-            const { secretKey: key } = (await submit({ url: route("two-factor.secret-key"), method: "get" })) as {
+            const { secretKey: key } = (await submit({
+                url: route("two-factor.secret-key"),
+                method: "get",
+            })) as {
                 secretKey: string;
             };
 
@@ -75,7 +78,10 @@ export const useTwoFactorAuth = (): TUseTwoFactorAuthReturn => {
     const fetchRecoveryCodes = useCallback(async (): Promise<void> => {
         try {
             setErrors([]);
-            const codes = (await submit({ url: route("two-factor.recovery-codes"), method: "get" })) as string[];
+            const codes = (await submit({
+                url: route("two-factor.recovery-codes"),
+                method: "get",
+            })) as string[];
             setRecoveryCodesList(codes);
         } catch {
             setErrors((prev) => [...prev, "Failed to fetch recovery codes"]);

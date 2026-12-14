@@ -130,7 +130,9 @@ export const AppHeader = ({
                                                 "h-9 cursor-pointer px-3",
                                             )}
                                         >
-                                            {item.icon && <NavIcon icon={item.icon} className="mr-2" />}
+                                            {item.icon && (
+                                                <NavIcon icon={item.icon} className="mr-2" />
+                                            )}
                                             {item.title}
                                         </Link>
                                         {isCurrentUrl(item.href) && (
@@ -149,7 +151,10 @@ export const AppHeader = ({
                                 size="icon"
                                 className="group h-9 w-9 cursor-pointer"
                             >
-                                <NavIcon icon={RiSearchLine} className="opacity-80 group-hover:opacity-100" />
+                                <NavIcon
+                                    icon={RiSearchLine}
+                                    className="opacity-80 group-hover:opacity-100"
+                                />
                             </Button>
                             <div className="ml-1 hidden gap-1 lg:flex">
                                 {externalLinks.map((item) => (
@@ -179,12 +184,14 @@ export const AppHeader = ({
                         </div>
                         <DropdownMenu>
                             <DropdownMenuTrigger
-                                render={
-                                    <Button variant="ghost" className="size-10 p-1" />
-                                }
+                                render={<Button variant="ghost" className="size-10 p-1" />}
                             >
                                 <Avatar className="size-8 overflow-hidden rounded-none after:rounded-none">
-                                    <AvatarImage className="rounded-none" src={auth.user?.avatar} alt={auth.user?.name} />
+                                    <AvatarImage
+                                        className="rounded-none"
+                                        src={auth.user?.avatar}
+                                        alt={auth.user?.name}
+                                    />
                                     <AvatarFallback className="rounded-none bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
                                         {getInitials(auth.user?.name ?? "")}
                                     </AvatarFallback>

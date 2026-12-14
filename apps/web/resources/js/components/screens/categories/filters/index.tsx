@@ -17,9 +17,7 @@ type TFilters = {
 
 const applyFilters = (filters: TFilters, defaults: TFilters): void => {
     const query = Object.fromEntries(
-        Object.entries(filters).filter(
-            ([key, value]) => value !== defaults[key as keyof TFilters],
-        ),
+        Object.entries(filters).filter(([key, value]) => value !== defaults[key as keyof TFilters]),
     );
 
     router.get(route("categories.index"), query, {
@@ -30,13 +28,7 @@ const applyFilters = (filters: TFilters, defaults: TFilters): void => {
     });
 };
 
-export const Filters = ({
-    filters,
-    defaults,
-}: {
-    filters: TFilters;
-    defaults: TFilters;
-}) => {
+export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TFilters }) => {
     const changeSearch = useCallback(
         (search: string) => applyFilters({ ...filters, search }, defaults),
         [filters, defaults],
