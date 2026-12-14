@@ -80,11 +80,11 @@ export const CategoryForm = ({
             )}
 
             <div className="flex items-center gap-3">
-                <Button type="submit" disabled={processing}>
+                <Button className="cursor-pointer" type="submit" disabled={processing}>
                     {processing && <Spinner />}
                     {category ? "Save changes" : "Create category"}
                 </Button>
-                <Button
+                <Button className="cursor-pointer"
                     variant="ghost"
                     nativeButton={false}
                     render={

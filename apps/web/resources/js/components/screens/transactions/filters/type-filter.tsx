@@ -20,8 +20,8 @@ export const TypeFilter = ({
             onValueChange={(type) => onChange(type as TTransactionTypeOption["value"] | "")}
         >
             {[{ value: "", label: "All types" }, ...types].map((type) => (
-                <Label key={type.value || "all"} className="flex items-center gap-2 font-normal">
-                    <RadioGroupItem value={type.value} />
+                <Label key={type.value || "all"} className="flex cursor-pointer items-center gap-2 font-normal">
+                    <RadioGroupItem className="cursor-pointer" value={type.value} />
                     {type.label}
                 </Label>
             ))}

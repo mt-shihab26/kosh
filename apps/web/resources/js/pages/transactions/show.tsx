@@ -78,7 +78,7 @@ const ShowTransaction = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Button
+                        <Button className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
                             render={<Link href={route("transactions.edit", transaction.id)} />}
@@ -88,7 +88,7 @@ const ShowTransaction = ({
                         </Button>
 
                         <Dialog>
-                            <DialogTrigger render={<Button variant="destructive" />}>
+                            <DialogTrigger render={<Button className="cursor-pointer" variant="destructive" />}>
                                 <RiDeleteBinLine className="size-4" />
                                 Delete
                             </DialogTrigger>
@@ -100,10 +100,10 @@ const ShowTransaction = ({
                                         : "Are you sure you want to delete this transaction? This cannot be undone."}
                                 </DialogDescription>
                                 <DialogFooter className="gap-2">
-                                    <DialogClose render={<Button variant="secondary" />}>
+                                    <DialogClose render={<Button className="cursor-pointer" variant="secondary" />}>
                                         Cancel
                                     </DialogClose>
-                                    <Button
+                                    <Button className="cursor-pointer"
                                         variant="destructive"
                                         onClick={deleteTransaction}
                                         disabled={processing}

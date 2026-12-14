@@ -72,7 +72,7 @@ export const ManageTwoFactor = (props: {
 
                     <div className="relative inline">
                         <Form onSubmit={disableTwoFactor}>
-                            <Button
+                            <Button className="cursor-pointer"
                                 variant="destructive"
                                 type="submit"
                                 disabled={disableForm.processing}
@@ -98,13 +98,13 @@ export const ManageTwoFactor = (props: {
 
                     <div>
                         {hasSetupData ? (
-                            <Button onClick={() => setShowSetupModal(true)}>
+                            <Button className="cursor-pointer" onClick={() => setShowSetupModal(true)}>
                                 <RiShieldCheckLine className="size-4" />
                                 Continue setup
                             </Button>
                         ) : (
                             <Form onSubmit={enableTwoFactor}>
-                                <Button type="submit" disabled={enableForm.processing}>
+                                <Button className="cursor-pointer" type="submit" disabled={enableForm.processing}>
                                     Enable 2FA
                                 </Button>
                             </Form>

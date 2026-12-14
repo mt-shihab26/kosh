@@ -29,12 +29,12 @@ export const StatusFilter = ({
             value={value}
             onValueChange={(status) => onChange(status as TStatus)}
         >
-            <SelectTrigger aria-label="Status" className={`md:w-44 ${borderedInputClassName}`}>
+            <SelectTrigger aria-label="Status" className={`cursor-pointer md:w-44 ${borderedInputClassName}`}>
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
                 {statusOptions.map((option) => (
-                    <SelectItem key={option.value} value={option.value}>
+                    <SelectItem className="cursor-pointer" key={option.value} value={option.value}>
                         {option.label}
                     </SelectItem>
                 ))}

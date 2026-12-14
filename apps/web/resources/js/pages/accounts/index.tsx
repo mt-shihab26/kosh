@@ -45,7 +45,7 @@ const Accounts = ({
                             Cash, bank and MFS accounts you track
                         </p>
                     </div>
-                    <Button nativeButton={false} render={<Link href={route("accounts.create")} />}>
+                    <Button className="cursor-pointer" nativeButton={false} render={<Link href={route("accounts.create")} />}>
                         <RiAddLine className="size-4" />
                         New account
                     </Button>

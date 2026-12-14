@@ -63,7 +63,7 @@ const ShowAccount = ({
                     </div>
 
                     <div className="flex items-center gap-2">
-                        <Button
+                        <Button className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
                             render={
@@ -76,7 +76,7 @@ const ShowAccount = ({
                             Add transaction
                         </Button>
 
-                        <Button
+                        <Button className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
                             render={<Link href={route("accounts.edit", account.id)} />}
@@ -86,7 +86,7 @@ const ShowAccount = ({
                         </Button>
 
                         <Dialog>
-                            <DialogTrigger render={<Button variant="destructive" />}>
+                            <DialogTrigger render={<Button className="cursor-pointer" variant="destructive" />}>
                                 <RiDeleteBinLine className="size-4" />
                                 Delete
                             </DialogTrigger>
@@ -98,10 +98,10 @@ const ShowAccount = ({
                                         : `Are you sure you want to delete "${account.name}"? This cannot be undone.`}
                                 </DialogDescription>
                                 <DialogFooter className="gap-2">
-                                    <DialogClose render={<Button variant="secondary" />}>
+                                    <DialogClose render={<Button className="cursor-pointer" variant="secondary" />}>
                                         Cancel
                                     </DialogClose>
-                                    <Button
+                                    <Button className="cursor-pointer"
                                         variant="destructive"
                                         onClick={deleteAccount}
                                         disabled={processing || account.transactions_count > 0}

@@ -93,7 +93,7 @@ const TwoFactorSetupStep = ({
                     </div>
 
                     <div className="flex w-full space-x-5">
-                        <Button className="w-full" onClick={onNextStep}>
+                        <Button className="cursor-pointer w-full" onClick={onNextStep}>
                             {buttonText}
                         </Button>
                     </div>
@@ -121,7 +121,7 @@ const TwoFactorSetupStep = ({
                                     />
                                     <button
                                         onClick={() => copy(manualSetupKey)}
-                                        className="border-l border-border px-3 hover:bg-muted"
+                                        className="cursor-pointer border-l border-border px-3 hover:bg-muted"
                                     >
                                         <IconComponent className="size-4.5" />
                                     </button>
@@ -183,7 +183,7 @@ const TwoFactorVerificationStep = ({
                     <Button
                         type="button"
                         variant="outline"
-                        className="flex-1"
+                        className="cursor-pointer flex-1"
                         onClick={onBack}
                         disabled={processing}
                     >
@@ -191,7 +191,7 @@ const TwoFactorVerificationStep = ({
                     </Button>
                     <Button
                         type="submit"
-                        className="flex-1"
+                        className="cursor-pointer flex-1"
                         disabled={processing || data.code.length < OTP_MAX_LENGTH}
                     >
                         Confirm

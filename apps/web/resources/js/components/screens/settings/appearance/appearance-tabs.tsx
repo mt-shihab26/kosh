@@ -25,7 +25,7 @@ export const AppearanceTabs = ({ className = "", ...props }: HTMLAttributes<HTML
                 <button
                     key={value}
                     onClick={() => updateAppearance(value)}
-                    className={cn(
+                    className={cn("cursor-pointer",
                         "flex items-center px-3.5 py-1.5 transition-colors",
                         appearance === value
                             ? "bg-white shadow-xs dark:bg-neutral-700 dark:text-neutral-100"

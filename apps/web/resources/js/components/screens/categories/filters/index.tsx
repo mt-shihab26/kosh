@@ -54,7 +54,7 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
                 />
 
                 {hasFilters && (
-                    <Button variant="ghost" onClick={() => applyFilters(defaults, defaults)}>
+                    <Button className="cursor-pointer" variant="ghost" onClick={() => applyFilters(defaults, defaults)}>
                         <RiCloseLine className="size-4" />
                         Clear
                     </Button>

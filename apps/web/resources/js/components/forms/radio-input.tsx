@@ -37,8 +37,8 @@ export const RadioInput = <TValue extends string>({
                 onValueChange={(selected) => onChange(selected as TValue)}
             >
                 {options.map((option) => (
-                    <Label key={option.value} className="flex items-center gap-2 font-normal">
-                        <RadioGroupItem value={option.value} />
+                    <Label key={option.value} className="flex cursor-pointer items-center gap-2 font-normal">
+                        <RadioGroupItem className="cursor-pointer" value={option.value} />
                         {option.label}
                     </Label>
                 ))}

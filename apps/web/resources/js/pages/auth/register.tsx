@@ -84,7 +84,7 @@ const Register = ({ passwordRules }: { passwordRules: string }) => {
 
                     <Button
                         type="submit"
-                        className="mt-2 w-full"
+                        className="cursor-pointer mt-2 w-full"
                         tabIndex={5}
                         data-test="register-user-button"
                     >

@@ -68,7 +68,7 @@ export const PasskeyItem = ({
                         <Button
                             variant="ghost"
                             size="sm"
-                            className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                            className="cursor-pointer text-destructive hover:bg-destructive/10 hover:text-destructive"
                         />
                     }
                 >
@@ -82,8 +82,8 @@ export const PasskeyItem = ({
                         longer be able to use it to sign in.
                     </DialogDescription>
                     <DialogFooter className="gap-2">
-                        <DialogClose render={<Button variant="secondary" />}>Cancel</DialogClose>
-                        <Button variant="destructive" onClick={handleDelete} disabled={isDeleting}>
+                        <DialogClose render={<Button className="cursor-pointer" variant="secondary" />}>Cancel</DialogClose>
+                        <Button className="cursor-pointer" variant="destructive" onClick={handleDelete} disabled={isDeleting}>
                             {isDeleting ? "Removing..." : "Remove passkey"}
                         </Button>
                     </DialogFooter>

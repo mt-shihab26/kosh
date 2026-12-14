@@ -108,11 +108,11 @@ export const AccountForm = ({
             )}
 
             <div className="flex items-center gap-3">
-                <Button type="submit" disabled={processing}>
+                <Button className="cursor-pointer" type="submit" disabled={processing}>
                     {processing && <Spinner />}
                     {account ? "Save changes" : "Create account"}
                 </Button>
-                <Button
+                <Button className="cursor-pointer"
                     variant="ghost"
                     nativeButton={false}
                     render={

@@ -42,7 +42,7 @@ const Categories = ({
                             Group your income and expenses
                         </p>
                     </div>
-                    <Button
+                    <Button className="cursor-pointer"
                         nativeButton={false}
                         render={<Link href={route("categories.create")} />}
                     >

@@ -159,11 +159,11 @@ export const TransactionForm = ({
             />
 
             <div className="flex items-center gap-3">
-                <Button type="submit" disabled={processing}>
+                <Button className="cursor-pointer" type="submit" disabled={processing}>
                     {processing && <Spinner />}
                     {transaction ? "Save changes" : "Create transaction"}
                 </Button>
-                <Button
+                <Button className="cursor-pointer"
                     variant="ghost"
                     nativeButton={false}
                     render={

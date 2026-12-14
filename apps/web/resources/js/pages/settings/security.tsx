@@ -102,7 +102,7 @@ const Security = (
                         />
 
                         <div className="flex items-center gap-4">
-                            <Button
+                            <Button className="cursor-pointer"
                                 type="submit"
                                 disabled={processing}
                                 data-test="update-password-button"

@@ -24,7 +24,7 @@ export const SettingsLayout = ({ children }: { children: ReactNode }) => {
                                 key={`${toUrl(item.href)}-${index}`}
                                 size="sm"
                                 variant="ghost"
-                                className={cn("w-full justify-start", {
+                                className={cn("cursor-pointer", "w-full justify-start", {
                                     "bg-muted": isCurrentOrParentUrl(item.href),
                                 })}
                                 nativeButton={false}
