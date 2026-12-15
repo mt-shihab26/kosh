@@ -1,0 +1,15 @@
+use gpui::{App, AppContext, QuitMode, TaskExt, Window, WindowOptions};
+use gpui_platform::application;
+
+use kosh::Root;
+
+fn main() {
+    application()
+        .with_quit_mode(QuitMode::LastWindowClosed)
+        .run(|cx| {
+            let options = WindowOptions::default();
+            let view = |_: &mut Window, cx: &mut App| cx.new(Root::new);
+            cx.open_window(options, view).detach_and_log_err(cx);
+            cx.activate(true);
+        });
+}
