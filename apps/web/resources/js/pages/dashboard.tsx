@@ -38,10 +38,26 @@ const Dashboard = ({
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
-                    <PeriodSummary title="Today" comparedTo="vs yesterday" summary={summaries.today} />
-                    <PeriodSummary title="This week" comparedTo="vs last week" summary={summaries.week} />
-                    <PeriodSummary title="This month" comparedTo="vs last month" summary={summaries.month} />
-                    <PeriodSummary title="This year" comparedTo="vs last year" summary={summaries.year} />
+                    <PeriodSummary
+                        title="Today"
+                        comparedTo="vs yesterday"
+                        summary={summaries.today}
+                    />
+                    <PeriodSummary
+                        title="This week"
+                        comparedTo="vs last week"
+                        summary={summaries.week}
+                    />
+                    <PeriodSummary
+                        title="This month"
+                        comparedTo="vs last month"
+                        summary={summaries.month}
+                    />
+                    <PeriodSummary
+                        title="This year"
+                        comparedTo="vs last year"
+                        summary={summaries.year}
+                    />
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-3">

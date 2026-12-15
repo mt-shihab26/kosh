@@ -1,11 +1,6 @@
 import { useId, useState } from "react";
 
-import {
-    RiArrowDownSLine,
-    RiArrowRightSLine,
-    RiCheckLine,
-    RiSearchLine,
-} from "@remixicon/react";
+import { RiArrowDownSLine, RiArrowRightSLine, RiCheckLine, RiSearchLine } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 import { formatArchivedLabel, formatPath } from "@/lib/formats";
 

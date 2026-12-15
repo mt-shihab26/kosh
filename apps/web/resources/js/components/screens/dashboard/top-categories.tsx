@@ -59,9 +59,7 @@ export const TopCategories = ({
         <div className="flex flex-col gap-4 border p-4">
             <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium">Top spending</span>
-                <span className="text-xs text-muted-foreground">
-                    Biggest categories this month
-                </span>
+                <span className="text-xs text-muted-foreground">Biggest categories this month</span>
             </div>
 
             {topCategories === undefined ? (

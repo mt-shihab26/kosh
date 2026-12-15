@@ -78,7 +78,9 @@ export const CashFlowChart = ({
                                 <ChartTooltip
                                     content={
                                         <ChartTooltipContent
-                                            labelFormatter={(month) => formatMonth(String(month), true)}
+                                            labelFormatter={(month) =>
+                                                formatMonth(String(month), true)
+                                            }
                                             formatter={(value, name) => (
                                                 <div className="flex w-full items-center justify-between gap-4">
                                                     <span className="text-muted-foreground">

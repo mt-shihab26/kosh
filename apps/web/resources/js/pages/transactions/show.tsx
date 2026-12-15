@@ -182,9 +182,9 @@ const ShowTransaction = ({
                                             className="underline-offset-4 hover:underline"
                                         >
                                             {formatPath([
-                                                ...categoryAncestors.toReversed().map(
-                                                    (ancestor) => ancestor.name,
-                                                ),
+                                                ...categoryAncestors
+                                                    .toReversed()
+                                                    .map((ancestor) => ancestor.name),
                                                 transaction.category.name,
                                             ])}
                                         </Link>
