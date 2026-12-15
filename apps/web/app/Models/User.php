@@ -146,6 +146,30 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get the current balance of each of the user's accounts, archived ones included, keyed by account id.
+     *
+     * Each balance is the account's opening balance plus its income minus its expenses. For example:
+     *
+     *     $user->accountBalances(); // ["9f1c…" => "4000.00", "9f1d…" => "1000.00"]
+     *
+     * @return array<string, string>
+     */
+    public function accountBalances(): array
+    {
+        $movements = $this->transactions()
+            ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
+            ->groupBy('account_id');
+
+        return $this->accounts()
+            ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')
+            ->selectRaw('accounts.id as id, accounts.opening_balance + coalesce(movements.total, 0) as total')
+            ->toBase()
+            ->pluck('total', 'id')
+            ->map(fn ($total): string => Decimal::from($total))
+            ->all();
+    }
+
+    /**
      * Create the default accounts from config for the user.
      */
     public function createDefaultAccounts(): void

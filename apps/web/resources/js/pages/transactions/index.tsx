@@ -1,14 +1,11 @@
-import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiArrowLeftRightLine } from "@remixicon/react";
-import { formatDateTime, formatTransactionTitle } from "@/lib/formats";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/transactions/filters";
-import { TransactionAmount } from "@/components/screens/transactions/amount";
-import { TransactionIcon } from "@/components/screens/transactions/icon";
-import { Badge } from "@/components/ui/badge";
+import { TransactionRow } from "@/components/screens/transactions/row";
+import { EmptyState } from "@/components/elements/empty-state";
 import { Button } from "@/components/ui/button";
 
 const Transactions = ({
@@ -20,17 +17,7 @@ const Transactions = ({
     filters,
 }: {
     transactions: {
-        data: (TTransaction & {
-            account: Pick<TAccount, "id" | "name" | "currency">;
-            category:
-                | (Pick<TCategory, "id" | "name" | "color" | "icon"> & { logo: TFile | null })
-                | null;
-            transaction:
-                | (Pick<TTransaction, "id" | "account_id"> & {
-                      account: Pick<TAccount, "id" | "name">;
-                  })
-                | null;
-        })[];
+        data: ComponentProps<typeof TransactionRow>["transaction"][];
         current_page: number;
         last_page: number;
         total: number;
@@ -55,7 +42,7 @@ const Transactions = ({
             breadcrumbs={[{ title: "Transactions", href: route("transactions.index") }]}
         >
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-xl font-semibold tracking-tight">
                             Transactions{" "}
@@ -91,74 +78,27 @@ const Transactions = ({
                 />
 
                 {transactions.data.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
-                        <div className="flex size-12 items-center justify-center bg-muted">
-                            <RiArrowLeftRightLine className="size-6 text-muted-foreground" />
-                        </div>
-                        <p className="font-medium">
-                            {isFiltered
-                                ? "No transactions match your filters"
-                                : "No transactions today"}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                            {isFiltered
+                    <EmptyState
+                        icon={RiArrowLeftRightLine}
+                        title={
+                            isFiltered ? "No transactions match your filters" : "No transactions today"
+                        }
+                        description={
+                            isFiltered
                                 ? "Try a different search or clear the filters"
-                                : "Record today's income, expenses and transfers, or pick another date range"}
-                        </p>
-                    </div>
+                                : "Record today's income, expenses and transfers, or pick another date range"
+                        }
+                    />
                 ) : (
                     <div className="flex flex-col divide-y border">
-                        {transactions.data.map((transaction) => {
-                            const other = transaction.transaction;
-                            const title = formatTransactionTitle({
-                                ...transaction,
-                                otherAccountName: other?.account.name ?? null,
-                            });
-
-                            return (
-                                <Link
-                                    key={transaction.id}
-                                    href={route("transactions.show", transaction.id)}
-                                    className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
-                                >
-                                    <TransactionIcon
-                                        transaction={transaction}
-                                        category={transaction.category}
-                                    />
-                                    <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                        <span className="truncate font-medium">{title}</span>
-                                        <span className="truncate text-sm text-muted-foreground">
-                                            {formatDateTime(transaction.occurred_at)} ·{" "}
-                                            {transaction.account.name}
-                                            {other &&
-                                                (transaction.type === "income"
-                                                    ? ` ← ${other.account.name}`
-                                                    : ` → ${other.account.name}`)}
-                                        </span>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        {other ? (
-                                            <Badge variant="secondary">Transfer</Badge>
-                                        ) : (
-                                            transaction.category && (
-                                                <Badge variant="outline">
-                                                    {transaction.category.name}
-                                                </Badge>
-                                            )
-                                        )}
-                                        <TransactionAmount
-                                            transaction={transaction}
-                                            currency={transaction.account.currency}
-                                        />
-                                    </div>
-                                </Link>
-                            );
-                        })}
+                        {transactions.data.map((transaction) => (
+                            <TransactionRow key={transaction.id} transaction={transaction} />
+                        ))}
                     </div>
                 )}
 
                 {transactions.last_page > 1 && (
-                    <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-wrap items-center justify-between gap-4">
                         <p className="text-sm text-muted-foreground">
                             Showing {transactions.from}–{transactions.to} of {transactions.total}
                         </p>

@@ -55,6 +55,7 @@ class AccountController extends Controller
         return inertia("accounts/index", [
             "accounts" => $accounts,
             "balances" => $request->user()->balances(),
+            "accountBalances" => $request->user()->accountBalances(),
             "types" => $this->types(),
             "defaults" => $defaults,
             "filters" => $filters,

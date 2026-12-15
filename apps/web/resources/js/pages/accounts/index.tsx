@@ -8,6 +8,7 @@ import { formatCurrency } from "@/lib/formats";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
+import { EmptyState } from "@/components/elements/empty-state";
 import { TotalBalance } from "@/components/elements/total-balance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -15,12 +16,14 @@ import { Button } from "@/components/ui/button";
 const Accounts = ({
     accounts,
     balances,
+    accountBalances,
     types,
     defaults,
     filters,
 }: {
     accounts: (TAccount & { logo: TFile | null })[];
     balances: ComponentProps<typeof TotalBalance>["balances"];
+    accountBalances: Record<string, string>;
     types: TAccountTypeOption[];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
@@ -36,7 +39,7 @@ const Accounts = ({
             breadcrumbs={[{ title: "Accounts", href: route("accounts.index") }]}
         >
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-xl font-semibold tracking-tight">
                             Accounts{" "}
@@ -61,19 +64,15 @@ const Accounts = ({
                 <Filters filters={filters} defaults={defaults} types={types} />
 
                 {accounts.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
-                        <div className="flex size-12 items-center justify-center bg-muted">
-                            <RiWallet3Line className="size-6 text-muted-foreground" />
-                        </div>
-                        <p className="font-medium">
-                            {isFiltered ? "No accounts match your filters" : "No accounts yet"}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                            {isFiltered
+                    <EmptyState
+                        icon={RiWallet3Line}
+                        title={isFiltered ? "No accounts match your filters" : "No accounts yet"}
+                        description={
+                            isFiltered
                                 ? "Try a different search or clear the filters"
-                                : "Add your first account to start tracking money"}
-                        </p>
-                    </div>
+                                : "Add your first account to start tracking money"
+                        }
+                    />
                 ) : (
                     <div className="flex flex-col divide-y border">
                         {accounts.map((account) => (
@@ -103,7 +102,7 @@ const Accounts = ({
                                     <Badge>{account.type}</Badge>
                                     <span className="font-medium tabular-nums">
                                         {formatCurrency(
-                                            Number(account.opening_balance),
+                                            Number(accountBalances[account.id]),
                                             account.currency,
                                         )}
                                     </span>

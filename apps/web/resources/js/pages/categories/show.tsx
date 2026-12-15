@@ -1,27 +1,16 @@
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from "@/components/ui/dialog";
-
 import type { TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
-import { useForm } from "@inertiajs/react";
 import { formatCount, formatDateTime, formatSignedCurrency } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiAddLine, RiArrowLeftRightLine, RiDeleteBinLine, RiEditLine } from "@remixicon/react";
+import { RiAddLine, RiArrowLeftRightLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { CategoryTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { DeleteDialog } from "@/components/elements/delete-dialog";
 
 const ShowCategory = ({
     category,
@@ -40,12 +29,6 @@ const ShowCategory = ({
     };
     ancestors: Pick<TCategory, "id" | "name">[];
 }) => {
-    const { delete: destroy, processing } = useForm({});
-
-    const deleteCategory = (): void => {
-        destroy(route("categories.destroy", category.id));
-    };
-
     const subcategories = category.categories;
 
     return (
@@ -61,8 +44,8 @@ const ShowCategory = ({
             ]}
         >
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-4">
                         <EntityAvatar
                             color={category.color}
                             icon={category.icon}
@@ -70,8 +53,8 @@ const ShowCategory = ({
                             fallback="tag"
                             className="size-12"
                         />
-                        <div className="flex flex-col gap-1">
-                            <h1 className="text-xl font-semibold tracking-tight">
+                        <div className="flex min-w-0 flex-col gap-1">
+                            <h1 className="text-xl font-semibold tracking-tight break-words">
                                 {category.name}
                             </h1>
                             <div className="flex items-center gap-3">
@@ -92,55 +75,26 @@ const ShowCategory = ({
                             className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
+                            aria-label="Edit"
                             render={<Link href={route("categories.edit", category.id)} />}
                         >
                             <RiEditLine className="size-4" />
-                            Edit
+                            <span className="hidden sm:inline">Edit</span>
                         </Button>
 
-                        <Dialog>
-                            <DialogTrigger
-                                render={<Button className="cursor-pointer" variant="destructive" />}
-                            >
-                                <RiDeleteBinLine className="size-4" />
-                                Delete
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogTitle>Delete category</DialogTitle>
-                                <DialogDescription>
-                                    {subcategories.length > 0
-                                        ? `"${category.name}" has subcategories. Delete or move them first.`
-                                        : category.transactions_count > 0
-                                          ? `"${category.name}" has transactions. Move them to another category first.`
-                                          : `Are you sure you want to delete "${category.name}"? This cannot be undone.`}
-                                </DialogDescription>
-                                <DialogFooter className="gap-2">
-                                    <DialogClose
-                                        render={
-                                            <Button
-                                                className="cursor-pointer"
-                                                variant="secondary"
-                                            />
-                                        }
-                                    >
-                                        Cancel
-                                    </DialogClose>
-                                    <Button
-                                        className="cursor-pointer"
-                                        variant="destructive"
-                                        onClick={deleteCategory}
-                                        disabled={
-                                            processing ||
-                                            subcategories.length > 0 ||
-                                            category.transactions_count > 0
-                                        }
-                                    >
-                                        {processing && <Spinner />}
-                                        Delete category
-                                    </Button>
-                                </DialogFooter>
-                            </DialogContent>
-                        </Dialog>
+                        <DeleteDialog
+                            title="Delete category"
+                            description={
+                                subcategories.length > 0
+                                    ? `"${category.name}" has subcategories. Delete or move them first.`
+                                    : category.transactions_count > 0
+                                      ? `"${category.name}" has transactions. Move them to another category first.`
+                                      : `Are you sure you want to delete "${category.name}"? This cannot be undone.`
+                            }
+                            action="Delete category"
+                            url={route("categories.destroy", category.id)}
+                            blocked={subcategories.length > 0 || category.transactions_count > 0}
+                        />
                     </div>
                 </div>
 

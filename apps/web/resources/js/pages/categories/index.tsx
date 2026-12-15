@@ -7,6 +7,7 @@ import { Link } from "@inertiajs/react";
 import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
+import { EmptyState } from "@/components/elements/empty-state";
 import { Filters } from "@/components/screens/categories/filters";
 import { CategoryTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
@@ -34,7 +35,7 @@ const Categories = ({
             breadcrumbs={[{ title: "Categories", href: route("categories.index") }]}
         >
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-4">
                     <div>
                         <h1 className="text-xl font-semibold tracking-tight">
                             Categories{" "}
@@ -57,19 +58,15 @@ const Categories = ({
                 <Filters filters={filters} defaults={defaults} />
 
                 {categories.length === 0 ? (
-                    <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
-                        <div className="flex size-12 items-center justify-center bg-muted">
-                            <RiPriceTag3Line className="size-6 text-muted-foreground" />
-                        </div>
-                        <p className="font-medium">
-                            {isFiltered ? "No categories match your filters" : "No categories yet"}
-                        </p>
-                        <p className="text-sm text-muted-foreground">
-                            {isFiltered
+                    <EmptyState
+                        icon={RiPriceTag3Line}
+                        title={isFiltered ? "No categories match your filters" : "No categories yet"}
+                        description={
+                            isFiltered
                                 ? "Try a different search or clear the filters"
-                                : "Add your first category to organise your money"}
-                        </p>
-                    </div>
+                                : "Add your first category to organise your money"
+                        }
+                    />
                 ) : (
                     <div className="flex flex-col divide-y border">
                         {categories.map((category) => (

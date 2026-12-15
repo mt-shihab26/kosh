@@ -1,27 +1,16 @@
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from "@/components/ui/dialog";
-
 import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
-import { useForm } from "@inertiajs/react";
 import { formatDateTime, formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
+import { RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { DeleteDialog } from "@/components/elements/delete-dialog";
 
 const ShowTransaction = ({
     transaction,
@@ -35,12 +24,6 @@ const ShowTransaction = ({
     };
     categoryAncestors: Pick<TCategory, "id" | "name">[];
 }) => {
-    const { delete: destroy, processing } = useForm({});
-
-    const deleteTransaction = (): void => {
-        destroy(route("transactions.destroy", transaction.id));
-    };
-
     const other = transaction.transaction;
     const attachments = [...transaction.files, ...(other?.files ?? [])];
     const isIncome = transaction.type === "income";
@@ -61,15 +44,15 @@ const ShowTransaction = ({
             ]}
         >
             <div className="flex flex-col gap-6 p-4">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div className="flex min-w-0 items-center gap-4">
                         <TransactionIcon
                             transaction={transaction}
                             category={transaction.category}
                             className="size-12"
                         />
-                        <div className="flex flex-col gap-1">
-                            <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
+                        <div className="flex min-w-0 flex-col gap-1">
+                            <h1 className="text-xl font-semibold tracking-tight break-words">{title}</h1>
                             <div className="flex items-center gap-3">
                                 {other ? (
                                     <Badge variant="secondary">Transfer</Badge>
@@ -89,49 +72,23 @@ const ShowTransaction = ({
                             className="cursor-pointer"
                             variant="outline"
                             nativeButton={false}
+                            aria-label="Edit"
                             render={<Link href={route("transactions.edit", transaction.id)} />}
                         >
                             <RiEditLine className="size-4" />
-                            Edit
+                            <span className="hidden sm:inline">Edit</span>
                         </Button>
 
-                        <Dialog>
-                            <DialogTrigger
-                                render={<Button className="cursor-pointer" variant="destructive" />}
-                            >
-                                <RiDeleteBinLine className="size-4" />
-                                Delete
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogTitle>Delete transaction</DialogTitle>
-                                <DialogDescription>
-                                    {other
-                                        ? "This deletes both sides of the transfer. This cannot be undone."
-                                        : "Are you sure you want to delete this transaction? This cannot be undone."}
-                                </DialogDescription>
-                                <DialogFooter className="gap-2">
-                                    <DialogClose
-                                        render={
-                                            <Button
-                                                className="cursor-pointer"
-                                                variant="secondary"
-                                            />
-                                        }
-                                    >
-                                        Cancel
-                                    </DialogClose>
-                                    <Button
-                                        className="cursor-pointer"
-                                        variant="destructive"
-                                        onClick={deleteTransaction}
-                                        disabled={processing}
-                                    >
-                                        {processing && <Spinner />}
-                                        Delete transaction
-                                    </Button>
-                                </DialogFooter>
-                            </DialogContent>
-                        </Dialog>
+                        <DeleteDialog
+                            title="Delete transaction"
+                            description={
+                                other
+                                    ? "This deletes both sides of the transfer. This cannot be undone."
+                                    : "Are you sure you want to delete this transaction? This cannot be undone."
+                            }
+                            action="Delete transaction"
+                            url={route("transactions.destroy", transaction.id)}
+                        />
                     </div>
                 </div>
 
