@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { cn } from "@/lib/utils";
 
 import { FormField } from "./form-field";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -20,7 +21,7 @@ export const TabsInput = <TValue extends string>({
     hideLabel?: boolean;
     error?: string;
     className?: string;
-    options: { value: TValue; label: string }[];
+    options: { value: TValue; label: string; className?: string }[];
     value: TValue;
     onChange: (value: TValue) => void;
 }) => {
@@ -42,7 +43,11 @@ export const TabsInput = <TValue extends string>({
                     aria-invalid={error ? true : undefined}
                 >
                     {options.map((option) => (
-                        <TabsTrigger key={option.value} className="cursor-pointer" value={option.value}>
+                        <TabsTrigger
+                            key={option.value}
+                            className={cn("cursor-pointer", option.className)}
+                            value={option.value}
+                        >
                             {option.label}
                         </TabsTrigger>
                     ))}
