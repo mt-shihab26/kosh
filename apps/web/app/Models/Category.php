@@ -129,34 +129,6 @@ class Category extends Model
     }
 
     /**
-     * Get the ids of every category nested under this one, at any depth.
-     *
-     * The ids come level by level, and the category's own id is not included. For example:
-     *
-     *     Income
-     *     ├── Salary
-     *     │   ├── Basic Pay
-     *     │   └── Bonus
-     *     └── Business
-     *
-     *     $income->descendantIds(); // [Salary, Business, Basic Pay, Bonus] ids
-     *
-     * @return array<int, string>
-     */
-    public function descendantIds(): array
-    {
-        $descendantIds = [];
-        $parentIds = [$this->id];
-
-        while ($parentIds !== []) {
-            $parentIds = static::whereIn('category_id', $parentIds)->pluck('id')->all();
-            $descendantIds = [...$descendantIds, ...$parentIds];
-        }
-
-        return $descendantIds;
-    }
-
-    /**
      * Get the categories above this one, from its parent up to the top-level category.
      *
      * The category itself is not included. For example:
@@ -186,5 +158,63 @@ class Category extends Model
         }
 
         return $ancestors;
+    }
+
+    /**
+     * Get every category nested under this one, at any depth.
+     *
+     * The categories come level by level, and the category itself is not included. For example:
+     *
+     *     Income
+     *     ├── Salary
+     *     │   ├── Basic Pay
+     *     │   └── Bonus
+     *     └── Business
+     *
+     *     $income->descendants(); // [Salary, Business, Basic Pay, Bonus] models
+     *     $bonus->descendants();  // []
+     *
+     * @return array<int, Category>
+     */
+    public function descendants(): array
+    {
+        $descendants = [];
+        $parentIds = [$this->id];
+
+        while ($parentIds !== []) {
+            $children = static::whereIn('category_id', $parentIds)->get()->all();
+            $descendants = [...$descendants, ...$children];
+            $parentIds = array_map(fn (Category $child): string => $child->id, $children);
+        }
+
+        return $descendants;
+    }
+
+    /**
+     * Get the ids of every category nested under this one, at any depth.
+     *
+     * The ids come level by level, and the category's own id is not included. For example:
+     *
+     *     Income
+     *     ├── Salary
+     *     │   ├── Basic Pay
+     *     │   └── Bonus
+     *     └── Business
+     *
+     *     $income->descendantIds(); // [Salary, Business, Basic Pay, Bonus] ids
+     *
+     * @return array<int, string>
+     */
+    public function descendantIds(): array
+    {
+        $descendantIds = [];
+        $parentIds = [$this->id];
+
+        while ($parentIds !== []) {
+            $parentIds = static::whereIn('category_id', $parentIds)->pluck('id')->all();
+            $descendantIds = [...$descendantIds, ...$parentIds];
+        }
+
+        return $descendantIds;
     }
 }
