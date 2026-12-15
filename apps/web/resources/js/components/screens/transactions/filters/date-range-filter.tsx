@@ -1,12 +1,9 @@
-import type { DateRange } from "react-day-picker";
-
 import { useState } from "react";
 
 import { RiArrowDownSLine, RiCalendarLine } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 import { formatDateInput, formatDateRange } from "@/lib/formats";
 import { borderedInputClassName } from "@/components/forms/form-field";
-import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
@@ -85,33 +82,32 @@ export const DateRangeFilter = ({
 }) => {
     const [open, setOpen] = useState(false);
     const [pending, setPending] = useState(value);
+    const [rangeStart, setRangeStart] = useState<Date | null>(null);
 
     const changeOpen = (isOpen: boolean): void => {
         setOpen(isOpen);
 
         if (isOpen) {
             setPending(value);
+            setRangeStart(null);
         }
     };
 
-    const selectDays = (range: DateRange | undefined): void => {
-        setPending({
-            from: range?.from ? formatDateInput(range.from) : "",
-            to: range?.to
-                ? formatDateInput(range.to)
-                : range?.from
-                  ? formatDateInput(range.from)
-                  : "",
-        });
+    const selectDay = (_range: unknown, day: Date): void => {
+        if (!rangeStart) {
+            setRangeStart(day);
+            setPending({ from: formatDateInput(day), to: formatDateInput(day) });
+
+            return;
+        }
+
+        const [from, to] = day < rangeStart ? [day, rangeStart] : [rangeStart, day];
+
+        selectPreset({ from: formatDateInput(from), to: formatDateInput(to) });
     };
 
     const selectPreset = (range: TRange): void => {
         onChange(range);
-        setOpen(false);
-    };
-
-    const update = (): void => {
-        onChange(pending);
         setOpen(false);
     };
 
@@ -155,36 +151,17 @@ export const DateRangeFilter = ({
                             })}
                         </div>
                     </div>
-                    <div className="flex flex-col">
-                        <Calendar
-                            mode="range"
-                            numberOfMonths={2}
-                            defaultMonth={
-                                parseDate(pending.from) ??
-                                new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
-                            }
-                            selected={{ from: parseDate(pending.from), to: parseDate(pending.to) }}
-                            onSelect={selectDays}
-                            disabled={{ after: new Date() }}
-                        />
-                        <div className="flex items-center justify-between gap-4 border-t p-3">
-                            <span className="text-sm text-muted-foreground">
-                                {labelFor(pending)}
-                            </span>
-                            <div className="flex items-center gap-2">
-                                <Button
-                                    className="cursor-pointer"
-                                    variant="ghost"
-                                    onClick={() => setOpen(false)}
-                                >
-                                    Cancel
-                                </Button>
-                                <Button className="cursor-pointer" onClick={update}>
-                                    Update
-                                </Button>
-                            </div>
-                        </div>
-                    </div>
+                    <Calendar
+                        mode="range"
+                        numberOfMonths={2}
+                        defaultMonth={
+                            parseDate(pending.from) ??
+                            new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
+                        }
+                        selected={{ from: parseDate(pending.from), to: parseDate(pending.to) }}
+                        onSelect={selectDay}
+                        disabled={{ after: new Date() }}
+                    />
                 </div>
             </PopoverContent>
         </Popover>
