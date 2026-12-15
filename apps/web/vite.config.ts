@@ -10,10 +10,7 @@ export default defineConfig({
         tsconfigPaths: true,
     },
     plugins: lazyPlugins(() => [
-        laravel({
-            input: ["resources/css/app.css", "resources/js/app.tsx"],
-            refresh: true,
-        }),
+        laravel({ input: ["resources/js/app.tsx"], refresh: true }),
         inertia({ ssr: false }),
         react({ compiler: true }),
         tailwindcss(),
@@ -29,7 +26,6 @@ export default defineConfig({
             ],
         },
     },
-
     lint: {
         ignorePatterns: [
             "node_modules/**",
@@ -52,6 +48,7 @@ export default defineConfig({
         semi: true,
         singleAttributePerLine: false,
         htmlWhitespaceSensitivity: "css",
+        sortTailwindcss: { stylesheet: "resources/css/app.css" },
         ignorePatterns: [
             ".mcp.json",
             "boost.json",
@@ -65,7 +62,6 @@ export default defineConfig({
             "resources/views/**",
             "resources/js/components/ui/**",
         ],
-        sortTailwindcss: { stylesheet: "resources/css/app.css" },
         overrides: [
             {
                 files: ["*.yml", "*.yaml"],
@@ -74,8 +70,7 @@ export default defineConfig({
         ],
     },
     test: {
-        include: ["resources/js/tests/**/*.test.ts"],
         environment: "node",
-        passWithNoTests: true,
+        include: ["resources/js/tests/**/*.test.ts"],
     },
 });
