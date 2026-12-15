@@ -5,12 +5,11 @@ import { useCallback } from "react";
 
 import { CategoryFilter } from "./category-filter";
 import { DateRangeFilter } from "../../../filters/date-range-filter";
-import { RiCloseLine } from "@remixicon/react";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { TransactionTypeFilter } from "@/components/filters/transaction-type-filter";
-import { Button } from "@/components/ui/button";
+import { ClearFilter } from "@/components/filters/clear-filter";
 
 type TSort = "latest" | "oldest" | "amount_desc" | "amount_asc";
 
@@ -62,10 +61,6 @@ export const Filters = ({
         [filters, defaults],
     );
 
-    const hasFilters = (Object.keys(defaults) as (keyof TFilters)[]).some(
-        (key) => filters[key] !== defaults[key],
-    );
-
     return (
         <div className="flex flex-col gap-3 border p-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -87,16 +82,11 @@ export const Filters = ({
                     onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
                 />
 
-                {hasFilters && (
-                    <Button
-                        className="cursor-pointer"
-                        variant="ghost"
-                        onClick={() => applyFilters(defaults, defaults)}
-                    >
-                        <RiCloseLine className="size-4" />
-                        Clear
-                    </Button>
-                )}
+                <ClearFilter
+                    filters={filters}
+                    defaults={defaults}
+                    onClear={() => applyFilters(defaults, defaults)}
+                />
             </div>
 
             <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">

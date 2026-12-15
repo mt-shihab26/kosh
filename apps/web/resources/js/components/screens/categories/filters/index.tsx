@@ -3,11 +3,10 @@ import type { ComponentProps } from "react";
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
-import { RiCloseLine } from "@remixicon/react";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { StatusFilter } from "@/components/filters/status-filter";
-import { Button } from "@/components/ui/button";
+import { ClearFilter } from "@/components/filters/clear-filter";
 
 type TSort = "latest" | "oldest" | "name_asc" | "name_desc";
 
@@ -43,10 +42,6 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
         [filters, defaults],
     );
 
-    const hasFilters = (Object.keys(defaults) as (keyof TFilters)[]).some(
-        (key) => filters[key] !== defaults[key],
-    );
-
     return (
         <div className="flex flex-col gap-3 border p-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
@@ -68,16 +63,11 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
                     onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
                 />
 
-                {hasFilters && (
-                    <Button
-                        className="cursor-pointer"
-                        variant="ghost"
-                        onClick={() => applyFilters(defaults, defaults)}
-                    >
-                        <RiCloseLine className="size-4" />
-                        Clear
-                    </Button>
-                )}
+                <ClearFilter
+                    filters={filters}
+                    defaults={defaults}
+                    onClear={() => applyFilters(defaults, defaults)}
+                />
             </div>
         </div>
     );
