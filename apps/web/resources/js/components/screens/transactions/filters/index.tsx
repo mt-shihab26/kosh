@@ -4,14 +4,13 @@ import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
 import { CategoryFilter } from "./category-filter";
-import { DateRangeFilter } from "./date-range-filter";
+import { DateRangeFilter } from "../../../filters/date-range-filter";
 import { RiCloseLine } from "@remixicon/react";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { TransactionTypeFilter } from "@/components/filters/transaction-type-filter";
 import { Button } from "@/components/ui/button";
-
 
 type TSort = "latest" | "oldest" | "amount_desc" | "amount_asc";
 
@@ -110,7 +109,7 @@ export const Filters = ({
                 <AccountSelectInput
                     label="Account"
                     hideLabel
-                    className="md:w-56"
+                    className="md:w-auto"
                     emptyLabel="All accounts"
                     includeArchived
                     accounts={accounts}

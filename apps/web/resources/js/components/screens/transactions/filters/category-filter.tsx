@@ -34,7 +34,7 @@ export const CategoryFilter = ({
                     key={parent?.value ?? "root"}
                     label={parent ? `Category in ${parent.name}` : "Category"}
                     hideLabel
-                    className="md:w-56"
+                    className="md:w-auto"
                     emptyLabel={parent ? `All in ${parent.name}` : "All categories"}
                     includeArchived
                     nameOnly

@@ -71,7 +71,7 @@ export const SelectInput = <TValue extends string>({
                         }}
                     </SelectValue>
                 </SelectTrigger>
-                <SelectContent>
+                <SelectContent className="w-auto min-w-(--anchor-width)">
                     {options.map((option) => (
                         <SelectItem
                             className="cursor-pointer"
