@@ -83,7 +83,7 @@ const Categories = ({
                                     {category.ancestors && category.ancestors.length > 0 && (
                                         <span className="truncate text-xs text-muted-foreground">
                                             {formatPath(
-                                                category.ancestors.map((ancestor) => ancestor.name),
+                                                category.ancestors.toReversed().map((ancestor) => ancestor.name),
                                             )}
                                         </span>
                                     )}

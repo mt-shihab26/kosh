@@ -56,7 +56,7 @@ const ShowCategory = ({
             title={category.name}
             breadcrumbs={[
                 { title: "Categories", href: route("categories.index") },
-                ...ancestors.map((ancestor) => ({
+                ...ancestors.toReversed().map((ancestor) => ({
                     title: ancestor.name,
                     href: route("categories.show", ancestor.id),
                 })),

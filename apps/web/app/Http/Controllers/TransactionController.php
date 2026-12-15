@@ -317,7 +317,7 @@ class TransactionController extends Controller
     }
 
     /**
-     * Get the categories above the given one, from the top-level category down.
+     * Get the categories above the given one, from its parent up to the top-level category.
      *
      * @return array<int, array{id: string, name: string}>
      */

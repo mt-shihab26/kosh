@@ -76,7 +76,7 @@ class CategoryController extends Controller
         return inertia("categories/create", [
             "parents" => $this->parentCategories($request->user()),
             "parentId" => $parent?->id,
-            "ancestors" => $parent ? [...$this->ancestors($parent), ["id" => $parent->id, "name" => $parent->name]] : [],
+            "ancestors" => $parent ? [["id" => $parent->id, "name" => $parent->name], ...$this->ancestors($parent)] : [],
         ]);
     }
 
@@ -173,7 +173,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * Attach each category's ancestors, from the top-level category down, as an "ancestors" attribute.
+     * Attach each category's ancestors, from its parent up to the top-level category, as an "ancestors" attribute.
      *
      * Loads all of the user's categories once and walks up from there, so it
      * runs a single query however deep the results are nested.
@@ -189,7 +189,7 @@ class CategoryController extends Controller
             $parentId = $category->category_id;
 
             while ($parentId !== null && $all->has($parentId)) {
-                array_unshift($ancestors, ["id" => $parentId, "name" => $all[$parentId]->name]);
+                $ancestors[] = ["id" => $parentId, "name" => $all[$parentId]->name];
                 $parentId = $all[$parentId]->category_id;
             }
 
@@ -198,7 +198,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get the categories above the given one, from the top-level category down, for breadcrumbs.
+     * Get the categories above the given one, from its parent up to the top-level category.
      *
      * @return array<int, array{id: string, name: string}>
      */

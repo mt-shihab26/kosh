@@ -157,7 +157,7 @@ class Category extends Model
     }
 
     /**
-     * Get the categories above this one, from the top-level category down.
+     * Get the categories above this one, from its parent up to the top-level category.
      *
      * The category itself is not included. For example:
      *
@@ -167,9 +167,9 @@ class Category extends Model
      *             └── Festival Bonus
      *                 └── Eid
      *
-     *     $eid->ancestors();           // [Income, Salary, Bonus, Festival Bonus] models
-     *     $festivalBonus->ancestors(); // [Income, Salary, Bonus] models
-     *     $bonus->ancestors();         // [Income, Salary] models
+     *     $eid->ancestors();           // [Festival Bonus, Bonus, Salary, Income] models
+     *     $festivalBonus->ancestors(); // [Bonus, Salary, Income] models
+     *     $bonus->ancestors();         // [Salary, Income] models
      *     $salary->ancestors();        // [Income] models
      *     $income->ancestors();        // []
      *
@@ -181,7 +181,7 @@ class Category extends Model
         $parent = $this->category;
 
         while ($parent !== null) {
-            array_unshift($ancestors, $parent);
+            $ancestors[] = $parent;
             $parent = $parent->category;
         }
 
