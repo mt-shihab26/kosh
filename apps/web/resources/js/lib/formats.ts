@@ -75,6 +75,18 @@ export const formatRelativeTime = (
 };
 
 /**
+ * Format a "YYYY-MM" month as its short name, such as "Dec", or with the year, such as "Dec 2026".
+ */
+export const formatMonth = (value: string, withYear = false): string => {
+    const [year, month] = value.split("-").map(Number);
+
+    return new Intl.DateTimeFormat(LOCALE, {
+        month: "short",
+        ...(withYear && { year: "numeric" }),
+    }).format(new Date(year, month - 1, 1));
+};
+
+/**
  * Format a number with digit grouping, such as "123,456.5".
  */
 export const formatNumber = (value: number, maximumFractionDigits = 2): string => {

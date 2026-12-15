@@ -1,0 +1,124 @@
+import type { TCurrency } from "@/types/enums";
+
+import { Link } from "@inertiajs/react";
+import { cn } from "@/lib/utils";
+import { formatCurrency, formatDateRange, formatNumber, formatSignedCurrency } from "@/lib/formats";
+
+type TTotals = { income: string; expense: string; net: string };
+
+const Change = ({
+    current,
+    previous,
+    comparedTo,
+    isGoodWhenUp,
+}: {
+    current: number;
+    previous: number;
+    comparedTo: string;
+    isGoodWhenUp: boolean;
+}) => {
+    if (previous === 0) {
+        return <span className="text-xs text-muted-foreground">— {comparedTo}</span>;
+    }
+
+    const change = ((current - previous) / Math.abs(previous)) * 100;
+    const isUp = change >= 0;
+
+    return (
+        <span
+            className={cn(
+                "text-xs tabular-nums",
+                isUp === isGoodWhenUp
+                    ? "text-emerald-600 dark:text-emerald-400"
+                    : "text-destructive",
+            )}
+        >
+            {isUp ? "↑" : "↓"}
+            {formatNumber(Math.abs(change), 0)}% {comparedTo}
+        </span>
+    );
+};
+
+export const PeriodSummary = ({
+    title,
+    comparedTo,
+    summary,
+}: {
+    title: string;
+    comparedTo: string;
+    summary: {
+        from: string;
+        to: string;
+        current: Partial<Record<TCurrency, TTotals>>;
+        previous: Partial<Record<TCurrency, TTotals>>;
+    };
+}) => {
+    const currencies = [
+        ...new Set([...Object.keys(summary.current), ...Object.keys(summary.previous)]),
+    ] as TCurrency[];
+
+    return (
+        <Link
+            href={route("transactions.index", { from: summary.from, to: summary.to })}
+            className="flex flex-col gap-4 border p-4 transition-colors hover:bg-muted/50"
+        >
+            <div className="flex items-baseline justify-between gap-2">
+                <span className="text-sm font-medium">{title}</span>
+                <span className="text-xs text-muted-foreground">
+                    {formatDateRange(summary.from, summary.to)}
+                </span>
+            </div>
+
+            {(currencies.length > 0 ? currencies : (["BDT"] as TCurrency[])).map((currency) => {
+                const current = summary.current[currency];
+                const previous = summary.previous[currency];
+                const net = Number(current?.net ?? 0);
+
+                return (
+                    <div key={currency} className="flex flex-col gap-3">
+                        <div className="flex flex-col gap-1">
+                            <span className="text-xs text-muted-foreground">Net</span>
+                            <span
+                                className={cn(
+                                    "text-2xl font-semibold tabular-nums",
+                                    net < 0 && "text-destructive",
+                                )}
+                            >
+                                {net === 0
+                                    ? formatCurrency(0, currency)
+                                    : formatSignedCurrency(Math.abs(net), net > 0, currency)}
+                            </span>
+                        </div>
+
+                        <dl className="grid grid-cols-2 gap-3">
+                            <div className="flex flex-col gap-1">
+                                <dt className="text-xs text-muted-foreground">Income</dt>
+                                <dd className="text-sm font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
+                                    {formatCurrency(Number(current?.income ?? 0), currency)}
+                                </dd>
+                                <Change
+                                    current={Number(current?.income ?? 0)}
+                                    previous={Number(previous?.income ?? 0)}
+                                    comparedTo={comparedTo}
+                                    isGoodWhenUp
+                                />
+                            </div>
+                            <div className="flex flex-col gap-1">
+                                <dt className="text-xs text-muted-foreground">Expense</dt>
+                                <dd className="text-sm font-medium text-destructive tabular-nums">
+                                    {formatCurrency(Number(current?.expense ?? 0), currency)}
+                                </dd>
+                                <Change
+                                    current={Number(current?.expense ?? 0)}
+                                    previous={Number(previous?.expense ?? 0)}
+                                    comparedTo={comparedTo}
+                                    isGoodWhenUp={false}
+                                />
+                            </div>
+                        </dl>
+                    </div>
+                );
+            })}
+        </Link>
+    );
+};

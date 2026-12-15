@@ -1,0 +1,73 @@
+# Next features
+
+The order to build them in: dashboard → budgets → recurring transactions → CSV import/export → reports. Decide multi-currency before reports, because every total in a report depends on it.
+
+## 1. Dashboard
+
+Replace the `PlaceholderPattern` boxes in `resources/js/pages/dashboard.tsx` with real numbers.
+
+- **Total balance**: already done (`TotalBalance`, `User::balances()`).
+- **This month**: income, expense and net, with the change from last month. Add `User::monthSummary(Carbon $month)`.
+- **Top spending categories**: this month's expenses rolled up to top-level categories with `Category::ancestors()`. Show the top 5 with share bars.
+- **Cash flow**: income against expense for each of the last 12 months, as a bar chart. Add `User::cashFlow(int $months = 12)`.
+- **Recent transactions**: the last 10, each linking to `transactions.show`.
+- Leave transfers out of every total (`whereNull('transaction_id')`).
+- Load the slower props with `Inertia::defer()` and show skeletons while they load.
+- A chart library would be a new dependency and needs approval.
+
+## 2. Budgets
+
+A spending limit per category for each period, showing spent and remaining.
+
+- `budgets` table: `user_id`, `category_id`, `amount`, `period` (`BudgetPeriod` enum: monthly/weekly/yearly), `currency`, `starts_on`, `archived_at`. Unique on `(user_id, category_id, period)`.
+- `Budget::spent($from, $to)` adds up expenses in the category and its descendants (`Category::descendantIds()`), leaving out transfers.
+- `BudgetController` with resource routes, following the layout of `CategoryController`.
+- Pages: `budgets/index` (progress bars: warning above 80%, red above 100%), `create`, `edit`. Also show the budget on `categories/show` and on the dashboard.
+- Open questions: should unspent money roll over to the next period? What happens when a parent and its child both have a budget?
+
+## 3. Recurring transactions
+
+Templates for rent, salary and subscriptions, so they don't have to be entered by hand.
+
+- `recurring_transactions` table: the same fields as a transaction (`account_id`, `category_id`, `type`, `amount`, `description`), plus `frequency` (enum: daily/weekly/monthly/yearly), `interval`, `next_on`, `ends_on`, `auto_create` (bool), `archived_at`.
+- A daily scheduled command (`make:command`) that, for each due template, either creates the transaction (`auto_create`) or marks it as due.
+- A "Due" list on the dashboard with buttons to confirm or skip.
+- Add `recurring_transaction_id` (nullable) to `transactions` so every created transaction links back to its template.
+- Handle month-end dates (31st → last day of the month).
+
+## 4. CSV import and export
+
+- **Import** has four steps: upload the CSV, match its columns to date/amount/description (and type, or a signed amount), pick the account, then preview.
+- During preview, flag likely duplicates: same account, date and amount, and a similar description.
+- Optionally use rules to pick a category (description contains X → category Y). Rules could be their own table later.
+- Run large files in a queued job (`make:job`).
+- **Export**: download the currently filtered transaction list as CSV from `transactions/index`, using the same filters as `TransactionController::index`.
+
+## 5. Reports
+
+- Spending and income by category for any date range, as a bar or pie chart that you click to see subcategories.
+- Net worth over time: daily or monthly running balance across accounts, built from the opening balances and transactions.
+- A month-by-month comparison table for categories.
+- Put the queries on the models (`User`, `Category`, `Account`). Keep the date-range filters in `ReportController`.
+
+## 6. Multi-currency totals
+
+Accounts have a `Currency` (BDT, USD, EUR, GBP, INR, SAR, AED), so totals across accounts need one of two rules:
+
+- **A:** keep every total split by currency (what `balances()` effectively does now). Simple and exact.
+- **B:** add a base currency in the user's settings and an `exchange_rates` table (manual entry or a daily fetch), then convert totals into it.
+
+Recommendation: A for now, B once reports exist. Transfers between accounts in different currencies also need two amounts, one for each side.
+
+## 7. Tags and attachments
+
+- **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports.
+- **Attachments**: receipt photos or PDFs on a transaction, kept on the configured disk with a size and type limit. Show thumbnails on `transactions/show`.
+
+## 8. API for the desktop app
+
+`apps/desktop` (GPUI) is still a hello world. If it will be a client of the web app:
+
+- Token auth with Sanctum (a new dependency, which needs approval).
+- A versioned `/api/v1` with Eloquent API Resources for accounts, categories and transactions.
+- Later: offline support with sync, using `updated_at` and soft deletes to send only the changes.

@@ -1,10 +1,27 @@
 import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
-import { PlaceholderPattern } from "@/components/ui/placeholder-pattern";
 import { TotalBalance } from "@/components/elements/total-balance";
+import { CashFlowChart } from "@/components/screens/dashboard/cash-flow-chart";
+import { PeriodSummary } from "@/components/screens/dashboard/period-summary";
+import { RecentTransactions } from "@/components/screens/dashboard/recent-transactions";
+import { TopCategories } from "@/components/screens/dashboard/top-categories";
 
-const Dashboard = ({ balances }: { balances: ComponentProps<typeof TotalBalance>["balances"] }) => {
+type TSummary = ComponentProps<typeof PeriodSummary>["summary"];
+
+const Dashboard = ({
+    balances,
+    summaries,
+    recentTransactions,
+    cashFlow,
+    topCategories,
+}: {
+    balances: ComponentProps<typeof TotalBalance>["balances"];
+    summaries: { today: TSummary; week: TSummary; month: TSummary; year: TSummary };
+    recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    cashFlow?: ComponentProps<typeof CashFlowChart>["cashFlow"];
+    topCategories?: ComponentProps<typeof TopCategories>["topCategories"];
+}) => {
     return (
         <AppLayout
             title="Dashboard"
@@ -15,21 +32,26 @@ const Dashboard = ({ balances }: { balances: ComponentProps<typeof TotalBalance>
                 },
             ]}
         >
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative flex aspect-video flex-col justify-end overflow-hidden border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                        <TotalBalance balances={balances} />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
+            <div className="flex flex-col gap-4 p-4">
+                <div className="border p-4">
+                    <TotalBalance balances={balances} />
                 </div>
-                <div className="relative min-h-screen flex-1 overflow-hidden border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
+
+                <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    <PeriodSummary title="Today" comparedTo="vs yesterday" summary={summaries.today} />
+                    <PeriodSummary title="This week" comparedTo="vs last week" summary={summaries.week} />
+                    <PeriodSummary title="This month" comparedTo="vs last month" summary={summaries.month} />
+                    <PeriodSummary title="This year" comparedTo="vs last year" summary={summaries.year} />
                 </div>
+
+                <div className="grid gap-4 lg:grid-cols-3">
+                    <div className="lg:col-span-2">
+                        <CashFlowChart cashFlow={cashFlow} />
+                    </div>
+                    <TopCategories topCategories={topCategories} totals={summaries.month.current} />
+                </div>
+
+                <RecentTransactions transactions={recentTransactions} />
             </div>
         </AppLayout>
     );
