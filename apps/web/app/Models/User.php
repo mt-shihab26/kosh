@@ -91,32 +91,33 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * Get the total balance of the user's accounts, per currency, optionally only of one account type.
      *
      * Each total is the accounts' opening balances plus their income minus their expenses.
-     * Archived accounts are left out, as if they were deleted.
+     * Archived accounts are left out, as if they were deleted. For example:
+     *
+     *     Wallet (cash, BDT, opening 1,000.00)  income 5,000.00  expense 2,000.00  →  4,000.00
+     *     bKash  (mfs,  BDT, opening 0.00)      income 1,500.00  expense 500.00    →  1,000.00
+     *     City   (bank, USD, opening 200.00)    income 0.00      expense 50.00     →    150.00
+     *
+     *     $user->balances();                  // ["BDT" => "5000.00", "USD" => "150.00"]
+     *     $user->balances(AccountType::Cash); // ["BDT" => "4000.00"]
      *
      * @return array<string, string>
      */
     public function balances(?AccountType $type = null): array
     {
-        $openingBalances = $this->accounts()
-            ->whereNull('archived_at')
-            ->when($type, fn ($q, AccountType $type) => $q->where('type', $type))
-            ->selectRaw('currency, sum(opening_balance) as total')
-            ->groupBy('currency')
-            ->toBase()
-            ->pluck('total', 'currency');
-
         $movements = $this->transactions()
-            ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
+            ->groupBy('account_id');
+
+        return $this->accounts()
+            ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')
             ->whereNull('accounts.archived_at')
             ->when($type, fn ($q, AccountType $type) => $q->where('accounts.type', $type))
-            ->selectRaw('accounts.currency as currency, sum(case when transactions.type = ? then transactions.amount else -transactions.amount end) as total', [TransactionType::Income->value])
+            ->selectRaw('accounts.currency as currency, sum(accounts.opening_balance + coalesce(movements.total, 0)) as total')
             ->groupBy('accounts.currency')
+            ->orderBy('accounts.currency')
             ->toBase()
-            ->pluck('total', 'currency');
-
-        return $openingBalances
-            ->map(fn ($total, string $currency): string => bcadd(Decimal::from($total), Decimal::from($movements[$currency] ?? null), 2))
-            ->sortKeys()
+            ->pluck('total', 'currency')
+            ->map(fn ($total): string => Decimal::from($total))
             ->all();
     }
 
