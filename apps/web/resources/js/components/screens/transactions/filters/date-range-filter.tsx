@@ -105,6 +105,11 @@ export const DateRangeFilter = ({
         });
     };
 
+    const selectPreset = (range: TRange): void => {
+        onChange(range);
+        setOpen(false);
+    };
+
     const update = (): void => {
         onChange(pending);
         setOpen(false);
@@ -126,27 +131,29 @@ export const DateRangeFilter = ({
             </PopoverTrigger>
             <PopoverContent align="start" className="w-auto p-0">
                 <div className="flex flex-col sm:flex-row">
-                    <div className="flex flex-col gap-0.5 border-b p-2 sm:w-44 sm:border-r sm:border-b-0">
-                        {presets().map((preset) => {
-                            const isActive =
-                                preset.range.from === pending.from &&
-                                preset.range.to === pending.to;
+                    <div className="relative border-b sm:w-44 sm:border-r sm:border-b-0">
+                        <div className="flex max-h-48 flex-col gap-0.5 overflow-y-auto p-2 sm:absolute sm:inset-0 sm:max-h-none">
+                            {presets().map((preset) => {
+                                const isActive =
+                                    preset.range.from === pending.from &&
+                                    preset.range.to === pending.to;
 
-                            return (
-                                <button
-                                    key={preset.label}
-                                    type="button"
-                                    className={cn(
-                                        "cursor-pointer",
-                                        "px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
-                                        isActive && "bg-muted font-medium",
-                                    )}
-                                    onClick={() => setPending(preset.range)}
-                                >
-                                    {preset.label}
-                                </button>
-                            );
-                        })}
+                                return (
+                                    <button
+                                        key={preset.label}
+                                        type="button"
+                                        className={cn(
+                                            "cursor-pointer",
+                                            "px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
+                                            isActive && "bg-muted font-medium",
+                                        )}
+                                        onClick={() => selectPreset(preset.range)}
+                                    >
+                                        {preset.label}
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                     <div className="flex flex-col">
                         <Calendar
