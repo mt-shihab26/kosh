@@ -39,7 +39,10 @@ export const formatDateTime = (value: TDateInput | null | undefined, fallback = 
     }
 
     const date = toDate(value);
-    const formatted = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(date);
+    const formatted = new Intl.DateTimeFormat(LOCALE, {
+        dateStyle: "medium",
+        timeStyle: "short",
+    }).format(date);
 
     return `${formatted} (${formatUtcOffset(date)})`;
 };

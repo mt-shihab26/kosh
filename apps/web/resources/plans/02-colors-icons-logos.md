@@ -15,18 +15,18 @@ Each account and category gets a color, plus either an icon or an uploaded logo,
 
 `php artisan make:model File -mf`
 
-| Column                           | Notes                                                      |
-| -------------------------------- | ---------------------------------------------------------- |
-| `id`                             | uuid                                                       |
-| `user_id`                        | owner, cascade on delete                                   |
-| `fileable`                       | `uuidMorphs('fileable')`                                   |
+| Column                           | Notes                                                                   |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `id`                             | uuid                                                                    |
+| `user_id`                        | owner, cascade on delete                                                |
+| `fileable`                       | `uuidMorphs('fileable')`                                                |
 | `collection`                     | `FileCollection` enum: `account_logos`, `category_logos`, `attachments` |
-| `disk`, `path`                   | `local` disk, `files/{user_id}/{collection}/{id}.{ext}`    |
-| `name`                           | original file name                                         |
-| `mime_type`, `extension`, `size` |                                                            |
-| `checksum`                       | sha256                                                     |
-| `width`, `height`                | nullable, images only                                      |
-| `thumbnail_path`                 | nullable, images only, next to the file: `{id}-thumb.webp` |
+| `disk`, `path`                   | `local` disk, `files/{user_id}/{collection}/{id}.{ext}`                 |
+| `name`                           | original file name                                                      |
+| `mime_type`, `extension`, `size` |                                                                         |
+| `checksum`                       | sha256                                                                  |
+| `width`, `height`                | nullable, images only                                                   |
+| `thumbnail_path`                 | nullable, images only, next to the file: `{id}-thumb.webp`              |
 
 - No morph map in `AppServiceProvider`. The morph relations live on the models, and `fileable_type` stores the model class (Laravel's default).
 - Relations: `File::fileable()`, `files()` on each model, `logo()` (morphOne) on accounts and categories.

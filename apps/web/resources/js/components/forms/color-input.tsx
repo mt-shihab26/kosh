@@ -57,7 +57,10 @@ export const ColorInput = ({
                                 "cursor-pointer",
                                 "flex size-8 items-center justify-center border outline-offset-2 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-ring",
                                 swatch.value
-                                    ? cn(COLORS[swatch.value].solid, "border-transparent text-white")
+                                    ? cn(
+                                          COLORS[swatch.value].solid,
+                                          "border-transparent text-white",
+                                      )
                                     : "bg-background text-muted-foreground",
                                 isSelected && "outline-2 outline-foreground",
                             )}

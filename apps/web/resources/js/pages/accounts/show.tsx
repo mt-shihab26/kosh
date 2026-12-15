@@ -14,12 +14,7 @@ import { useForm } from "@inertiajs/react";
 import { formatCount, formatCurrency, formatDateTime } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import {
-    RiAddLine,
-    RiArrowLeftRightLine,
-    RiDeleteBinLine,
-    RiEditLine,
-} from "@remixicon/react";
+import { RiAddLine, RiArrowLeftRightLine, RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Badge } from "@/components/ui/badge";

@@ -3,7 +3,12 @@ import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/
 import type { ReactNode } from "react";
 
 import { useForm } from "@inertiajs/react";
-import { formatArchivedLabel, formatDateTimeInput, formatUtcDateTime, formatUtcOffset } from "@/lib/formats";
+import {
+    formatArchivedLabel,
+    formatDateTimeInput,
+    formatUtcDateTime,
+    formatUtcOffset,
+} from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";

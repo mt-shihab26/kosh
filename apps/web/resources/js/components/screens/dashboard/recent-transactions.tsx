@@ -12,8 +12,8 @@ export const RecentTransactions = ({
     transactions: (TTransaction & {
         account: Pick<TAccount, "id" | "name" | "currency">;
         category:
-                | (Pick<TCategory, "id" | "name" | "color" | "icon"> & { logo: TFile | null })
-                | null;
+            | (Pick<TCategory, "id" | "name" | "color" | "icon"> & { logo: TFile | null })
+            | null;
         transaction:
             | (Pick<TTransaction, "id" | "account_id"> & {
                   account: Pick<TAccount, "id" | "name">;
