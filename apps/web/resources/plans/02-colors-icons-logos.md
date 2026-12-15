@@ -9,27 +9,30 @@ Each account and category gets a color and an icon, or an uploaded logo. Logos a
 - `Icon` enum: curated Remix icon keys (wallet, bank, cash, card, food, home, transport, health, shopping, salary, bills, travel, …).
 - Mirror both as `TColor` and `TIcon` in `types/enums.d.ts`, with a map from icon key to component.
 - Add `color`/`icon` to fillable, casts and `config/defaults`.
+- A subcategory with no color of its own uses the nearest parent's color. Icons are not inherited.
 
 ## Files table
 
 `php artisan make:model File -mf`
 
-| Column                           | Notes                                       |
-| -------------------------------- | ------------------------------------------- |
-| `id`                             | uuid                                        |
-| `user_id`                        | owner, cascade on delete                    |
-| `fileable`                       | `uuidMorphs('fileable')`                    |
-| `collection`                     | `FileCollection` enum: `logo`, `attachment` |
-| `disk`, `path`                   | `local` disk, `files/{user_id}/{id}.{ext}`  |
-| `name`                           | original file name                          |
-| `mime_type`, `extension`, `size` |                                             |
-| `checksum`                       | sha256                                      |
-| `width`, `height`                | nullable, images only                       |
+| Column                           | Notes                                                      |
+| -------------------------------- | ---------------------------------------------------------- |
+| `id`                             | uuid                                                       |
+| `user_id`                        | owner, cascade on delete                                   |
+| `fileable`                       | `uuidMorphs('fileable')`                                   |
+| `collection`                     | `FileCollection` enum: `logos`, `attachments`              |
+| `disk`, `path`                   | `local` disk, `files/{user_id}/{collection}/{id}.{ext}`    |
+| `name`                           | original file name                                         |
+| `mime_type`, `extension`, `size` |                                                            |
+| `checksum`                       | sha256                                                     |
+| `width`, `height`                | nullable, images only                                      |
+| `thumbnail_path`                 | nullable, images only, next to the file: `{id}-thumb.webp` |
 
-- Morph map in `AppServiceProvider`: `account`, `category`, `transaction`.
+- No morph map in `AppServiceProvider`. The morph relations live on the models, and `fileable_type` stores the model class (Laravel's default).
 - Relations: `File::fileable()`, `files()` on each model, `logo()` (morphOne) on accounts and categories.
-- Deleting a `File` deletes the stored file. Deleting a model deletes its files. Deleting a user deletes `files/{user_id}`.
+- Deleting a `File` deletes the stored file and its thumbnail. Deleting a model deletes its files. Deleting a user deletes `files/{user_id}`.
 - `files:prune` command removes orphan rows and files.
+- Every upload is stored as its own copy. The `checksum` is saved for each file, to use later if needed (e.g. spotting duplicates).
 
 ## Storage and access
 
@@ -39,28 +42,31 @@ Each account and category gets a color and an icon, or an uploaded logo. Logos a
 
 ## Uploading
 
-- `FileController`: `store`, `show`, `destroy`.
-- `StoreFileRequest`: `file`, `fileable_type`, `fileable_id`, `collection`. The model must belong to the user.
-- `logo`: png/jpg/webp, max 1 MB, no SVG, one per model (replaces the old one).
-- `attachment`: any type, max 20 MB.
-- Read mime, size, checksum and dimensions from the file on the server.
+- No generic uploader. Each model's own controller handles its files in `store` and `update`:
+    - `AccountController` and `CategoryController`: `logo` (png/jpg/webp, max 1 MB, no SVG) and `remove_logo`. A new logo replaces the old one.
+    - `TransactionController`: `attachments[]` (any type, max 20 MB each) and `remove_attachments[]` (file ids of that transaction).
+- Validate in each model's existing `Store…Request` and `Update…Request`.
+- One shared helper saves an upload as a `File` on a model, reading mime, size, checksum and dimensions on the server.
+- `FileController` only has `show`, for serving.
+- No per-user storage limit for now.
+
+## Images
+
+- Use Laravel's own `Image` facade (`Illuminate\Image`). It needs `composer require intervention/image:^4.2`. GD and Imagick are already installed.
+- Logos: `Image::fromUpload(...)->orient()->cover(256, 256)->toWebp()`, stored instead of the original.
+- Image attachments: keep the original, and save a thumbnail with `orient()->scale(320)->toWebp()` in a queued job.
+- `File::thumbnailUrl` serves the thumbnail through `files.show`. Lists use it, and fall back to the original until the job has run.
 
 ## Display
 
 - `EntityAvatar`: logo, else icon, else default icon, on the chosen color.
 - Use on account and category pages, pickers, transaction rows and dashboard top spending.
+- Transaction rows show both: the category avatar with a small income/expense arrow badge in its corner. Transfers keep the ⇄ icon.
 - Category color on top spending bars and report charts.
 
 ## Forms
 
 - Color swatches (plus "None"), an icon picker dialog with search, and logo upload with preview and remove.
 - Validate with `Rule::enum(Color::class)` and `Rule::enum(Icon::class)`, nullable.
+- Forms with files go as multipart. PHP doesn't parse multipart `PATCH`, so send updates as `post` with `_method: "patch"`.
 - Shared `FileUpload` and `FileList` components, plus `formatFileSize` and a `TFile` type.
-
-## Open questions
-
-- Should subcategories inherit their parent's color and icon?
-- Category avatar in transaction rows, instead of or next to the arrow?
-- Per-user storage limit?
-- Image thumbnails? Needs a new library.
-- Reuse duplicate uploads by checksum?
