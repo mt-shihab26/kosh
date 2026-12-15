@@ -18,7 +18,7 @@ const CreateAccount = ({
                 { title: "New account", href: route("accounts.create") },
             ]}
         >
-            <div className="flex max-w-xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight">New account</h1>
                     <p className="text-sm text-muted-foreground">Add a cash, bank or MFS account</p>

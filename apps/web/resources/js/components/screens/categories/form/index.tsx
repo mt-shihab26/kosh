@@ -1,15 +1,14 @@
 import type { TCategory } from "@/types/models";
-import type { ComponentProps } from "react";
 
 import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
+import { CategoryInput } from "@/components/forms/category-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
-import { ParentSelect } from "./parent-select";
 import { Spinner } from "@/components/ui/spinner";
 
 export const CategoryForm = ({
@@ -18,7 +17,7 @@ export const CategoryForm = ({
     parentId,
 }: {
     category?: TCategory;
-    parents: ComponentProps<typeof ParentSelect>["categories"];
+    parents: Pick<TCategory, "id" | "name" | "category_id">[];
     parentId?: string | null;
 }) => {
     const { data, setData, transform, post, patch, processing, errors } = useForm({
@@ -53,11 +52,18 @@ export const CategoryForm = ({
                 placeholder="e.g. Groceries, Rent"
             />
 
-            <ParentSelect
+            <CategoryInput
+                id="category_id"
+                label="Parent category"
+                emptyLabel="None (top-level)"
+                categories={parents.map((parent) => ({
+                    value: parent.id,
+                    name: parent.name,
+                    parent: parent.category_id,
+                }))}
                 value={data.category_id}
-                categories={parents}
-                error={errors.category_id}
                 onChange={(value) => setData("category_id", value)}
+                error={errors.category_id}
             />
 
             <TextareaInput

@@ -7,12 +7,12 @@ import { formatArchivedLabel, formatDateInput } from "@/lib/formats";
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
 import { RadioInput } from "@/components/forms/radio-input";
+import { CategoryInput } from "@/components/forms/category-input";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { CategorySelect } from "./category-select";
 
 const toSelectOptions = (
     options: TAccountOption[],
@@ -125,7 +125,7 @@ export const TransactionForm = ({
                     error={errors.account_id}
                 />
 
-                {isTransfer && (
+                {isTransfer ? (
                     <SelectInput
                         label="To account"
                         name="to_account_id"
@@ -134,17 +134,18 @@ export const TransactionForm = ({
                         onChange={(value) => setData("to_account_id", value)}
                         error={errors.to_account_id}
                     />
+                ) : (
+                    <CategoryInput
+                        id="category_id"
+                        label="Category"
+                        emptyLabel="No category"
+                        categories={categories}
+                        value={data.category_id}
+                        onChange={(value) => setData("category_id", value)}
+                        error={errors.category_id}
+                    />
                 )}
             </div>
-
-            {!isTransfer && (
-                <CategorySelect
-                    value={data.category_id}
-                    categories={categories}
-                    error={errors.category_id}
-                    onChange={(value) => setData("category_id", value)}
-                />
-            )}
 
             <TextareaInput
                 label="Description"

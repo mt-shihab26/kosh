@@ -26,7 +26,7 @@ const EditCategory = ({
                 { title: "Edit", href: route("categories.edit", category.id) },
             ]}
         >
-            <div className="flex max-w-xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight">Edit category</h1>
                     <p className="text-sm text-muted-foreground">Update {category.name}</p>

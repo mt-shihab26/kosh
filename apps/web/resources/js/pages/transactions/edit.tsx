@@ -23,7 +23,7 @@ const EditTransaction = ({
                 { title: "Edit", href: route("transactions.edit", transaction.id) },
             ]}
         >
-            <div className="flex max-w-xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
                 <div>
                     <h1 className="text-xl font-semibold tracking-tight">Edit transaction</h1>
                     <p className="text-sm text-muted-foreground">
