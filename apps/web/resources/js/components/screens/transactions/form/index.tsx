@@ -1,5 +1,4 @@
 import {
-    formatArchivedLabel,
     formatDateTimeInput,
     formatUtcDateTime,
     formatUtcOffset,
@@ -7,7 +6,6 @@ import {
 
 import type { TFile, TTransaction } from "@/types/models";
 import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
-import type { ReactNode } from "react";
 
 import { useForm } from "@inertiajs/react";
 
@@ -16,34 +14,12 @@ import { Form } from "@/components/forms/form";
 import { TransactionTypeInput } from "@/components/forms/transaction-type-input";
 import { CategoryInput } from "@/components/forms/category-input";
 import { FileUpload } from "@/components/forms/file-upload";
-import { SelectInput } from "@/components/forms/select-input";
+import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
-import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { FileList } from "@/components/elements/file-list";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-
-const toSelectOptions = (
-    options: TAccountOption[],
-    selected: string[],
-): { value: string; label: string; icon: ReactNode }[] => {
-    return options
-        .filter((option) => !option.archived || selected.includes(option.value))
-        .map((option) => ({
-            value: option.value,
-            label: formatArchivedLabel(option.label, option.archived),
-            icon: (
-                <EntityAvatar
-                    color={option.color}
-                    icon={option.icon}
-                    logo={option.logo}
-                    fallback="wallet"
-                    className="size-5"
-                />
-            ),
-        }));
-};
 
 export const TransactionForm = ({
     transaction,
@@ -92,7 +68,6 @@ export const TransactionForm = ({
     }));
 
     const isTransfer = data.type === "transfer";
-    const accountOptions = toSelectOptions(accounts, [data.account_id, data.to_account_id]);
 
     const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
         (file) => !data.remove_attachments.includes(file.id),
@@ -149,10 +124,10 @@ export const TransactionForm = ({
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
-                <SelectInput
+                <AccountSelectInput
                     label={isTransfer ? "From account" : "Account"}
                     name="account_id"
-                    options={accountOptions}
+                    accounts={accounts}
                     value={data.account_id}
                     onChange={(value) =>
                         setData((previous) => ({
@@ -166,13 +141,11 @@ export const TransactionForm = ({
                 />
 
                 {isTransfer && (
-                    <SelectInput
+                    <AccountSelectInput
                         label="To account"
                         name="to_account_id"
-                        options={[
-                            { value: "", label: "Choose an account" },
-                            ...accountOptions.filter((option) => option.value !== data.account_id),
-                        ]}
+                        emptyLabel="Choose an account"
+                        accounts={accounts.filter((account) => account.value !== data.account_id)}
                         value={data.to_account_id}
                         onChange={(value) => setData("to_account_id", value)}
                         error={errors.to_account_id}

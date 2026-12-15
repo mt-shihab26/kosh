@@ -16,6 +16,7 @@ export const SelectInput = <TValue extends string>({
     id,
     name,
     label,
+    hideLabel,
     error,
     className,
     options,
@@ -25,6 +26,7 @@ export const SelectInput = <TValue extends string>({
     id?: string;
     name?: string;
     label?: string;
+    hideLabel?: boolean;
     error?: string;
     className?: string;
     options: { value: TValue; label: string; icon?: ReactNode }[];
@@ -35,7 +37,13 @@ export const SelectInput = <TValue extends string>({
     const inputId = id ?? name ?? generatedId;
 
     return (
-        <FormField id={inputId} label={label} error={error} className={className}>
+        <FormField
+            id={inputId}
+            label={label}
+            hideLabel={hideLabel}
+            error={error}
+            className={className}
+        >
             <Select
                 name={name}
                 items={options}

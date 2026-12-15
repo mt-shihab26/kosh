@@ -1,8 +1,7 @@
 import type { TAccountType } from "@/types/enums";
 import type { TAccountTypeOption } from "@/types/options";
 
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { TabsInput } from "@/components/forms/tabs-input";
 
 export const TypeFilter = ({
     value,
@@ -14,21 +13,12 @@ export const TypeFilter = ({
     onChange: (value: TAccountType | "") => void;
 }) => {
     return (
-        <RadioGroup
-            aria-label="Type"
-            className="flex flex-wrap items-center gap-6"
-            value={value}
-            onValueChange={(type) => onChange(type as TAccountType | "")}
-        >
-            {[{ value: "", label: "All types" }, ...types].map((type) => (
-                <Label
-                    key={type.value || "all"}
-                    className="flex cursor-pointer items-center gap-2 font-normal"
-                >
-                    <RadioGroupItem className="cursor-pointer" value={type.value} />
-                    {type.label}
-                </Label>
-            ))}
-        </RadioGroup>
+        <TabsInput<TAccountType | "all">
+            label="Type"
+            hideLabel
+            options={[{ value: "all", label: "All types" }, ...types]}
+            value={value || "all"}
+            onChange={(type) => onChange(type === "all" ? "" : type)}
+        />
     );
 };

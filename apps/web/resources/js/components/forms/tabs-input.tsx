@@ -7,6 +7,7 @@ export const TabsInput = <TValue extends string>({
     id,
     name,
     label,
+    hideLabel,
     error,
     className,
     options,
@@ -16,6 +17,7 @@ export const TabsInput = <TValue extends string>({
     id?: string;
     name?: string;
     label?: string;
+    hideLabel?: boolean;
     error?: string;
     className?: string;
     options: { value: TValue; label: string }[];
@@ -26,7 +28,13 @@ export const TabsInput = <TValue extends string>({
     const inputId = id ?? name ?? generatedId;
 
     return (
-        <FormField id={inputId} label={label} error={error} className={className}>
+        <FormField
+            id={inputId}
+            label={label}
+            hideLabel={hideLabel}
+            error={error}
+            className={className}
+        >
             <Tabs value={value} onValueChange={(selected) => onChange(selected as TValue)}>
                 <TabsList
                     id={inputId}

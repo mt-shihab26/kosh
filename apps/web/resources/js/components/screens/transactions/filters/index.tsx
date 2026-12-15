@@ -6,11 +6,11 @@ import { useCallback } from "react";
 
 import { CategoryFilter } from "./category-filter";
 import { DateRangeFilter } from "./date-range-filter";
-import { OptionFilter } from "./option-filter";
 import { SearchFilter } from "./search-filter";
 import { RiCloseLine } from "@remixicon/react";
 import { SortFilter } from "./sort-filter";
 import { TypeFilter } from "./type-filter";
+import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { Button } from "@/components/ui/button";
 
 type TFilters = {
@@ -92,11 +92,14 @@ export const Filters = ({
             </div>
 
             <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-                <OptionFilter
+                <AccountSelectInput
                     label="Account"
-                    allLabel="All accounts"
+                    hideLabel
+                    className="md:w-56"
+                    emptyLabel="All accounts"
+                    includeArchived
+                    accounts={accounts}
                     value={filters.account_id}
-                    options={accounts}
                     onChange={(account_id) => applyFilters({ ...filters, account_id }, defaults)}
                 />
 

@@ -1,6 +1,6 @@
 import type { TCategoryOption } from "@/types/options";
 
-import { OptionFilter } from "./option-filter";
+import { CategorySelectInput } from "@/components/forms/category-select-input";
 
 export const CategoryFilter = ({
     value,
@@ -30,16 +30,16 @@ export const CategoryFilter = ({
     return (
         <>
             {levels.map(({ depth, parent, options }) => (
-                <OptionFilter
+                <CategorySelectInput
                     key={parent?.value ?? "root"}
                     label={parent ? `Category in ${parent.name}` : "Category"}
-                    allLabel={parent ? `All in ${parent.name}` : "All categories"}
+                    hideLabel
+                    className="md:w-56"
+                    emptyLabel={parent ? `All in ${parent.name}` : "All categories"}
+                    includeArchived
+                    nameOnly
+                    categories={options}
                     value={path[depth]?.value ?? ""}
-                    options={options.map((option) => ({
-                        value: option.value,
-                        label: option.name,
-                        archived: option.archived,
-                    }))}
                     onChange={(selected) => onChange(selected || (parent?.value ?? ""))}
                 />
             ))}
