@@ -206,16 +206,15 @@ export const AppearanceInput = ({
                         </TabsContent>
 
                         <TabsContent value="logo" className="flex flex-col gap-4">
-                            <div className="flex items-center gap-4">
+                            <div className="grid grid-cols-[auto_1fr] gap-4">
                                 <EntityAvatar
                                     color={value.color}
                                     icon={null}
                                     logo={logo}
                                     fallback={fallback}
-                                    className="size-16"
+                                    className="aspect-square h-full w-auto"
                                 />
                                 <FileUpload
-                                    className="flex-1"
                                     accept="image/png,image/jpeg,image/webp"
                                     hint="PNG, JPG or WebP, up to 1 MB"
                                     onChange={([file]) => chooseLogo(file)}
