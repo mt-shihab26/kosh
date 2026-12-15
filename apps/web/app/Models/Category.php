@@ -161,9 +161,37 @@ class Category extends Model
     }
 
     /**
-     * Get every category nested under this one, at any depth.
+     * Get the ids of the categories above this one, from its parent up to the top-level category.
      *
-     * The categories come level by level, and the category itself is not included. For example:
+     * The category's own id is not included. For example:
+     *
+     *     Income
+     *     └── Salary
+     *         └── Bonus
+     *
+     *     $bonus->ancestorIds();  // [Salary, Income] ids
+     *     $income->ancestorIds(); // []
+     *
+     * @return array<int, string>
+     */
+    public function ancestorIds(): array
+    {
+        $ancestorIds = [];
+        $parentId = $this->category_id;
+
+        while ($parentId !== null) {
+            $ancestorIds[] = $parentId;
+            $parentId = static::whereKey($parentId)->value('category_id');
+        }
+
+        return $ancestorIds;
+    }
+
+    /**
+     * Get the categories nested under this one as a tree, at any depth.
+     *
+     * Returns the direct subcategories, and each one has its own subcategories loaded
+     * in its "categories" relation, all the way down. It runs one query per level. For example:
      *
      *     Income
      *     ├── Salary
@@ -171,23 +199,36 @@ class Category extends Model
      *     │   └── Bonus
      *     └── Business
      *
-     *     $income->descendants(); // [Salary, Business, Basic Pay, Bonus] models
-     *     $bonus->descendants();  // []
+     *     $income->descendants();
+     *     // [
+     *     //     Salary {
+     *     //         categories: [
+     *     //             Basic Pay { categories: [] },
+     *     //             Bonus { categories: [] },
+     *     //         ],
+     *     //     },
+     *     //     Business { categories: [] },
+     *     // ]
+     *
+     *     $bonus->descendants(); // []
      *
      * @return array<int, Category>
      */
     public function descendants(): array
     {
-        $descendants = [];
-        $parentIds = [$this->id];
+        $parents = [$this->id => $this];
 
-        while ($parentIds !== []) {
-            $children = static::whereIn('category_id', $parentIds)->get()->all();
-            $descendants = [...$descendants, ...$children];
-            $parentIds = array_map(fn (Category $child): string => $child->id, $children);
+        while ($parents !== []) {
+            $children = static::whereIn('category_id', array_keys($parents))->get();
+
+            foreach ($parents as $parent) {
+                $parent->setRelation('categories', $children->where('category_id', $parent->id)->values());
+            }
+
+            $parents = $children->keyBy('id')->all();
         }
 
-        return $descendants;
+        return $this->categories->all();
     }
 
     /**
