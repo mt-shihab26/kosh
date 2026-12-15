@@ -4,6 +4,7 @@ import type { ComponentProps } from "react";
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
+import { CategoryFilter } from "./category-filter";
 import { DateRangeFilter } from "./date-range-filter";
 import { OptionFilter } from "./option-filter";
 import { SearchFilter } from "./search-filter";
@@ -99,11 +100,9 @@ export const Filters = ({
                     onChange={(account_id) => applyFilters({ ...filters, account_id }, defaults)}
                 />
 
-                <OptionFilter
-                    label="Category"
-                    allLabel="All categories"
+                <CategoryFilter
                     value={filters.category_id}
-                    options={categories}
+                    categories={categories}
                     onChange={(category_id) => applyFilters({ ...filters, category_id }, defaults)}
                 />
             </div>

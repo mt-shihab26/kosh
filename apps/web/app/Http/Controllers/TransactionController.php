@@ -287,7 +287,7 @@ class TransactionController extends Controller
     /**
      * Get the user's categories as options for the form and filters, labelled with their full path.
      *
-     * @return array<int, array{value: string, label: string, archived: bool}>
+     * @return array<int, array{value: string, label: string, name: string, parent: string|null, archived: bool}>
      */
     private function categoryOptions(User $user): array
     {
@@ -306,6 +306,8 @@ class TransactionController extends Controller
                 return [
                     "value" => $category->id,
                     "label" => implode(" › ", $names),
+                    "name" => $category->name,
+                    "parent" => $category->category_id,
                     "archived" => $category->archived_at !== null,
                 ];
             })

@@ -15,6 +15,8 @@ export type TAccountOption = {
 export type TCategoryOption = {
     value: string;
     label: string;
+    name: string;
+    parent: string | null;
     archived: boolean;
 };
 
