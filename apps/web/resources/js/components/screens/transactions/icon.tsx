@@ -1,8 +1,8 @@
 import type { TCategory, TFile, TTransaction } from "@/types/models";
 
-import { RiArrowDownLine, RiArrowLeftRightLine, RiArrowUpLine } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 
+import { RiArrowDownLine, RiArrowLeftRightLine, RiArrowUpLine } from "@remixicon/react";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 
 /**

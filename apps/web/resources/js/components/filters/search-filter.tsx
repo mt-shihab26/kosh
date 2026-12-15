@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-
 import { borderedInputClassName } from "@/components/forms/form-field";
+
 import { Input } from "@/components/ui/input";
 import { RiSearchLine } from "@remixicon/react";
 
