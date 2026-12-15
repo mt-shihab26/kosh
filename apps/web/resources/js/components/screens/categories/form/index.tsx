@@ -1,17 +1,13 @@
 import type { TColor, TIcon } from "@/types/enums";
 import type { TCategory, TFile } from "@/types/models";
 
-import { useState } from "react";
 import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
+import { AvatarInput } from "@/components/forms/avatar-input";
 import { CategoryInput } from "@/components/forms/category-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
-import { ColorInput } from "@/components/forms/color-input";
-import { IconInput } from "@/components/forms/icon-input";
-import { LogoInput } from "@/components/forms/logo-input";
-import { RadioInput } from "@/components/forms/radio-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
@@ -28,8 +24,6 @@ export const CategoryForm = ({
     })[];
     parentId?: string | null;
 }) => {
-    const [avatar, setAvatar] = useState<"icon" | "logo">(category?.logo ? "logo" : "icon");
-
     const { data, setData, transform, post, processing, errors } = useForm({
         category_id: category?.category_id ?? parentId ?? "",
         name: category?.name ?? "",
@@ -44,9 +38,6 @@ export const CategoryForm = ({
     transform((data) => ({
         ...data,
         category_id: data.category_id || null,
-        ...(avatar === "icon"
-            ? { logo: null, remove_logo: Boolean(category?.logo) }
-            : { icon: null }),
         ...(category && { _method: "patch" }),
     }));
 
@@ -86,47 +77,19 @@ export const CategoryForm = ({
                 error={errors.category_id}
             />
 
-            <ColorInput
-                label="Color"
-                value={data.color}
-                onChange={(value) => setData("color", value)}
-                error={errors.color}
+            <AvatarInput
+                label="Appearance"
+                fallback="tag"
+                storedLogo={category?.logo?.url ?? null}
+                value={{
+                    color: data.color,
+                    icon: data.icon,
+                    logo: data.logo,
+                    remove_logo: data.remove_logo,
+                }}
+                onChange={(value) => setData({ ...data, ...value })}
+                error={errors.color ?? errors.icon ?? errors.logo}
             />
-
-            <RadioInput<"icon" | "logo">
-                label="Show"
-                name="avatar"
-                options={[
-                    { value: "icon", label: "Icon" },
-                    { value: "logo", label: "Logo" },
-                ]}
-                value={avatar}
-                onChange={setAvatar}
-            />
-
-            {avatar === "icon" ? (
-                <IconInput
-                    label="Icon"
-                    color={data.color}
-                    fallback="tag"
-                    value={data.icon}
-                    onChange={(value) => setData("icon", value)}
-                    error={errors.icon}
-                />
-            ) : (
-                <LogoInput
-                    label="Logo"
-                    color={data.color}
-                    icon={null}
-                    fallback="tag"
-                    logo={category?.logo?.url ?? null}
-                    file={data.logo}
-                    isRemoved={data.remove_logo}
-                    onChange={(file) => setData({ ...data, logo: file, remove_logo: false })}
-                    onRemove={() => setData({ ...data, logo: null, remove_logo: true })}
-                    error={errors.logo}
-                />
-            )}
 
             <TextareaInput
                 label="Description"

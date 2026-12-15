@@ -2,15 +2,12 @@ import type { TAccountType, TColor, TCurrency, TIcon } from "@/types/enums";
 import type { TAccount, TFile } from "@/types/models";
 import type { TAccountTypeOption, TCurrencyOption } from "@/types/options";
 
-import { useState } from "react";
 import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
+import { AvatarInput } from "@/components/forms/avatar-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
-import { ColorInput } from "@/components/forms/color-input";
-import { IconInput } from "@/components/forms/icon-input";
-import { LogoInput } from "@/components/forms/logo-input";
 import { RadioInput } from "@/components/forms/radio-input";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
@@ -27,8 +24,6 @@ export const AccountForm = ({
     types: TAccountTypeOption[];
     currencies: TCurrencyOption[];
 }) => {
-    const [avatar, setAvatar] = useState<"icon" | "logo">(account?.logo ? "logo" : "icon");
-
     const { data, setData, transform, post, processing, errors } = useForm({
         name: account?.name ?? "",
         color: account?.color ?? (null as TColor | null),
@@ -44,9 +39,6 @@ export const AccountForm = ({
 
     transform((data) => ({
         ...data,
-        ...(avatar === "icon"
-            ? { logo: null, remove_logo: Boolean(account?.logo) }
-            : { icon: null }),
         ...(account && { _method: "patch" }),
     }));
 
@@ -102,47 +94,19 @@ export const AccountForm = ({
                 />
             </div>
 
-            <ColorInput
-                label="Color"
-                value={data.color}
-                onChange={(value) => setData("color", value)}
-                error={errors.color}
+            <AvatarInput
+                label="Appearance"
+                fallback="wallet"
+                storedLogo={account?.logo?.url ?? null}
+                value={{
+                    color: data.color,
+                    icon: data.icon,
+                    logo: data.logo,
+                    remove_logo: data.remove_logo,
+                }}
+                onChange={(value) => setData({ ...data, ...value })}
+                error={errors.color ?? errors.icon ?? errors.logo}
             />
-
-            <RadioInput<"icon" | "logo">
-                label="Show"
-                name="avatar"
-                options={[
-                    { value: "icon", label: "Icon" },
-                    { value: "logo", label: "Logo" },
-                ]}
-                value={avatar}
-                onChange={setAvatar}
-            />
-
-            {avatar === "icon" ? (
-                <IconInput
-                    label="Icon"
-                    color={data.color}
-                    fallback="wallet"
-                    value={data.icon}
-                    onChange={(value) => setData("icon", value)}
-                    error={errors.icon}
-                />
-            ) : (
-                <LogoInput
-                    label="Logo"
-                    color={data.color}
-                    icon={null}
-                    fallback="wallet"
-                    logo={account?.logo?.url ?? null}
-                    file={data.logo}
-                    isRemoved={data.remove_logo}
-                    onChange={(file) => setData({ ...data, logo: file, remove_logo: false })}
-                    onRemove={() => setData({ ...data, logo: null, remove_logo: true })}
-                    error={errors.logo}
-                />
-            )}
 
             <TextareaInput
                 label="Description"

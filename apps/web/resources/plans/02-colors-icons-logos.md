@@ -66,7 +66,7 @@ Each account and category gets a color, plus either an icon or an uploaded logo,
 
 ## Forms
 
-- Color swatches (plus "None"), an Icon/Logo choice, then either an icon picker dialog with search or a logo upload with preview and remove.
+- One "Appearance" dialog, shared by the account and category forms: color swatches (plus "None"), then Icon and Logo tabs, an icon grid with search or a logo upload with preview and remove.
 - Validate with `Rule::enum(Color::class)` and `Rule::enum(Icon::class)`, nullable.
 - Forms with files go as multipart. PHP doesn't parse multipart `PATCH`, so send updates as `post` with `_method: "patch"`.
 - Shared `FileUpload` and `FileList` components, plus `formatFileSize` and a `TFile` type.
