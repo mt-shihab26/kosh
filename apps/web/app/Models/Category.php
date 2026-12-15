@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\TransactionType;
-use App\Support\Decimal;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -91,40 +90,22 @@ class Category extends Model
      *
      * Transactions on archived accounts are left out, as if the accounts were deleted.
      *
-     * @return array{income: string, expense: string}
+     * @return array{income: float, expense: float}
      */
     public function totals(): array
     {
         $totals = Transaction::query()
             ->whereIn('category_id', [$this->id, ...$this->descendantIds()])
-            ->whereHas('account', fn ($q) => $q->whereNull('archived_at'))
+            ->whereHas('account', fn ($query) => $query->whereNull('archived_at'))
             ->selectRaw('sum(case when type = ? then amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when type = ? then amount else 0 end) as expense', [TransactionType::Expense->value])
             ->toBase()
             ->first();
 
         return [
-            'income' => Decimal::from($totals->income ?? null),
-            'expense' => Decimal::from($totals->expense ?? null),
+            'income' => round((float) $totals?->income, 2),
+            'expense' => round((float) $totals?->expense, 2),
         ];
-    }
-
-    /**
-     * Get the ids of every category nested under this one, at any depth.
-     *
-     * @return array<int, string>
-     */
-    public function descendantIds(): array
-    {
-        $descendantIds = [];
-        $parentIds = [$this->id];
-
-        while ($parentIds !== []) {
-            $parentIds = static::whereIn('category_id', $parentIds)->pluck('id')->all();
-            $descendantIds = [...$descendantIds, ...$parentIds];
-        }
-
-        return $descendantIds;
     }
 
     /**
@@ -148,7 +129,44 @@ class Category extends Model
     }
 
     /**
+     * Get the ids of every category nested under this one, at any depth.
+     *
+     * The ids come level by level, and the category's own id is not included. For example:
+     *
+     *     Income
+     *     ├── Salary
+     *     │   ├── Basic Pay
+     *     │   └── Bonus
+     *     └── Business
+     *
+     *     $income->descendantIds(); // [Salary, Business, Basic Pay, Bonus] ids
+     *
+     * @return array<int, string>
+     */
+    public function descendantIds(): array
+    {
+        $descendantIds = [];
+        $parentIds = [$this->id];
+
+        while ($parentIds !== []) {
+            $parentIds = static::whereIn('category_id', $parentIds)->pluck('id')->all();
+            $descendantIds = [...$descendantIds, ...$parentIds];
+        }
+
+        return $descendantIds;
+    }
+
+    /**
      * Get the categories above this one, from the top-level category down.
+     *
+     * The category itself is not included. For example:
+     *
+     *     Income
+     *     └── Salary
+     *         └── Bonus
+     *
+     *     $bonus->ancestors();  // [Income, Salary] models
+     *     $income->ancestors(); // []
      *
      * @return array<int, Category>
      */

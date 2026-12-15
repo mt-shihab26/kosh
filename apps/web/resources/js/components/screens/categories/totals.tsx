@@ -5,11 +5,10 @@ export const CategoryTotals = ({
     totals,
     className,
 }: {
-    totals: { income: string; expense: string };
+    totals: { income: number; expense: number };
     className?: string;
 }) => {
-    const income = Number(totals.income);
-    const expense = Number(totals.expense);
+    const { income, expense } = totals;
 
     if (income === 0 && expense === 0) {
         return null;
