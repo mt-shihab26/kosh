@@ -28,7 +28,7 @@ void createInertiaApp({
     progress: { color: "var(--primary)" },
 });
 
-if (env.DEV) {
+if (env.DEV && env.IS_BROWSER) {
     const observer = new MutationObserver(() => {
         const iframe = document.querySelector(
             "#inertia-error-dialog iframe",
