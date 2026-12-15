@@ -8,7 +8,7 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 
-import type { TAccount, TCategory, TTransaction } from "@/types/models";
+import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
 import { formatDate, formatPath, formatTransactionTitle } from "@/lib/formats";
@@ -16,6 +16,7 @@ import { formatDate, formatPath, formatTransactionTitle } from "@/lib/formats";
 import { Link } from "@inertiajs/react";
 import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
+import { FileList } from "@/components/elements/file-list";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
 import { Badge } from "@/components/ui/badge";
@@ -28,8 +29,9 @@ const ShowTransaction = ({
 }: {
     transaction: TTransaction & {
         account: TAccount;
-        category: TCategory | null;
-        transaction: (TTransaction & { account: TAccount }) | null;
+        category: (TCategory & { logo: TFile | null }) | null;
+        files: TFile[];
+        transaction: (TTransaction & { account: TAccount; files: TFile[] }) | null;
     };
     categoryAncestors: Pick<TCategory, "id" | "name">[];
 }) => {
@@ -40,6 +42,7 @@ const ShowTransaction = ({
     };
 
     const other = transaction.transaction;
+    const attachments = [...transaction.files, ...(other?.files ?? [])];
     const isIncome = transaction.type === "income";
     const fromAccount = other && isIncome ? other.account : transaction.account;
     const toAccount = other && isIncome ? transaction.account : other?.account;
@@ -60,7 +63,11 @@ const ShowTransaction = ({
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <TransactionIcon transaction={transaction} className="size-12" />
+                        <TransactionIcon
+                            transaction={transaction}
+                            category={transaction.category}
+                            className="size-12"
+                        />
                         <div className="flex flex-col gap-1">
                             <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
                             <div className="flex items-center gap-3">
@@ -204,6 +211,16 @@ const ShowTransaction = ({
                         <dd>{formatDate(transaction.created_at)}</dd>
                     </div>
                 </dl>
+
+                {attachments.length > 0 && (
+                    <div className="flex flex-col gap-3">
+                        <h2 className="font-medium">
+                            Attachments{" "}
+                            <span className="text-muted-foreground">({attachments.length})</span>
+                        </h2>
+                        <FileList files={attachments} />
+                    </div>
+                )}
             </div>
         </AppLayout>
     );

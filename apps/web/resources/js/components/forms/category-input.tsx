@@ -1,3 +1,5 @@
+import type { TColor, TIcon } from "@/types/enums";
+
 import { useId, useState } from "react";
 
 import { RiArrowDownSLine, RiArrowRightSLine, RiCheckLine, RiSearchLine } from "@remixicon/react";
@@ -5,11 +7,20 @@ import { cn } from "@/lib/utils";
 import { formatArchivedLabel, formatPath } from "@/lib/formats";
 
 import { borderedInputClassName, FormField } from "./form-field";
+import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 
-type TCategory = { value: string; name: string; parent: string | null; archived?: boolean };
+type TCategory = {
+    value: string;
+    name: string;
+    parent: string | null;
+    color: TColor | null;
+    icon: TIcon | null;
+    logo: string | null;
+    archived?: boolean;
+};
 
 export const CategoryInput = ({
     id,
@@ -117,6 +128,15 @@ export const CategoryInput = ({
                         borderedInputClassName,
                     )}
                 >
+                    {selected && (
+                        <EntityAvatar
+                            color={selected.color}
+                            icon={selected.icon}
+                            logo={selected.logo}
+                            fallback="tag"
+                            className="size-6"
+                        />
+                    )}
                     <span className={cn("truncate", !selected && "text-muted-foreground")}>
                         {selected
                             ? formatPath(selectedPath.map((category) => labelOf(category)))
@@ -158,6 +178,7 @@ export const CategoryInput = ({
                                         : labelOf(category)
                                 }
                                 depth={depth}
+                                category={category}
                                 isSelected={category.value === value}
                                 hasToggleColumn={!query}
                                 isExpanded={expanded.has(category.value)}
@@ -183,6 +204,7 @@ export const CategoryInput = ({
 
 const CategoryRow = ({
     label,
+    category,
     depth,
     isSelected,
     hasToggleColumn,
@@ -191,6 +213,7 @@ const CategoryRow = ({
     onClick,
 }: {
     label: string;
+    category?: TCategory;
     depth: number;
     isSelected: boolean;
     hasToggleColumn: boolean;
@@ -223,6 +246,15 @@ const CategoryRow = ({
                     )
                 ) : (
                     hasToggleColumn && <span className="size-4 shrink-0" />
+                )}
+                {category && (
+                    <EntityAvatar
+                        color={category.color}
+                        icon={category.icon}
+                        logo={category.logo}
+                        fallback="tag"
+                        className="mr-1 size-6"
+                    />
                 )}
                 <span className="truncate">{label}</span>
                 {isSelected && <RiCheckLine className="ml-auto size-4 shrink-0" />}

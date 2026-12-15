@@ -3,7 +3,9 @@
 namespace Database\Factories;
 
 use App\Enums\AccountType;
+use App\Enums\Color;
 use App\Enums\Currency;
+use App\Enums\Icon;
 use App\Models\Account;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -25,6 +27,8 @@ class AccountFactory extends Factory
         return [
             'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
             'name' => $this->nameFor($type),
+            'color' => fake()->optional()->randomElement(Color::cases()),
+            'icon' => fake()->optional()->randomElement(Icon::cases()),
             'type' => $type,
             'opening_balance' => fake()->randomFloat(2, 0, 100000),
             'currency' => Currency::Bdt,

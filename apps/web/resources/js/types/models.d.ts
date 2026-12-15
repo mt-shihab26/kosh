@@ -1,4 +1,11 @@
-import type { TAccountType, TCurrency, TTransactionType } from "./enums";
+import type {
+    TAccountType,
+    TColor,
+    TCurrency,
+    TFileCollection,
+    TIcon,
+    TTransactionType,
+} from "./enums";
 
 export type TUser = {
     id: string;
@@ -15,6 +22,8 @@ export type TAccount = {
     id: string;
     user_id: string;
     name: string;
+    color: TColor | null;
+    icon: TIcon | null;
     type: TAccountType;
     opening_balance: string;
     currency: TCurrency;
@@ -29,6 +38,8 @@ export type TCategory = {
     user_id: string;
     category_id: string | null;
     name: string;
+    color: TColor | null;
+    icon: TIcon | null;
     description: string | null;
     archived_at: string | null;
     created_at: string;
@@ -45,6 +56,25 @@ export type TTransaction = {
     amount: string;
     occurred_at: string;
     description: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type TFile = {
+    id: string;
+    user_id: string;
+    fileable_type: string;
+    fileable_id: string;
+    collection: TFileCollection;
+    name: string;
+    mime_type: string;
+    extension: string;
+    size: number;
+    checksum: string;
+    width: number | null;
+    height: number | null;
+    url: string;
+    thumbnail_url: string;
     created_at: string;
     updated_at: string;
 };

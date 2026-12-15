@@ -1,5 +1,6 @@
-import type { TTransaction } from "@/types/models";
+import type { TFile, TTransaction } from "@/types/models";
 import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
+import type { ReactNode } from "react";
 
 import { useForm } from "@inertiajs/react";
 import { formatArchivedLabel, formatDateInput } from "@/lib/formats";
@@ -8,21 +9,33 @@ import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
 import { RadioInput } from "@/components/forms/radio-input";
 import { CategoryInput } from "@/components/forms/category-input";
+import { FileUpload } from "@/components/forms/file-upload";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
+import { EntityAvatar } from "@/components/elements/entity-avatar";
+import { FileList } from "@/components/elements/file-list";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
 const toSelectOptions = (
     options: TAccountOption[],
     selected: string[],
-): { value: string; label: string }[] => {
+): { value: string; label: string; icon: ReactNode }[] => {
     return options
         .filter((option) => !option.archived || selected.includes(option.value))
         .map((option) => ({
             value: option.value,
             label: formatArchivedLabel(option.label, option.archived),
+            icon: (
+                <EntityAvatar
+                    color={option.color}
+                    icon={option.icon}
+                    logo={option.logo}
+                    fallback="wallet"
+                    className="size-5"
+                />
+            ),
         }));
 };
 
@@ -34,7 +47,8 @@ export const TransactionForm = ({
     accountId,
 }: {
     transaction?: TTransaction & {
-        transaction: Pick<TTransaction, "id" | "account_id" | "type"> | null;
+        files: TFile[];
+        transaction: (Pick<TTransaction, "id" | "account_id" | "type"> & { files: TFile[] }) | null;
     };
     types: TTransactionTypeOption[];
     accounts: TAccountOption[];
@@ -46,7 +60,7 @@ export const TransactionForm = ({
     const defaultAccountId =
         accountId ?? accounts.find((account) => !account.archived)?.value ?? "";
 
-    const { data, setData, transform, post, patch, processing, errors } = useForm({
+    const { data, setData, transform, post, processing, errors } = useForm({
         type: (other
             ? "transfer"
             : (transaction?.type ?? "expense")) as TTransactionTypeOption["value"],
@@ -60,21 +74,33 @@ export const TransactionForm = ({
         amount: transaction?.amount ?? "",
         occurred_at: transaction?.occurred_at ?? formatDateInput(),
         description: transaction?.description ?? "",
+        attachments: [] as File[],
+        remove_attachments: [] as string[],
     });
 
-    transform((data) => ({ ...data, category_id: data.category_id || null }));
+    transform((data) => ({
+        ...data,
+        category_id: data.category_id || null,
+        ...(transaction && { _method: "patch" }),
+    }));
 
     const isTransfer = data.type === "transfer";
     const accountOptions = toSelectOptions(accounts, [data.account_id, data.to_account_id]);
 
+    const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
+        (file) => !data.remove_attachments.includes(file.id),
+    );
+    const attachmentsError = Object.entries(errors).find(
+        ([key]) => key === "attachments" || key.startsWith("attachments."),
+    )?.[1];
+
     const submit = (): void => {
-        if (transaction) {
-            patch(route("transactions.update", transaction.id));
-
-            return;
-        }
-
-        post(route("transactions.store"));
+        post(
+            transaction
+                ? route("transactions.update", transaction.id)
+                : route("transactions.store"),
+            { forceFormData: true },
+        );
     };
 
     return (
@@ -157,6 +183,39 @@ export const TransactionForm = ({
                 error={errors.description}
                 placeholder="Optional"
             />
+
+            <div className="flex flex-col gap-3">
+                <FileUpload
+                    label="Attachments"
+                    multiple
+                    hint="Receipts, bills or any other file, up to 20 MB each"
+                    onChange={(files) => setData("attachments", [...data.attachments, ...files])}
+                    error={attachmentsError}
+                />
+
+                {(storedAttachments.length > 0 || data.attachments.length > 0) && (
+                    <FileList
+                        files={[
+                            ...storedAttachments,
+                            ...data.attachments.map((file, index) => ({
+                                id: `new-${index}`,
+                                name: file.name,
+                                size: file.size,
+                            })),
+                        ]}
+                        onRemove={(id) =>
+                            id.startsWith("new-")
+                                ? setData(
+                                      "attachments",
+                                      data.attachments.filter(
+                                          (_, index) => `new-${index}` !== id,
+                                      ),
+                                  )
+                                : setData("remove_attachments", [...data.remove_attachments, id])
+                        }
+                    />
+                )}
+            </div>
 
             <div className="flex items-center gap-3">
                 <Button className="cursor-pointer" type="submit" disabled={processing}>

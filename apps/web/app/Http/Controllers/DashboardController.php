@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\TransactionType;
+use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Decimal;
@@ -23,15 +24,19 @@ class DashboardController extends Controller
         $user = $request->user();
         $today = Carbon::today();
 
+        $recentTransactions = $user->transactions()
+            ->with(['account:id,name,currency', 'category:id,name,color,icon', 'category.logo', 'transaction:id,account_id', 'transaction.account:id,name'])
+            ->orderByDesc('occurred_at')
+            ->orderByDesc('created_at')
+            ->limit(10)
+            ->get();
+
+        Category::inheritColors($user, $recentTransactions->pluck('category'));
+
         return inertia('dashboard', [
             'balances' => $user->balances(),
             'summaries' => $this->summaries($user, $today),
-            'recentTransactions' => $user->transactions()
-                ->with(['account:id,name,currency', 'category:id,name', 'transaction:id,account_id', 'transaction.account:id,name'])
-                ->orderByDesc('occurred_at')
-                ->orderByDesc('created_at')
-                ->limit(10)
-                ->get(),
+            'recentTransactions' => $recentTransactions,
             'cashFlow' => Inertia::defer(fn (): array => $this->cashFlow($user, $today, 12)),
             'topCategories' => Inertia::defer(fn (): array => $this->topExpenseCategories($user, $today->copy()->startOfMonth(), $today, 5)),
         ]);
@@ -142,11 +147,11 @@ class DashboardController extends Controller
      *
      *     $this->topExpenseCategories($user, Carbon::parse('2026-12-01'), Carbon::parse('2026-12-31'), 2);
      *     // ["BDT" => [
-     *     //     ["id" => "…", "name" => "Living", "total" => "1200.00"],
-     *     //     ["id" => "…", "name" => "Transport", "total" => "500.00"],
+     *     //     ["id" => "…", "name" => "Living", "color" => "blue", "icon" => "home", "logo" => null, "total" => "1200.00"],
+     *     //     ["id" => "…", "name" => "Transport", "color" => null, "icon" => null, "logo" => "https://…", "total" => "500.00"],
      *     // ]]
      *
-     * @return array<string, list<array{id: string|null, name: string|null, total: numeric-string}>>
+     * @return array<string, list<array{id: string|null, name: string|null, color: string|null, icon: string|null, logo: string|null, total: numeric-string}>>
      */
     private function topExpenseCategories(User $user, CarbonInterface $from, CarbonInterface $to, int $limit): array
     {
@@ -157,9 +162,9 @@ class DashboardController extends Controller
             ->toBase()
             ->get();
 
-        $categories = $user->categories()->toBase()->get(['id', 'category_id', 'name'])->keyBy('id');
+        $categories = $user->categories()->with('logo')->get(['id', 'category_id', 'name', 'color', 'icon'])->keyBy('id');
 
-        $rootOf = function (?string $id) use ($categories): ?object {
+        $rootOf = function (?string $id) use ($categories): ?Category {
             $category = $id !== null ? $categories->get($id) : null;
 
             while ($category?->category_id !== null && $categories->has($category->category_id)) {
@@ -177,7 +182,16 @@ class DashboardController extends Controller
                 ->map(function ($rows, string $id) use ($categories): array {
                     $total = $rows->reduce(fn (string $sum, object $row): string => bcadd($sum, Decimal::from($row->total), 2), '0.00');
 
-                    return ['id' => $id !== '' ? $id : null, 'name' => $categories->get($id)?->name, 'total' => $total];
+                    $category = $categories->get($id);
+
+                    return [
+                        'id' => $category?->id,
+                        'name' => $category?->name,
+                        'color' => $category?->color?->value,
+                        'icon' => $category?->icon?->value,
+                        'logo' => $category?->logo?->url,
+                        'total' => $total,
+                    ];
                 })
                 ->sortByDesc(fn (array $category): float => (float) $category['total'])
                 ->take($limit)

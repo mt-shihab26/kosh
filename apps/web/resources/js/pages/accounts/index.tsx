@@ -1,4 +1,4 @@
-import type { TAccount } from "@/types/models";
+import type { TAccount, TFile } from "@/types/models";
 import type { TAccountTypeOption } from "@/types/options";
 import type { ComponentProps } from "react";
 
@@ -7,6 +7,7 @@ import { RiAddLine, RiWallet3Line } from "@remixicon/react";
 import { formatCurrency } from "@/lib/formats";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
+import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { TotalBalance } from "@/components/elements/total-balance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ const Accounts = ({
     defaults,
     filters,
 }: {
-    accounts: TAccount[];
+    accounts: (TAccount & { logo: TFile | null })[];
     balances: ComponentProps<typeof TotalBalance>["balances"];
     types: TAccountTypeOption[];
     defaults: ComponentProps<typeof Filters>["defaults"];
@@ -81,9 +82,12 @@ const Accounts = ({
                                 href={route("accounts.show", account.id)}
                                 className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
                             >
-                                <div className="flex size-10 shrink-0 items-center justify-center bg-muted">
-                                    <RiWallet3Line className="size-5 text-muted-foreground" />
-                                </div>
+                                <EntityAvatar
+                                    color={account.color}
+                                    icon={account.icon}
+                                    logo={account.logo?.url}
+                                    fallback="wallet"
+                                />
                                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                                     <span className="truncate font-medium">{account.name}</span>
                                     {account.description && (

@@ -3,7 +3,9 @@
 namespace App\Http\Requests\Accounts;
 
 use App\Enums\AccountType;
+use App\Enums\Color;
 use App\Enums\Currency;
+use App\Enums\Icon;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -27,10 +29,14 @@ class UpdateAccountRequest extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'max:255'],
+            'color' => ['nullable', Rule::enum(Color::class)],
+            'icon' => ['nullable', Rule::enum(Icon::class)],
             'type' => ['required', Rule::enum(AccountType::class)],
             'opening_balance' => ['required', 'numeric', 'decimal:0,2', 'between:-9999999999999.99,9999999999999.99'],
             'currency' => ['required', Rule::enum(Currency::class)],
             'description' => ['nullable', 'string', 'max:255'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'remove_logo' => ['boolean'],
             'archived' => ['boolean'],
         ];
     }

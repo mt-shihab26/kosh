@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FileCollection;
 use App\Enums\TransactionType;
 use App\Http\Requests\Transactions\IndexTransactionRequest;
 use App\Http\Requests\Transactions\StoreTransactionRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
+use App\Models\Account;
 use App\Models\Category;
+use App\Models\File;
 use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
@@ -51,7 +54,7 @@ class TransactionController extends Controller
             : [];
 
         $transactions = $request->user()->transactions()
-            ->with(["account:id,name,currency", "category:id,name", "transaction:id,account_id", "transaction.account:id,name"])
+            ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("description", "%{$search}%")->orWhereHas("category", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))))
             ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
@@ -65,6 +68,8 @@ class TransactionController extends Controller
             ->when($filters["sort"] === "amount_asc", fn (Builder $q) => $q->orderBy("amount"))
             ->paginate(50)
             ->withQueryString();
+
+        Category::inheritColors($request->user(), $transactions->pluck("category"));
 
         return inertia("transactions/index", [
             "transactions" => $transactions,
@@ -114,6 +119,8 @@ class TransactionController extends Controller
             ]);
         });
 
+        $this->saveAttachments($request, $transaction);
+
         return to_route("transactions.show", $transaction)->with("success", __("Transaction created."));
     }
 
@@ -124,7 +131,9 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["account", "category", "transaction.account"]);
+        $transaction->load(["account", "category.logo", "files", "transaction.account", "transaction.files"]);
+
+        Category::inheritColors($request->user(), [$transaction->category]);
 
         return inertia("transactions/show", [
             "transaction" => $transaction,
@@ -139,7 +148,7 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load("transaction:id,account_id,type");
+        $transaction->load(["files", "transaction:id,account_id,type", "transaction.files"]);
 
         return inertia("transactions/edit", [
             "transaction" => $transaction,
@@ -152,8 +161,9 @@ class TransactionController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Turning a transfer into income or expense deletes its other side, and
-     * turning income or expense into a transfer creates one.
+     * Turning a transfer into income or expense moves the attachments of its
+     * other side to this one and deletes the other side, and turning income
+     * or expense into a transfer creates one.
      */
     public function update(UpdateTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
@@ -185,8 +195,13 @@ class TransactionController extends Controller
                 "transaction_id" => null,
             ])->save();
 
-            $other?->delete();
+            if ($other !== null) {
+                $other->files()->update(["fileable_id" => $transaction->id]);
+                $other->delete();
+            }
         });
+
+        $this->saveAttachments($request, $transaction);
 
         return to_route("transactions.show", $transaction)->with("success", __("Transaction updated."));
     }
@@ -266,19 +281,41 @@ class TransactionController extends Controller
     }
 
     /**
+     * Save the uploaded attachments on the transaction and delete the ones marked for removal.
+     *
+     * The files to remove were validated to belong to the transaction or the other side of its transfer.
+     */
+    private function saveAttachments(Request $request, Transaction $transaction): void
+    {
+        File::query()
+            ->whereIn("id", $request->array("remove_attachments"))
+            ->where("user_id", $transaction->user_id)
+            ->get()
+            ->each->delete();
+
+        foreach ($request->file("attachments", []) as $upload) {
+            File::saveUpload($transaction, $upload, FileCollection::Attachments);
+        }
+    }
+
+    /**
      * Get the user's accounts as options for the form and filters.
      *
-     * @return array<int, array{value: string, label: string, currency: string, archived: bool}>
+     * @return array<int, array{value: string, label: string, currency: string, color: string|null, icon: string|null, logo: string|null, archived: bool}>
      */
     private function accountOptions(User $user): array
     {
         return $user->accounts()
+            ->with("logo")
             ->orderBy("name")
-            ->get(["id", "name", "currency", "archived_at"])
-            ->map(fn ($account): array => [
+            ->get(["id", "name", "color", "icon", "currency", "archived_at"])
+            ->map(fn (Account $account): array => [
                 "value" => $account->id,
                 "label" => $account->name,
                 "currency" => $account->currency->value,
+                "color" => $account->color?->value,
+                "icon" => $account->icon?->value,
+                "logo" => $account->logo?->url,
                 "archived" => $account->archived_at !== null,
             ])
             ->all();
@@ -287,19 +324,26 @@ class TransactionController extends Controller
     /**
      * Get the user's categories as options for the form and filters, labelled with their full path.
      *
-     * @return array<int, array{value: string, label: string, name: string, parent: string|null, archived: bool}>
+     * A category with no color of its own gets the color of its nearest ancestor that has one.
+     *
+     * @return array<int, array{value: string, label: string, name: string, parent: string|null, color: string|null, icon: string|null, logo: string|null, archived: bool}>
      */
     private function categoryOptions(User $user): array
     {
-        $all = $user->categories()->get(["id", "name", "category_id", "archived_at"])->keyBy("id");
+        $all = $user->categories()
+            ->with("logo")
+            ->get(["id", "name", "category_id", "color", "icon", "archived_at"])
+            ->keyBy("id");
 
         return $all
             ->map(function (Category $category) use ($all): array {
                 $names = [$category->name];
+                $color = $category->color;
                 $parentId = $category->category_id;
 
                 while ($parentId !== null && $all->has($parentId)) {
                     array_unshift($names, $all[$parentId]->name);
+                    $color ??= $all[$parentId]->color;
                     $parentId = $all[$parentId]->category_id;
                 }
 
@@ -308,6 +352,9 @@ class TransactionController extends Controller
                     "label" => implode(" › ", $names),
                     "name" => $category->name,
                     "parent" => $category->category_id,
+                    "color" => $color?->value,
+                    "icon" => $category->icon?->value,
+                    "logo" => $category->logo?->url,
                     "archived" => $category->archived_at !== null,
                 ];
             })

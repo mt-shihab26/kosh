@@ -1,4 +1,4 @@
-import type { TAccount, TCategory, TTransaction } from "@/types/models";
+import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
 import { Link } from "@inertiajs/react";
 import { formatDate, formatTransactionTitle } from "@/lib/formats";
@@ -11,7 +11,9 @@ export const RecentTransactions = ({
 }: {
     transactions: (TTransaction & {
         account: Pick<TAccount, "id" | "name" | "currency">;
-        category: Pick<TCategory, "id" | "name"> | null;
+        category:
+                | (Pick<TCategory, "id" | "name" | "color" | "icon"> & { logo: TFile | null })
+                | null;
         transaction:
             | (Pick<TTransaction, "id" | "account_id"> & {
                   account: Pick<TAccount, "id" | "name">;
@@ -46,7 +48,10 @@ export const RecentTransactions = ({
                                 href={route("transactions.show", transaction.id)}
                                 className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
                             >
-                                <TransactionIcon transaction={transaction} />
+                                <TransactionIcon
+                                    transaction={transaction}
+                                    category={transaction.category}
+                                />
                                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                                     <span className="truncate font-medium">
                                         {formatTransactionTitle({

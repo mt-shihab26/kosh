@@ -8,7 +8,7 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 
-import type { TCategory } from "@/types/models";
+import type { TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { useForm } from "@inertiajs/react";
@@ -20,9 +20,9 @@ import {
     RiArrowLeftRightLine,
     RiDeleteBinLine,
     RiEditLine,
-    RiPriceTag3Line,
 } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
+import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { CategoryTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -34,10 +34,12 @@ const ShowCategory = ({
 }: {
     category: TCategory & {
         transactions_count: number;
+        logo: TFile | null;
         category: TCategory | null;
         totals: ComponentProps<typeof CategoryTotals>["totals"];
         categories: (TCategory & {
             categories_count: number;
+            logo: TFile | null;
             totals: ComponentProps<typeof CategoryTotals>["totals"];
         })[];
     };
@@ -66,9 +68,13 @@ const ShowCategory = ({
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <div className="flex size-12 shrink-0 items-center justify-center bg-muted">
-                            <RiPriceTag3Line className="size-6 text-muted-foreground" />
-                        </div>
+                        <EntityAvatar
+                            color={category.color}
+                            icon={category.icon}
+                            logo={category.logo?.url}
+                            fallback="tag"
+                            className="size-12"
+                        />
                         <div className="flex flex-col gap-1">
                             <h1 className="text-xl font-semibold tracking-tight">
                                 {category.name}
@@ -222,7 +228,16 @@ const ShowCategory = ({
                                     href={route("categories.show", subcategory.id)}
                                     className="flex items-center justify-between gap-4 p-4 transition-colors hover:bg-muted/50"
                                 >
-                                    <span className="truncate">{subcategory.name}</span>
+                                    <div className="flex min-w-0 items-center gap-3">
+                                        <EntityAvatar
+                                            color={subcategory.color}
+                                            icon={subcategory.icon}
+                                            logo={subcategory.logo?.url}
+                                            fallback="tag"
+                                            className="size-8"
+                                        />
+                                        <span className="truncate">{subcategory.name}</span>
+                                    </div>
                                     <div className="flex items-center gap-3">
                                         <CategoryTotals totals={subcategory.totals} />
                                         {subcategory.archived_at && (

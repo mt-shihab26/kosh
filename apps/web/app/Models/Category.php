@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use App\Enums\Color;
+use App\Enums\FileCollection;
+use App\Enums\Icon;
 use App\Enums\TransactionType;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -18,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string|null $category_id
  * @property string $name
+ * @property Color|null $color
+ * @property Icon|null $icon
  * @property string|null $description
  * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
@@ -26,8 +33,10 @@ use Illuminate\Support\Carbon;
  * @property-read Category|null $category
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
+ * @property-read Collection<int, File> $files
+ * @property-read File|null $logo
  */
-#[Fillable(['category_id', 'name', 'description', 'archived_at'])]
+#[Fillable(['category_id', 'name', 'color', 'icon', 'description', 'archived_at'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
@@ -41,8 +50,20 @@ class Category extends Model
     protected function casts(): array
     {
         return [
+            'color' => Color::class,
+            'icon' => Icon::class,
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Delete the category's files along with it.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Category $category): void {
+            $category->files->each->delete();
+        });
     }
 
     /**
@@ -83,6 +104,66 @@ class Category extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get every file attached to the category.
+     *
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
+    /**
+     * Get the category's logo.
+     *
+     * @return MorphOne<File, $this>
+     */
+    public function logo(): MorphOne
+    {
+        return $this->morphOne(File::class, 'fileable')->where('collection', FileCollection::CategoryLogos);
+    }
+
+    /**
+     * Give each category with no color of its own the color of its nearest ancestor that has one.
+     *
+     * Loads all of the user's categories once and walks up from there. The categories only need
+     * their id loaded. For example:
+     *
+     *     Living (green)
+     *     └── Food
+     *         └── Groceries
+     *
+     *     Category::inheritColors($user, [$groceries]);
+     *     $groceries->color; // Color::Green
+     *
+     * @param  iterable<int, Category|null>  $categories
+     */
+    public static function inheritColors(User $user, iterable $categories): void
+    {
+        $uncolored = collect($categories)->filter(fn (?Category $category): bool => $category !== null && $category->color === null);
+
+        if ($uncolored->isEmpty()) {
+            return;
+        }
+
+        $all = $user->categories()->toBase()->get(['id', 'category_id', 'color'])->keyBy('id');
+
+        foreach ($uncolored as $category) {
+            $parentId = $all->get($category->id)?->category_id;
+
+            while ($parentId !== null && $all->has($parentId)) {
+                if ($all[$parentId]->color !== null) {
+                    $category->color = Color::from($all[$parentId]->color);
+
+                    break;
+                }
+
+                $parentId = $all[$parentId]->category_id;
+            }
+        }
     }
 
     /**

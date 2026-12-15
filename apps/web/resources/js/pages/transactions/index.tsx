@@ -1,4 +1,4 @@
-import type { TAccount, TCategory, TTransaction } from "@/types/models";
+import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
@@ -22,7 +22,9 @@ const Transactions = ({
     transactions: {
         data: (TTransaction & {
             account: Pick<TAccount, "id" | "name" | "currency">;
-            category: Pick<TCategory, "id" | "name"> | null;
+            category:
+                | (Pick<TCategory, "id" | "name" | "color" | "icon"> & { logo: TFile | null })
+                | null;
             transaction:
                 | (Pick<TTransaction, "id" | "account_id"> & {
                       account: Pick<TAccount, "id" | "name">;
@@ -119,7 +121,10 @@ const Transactions = ({
                                     href={route("transactions.show", transaction.id)}
                                     className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
                                 >
-                                    <TransactionIcon transaction={transaction} />
+                                    <TransactionIcon
+                                        transaction={transaction}
+                                        category={transaction.category}
+                                    />
                                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                                         <span className="truncate font-medium">{title}</span>
                                         <span className="truncate text-sm text-muted-foreground">

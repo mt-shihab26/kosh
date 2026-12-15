@@ -5,10 +5,12 @@ namespace App\Models;
 use App\Enums\TransactionType;
 use Database\Factories\TransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -27,6 +29,7 @@ use Illuminate\Support\Carbon;
  * @property-read Account $account
  * @property-read Category|null $category
  * @property-read Transaction|null $transaction
+ * @property-read Collection<int, File> $files
  */
 #[Fillable(['account_id', 'category_id', 'transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
 class Transaction extends Model
@@ -46,6 +49,21 @@ class Transaction extends Model
             'amount' => 'decimal:2',
             'occurred_at' => 'date:Y-m-d',
         ];
+    }
+
+    /**
+     * Delete the transaction's files along with it, and the files of the other side of
+     * its transfer, which the database deletes with it.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Transaction $transaction): void {
+            File::query()
+                ->where('fileable_type', Transaction::class)
+                ->whereIn('fileable_id', static::where('transaction_id', $transaction->id)->pluck('id')->push($transaction->id))
+                ->get()
+                ->each->delete();
+        });
     }
 
     /**
@@ -86,6 +104,16 @@ class Transaction extends Model
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(Transaction::class, 'transaction_id');
+    }
+
+    /**
+     * Get every file attached to the transaction.
+     *
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
     }
 
     /**

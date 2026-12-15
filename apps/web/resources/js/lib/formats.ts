@@ -187,3 +187,19 @@ export const formatDateRange = (from: string, to: string): string => {
 
     return `${from ? formatDate(toLocalDate(from)) : "…"} – ${to ? formatDate(toLocalDate(to)) : "…"}`;
 };
+
+/**
+ * Format a size in bytes with the largest fitting unit, as "512 B", "1.5 KB" or "20 MB".
+ */
+export const formatFileSize = (bytes: number): string => {
+    const units = ["B", "KB", "MB", "GB"];
+    let size = bytes;
+    let unit = 0;
+
+    while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit++;
+    }
+
+    return `${formatNumber(size, unit === 0 ? 0 : 1)} ${units[unit]}`;
+};

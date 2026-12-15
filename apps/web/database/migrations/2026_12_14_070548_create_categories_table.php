@@ -18,6 +18,8 @@ return new class extends Migration
             $table->foreignUuid('category_id')->nullable()->constrained('categories')->restrictOnDelete();
 
             $table->string("name");
+            $table->string("color")->nullable();
+            $table->string("icon")->nullable();
             $table->string("description")->nullable();
             $table->timestamp("archived_at")->nullable();
 

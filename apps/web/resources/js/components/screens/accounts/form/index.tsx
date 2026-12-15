@@ -1,12 +1,16 @@
-import type { TAccountType, TCurrency } from "@/types/enums";
-import type { TAccount } from "@/types/models";
+import type { TAccountType, TColor, TCurrency, TIcon } from "@/types/enums";
+import type { TAccount, TFile } from "@/types/models";
 import type { TAccountTypeOption, TCurrencyOption } from "@/types/options";
 
+import { useState } from "react";
 import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
+import { ColorInput } from "@/components/forms/color-input";
+import { IconInput } from "@/components/forms/icon-input";
+import { LogoInput } from "@/components/forms/logo-input";
 import { RadioInput } from "@/components/forms/radio-input";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
@@ -19,12 +23,18 @@ export const AccountForm = ({
     types,
     currencies,
 }: {
-    account?: TAccount;
+    account?: TAccount & { logo: TFile | null };
     types: TAccountTypeOption[];
     currencies: TCurrencyOption[];
 }) => {
-    const { data, setData, post, patch, processing, errors } = useForm({
+    const [avatar, setAvatar] = useState<"icon" | "logo">(account?.logo ? "logo" : "icon");
+
+    const { data, setData, transform, post, processing, errors } = useForm({
         name: account?.name ?? "",
+        color: account?.color ?? (null as TColor | null),
+        icon: account?.icon ?? (null as TIcon | null),
+        logo: null as File | null,
+        remove_logo: false,
         type: account?.type ?? types[0]?.value ?? "cash",
         opening_balance: account?.opening_balance ?? "0",
         currency: account?.currency ?? ("BDT" as TCurrency),
@@ -32,14 +42,18 @@ export const AccountForm = ({
         archived: account ? account.archived_at !== null : false,
     });
 
+    transform((data) => ({
+        ...data,
+        ...(avatar === "icon"
+            ? { logo: null, remove_logo: Boolean(account?.logo) }
+            : { icon: null }),
+        ...(account && { _method: "patch" }),
+    }));
+
     const submit = (): void => {
-        if (account) {
-            patch(route("accounts.update", account.id));
-
-            return;
-        }
-
-        post(route("accounts.store"));
+        post(account ? route("accounts.update", account.id) : route("accounts.store"), {
+            forceFormData: true,
+        });
     };
 
     return (
@@ -87,6 +101,48 @@ export const AccountForm = ({
                     error={errors.currency}
                 />
             </div>
+
+            <ColorInput
+                label="Color"
+                value={data.color}
+                onChange={(value) => setData("color", value)}
+                error={errors.color}
+            />
+
+            <RadioInput<"icon" | "logo">
+                label="Show"
+                name="avatar"
+                options={[
+                    { value: "icon", label: "Icon" },
+                    { value: "logo", label: "Logo" },
+                ]}
+                value={avatar}
+                onChange={setAvatar}
+            />
+
+            {avatar === "icon" ? (
+                <IconInput
+                    label="Icon"
+                    color={data.color}
+                    fallback="wallet"
+                    value={data.icon}
+                    onChange={(value) => setData("icon", value)}
+                    error={errors.icon}
+                />
+            ) : (
+                <LogoInput
+                    label="Logo"
+                    color={data.color}
+                    icon={null}
+                    fallback="wallet"
+                    logo={account?.logo?.url ?? null}
+                    file={data.logo}
+                    isRemoved={data.remove_logo}
+                    onChange={(file) => setData({ ...data, logo: file, remove_logo: false })}
+                    onRemove={() => setData({ ...data, logo: null, remove_logo: true })}
+                    error={errors.logo}
+                />
+            )}
 
             <TextareaInput
                 label="Description"

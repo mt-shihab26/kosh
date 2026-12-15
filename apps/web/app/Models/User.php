@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\Color;
+use App\Enums\Icon;
 use App\Enums\TransactionType;
 use App\Support\Decimal;
 use Database\Factories\UserFactory;
@@ -16,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -35,6 +38,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, Account> $accounts
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
+ * @property-read Collection<int, File> $files
  */
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -55,6 +59,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Delete the user's stored files along with them. The database deletes the rows.
+     */
+    protected static function booted(): void
+    {
+        static::deleted(function (User $user): void {
+            Storage::disk(File::DISK)->deleteDirectory("files/{$user->id}");
+        });
     }
 
     /**
@@ -85,6 +99,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get the files the user uploaded.
+     *
+     * @return HasMany<File, $this>
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(File::class);
     }
 
     /**
@@ -126,13 +150,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function createDefaultAccounts(): void
     {
-        /** @var array<string, array{type: AccountType, description: string}> $accounts */
+        /** @var array<string, array{type: AccountType, color: Color, icon: Icon, description: string}> $accounts */
         $accounts = config('defaults.accounts');
 
         foreach ($accounts as $name => $account) {
             $this->accounts()->create([
                 'name' => $name,
                 'type' => $account['type'],
+                'color' => $account['color'],
+                'icon' => $account['icon'],
                 'description' => $account['description'],
             ]);
         }
@@ -149,7 +175,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Create the given categories, and their nested subcategories, under a parent.
      *
-     * @param  array<string, array{description: string, categories?: array<string, mixed>}>  $categories
+     * @param  array<string, array{color?: Color, icon?: Icon, description: string, categories?: array<string, mixed>}>  $categories
      */
     private function createCategories(array $categories, ?string $parentId = null): void
     {
@@ -157,6 +183,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             $created = $this->categories()->create([
                 'category_id' => $parentId,
                 'name' => $name,
+                'color' => $category['color'] ?? null,
+                'icon' => $category['icon'] ?? null,
                 'description' => $category['description'],
             ]);
 

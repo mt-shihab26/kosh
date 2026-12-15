@@ -4,10 +4,12 @@ namespace App\Http\Controllers;
 
 use App\Enums\AccountType;
 use App\Enums\Currency;
+use App\Enums\FileCollection;
 use App\Http\Requests\Accounts\IndexAccountRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
 use App\Models\Account;
+use App\Models\File;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -38,6 +40,7 @@ class AccountController extends Controller
         ];
 
         $accounts = $request->user()->accounts()
+            ->with("logo")
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
             ->when($filters["type"], fn (Builder $q, string $type) => $q->where("type", $type))
             ->when($filters["status"] === "active", fn (Builder $q) => $q->whereNull("archived_at"))
@@ -74,7 +77,9 @@ class AccountController extends Controller
      */
     public function store(StoreAccountRequest $request): RedirectResponse
     {
-        $account = $request->user()->accounts()->create($request->validated());
+        $account = $request->user()->accounts()->create($request->safe()->except(["logo", "remove_logo"]));
+
+        $this->saveLogo($request, $account);
 
         return to_route("accounts.show", $account)->with("success", __("Account created."));
     }
@@ -86,7 +91,7 @@ class AccountController extends Controller
     {
         abort_unless($account->user_id === $request->user()->id, 404);
 
-        $account->loadCount("transactions");
+        $account->load("logo")->loadCount("transactions");
 
         return inertia("accounts/show", [
             "account" => $account,
@@ -100,6 +105,8 @@ class AccountController extends Controller
     public function edit(Request $request, Account $account): Response
     {
         abort_unless($account->user_id === $request->user()->id, 404);
+
+        $account->load("logo");
 
         return inertia("accounts/edit", [
             "account" => $account,
@@ -115,13 +122,15 @@ class AccountController extends Controller
     {
         abort_unless($account->user_id === $request->user()->id, 404);
 
-        $account->fill($request->safe()->except("archived"));
+        $account->fill($request->safe()->except(["archived", "logo", "remove_logo"]));
 
         if ($request->has("archived")) {
             $account->archived_at = $request->boolean("archived") ? ($account->archived_at ?? Carbon::now()) : null;
         }
 
         $account->save();
+
+        $this->saveLogo($request, $account);
 
         return to_route("accounts.show", $account)->with("success", __("Account updated."));
     }
@@ -140,6 +149,29 @@ class AccountController extends Controller
         $account->delete();
 
         return to_route("accounts.index")->with("success", __("Account deleted."));
+    }
+
+    /**
+     * Save the uploaded logo in place of the old one, or delete the logo when asked to.
+     *
+     * The account shows either a logo or an icon, never both: uploading a logo clears the
+     * icon, and choosing an icon deletes the logo.
+     */
+    private function saveLogo(Request $request, Account $account): void
+    {
+        if ($request->hasFile("logo")) {
+            $account->logo?->delete();
+
+            File::saveUpload($account, $request->file("logo"), FileCollection::AccountLogos);
+
+            $account->update(["icon" => null]);
+
+            return;
+        }
+
+        if ($request->boolean("remove_logo") || $account->icon !== null) {
+            $account->logo?->delete();
+        }
     }
 
     /**

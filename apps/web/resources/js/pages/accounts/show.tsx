@@ -8,7 +8,7 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog";
 
-import type { TAccount } from "@/types/models";
+import type { TAccount, TFile } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
 import { formatCount, formatCurrency, formatDate } from "@/lib/formats";
@@ -19,9 +19,9 @@ import {
     RiArrowLeftRightLine,
     RiDeleteBinLine,
     RiEditLine,
-    RiWallet3Line,
 } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
+import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -30,7 +30,7 @@ const ShowAccount = ({
     account,
     balance,
 }: {
-    account: TAccount & { transactions_count: number };
+    account: TAccount & { logo: TFile | null; transactions_count: number };
     balance: number;
 }) => {
     const { delete: destroy, processing } = useForm({});
@@ -50,9 +50,13 @@ const ShowAccount = ({
             <div className="flex flex-col gap-6 p-4">
                 <div className="flex items-start justify-between gap-4">
                     <div className="flex items-center gap-4">
-                        <div className="flex size-12 shrink-0 items-center justify-center bg-muted">
-                            <RiWallet3Line className="size-6 text-muted-foreground" />
-                        </div>
+                        <EntityAvatar
+                            color={account.color}
+                            icon={account.icon}
+                            logo={account.logo?.url}
+                            fallback="wallet"
+                            className="size-12"
+                        />
                         <div className="flex flex-col gap-1">
                             <h1 className="text-xl font-semibold tracking-tight">{account.name}</h1>
                             <div className="flex items-center gap-3">

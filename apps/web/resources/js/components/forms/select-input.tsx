@@ -6,6 +6,8 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
+import type { ReactNode } from "react";
+
 import { useId } from "react";
 
 import { borderedInputClassName, FormField } from "./form-field";
@@ -25,7 +27,7 @@ export const SelectInput = <TValue extends string>({
     label?: string;
     error?: string;
     className?: string;
-    options: { value: TValue; label: string }[];
+    options: { value: TValue; label: string; icon?: ReactNode }[];
     value: TValue;
     onChange: (value: TValue) => void;
 }) => {
@@ -55,6 +57,7 @@ export const SelectInput = <TValue extends string>({
                             key={option.value || "none"}
                             value={option.value}
                         >
+                            {option.icon}
                             {option.label}
                         </SelectItem>
                     ))}

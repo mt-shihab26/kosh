@@ -1,6 +1,6 @@
 # Colors, icons and logos for accounts and categories
 
-Each account and category gets a color and an icon, or an uploaded logo. Logos are stored in a general `files` table, attached to models with a morph relation, which transaction attachments can reuse later.
+Each account and category gets a color, plus either an icon or an uploaded logo, never both. Logos are stored in a general `files` table, attached to models with a morph relation, which transaction attachments can reuse later.
 
 ## Data
 
@@ -20,7 +20,7 @@ Each account and category gets a color and an icon, or an uploaded logo. Logos a
 | `id`                             | uuid                                                       |
 | `user_id`                        | owner, cascade on delete                                   |
 | `fileable`                       | `uuidMorphs('fileable')`                                   |
-| `collection`                     | `FileCollection` enum: `logos`, `attachments`              |
+| `collection`                     | `FileCollection` enum: `account_logos`, `category_logos`, `attachments` |
 | `disk`, `path`                   | `local` disk, `files/{user_id}/{collection}/{id}.{ext}`    |
 | `name`                           | original file name                                         |
 | `mime_type`, `extension`, `size` |                                                            |
@@ -43,7 +43,7 @@ Each account and category gets a color and an icon, or an uploaded logo. Logos a
 ## Uploading
 
 - No generic uploader. Each model's own controller handles its files in `store` and `update`:
-    - `AccountController` and `CategoryController`: `logo` (png/jpg/webp, max 1 MB, no SVG) and `remove_logo`. A new logo replaces the old one.
+    - `AccountController` and `CategoryController`: `logo` (png/jpg/webp, max 1 MB, no SVG) and `remove_logo`. A new logo replaces the old one and clears the icon; choosing an icon deletes the logo.
     - `TransactionController`: `attachments[]` (any type, max 20 MB each) and `remove_attachments[]` (file ids of that transaction).
 - Validate in each model's existing `Store…Request` and `Update…Request`.
 - One shared helper saves an upload as a `File` on a model, reading mime, size, checksum and dimensions on the server.
@@ -66,7 +66,7 @@ Each account and category gets a color and an icon, or an uploaded logo. Logos a
 
 ## Forms
 
-- Color swatches (plus "None"), an icon picker dialog with search, and logo upload with preview and remove.
+- Color swatches (plus "None"), an Icon/Logo choice, then either an icon picker dialog with search or a logo upload with preview and remove.
 - Validate with `Rule::enum(Color::class)` and `Rule::enum(Icon::class)`, nullable.
 - Forms with files go as multipart. PHP doesn't parse multipart `PATCH`, so send updates as `post` with `_method: "patch"`.
 - Shared `FileUpload` and `FileList` components, plus `formatFileSize` and a `TFile` type.

@@ -1,4 +1,3 @@
-import type { TAccount } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
@@ -9,7 +8,7 @@ const EditAccount = ({
     types,
     currencies,
 }: {
-    account: TAccount;
+    account: NonNullable<ComponentProps<typeof AccountForm>["account"]>;
     types: ComponentProps<typeof AccountForm>["types"];
     currencies: ComponentProps<typeof AccountForm>["currencies"];
 }) => {

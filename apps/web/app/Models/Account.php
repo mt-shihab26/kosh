@@ -3,7 +3,10 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\Color;
 use App\Enums\Currency;
+use App\Enums\FileCollection;
+use App\Enums\Icon;
 use App\Enums\TransactionType;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,6 +16,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
@@ -20,6 +25,8 @@ use Illuminate\Support\Facades\DB;
  * @property string $id
  * @property string $user_id
  * @property string $name
+ * @property Color|null $color
+ * @property Icon|null $icon
  * @property AccountType $type
  * @property numeric-string $opening_balance
  * @property Currency $currency
@@ -29,8 +36,10 @@ use Illuminate\Support\Facades\DB;
  * @property Carbon|null $updated_at
  * @property-read User $user
  * @property-read Collection<int, Transaction> $transactions
+ * @property-read Collection<int, File> $files
+ * @property-read File|null $logo
  */
-#[Fillable(['name', 'type', 'opening_balance', 'currency', 'description', 'archived_at'])]
+#[Fillable(['name', 'color', 'icon', 'type', 'opening_balance', 'currency', 'description', 'archived_at'])]
 class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */
@@ -44,11 +53,23 @@ class Account extends Model
     protected function casts(): array
     {
         return [
+            'color' => Color::class,
+            'icon' => Icon::class,
             'type' => AccountType::class,
             'opening_balance' => 'decimal:2',
             'currency' => Currency::class,
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Delete the account's files along with it.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Account $account): void {
+            $account->files->each->delete();
+        });
     }
 
     /**
@@ -69,6 +90,26 @@ class Account extends Model
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get every file attached to the account.
+     *
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
+    /**
+     * Get the account's logo.
+     *
+     * @return MorphOne<File, $this>
+     */
+    public function logo(): MorphOne
+    {
+        return $this->morphOne(File::class, 'fileable')->where('collection', FileCollection::AccountLogos);
     }
 
     /**

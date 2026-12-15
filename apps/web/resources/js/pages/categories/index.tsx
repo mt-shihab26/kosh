@@ -1,4 +1,4 @@
-import type { TCategory } from "@/types/models";
+import type { TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { formatCount, formatPath } from "@/lib/formats";
@@ -6,6 +6,7 @@ import { formatCount, formatPath } from "@/lib/formats";
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
+import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Filters } from "@/components/screens/categories/filters";
 import { CategoryTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
@@ -18,6 +19,7 @@ const Categories = ({
 }: {
     categories: (TCategory & {
         ancestors?: Pick<TCategory, "id" | "name">[];
+        logo: TFile | null;
         categories_count: number;
         totals: ComponentProps<typeof CategoryTotals>["totals"];
     })[];
@@ -76,9 +78,12 @@ const Categories = ({
                                 href={route("categories.show", category.id)}
                                 className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
                             >
-                                <div className="flex size-10 shrink-0 items-center justify-center bg-muted">
-                                    <RiPriceTag3Line className="size-5 text-muted-foreground" />
-                                </div>
+                                <EntityAvatar
+                                    color={category.color}
+                                    icon={category.icon}
+                                    logo={category.logo?.url}
+                                    fallback="tag"
+                                />
                                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                                     {category.ancestors && category.ancestors.length > 0 && (
                                         <span className="truncate text-xs text-muted-foreground">

@@ -1,4 +1,4 @@
-import type { TAccountType, TCurrency, TTransactionType } from "./enums";
+import type { TAccountType, TColor, TCurrency, TIcon, TTransactionType } from "./enums";
 
 export type TAccountTypeOption = {
     value: TAccountType;
@@ -9,6 +9,9 @@ export type TAccountOption = {
     value: string;
     label: string;
     currency: TCurrency;
+    color: TColor | null;
+    icon: TIcon | null;
+    logo: string | null;
     archived: boolean;
 };
 
@@ -17,6 +20,9 @@ export type TCategoryOption = {
     label: string;
     name: string;
     parent: string | null;
+    color: TColor | null;
+    icon: TIcon | null;
+    logo: string | null;
     archived: boolean;
 };
 

@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Enums\Color;
+use App\Enums\Icon;
 use App\Models\Category;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -22,6 +24,8 @@ class CategoryFactory extends Factory
             'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
             'category_id' => null,
             'name' => $this->randomName(),
+            'color' => fake()->optional()->randomElement(Color::cases()),
+            'icon' => fake()->optional()->randomElement(Icon::cases()),
             'description' => fake()->optional()->sentence(),
             'archived_at' => null,
         ];

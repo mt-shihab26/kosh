@@ -1,10 +1,20 @@
-import type { TCurrency } from "@/types/enums";
+import type { TColor, TCurrency, TIcon } from "@/types/enums";
 
 import { Link } from "@inertiajs/react";
 import { formatCurrency, formatNumber } from "@/lib/formats";
+import { cn } from "@/lib/utils";
+import { COLORS } from "@/lib/colors";
+import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 
-type TTopCategory = { id: string | null; name: string | null; total: string };
+type TTopCategory = {
+    id: string | null;
+    name: string | null;
+    color: TColor | null;
+    icon: TIcon | null;
+    logo: string | null;
+    total: string;
+};
 
 const Row = ({
     category,
@@ -17,9 +27,18 @@ const Row = ({
 }) => {
     const content = (
         <>
-            <div className="flex items-baseline justify-between gap-4">
-                <span className="truncate text-sm font-medium">
-                    {category.name ?? "Uncategorized"}
+            <div className="flex items-center justify-between gap-4">
+                <span className="flex min-w-0 items-center gap-2">
+                    <EntityAvatar
+                        color={category.color}
+                        icon={category.icon}
+                        logo={category.logo}
+                        fallback="tag"
+                        className="size-6"
+                    />
+                    <span className="truncate text-sm font-medium">
+                        {category.name ?? "Uncategorized"}
+                    </span>
                 </span>
                 <span className="shrink-0 text-sm tabular-nums">
                     {formatCurrency(Number(category.total), currency)}
@@ -29,7 +48,13 @@ const Row = ({
                 </span>
             </div>
             <div className="h-1.5 w-full bg-muted">
-                <div className="h-full bg-destructive" style={{ width: `${share}%` }} />
+                <div
+                    className={cn(
+                        "h-full",
+                        category.color ? COLORS[category.color].solid : "bg-destructive",
+                    )}
+                    style={{ width: `${share}%` }}
+                />
             </div>
         </>
     );

@@ -18,6 +18,8 @@ return new class extends Migration
             $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
 
             $table->string("name");
+            $table->string("color")->nullable();
+            $table->string("icon")->nullable();
             $table->string("type")->default(AccountType::Cash);
             $table->decimal("opening_balance", 15, 2)->default(0);
             $table->string("currency", 3)->default(Currency::Bdt);
