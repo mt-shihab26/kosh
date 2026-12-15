@@ -164,9 +164,14 @@ class Category extends Model
      *     Income
      *     └── Salary
      *         └── Bonus
+     *             └── Festival Bonus
+     *                 └── Eid
      *
-     *     $bonus->ancestors();  // [Income, Salary] models
-     *     $income->ancestors(); // []
+     *     $eid->ancestors();           // [Income, Salary, Bonus, Festival Bonus] models
+     *     $festivalBonus->ancestors(); // [Income, Salary, Bonus] models
+     *     $bonus->ancestors();         // [Income, Salary] models
+     *     $salary->ancestors();        // [Income] models
+     *     $income->ancestors();        // []
      *
      * @return array<int, Category>
      */
