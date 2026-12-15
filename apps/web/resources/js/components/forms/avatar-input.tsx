@@ -263,7 +263,7 @@ const IconOption = ({
             )}
         >
             {children}
-            <span className="w-full truncate text-center">{label}</span>
+            <span className="w-full text-center leading-tight wrap-break-word">{label}</span>
         </button>
     );
 };
