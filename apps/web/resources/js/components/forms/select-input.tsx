@@ -48,7 +48,20 @@ export const SelectInput = <TValue extends string>({
                     aria-labelledby={label ? `${inputId}-label` : undefined}
                     aria-invalid={error ? true : undefined}
                 >
-                    <SelectValue />
+                    <SelectValue className="items-center gap-2">
+                        {(selected: TValue) => {
+                            const option = options.find((item) => item.value === selected);
+
+                            return (
+                                option && (
+                                    <>
+                                        {option.icon}
+                                        <span className="truncate">{option.label}</span>
+                                    </>
+                                )
+                            );
+                        }}
+                    </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
                     {options.map((option) => (
