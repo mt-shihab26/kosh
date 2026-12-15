@@ -94,10 +94,14 @@ export const formatNumber = (value: number, maximumFractionDigits = 2): string =
 };
 
 /**
- * Format an amount of money in the given currency, such as "BDT 123,456.50".
+ * Format an amount of money in the given currency, such as "৳123,456.50".
  */
 export const formatCurrency = (value: number, currency = CURRENCY): string => {
-    return new Intl.NumberFormat(LOCALE, { style: "currency", currency }).format(value);
+    return new Intl.NumberFormat(LOCALE, {
+        style: "currency",
+        currency,
+        currencyDisplay: "narrowSymbol",
+    }).format(value);
 };
 
 /**
@@ -115,7 +119,7 @@ export const formatPath = (names: string[]): string => {
 };
 
 /**
- * Format an amount of money with a leading sign, as "+BDT 500.00" or "−BDT 500.00".
+ * Format an amount of money with a leading sign, as "+৳500.00" or "−৳500.00".
  */
 export const formatSignedCurrency = (
     value: number,

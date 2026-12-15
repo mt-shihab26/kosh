@@ -2,7 +2,7 @@
 
 The order to build them in: dashboard → budgets → recurring transactions → CSV import/export → reports. Decide multi-currency before reports, because every total in a report depends on it.
 
-## 1. Dashboard
+## [x] 1. Dashboard
 
 Replace the `PlaceholderPattern` boxes in `resources/js/pages/dashboard.tsx` with real numbers.
 
