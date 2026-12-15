@@ -106,6 +106,13 @@ export const formatNumber = (value: number, maximumFractionDigits = 2): string =
 };
 
 /**
+ * Format a number in the short compact style, such as "1.5K" or "2.5M".
+ */
+export const formatCompactNumber = (value: number): string => {
+    return new Intl.NumberFormat(LOCALE, { notation: "compact" }).format(value);
+};
+
+/**
  * Format an amount of money in the given currency, such as "৳123,456.50".
  */
 export const formatCurrency = (value: number, currency = CURRENCY): string => {
@@ -161,6 +168,14 @@ export const formatDateTimeInput = (value: TDateInput = new Date()): string => {
     const minutes = String(date.getMinutes()).padStart(2, "0");
 
     return `${formatDateInput(date)}T${hours}:${minutes}`;
+};
+
+/**
+ * Format a local "YYYY-MM-DDTHH:mm" datetime-local value as a UTC ISO 8601 string for the server,
+ * such as "2026-12-15T03:52:00.000Z". An empty value stays empty.
+ */
+export const formatUtcDateTime = (value: string): string => {
+    return value && new Date(value).toISOString();
 };
 
 /**

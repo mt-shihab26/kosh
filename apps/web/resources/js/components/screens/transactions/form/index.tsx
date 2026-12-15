@@ -3,7 +3,7 @@ import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/
 import type { ReactNode } from "react";
 
 import { useForm } from "@inertiajs/react";
-import { formatArchivedLabel, formatDateTimeInput, formatUtcOffset } from "@/lib/formats";
+import { formatArchivedLabel, formatDateTimeInput, formatUtcDateTime, formatUtcOffset } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
@@ -81,7 +81,7 @@ export const TransactionForm = ({
     transform((data) => ({
         ...data,
         category_id: data.category_id || null,
-        occurred_at: data.occurred_at && new Date(data.occurred_at).toISOString(),
+        occurred_at: formatUtcDateTime(data.occurred_at),
         ...(transaction && { _method: "patch" }),
     }));
 

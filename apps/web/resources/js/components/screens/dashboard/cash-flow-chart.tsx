@@ -2,7 +2,7 @@ import type { ChartConfig } from "@/components/ui/chart";
 import type { TCurrency } from "@/types/enums";
 
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { formatCurrency, formatMonth, formatNumber } from "@/lib/formats";
+import { formatCompactNumber, formatCurrency, formatMonth, formatNumber } from "@/lib/formats";
 import {
     ChartContainer,
     ChartLegend,
@@ -69,11 +69,7 @@ export const CashFlowChart = ({
                                     tickLine={false}
                                     axisLine={false}
                                     width={56}
-                                    tickFormatter={(value: number) =>
-                                        new Intl.NumberFormat("en", {
-                                            notation: "compact",
-                                        }).format(value)
-                                    }
+                                    tickFormatter={(value: number) => formatCompactNumber(value)}
                                 />
                                 <ChartTooltip
                                     content={
