@@ -1,5 +1,3 @@
-import type { TTransactionTypeOption } from "@/types/options";
-
 import {
     Select,
     SelectContent,
@@ -7,6 +5,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
+
+import type { TTransactionTypeOption } from "@/types/options";
 
 import { borderedInputClassName } from "@/components/forms/form-field";
 

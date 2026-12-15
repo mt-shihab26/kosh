@@ -1,14 +1,15 @@
-import type { TFile, TTransaction } from "@/types/models";
-import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
-import type { ReactNode } from "react";
-
-import { useForm } from "@inertiajs/react";
 import {
     formatArchivedLabel,
     formatDateTimeInput,
     formatUtcDateTime,
     formatUtcOffset,
 } from "@/lib/formats";
+
+import type { TFile, TTransaction } from "@/types/models";
+import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
+import type { ReactNode } from "react";
+
+import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
@@ -153,7 +154,14 @@ export const TransactionForm = ({
                     name="account_id"
                     options={accountOptions}
                     value={data.account_id}
-                    onChange={(value) => setData("account_id", value)}
+                    onChange={(value) =>
+                        setData((previous) => ({
+                            ...previous,
+                            account_id: value,
+                            to_account_id:
+                                previous.to_account_id === value ? "" : previous.to_account_id,
+                        }))
+                    }
                     error={errors.account_id}
                 />
 
@@ -161,7 +169,10 @@ export const TransactionForm = ({
                     <SelectInput
                         label="To account"
                         name="to_account_id"
-                        options={[{ value: "", label: "Choose an account" }, ...accountOptions]}
+                        options={[
+                            { value: "", label: "Choose an account" },
+                            ...accountOptions.filter((option) => option.value !== data.account_id),
+                        ]}
                         value={data.to_account_id}
                         onChange={(value) => setData("to_account_id", value)}
                         error={errors.to_account_id}

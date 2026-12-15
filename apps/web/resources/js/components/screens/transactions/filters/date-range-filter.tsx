@@ -1,10 +1,10 @@
 import { useState } from "react";
-
-import { RiArrowDownSLine, RiCalendarLine } from "@remixicon/react";
 import { cn } from "@/lib/utils";
 import { formatDateInput, formatDateRange } from "@/lib/formats";
 import { borderedInputClassName } from "@/components/forms/form-field";
+
 import { Calendar } from "@/components/ui/calendar";
+import { RiArrowDownSLine, RiCalendarLine } from "@remixicon/react";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 
 type TRange = { from: string; to: string };

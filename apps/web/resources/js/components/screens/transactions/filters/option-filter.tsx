@@ -7,7 +7,6 @@ import {
 } from "@/components/ui/select";
 
 import { borderedInputClassName } from "@/components/forms/form-field";
-
 import { formatArchivedLabel } from "@/lib/formats";
 
 export const OptionFilter = ({
