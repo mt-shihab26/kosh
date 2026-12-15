@@ -5,7 +5,7 @@ import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
-import { AvatarInput } from "@/components/forms/avatar-input";
+import { AppearanceInput } from "@/components/forms/appearance-input";
 import { CategoryInput } from "@/components/forms/category-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
 import { TextInput } from "@/components/forms/text-input";
@@ -77,7 +77,7 @@ export const CategoryForm = ({
                 error={errors.category_id}
             />
 
-            <AvatarInput
+            <AppearanceInput
                 label="Appearance"
                 fallback="tag"
                 storedLogo={category?.logo?.url ?? null}

@@ -6,7 +6,7 @@ import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
-import { AvatarInput } from "@/components/forms/avatar-input";
+import { AppearanceInput } from "@/components/forms/appearance-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
 import { TabsInput } from "@/components/forms/tabs-input";
 import { SelectInput } from "@/components/forms/select-input";
@@ -94,7 +94,7 @@ export const AccountForm = ({
                 />
             </div>
 
-            <AvatarInput
+            <AppearanceInput
                 label="Appearance"
                 fallback="wallet"
                 storedLogo={account?.logo?.url ?? null}

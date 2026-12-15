@@ -32,7 +32,7 @@ type TAvatarValue = {
  * One dialog to pick an account's or category's color, and either an icon or a logo upload,
  * never both: choosing an icon removes the logo, and choosing a logo clears the icon.
  */
-export const AvatarInput = ({
+export const AppearanceInput = ({
     id,
     label,
     error,

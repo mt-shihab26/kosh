@@ -66,12 +66,48 @@ export const CategoryInput = ({
     const isVisible = (category: TCategory): boolean =>
         !category.archived || selectedPath.includes(category);
 
+    const matchesOf = (query: string): TCategory[] =>
+        categories.filter(
+            (category) => isVisible(category) && category.name.toLowerCase().includes(query),
+        );
+
+    const descendantsOf = (category: TCategory): TCategory[] =>
+        categories
+            .filter((child) => child.parent === category.value)
+            .flatMap((child) => [child, ...descendantsOf(child)]);
+
+    const query = search.trim().toLowerCase();
+    const matches = query ? matchesOf(query) : [];
+    const shown = new Set(
+        matches.flatMap((match) => [...pathOf(match), ...descendantsOf(match)]).map((category) => category.value),
+    );
+    const isShown = (category: TCategory): boolean =>
+        isVisible(category) && (!query || shown.has(category.value));
+
+    /**
+     * Rank how well a category's name matches the search: an exact name first, then a name that
+     * starts with it, then a word that starts with it, then anywhere; ties go to the shallower, shorter name.
+     */
+    const rankOf = (category: TCategory): [number, number, number] => {
+        const name = category.name.toLowerCase();
+        const position =
+            name === query ? 0 : name.startsWith(query) ? 1 : name.includes(` ${query}`) ? 2 : 3;
+
+        return [position, pathOf(category).length, name.length];
+    };
+
+    const bestMatch = [...matches].sort((a, b) => {
+        const [rankA, rankB] = [rankOf(a), rankOf(b)];
+
+        return rankA[0] - rankB[0] || rankA[1] - rankB[1] || rankA[2] - rankB[2];
+    })[0];
+
     const hasChildren = (category: TCategory): boolean =>
-        categories.some((child) => child.parent === category.value && isVisible(child));
+        categories.some((child) => child.parent === category.value && isShown(child));
 
     const tree = (parent: string | null, depth: number): { category: TCategory; depth: number }[] =>
         categories
-            .filter((category) => category.parent === parent && isVisible(category))
+            .filter((category) => category.parent === parent && isShown(category))
             .flatMap((category) => [
                 { category, depth },
                 ...(expanded.has(category.value) ? tree(category.value, depth + 1) : []),
@@ -89,14 +125,27 @@ export const CategoryInput = ({
         setExpanded(next);
     };
 
-    const query = search.trim().toLowerCase();
-    const rows = query
-        ? categories
-              .filter(
-                  (category) => isVisible(category) && category.name.toLowerCase().includes(query),
-              )
-              .map((category) => ({ category, depth: 0 }))
-        : tree(null, 0);
+    const rows = tree(null, 0);
+
+    const selectedAncestors = (): Set<string> =>
+        new Set(selectedPath.slice(0, -1).map((category) => category.value));
+
+    const changeSearch = (value: string): void => {
+        const nextQuery = value.trim().toLowerCase();
+
+        setSearch(value);
+        setExpanded(
+            nextQuery
+                ? new Set(
+                      matchesOf(nextQuery).flatMap((match) =>
+                          pathOf(match)
+                              .slice(0, -1)
+                              .map((category) => category.value),
+                      ),
+                  )
+                : selectedAncestors(),
+        );
+    };
 
     const labelOf = (category: TCategory): string =>
         formatArchivedLabel(category.name, category.archived ?? false);
@@ -111,7 +160,7 @@ export const CategoryInput = ({
 
         if (isOpen) {
             setSearch("");
-            setExpanded(new Set(selectedPath.slice(0, -1).map((category) => category.value)));
+            setExpanded(selectedAncestors());
         }
     };
 
@@ -155,7 +204,13 @@ export const CategoryInput = ({
                             placeholder="Search categories"
                             className={`${borderedInputClassName} pl-9`}
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            onChange={(e) => changeSearch(e.target.value)}
+                            onKeyDown={(e) => {
+                                if (e.key === "Enter" && bestMatch) {
+                                    e.preventDefault();
+                                    choose(bestMatch.value);
+                                }
+                            }}
                         />
                     </div>
 
@@ -172,21 +227,14 @@ export const CategoryInput = ({
                         {rows.map(({ category, depth }) => (
                             <CategoryRow
                                 key={category.value}
-                                label={
-                                    query
-                                        ? formatPath(pathOf(category).map((item) => labelOf(item)))
-                                        : labelOf(category)
-                                }
+                                label={labelOf(category)}
                                 depth={depth}
                                 category={category}
                                 isSelected={category.value === value}
-                                hasToggleColumn={!query}
+                                isBestMatch={category === bestMatch}
+                                hasToggleColumn
                                 isExpanded={expanded.has(category.value)}
-                                onToggle={
-                                    !query && hasChildren(category)
-                                        ? () => toggle(category)
-                                        : undefined
-                                }
+                                onToggle={hasChildren(category) ? () => toggle(category) : undefined}
                                 onClick={() => choose(category.value)}
                             />
                         ))}
@@ -207,6 +255,7 @@ const CategoryRow = ({
     category,
     depth,
     isSelected,
+    isBestMatch = false,
     hasToggleColumn,
     isExpanded,
     onToggle,
@@ -216,6 +265,7 @@ const CategoryRow = ({
     category?: TCategory;
     depth: number;
     isSelected: boolean;
+    isBestMatch?: boolean;
     hasToggleColumn: boolean;
     isExpanded?: boolean;
     onToggle?: () => void;
@@ -223,9 +273,15 @@ const CategoryRow = ({
 }) => {
     return (
         <div
+            ref={(row) => {
+                if (isBestMatch) {
+                    row?.scrollIntoView({ block: "nearest" });
+                }
+            }}
             className={cn(
                 "flex items-center transition-colors hover:bg-muted",
                 isSelected && "bg-muted font-medium",
+                isBestMatch && "bg-muted ring-1 ring-ring ring-inset",
             )}
         >
             <button
