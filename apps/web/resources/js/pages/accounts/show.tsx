@@ -31,7 +31,7 @@ const ShowAccount = ({
     balance,
 }: {
     account: TAccount & { transactions_count: number };
-    balance: string;
+    balance: number;
 }) => {
     const { delete: destroy, processing } = useForm({});
 
@@ -131,7 +131,7 @@ const ShowAccount = ({
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Current balance</dt>
                         <dd className="font-medium tabular-nums">
-                            {formatCurrency(Number(balance), account.currency)}
+                            {formatCurrency(balance, account.currency)}
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">

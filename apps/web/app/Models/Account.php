@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\AccountType;
 use App\Enums\Currency;
 use App\Enums\TransactionType;
-use App\Support\Decimal;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
@@ -74,11 +74,12 @@ class Account extends Model
     /**
      * Get the current balance: the opening balance plus income minus expenses.
      */
-    public function balance(): string
+    public function balance(): float
     {
-        $income = Decimal::from($this->transactions()->where('type', TransactionType::Income)->sum('amount'));
-        $expense = Decimal::from($this->transactions()->where('type', TransactionType::Expense)->sum('amount'));
+        $movement = $this->transactions()->sum(
+            DB::raw("CASE WHEN type = '".TransactionType::Income->value."' THEN amount ELSE -amount END"),
+        );
 
-        return bcsub(bcadd($this->opening_balance, $income, 2), $expense, 2);
+        return round((float) $this->opening_balance + (float) $movement, 2);
     }
 }
