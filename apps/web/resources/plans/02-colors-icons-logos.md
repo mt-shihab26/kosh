@@ -14,17 +14,17 @@ Each account and category gets a color and an icon, or an uploaded logo. Logos a
 
 `php artisan make:model File -mf`
 
-| Column            | Notes                                   |
-| ----------------- | --------------------------------------- |
-| `id`              | uuid                                    |
-| `user_id`         | owner, cascade on delete                |
-| `fileable`        | `uuidMorphs('fileable')`                |
-| `collection`      | `FileCollection` enum: `logo`, `attachment` |
-| `disk`, `path`    | `local` disk, `files/{user_id}/{id}.{ext}` |
-| `name`            | original file name                      |
-| `mime_type`, `extension`, `size` |                          |
-| `checksum`        | sha256                                  |
-| `width`, `height` | nullable, images only                   |
+| Column                           | Notes                                       |
+| -------------------------------- | ------------------------------------------- |
+| `id`                             | uuid                                        |
+| `user_id`                        | owner, cascade on delete                    |
+| `fileable`                       | `uuidMorphs('fileable')`                    |
+| `collection`                     | `FileCollection` enum: `logo`, `attachment` |
+| `disk`, `path`                   | `local` disk, `files/{user_id}/{id}.{ext}`  |
+| `name`                           | original file name                          |
+| `mime_type`, `extension`, `size` |                                             |
+| `checksum`                       | sha256                                      |
+| `width`, `height`                | nullable, images only                       |
 
 - Morph map in `AppServiceProvider`: `account`, `category`, `transaction`.
 - Relations: `File::fileable()`, `files()` on each model, `logo()` (morphOne) on accounts and categories.
