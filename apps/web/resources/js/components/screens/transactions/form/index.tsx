@@ -12,7 +12,7 @@ import {
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
-import { RadioInput } from "@/components/forms/radio-input";
+import { TransactionTypeInput } from "@/components/forms/transaction-type-input";
 import { CategoryInput } from "@/components/forms/category-input";
 import { FileUpload } from "@/components/forms/file-upload";
 import { SelectInput } from "@/components/forms/select-input";
@@ -111,7 +111,7 @@ export const TransactionForm = ({
 
     return (
         <Form onSubmit={submit} className="flex flex-col gap-6">
-            <RadioInput<TTransactionTypeOption["value"]>
+            <TransactionTypeInput
                 label="Type"
                 name="type"
                 options={types}

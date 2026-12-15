@@ -8,7 +8,7 @@ import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
 import { AvatarInput } from "@/components/forms/avatar-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
-import { RadioInput } from "@/components/forms/radio-input";
+import { TabsInput } from "@/components/forms/tabs-input";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
@@ -61,7 +61,7 @@ export const AccountForm = ({
                 placeholder="e.g. bKash, DBBL Savings"
             />
 
-            <RadioInput<TAccountType>
+            <TabsInput<TAccountType>
                 label="Type"
                 name="type"
                 options={types}

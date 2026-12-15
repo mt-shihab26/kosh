@@ -1,0 +1,45 @@
+import { useId } from "react";
+
+import { FormField } from "./form-field";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
+export const TabsInput = <TValue extends string>({
+    id,
+    name,
+    label,
+    error,
+    className,
+    options,
+    value,
+    onChange,
+}: {
+    id?: string;
+    name?: string;
+    label?: string;
+    error?: string;
+    className?: string;
+    options: { value: TValue; label: string }[];
+    value: TValue;
+    onChange: (value: TValue) => void;
+}) => {
+    const generatedId = useId();
+    const inputId = id ?? name ?? generatedId;
+
+    return (
+        <FormField id={inputId} label={label} error={error} className={className}>
+            <Tabs value={value} onValueChange={(selected) => onChange(selected as TValue)}>
+                <TabsList
+                    id={inputId}
+                    aria-labelledby={label ? `${inputId}-label` : undefined}
+                    aria-invalid={error ? true : undefined}
+                >
+                    {options.map((option) => (
+                        <TabsTrigger key={option.value} className="cursor-pointer" value={option.value}>
+                            {option.label}
+                        </TabsTrigger>
+                    ))}
+                </TabsList>
+            </Tabs>
+        </FormField>
+    );
+};
