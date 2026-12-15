@@ -12,9 +12,10 @@ import { TextInput } from "@/components/forms/text-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { CategorySelect } from "./category-select";
 
 const toSelectOptions = (
-    options: (TAccountOption | TCategoryOption)[],
+    options: TAccountOption[],
     selected: string[],
 ): { value: string; label: string }[] => {
     return options
@@ -65,10 +66,6 @@ export const TransactionForm = ({
 
     const isTransfer = data.type === "transfer";
     const accountOptions = toSelectOptions(accounts, [data.account_id, data.to_account_id]);
-    const categoryOptions = [
-        { value: "", label: "No category" },
-        ...toSelectOptions(categories, [data.category_id]),
-    ];
 
     const submit = (): void => {
         if (transaction) {
@@ -128,7 +125,7 @@ export const TransactionForm = ({
                     error={errors.account_id}
                 />
 
-                {isTransfer ? (
+                {isTransfer && (
                     <SelectInput
                         label="To account"
                         name="to_account_id"
@@ -137,17 +134,17 @@ export const TransactionForm = ({
                         onChange={(value) => setData("to_account_id", value)}
                         error={errors.to_account_id}
                     />
-                ) : (
-                    <SelectInput
-                        label="Category"
-                        name="category_id"
-                        options={categoryOptions}
-                        value={data.category_id}
-                        onChange={(value) => setData("category_id", value)}
-                        error={errors.category_id}
-                    />
                 )}
             </div>
+
+            {!isTransfer && (
+                <CategorySelect
+                    value={data.category_id}
+                    categories={categories}
+                    error={errors.category_id}
+                    onChange={(value) => setData("category_id", value)}
+                />
+            )}
 
             <TextareaInput
                 label="Description"
