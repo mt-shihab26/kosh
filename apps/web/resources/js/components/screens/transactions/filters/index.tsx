@@ -1,27 +1,36 @@
 import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
-import type { ComponentProps } from "react";
 
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
 import { CategoryFilter } from "./category-filter";
 import { DateRangeFilter } from "./date-range-filter";
-import { SearchFilter } from "./search-filter";
 import { RiCloseLine } from "@remixicon/react";
-import { SortFilter } from "./sort-filter";
-import { TypeFilter } from "./type-filter";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
+import { SearchFilter } from "@/components/filters/search-filter";
+import { SortFilter } from "@/components/filters/sort-filter";
+import { TransactionTypeFilter } from "@/components/filters/transaction-type-filter";
 import { Button } from "@/components/ui/button";
+
+
+type TSort = "latest" | "oldest" | "amount_desc" | "amount_asc";
 
 type TFilters = {
     search: string;
-    type: ComponentProps<typeof TypeFilter>["value"];
+    type: TTransactionTypeOption["value"] | "";
     account_id: string;
     category_id: string;
     from: string;
     to: string;
-    sort: ComponentProps<typeof SortFilter>["value"];
+    sort: TSort;
 };
+
+const sortOptions: { value: TSort; label: string }[] = [
+    { value: "latest", label: "Newest first" },
+    { value: "oldest", label: "Oldest first" },
+    { value: "amount_desc", label: "Largest amount" },
+    { value: "amount_asc", label: "Smallest amount" },
+];
 
 const applyFilters = (filters: TFilters, defaults: TFilters): void => {
     const query = Object.fromEntries(
@@ -66,15 +75,15 @@ export const Filters = ({
                     onChange={({ from, to }) => applyFilters({ ...filters, from, to }, defaults)}
                 />
 
-                <SearchFilter value={filters.search} onChange={changeSearch} />
-
-                <TypeFilter
-                    value={filters.type}
-                    types={types}
-                    onChange={(type) => applyFilters({ ...filters, type }, defaults)}
+                <SearchFilter
+                    label="Search transactions"
+                    placeholder="Search by description or category"
+                    value={filters.search}
+                    onChange={changeSearch}
                 />
 
                 <SortFilter
+                    options={sortOptions}
                     value={filters.sort}
                     onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
                 />
@@ -92,6 +101,12 @@ export const Filters = ({
             </div>
 
             <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
+                <TransactionTypeFilter
+                    value={filters.type}
+                    types={types}
+                    onChange={(type) => applyFilters({ ...filters, type }, defaults)}
+                />
+
                 <AccountSelectInput
                     label="Account"
                     hideLabel

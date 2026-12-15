@@ -3,13 +3,13 @@ import type { TAccountTypeOption } from "@/types/options";
 
 import { TabsInput } from "@/components/forms/tabs-input";
 
-export const TypeFilter = ({
-    value,
+export const AccountTypeFilter = ({
     types,
+    value,
     onChange,
 }: {
-    value: TAccountType | "";
     types: TAccountTypeOption[];
+    value: TAccountType | "";
     onChange: (value: TAccountType | "") => void;
 }) => {
     return (

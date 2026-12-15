@@ -1,22 +1,32 @@
+import type { TAccountType } from "@/types/enums";
 import type { TAccountTypeOption } from "@/types/options";
 import type { ComponentProps } from "react";
 
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
-import { SearchFilter } from "./search-filter";
 import { RiCloseLine } from "@remixicon/react";
-import { SortFilter } from "./sort-filter";
-import { StatusFilter } from "./status-filter";
-import { TypeFilter } from "./type-filter";
+import { SearchFilter } from "@/components/filters/search-filter";
+import { SortFilter } from "@/components/filters/sort-filter";
+import { StatusFilter } from "@/components/filters/status-filter";
+import { AccountTypeFilter } from "@/components/filters/account-type-filter";
 import { Button } from "@/components/ui/button";
+
+type TSort = "latest" | "oldest" | "name_asc" | "name_desc";
 
 type TFilters = {
     search: string;
-    type: ComponentProps<typeof TypeFilter>["value"];
+    type: TAccountType | "";
     status: ComponentProps<typeof StatusFilter>["value"];
-    sort: ComponentProps<typeof SortFilter>["value"];
+    sort: TSort;
 };
+
+const sortOptions: { value: TSort; label: string }[] = [
+    { value: "latest", label: "Newest first" },
+    { value: "oldest", label: "Oldest first" },
+    { value: "name_asc", label: "Name A–Z" },
+    { value: "name_desc", label: "Name Z–A" },
+];
 
 const applyFilters = (filters: TFilters, defaults: TFilters): void => {
     const query = Object.fromEntries(
@@ -52,7 +62,12 @@ export const Filters = ({
     return (
         <div className="flex flex-col gap-3 border p-4">
             <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <SearchFilter value={filters.search} onChange={changeSearch} />
+                <SearchFilter
+                    label="Search accounts"
+                    placeholder="Search by name or description"
+                    value={filters.search}
+                    onChange={changeSearch}
+                />
 
                 <StatusFilter
                     value={filters.status}
@@ -60,6 +75,7 @@ export const Filters = ({
                 />
 
                 <SortFilter
+                    options={sortOptions}
                     value={filters.sort}
                     onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
                 />
@@ -76,7 +92,7 @@ export const Filters = ({
                 )}
             </div>
 
-            <TypeFilter
+            <AccountTypeFilter
                 value={filters.type}
                 types={types}
                 onChange={(type) => applyFilters({ ...filters, type }, defaults)}
