@@ -43,7 +43,7 @@ export const AppHeader = ({
     const page = usePage();
     const { auth, cashBalances } = page.props.shared;
     const getInitials = useInitials();
-    const { isCurrentUrl, whenCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <header className="sticky top-0 z-50 bg-background">
@@ -128,7 +128,7 @@ export const AppHeader = ({
                                             href={item.href}
                                             className={cn(
                                                 navigationMenuTriggerStyle(),
-                                                whenCurrentUrl(item.href, activeItemStyles),
+                                                isCurrentOrParentUrl(item.href) && activeItemStyles,
                                                 "h-9 cursor-pointer px-3",
                                             )}
                                         >
@@ -137,7 +137,7 @@ export const AppHeader = ({
                                             )}
                                             {item.title}
                                         </Link>
-                                        {isCurrentUrl(item.href) && (
+                                        {isCurrentOrParentUrl(item.href) && (
                                             <div className="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-black dark:bg-white"></div>
                                         )}
                                     </NavigationMenuItem>

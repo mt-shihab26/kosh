@@ -125,7 +125,7 @@ export const TransactionForm = ({
                     error={errors.account_id}
                 />
 
-                {isTransfer ? (
+                {isTransfer && (
                     <SelectInput
                         label="To account"
                         name="to_account_id"
@@ -134,18 +134,20 @@ export const TransactionForm = ({
                         onChange={(value) => setData("to_account_id", value)}
                         error={errors.to_account_id}
                     />
-                ) : (
-                    <CategoryInput
-                        id="category_id"
-                        label="Category"
-                        emptyLabel="No category"
-                        categories={categories}
-                        value={data.category_id}
-                        onChange={(value) => setData("category_id", value)}
-                        error={errors.category_id}
-                    />
                 )}
             </div>
+
+            {!isTransfer && (
+                <CategoryInput
+                    id="category_id"
+                    label="Category"
+                    emptyLabel="No category"
+                    categories={categories}
+                    value={data.category_id}
+                    onChange={(value) => setData("category_id", value)}
+                    error={errors.category_id}
+                />
+            )}
 
             <TextareaInput
                 label="Description"
