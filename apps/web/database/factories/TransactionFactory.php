@@ -30,7 +30,7 @@ class TransactionFactory extends Factory
             'transaction_id' => null,
             'type' => TransactionType::Expense,
             'amount' => $this->signedAmount(TransactionType::Expense),
-            'occurred_at' => fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d'),
+            'occurred_at' => fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d H:i:00'),
             'description' => fake()->optional()->sentence(3),
         ];
     }

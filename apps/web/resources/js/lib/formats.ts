@@ -141,6 +141,17 @@ export const formatDateInput = (value: TDateInput = new Date()): string => {
 };
 
 /**
+ * Format a date as the "YYYY-MM-DDTHH:mm" value a datetime-local input expects, in local time.
+ */
+export const formatDateTimeInput = (value: TDateInput = new Date()): string => {
+    const date = toDate(value);
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+
+    return `${formatDateInput(date)}T${hours}:${minutes}`;
+};
+
+/**
  * Format an option label, marking it when it is archived, as "bKash (archived)".
  */
 export const formatArchivedLabel = (label: string, archived: boolean): string => {

@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiArrowLeftRightLine } from "@remixicon/react";
-import { formatDate, formatTransactionTitle } from "@/lib/formats";
+import { formatDateTime, formatTransactionTitle } from "@/lib/formats";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
@@ -128,7 +128,7 @@ const Transactions = ({
                                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                                         <span className="truncate font-medium">{title}</span>
                                         <span className="truncate text-sm text-muted-foreground">
-                                            {formatDate(transaction.occurred_at)} ·{" "}
+                                            {formatDateTime(transaction.occurred_at)} ·{" "}
                                             {transaction.account.name}
                                             {other &&
                                                 (transaction.type === "income"

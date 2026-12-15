@@ -22,7 +22,7 @@ return new class extends Migration
 
             $table->string("type")->default(TransactionType::Expense);
             $table->decimal("amount", 15, 2);
-            $table->date("occurred_at");
+            $table->dateTime("occurred_at");
             $table->string("description")->nullable();
 
             $table->timestamps();

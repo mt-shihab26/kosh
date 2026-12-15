@@ -11,7 +11,7 @@ import {
 import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
-import { formatDate, formatPath, formatTransactionTitle } from "@/lib/formats";
+import { formatDateTime, formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
@@ -137,8 +137,8 @@ const ShowTransaction = ({
 
                 <dl className="grid gap-4 border p-4 sm:grid-cols-2">
                     <div className="flex flex-col gap-1">
-                        <dt className="text-sm text-muted-foreground">Date</dt>
-                        <dd>{formatDate(transaction.occurred_at)}</dd>
+                        <dt className="text-sm text-muted-foreground">Date & time</dt>
+                        <dd>{formatDateTime(transaction.occurred_at)}</dd>
                     </div>
                     {other ? (
                         <>
@@ -208,7 +208,7 @@ const ShowTransaction = ({
                     </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Recorded</dt>
-                        <dd>{formatDate(transaction.created_at)}</dd>
+                        <dd>{formatDateTime(transaction.created_at)}</dd>
                     </div>
                 </dl>
 

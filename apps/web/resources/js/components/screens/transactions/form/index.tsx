@@ -3,7 +3,7 @@ import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/
 import type { ReactNode } from "react";
 
 import { useForm } from "@inertiajs/react";
-import { formatArchivedLabel, formatDateInput } from "@/lib/formats";
+import { formatArchivedLabel, formatDateTimeInput } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
@@ -72,7 +72,7 @@ export const TransactionForm = ({
         to_account_id: other ? (isIncomingSide ? transaction.account_id : other.account_id) : "",
         category_id: transaction?.category_id ?? "",
         amount: transaction?.amount ?? "",
-        occurred_at: transaction?.occurred_at ?? formatDateInput(),
+        occurred_at: transaction?.occurred_at ?? formatDateTimeInput(),
         description: transaction?.description ?? "",
         attachments: [] as File[],
         remove_attachments: [] as string[],
@@ -131,9 +131,9 @@ export const TransactionForm = ({
                 />
 
                 <TextInput
-                    label="Date"
+                    label="Date & time"
                     name="occurred_at"
-                    type="date"
+                    type="datetime-local"
                     value={data.occurred_at}
                     onChange={(value) => setData("occurred_at", value)}
                     error={errors.occurred_at}

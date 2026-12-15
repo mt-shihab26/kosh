@@ -1,7 +1,7 @@
 import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
 import { Link } from "@inertiajs/react";
-import { formatDate, formatTransactionTitle } from "@/lib/formats";
+import { formatDateTime, formatTransactionTitle } from "@/lib/formats";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
 import { Badge } from "@/components/ui/badge";
@@ -60,7 +60,7 @@ export const RecentTransactions = ({
                                         })}
                                     </span>
                                     <span className="truncate text-sm text-muted-foreground">
-                                        {formatDate(transaction.occurred_at)} ·{" "}
+                                        {formatDateTime(transaction.occurred_at)} ·{" "}
                                         {transaction.account.name}
                                         {other &&
                                             (transaction.type === "income"

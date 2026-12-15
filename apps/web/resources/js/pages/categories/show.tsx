@@ -12,7 +12,7 @@ import type { TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { useForm } from "@inertiajs/react";
-import { formatCount, formatDate, formatSignedCurrency } from "@/lib/formats";
+import { formatCount, formatDateTime, formatSignedCurrency } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import {
@@ -184,12 +184,12 @@ const ShowCategory = ({
                     </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Created</dt>
-                        <dd>{formatDate(category.created_at)}</dd>
+                        <dd>{formatDateTime(category.created_at)}</dd>
                     </div>
                     {category.archived_at && (
                         <div className="flex flex-col gap-1">
                             <dt className="text-sm text-muted-foreground">Archived</dt>
-                            <dd>{formatDate(category.archived_at)}</dd>
+                            <dd>{formatDateTime(category.archived_at)}</dd>
                         </div>
                     )}
                 </dl>

@@ -11,7 +11,7 @@ import {
 import type { TAccount, TFile } from "@/types/models";
 
 import { useForm } from "@inertiajs/react";
-import { formatCount, formatCurrency, formatDate } from "@/lib/formats";
+import { formatCount, formatCurrency, formatDateTime } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import {
@@ -170,12 +170,12 @@ const ShowAccount = ({
                     </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Created</dt>
-                        <dd>{formatDate(account.created_at)}</dd>
+                        <dd>{formatDateTime(account.created_at)}</dd>
                     </div>
                     {account.archived_at && (
                         <div className="flex flex-col gap-1">
                             <dt className="text-sm text-muted-foreground">Archived</dt>
-                            <dd>{formatDate(account.archived_at)}</dd>
+                            <dd>{formatDateTime(account.archived_at)}</dd>
                         </div>
                     )}
                 </dl>
