@@ -1,7 +1,14 @@
 import type { TTransactionTypeOption } from "@/types/options";
 
-import { Label } from "@/components/ui/label";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
+import { borderedInputClassName } from "@/components/forms/form-field";
 
 export const TypeFilter = ({
     value,
@@ -12,22 +19,31 @@ export const TypeFilter = ({
     types: TTransactionTypeOption[];
     onChange: (value: TTransactionTypeOption["value"] | "") => void;
 }) => {
+    const items = [{ value: "", label: "All types" }, ...types];
+
     return (
-        <RadioGroup
-            aria-label="Type"
-            className="flex flex-wrap items-center gap-6"
+        <Select
+            items={items}
             value={value}
-            onValueChange={(type) => onChange(type as TTransactionTypeOption["value"] | "")}
+            onValueChange={(type) => onChange((type ?? "") as TTransactionTypeOption["value"] | "")}
         >
-            {[{ value: "", label: "All types" }, ...types].map((type) => (
-                <Label
-                    key={type.value || "all"}
-                    className="flex cursor-pointer items-center gap-2 font-normal"
-                >
-                    <RadioGroupItem className="cursor-pointer" value={type.value} />
-                    {type.label}
-                </Label>
-            ))}
-        </RadioGroup>
+            <SelectTrigger
+                aria-label="Type"
+                className={`cursor-pointer md:w-44 ${borderedInputClassName}`}
+            >
+                <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+                {items.map((item) => (
+                    <SelectItem
+                        className="cursor-pointer"
+                        key={item.value || "all"}
+                        value={item.value}
+                    >
+                        {item.label}
+                    </SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
     );
 };

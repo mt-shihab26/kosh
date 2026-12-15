@@ -58,55 +58,51 @@ export const Filters = ({
     );
 
     return (
-        <div className="flex flex-col gap-3 border p-4">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <DateRangeFilter
-                    value={{ from: filters.from, to: filters.to }}
-                    onChange={({ from, to }) => applyFilters({ ...filters, from, to }, defaults)}
-                />
+        <div className="flex flex-col gap-3 border p-4 md:flex-row md:items-center">
+            <DateRangeFilter
+                value={{ from: filters.from, to: filters.to }}
+                onChange={({ from, to }) => applyFilters({ ...filters, from, to }, defaults)}
+            />
 
-                <SearchFilter value={filters.search} onChange={changeSearch} />
-
-                <SortFilter
-                    value={filters.sort}
-                    onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
-                />
-
-                {hasFilters && (
-                    <Button
-                        className="cursor-pointer"
-                        variant="ghost"
-                        onClick={() => applyFilters(defaults, defaults)}
-                    >
-                        <RiCloseLine className="size-4" />
-                        Clear
-                    </Button>
-                )}
-            </div>
-
-            <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center">
-                <OptionFilter
-                    label="Account"
-                    allLabel="All accounts"
-                    value={filters.account_id}
-                    options={accounts}
-                    onChange={(account_id) => applyFilters({ ...filters, account_id }, defaults)}
-                />
-
-                <OptionFilter
-                    label="Category"
-                    allLabel="All categories"
-                    value={filters.category_id}
-                    options={categories}
-                    onChange={(category_id) => applyFilters({ ...filters, category_id }, defaults)}
-                />
-            </div>
+            <SearchFilter value={filters.search} onChange={changeSearch} />
 
             <TypeFilter
                 value={filters.type}
                 types={types}
                 onChange={(type) => applyFilters({ ...filters, type }, defaults)}
             />
+
+            <OptionFilter
+                label="Account"
+                allLabel="All accounts"
+                value={filters.account_id}
+                options={accounts}
+                onChange={(account_id) => applyFilters({ ...filters, account_id }, defaults)}
+            />
+
+            <OptionFilter
+                label="Category"
+                allLabel="All categories"
+                value={filters.category_id}
+                options={categories}
+                onChange={(category_id) => applyFilters({ ...filters, category_id }, defaults)}
+            />
+
+            <SortFilter
+                value={filters.sort}
+                onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
+            />
+
+            {hasFilters && (
+                <Button
+                    className="cursor-pointer"
+                    variant="ghost"
+                    onClick={() => applyFilters(defaults, defaults)}
+                >
+                    <RiCloseLine className="size-4" />
+                    Clear
+                </Button>
+            )}
         </div>
     );
 };
