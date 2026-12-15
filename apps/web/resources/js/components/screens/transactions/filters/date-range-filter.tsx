@@ -61,7 +61,7 @@ const presets = (): { label: string; range: TRange }[] => {
                 new Date(today.getFullYear() - 1, 11, 31),
             ),
         },
-        { label: "Maximum", range: { from: "", to: "" } },
+        { label: "All", range: { from: "", to: "" } },
     ];
 };
 
