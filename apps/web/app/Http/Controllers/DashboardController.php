@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Decimal;
+use App\Support\Timezone;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\Request;
@@ -22,7 +23,7 @@ class DashboardController extends Controller
     public function index(Request $request): Response
     {
         $user = $request->user();
-        $today = Carbon::today();
+        $today = Carbon::today(Timezone::of($request));
 
         $recentTransactions = $user->transactions()
             ->with(['account:id,name,currency', 'category:id,name,color,icon', 'category.logo', 'transaction:id,account_id', 'transaction.account:id,name'])
@@ -214,7 +215,7 @@ class DashboardController extends Controller
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
             ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')
-            ->where('transactions.occurred_at', '>=', $from->toDateString())
-            ->where('transactions.occurred_at', '<', $to->copy()->addDay()->toDateString());
+            ->where('transactions.occurred_at', '>=', $from->copy()->startOfDay()->utc())
+            ->where('transactions.occurred_at', '<', $to->copy()->addDay()->startOfDay()->utc());
     }
 }

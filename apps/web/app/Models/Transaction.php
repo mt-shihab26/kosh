@@ -47,7 +47,7 @@ class Transaction extends Model
         return [
             'type' => TransactionType::class,
             'amount' => 'decimal:2',
-            'occurred_at' => 'datetime:Y-m-d\TH:i',
+            'occurred_at' => 'datetime',
         ];
     }
 

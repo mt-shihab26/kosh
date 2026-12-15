@@ -3,7 +3,7 @@ import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/
 import type { ReactNode } from "react";
 
 import { useForm } from "@inertiajs/react";
-import { formatArchivedLabel, formatDateTimeInput } from "@/lib/formats";
+import { formatArchivedLabel, formatDateTimeInput, formatUtcOffset } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
@@ -72,7 +72,7 @@ export const TransactionForm = ({
         to_account_id: other ? (isIncomingSide ? transaction.account_id : other.account_id) : "",
         category_id: transaction?.category_id ?? "",
         amount: transaction?.amount ?? "",
-        occurred_at: transaction?.occurred_at ?? formatDateTimeInput(),
+        occurred_at: formatDateTimeInput(transaction?.occurred_at),
         description: transaction?.description ?? "",
         attachments: [] as File[],
         remove_attachments: [] as string[],
@@ -81,6 +81,7 @@ export const TransactionForm = ({
     transform((data) => ({
         ...data,
         category_id: data.category_id || null,
+        occurred_at: data.occurred_at && new Date(data.occurred_at).toISOString(),
         ...(transaction && { _method: "patch" }),
     }));
 
@@ -131,7 +132,7 @@ export const TransactionForm = ({
                 />
 
                 <TextInput
-                    label="Date & time"
+                    label={`Date & time (${formatUtcOffset(data.occurred_at || undefined)})`}
                     name="occurred_at"
                     type="datetime-local"
                     value={data.occurred_at}
@@ -207,9 +208,7 @@ export const TransactionForm = ({
                             id.startsWith("new-")
                                 ? setData(
                                       "attachments",
-                                      data.attachments.filter(
-                                          (_, index) => `new-${index}` !== id,
-                                      ),
+                                      data.attachments.filter((_, index) => `new-${index}` !== id),
                                   )
                                 : setData("remove_attachments", [...data.remove_attachments, id])
                         }

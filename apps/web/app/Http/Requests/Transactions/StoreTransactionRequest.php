@@ -50,7 +50,7 @@ class StoreTransactionRequest extends FormRequest
                     ->where('user_id', $this->user()->id)),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
-            'occurred_at' => ['required', 'date_format:Y-m-d\TH:i'],
+            'occurred_at' => ['required', 'date'],
             'description' => ['nullable', 'string', 'max:255'],
             'attachments' => ['array'],
             'attachments.*' => ['file', 'max:20480'],

@@ -12,6 +12,7 @@ use App\Models\Category;
 use App\Models\File;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Support\Timezone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -28,14 +29,15 @@ class TransactionController extends Controller
     public function index(IndexTransactionRequest $request): Response
     {
         $validated = $request->validated();
+        $timezone = Timezone::of($request);
 
         $defaults = [
             "search" => "",
             "type" => "",
             "account_id" => "",
             "category_id" => "",
-            "from" => Carbon::today()->toDateString(),
-            "to" => Carbon::today()->toDateString(),
+            "from" => Carbon::today($timezone)->toDateString(),
+            "to" => Carbon::today($timezone)->toDateString(),
             "sort" => "latest",
         ];
 
@@ -60,8 +62,8 @@ class TransactionController extends Controller
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
             ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
             ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->whereIn("category_id", $categoryIds))
-            ->when($filters["from"], fn (Builder $q, string $from) => $q->whereDate("occurred_at", ">=", $from))
-            ->when($filters["to"], fn (Builder $q, string $to) => $q->whereDate("occurred_at", "<=", $to))
+            ->when($filters["from"], fn (Builder $q, string $from) => $q->where("occurred_at", ">=", Carbon::parse($from, $timezone)->startOfDay()->utc()))
+            ->when($filters["to"], fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()))
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
             ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount"))
@@ -259,7 +261,7 @@ class TransactionController extends Controller
     {
         return [
             "amount" => $validated["amount"],
-            "occurred_at" => $validated["occurred_at"],
+            "occurred_at" => Carbon::parse($validated["occurred_at"])->utc(),
             "description" => $validated["description"] ?? null,
         ];
     }

@@ -20,16 +20,28 @@ export const formatDate = (value: TDateInput | null | undefined, fallback = EMPT
 };
 
 /**
- * Format a date and time in the medium and short styles, such as "Dec 14, 2026, 2:30 PM".
+ * Format the UTC offset of the local timezone on a date, in the ISO 8601 style, such as "+06:00" or "-03:30".
+ */
+export const formatUtcOffset = (value: TDateInput = new Date()): string => {
+    const offset = -toDate(value).getTimezoneOffset();
+    const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
+    const minutes = String(Math.abs(offset) % 60).padStart(2, "0");
+
+    return `${offset < 0 ? "-" : "+"}${hours}:${minutes}`;
+};
+
+/**
+ * Format a date and time in local time, in the medium and short styles, with the UTC offset, such as "Dec 14, 2026, 2:30 PM (+06:00)".
  */
 export const formatDateTime = (value: TDateInput | null | undefined, fallback = EMPTY): string => {
     if (value === null || value === undefined) {
         return fallback;
     }
 
-    return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(
-        toDate(value),
-    );
+    const date = toDate(value);
+    const formatted = new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(date);
+
+    return `${formatted} (${formatUtcOffset(date)})`;
 };
 
 /**
