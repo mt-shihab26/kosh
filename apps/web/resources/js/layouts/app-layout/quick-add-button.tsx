@@ -11,9 +11,9 @@ export const QuickAddButton = () => {
 
     return (
         <>
-            <div className="h-20 md:hidden" aria-hidden />
+            <div className="h-20" aria-hidden />
             <Button
-                className="fixed right-4 bottom-4 z-40 size-14 cursor-pointer rounded-full shadow-lg md:hidden"
+                className="fixed right-4 bottom-4 z-40 size-14 cursor-pointer shadow-lg md:right-6 md:bottom-6"
                 size="icon"
                 aria-label="New transaction"
                 nativeButton={false}
