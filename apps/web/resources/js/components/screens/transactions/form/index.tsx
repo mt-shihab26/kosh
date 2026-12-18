@@ -20,13 +20,12 @@ import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
 import { TransactionTypeInput } from "@/components/forms/transaction-type-input";
 import { CategoryInput } from "@/components/forms/category-input";
-import { FileUpload } from "@/components/forms/file-upload";
+import { AttachmentsInput } from "@/components/forms/attachments-input";
 import { TagsInput } from "@/components/forms/tags-input";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
-import { FileList } from "@/components/elements/file-list";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -205,36 +204,27 @@ export const TransactionForm = ({
                 error={tagsError}
             />
 
-            <div className="flex flex-col gap-3">
-                <FileUpload
-                    label="Attachments"
-                    multiple
-                    hint="Receipts, bills or any other file, up to 20 MB each"
-                    onChange={(files) => setData("attachments", [...data.attachments, ...files])}
-                    error={attachmentsError}
-                />
-
-                {(storedAttachments.length > 0 || data.attachments.length > 0) && (
-                    <FileList
-                        files={[
-                            ...storedAttachments,
-                            ...data.attachments.map((file, index) => ({
-                                id: `new-${index}`,
-                                name: file.name,
-                                size: file.size,
-                            })),
-                        ]}
-                        onRemove={(id) =>
-                            id.startsWith("new-")
-                                ? setData(
-                                      "attachments",
-                                      data.attachments.filter((_, index) => `new-${index}` !== id),
-                                  )
-                                : setData("remove_attachments", [...data.remove_attachments, id])
-                        }
-                    />
-                )}
-            </div>
+            <AttachmentsInput
+                hint="Receipts, bills or any other file, up to 20 MB each"
+                error={attachmentsError}
+                files={[
+                    ...storedAttachments,
+                    ...data.attachments.map((file, index) => ({
+                        id: `new-${index}`,
+                        name: file.name,
+                        size: file.size,
+                    })),
+                ]}
+                onAdd={(files) => setData("attachments", [...data.attachments, ...files])}
+                onRemove={(id) =>
+                    id.startsWith("new-")
+                        ? setData(
+                              "attachments",
+                              data.attachments.filter((_, index) => `new-${index}` !== id),
+                          )
+                        : setData("remove_attachments", [...data.remove_attachments, id])
+                }
+            />
 
             <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center gap-3 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:flex-wrap sm:justify-center sm:border-t-0 sm:bg-transparent sm:p-0">
                 <Button
