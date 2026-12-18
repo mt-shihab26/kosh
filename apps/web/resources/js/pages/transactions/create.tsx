@@ -24,7 +24,12 @@ const CreateTransaction = ({
                 { title: "New transaction", href: route("transactions.create") },
             ]}
         >
-            <h1 className="sr-only">New transaction</h1>
+            <div>
+                <h1 className="sr-only">New transaction</h1>
+                <p className="hidden text-sm text-muted-foreground sm:block">
+                    Record income, an expense or a transfer between accounts
+                </p>
+            </div>
 
             {accounts.length === 0 ? (
                 <p className="border border-dashed p-6 text-center text-sm text-muted-foreground">
