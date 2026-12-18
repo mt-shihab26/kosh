@@ -47,13 +47,4 @@ A bell between search and the avatar, with the unread count, built on Laravel's 
 - Everything is marked as read when the menu closes (`POST notifications.read`), so unread ones stay marked while they're being read.
 - The first notification is `WelcomeNotification`, sent on registration (`CreateNewUser`) and to the seeded test user.
 - Next: reminders that need their own tables. Recurring transactions due today, and budgets passing 80% and 100%, each as a notification class with the same `title`, `body` and `url`.
-- Open question: should old read notifications be pruned, say after 90 days?
-
-## Left out on purpose
-
-- **More nav links or quick actions**: the bottom tab bar and ⌘K already cover these, and they'd crowd the header on phones.
-- **More balances** (total, bank, per account): the pill is a quick cash check; the dashboard shows the full total balance.
-
-## Also
-
-- The welcome guide in `components/screens/dashboard/welcome-guide.tsx` still says "Press N anywhere to start one", but the `N` shortcut was removed from the command palette. Drop that sentence.
+- Read notifications are deleted 90 days after they were read, by `notifications:prune`, scheduled daily next to `files:prune` in `routes/console.php`. Unread ones are kept however old they are. Pass `--days=` to use another age.
