@@ -22,7 +22,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
     }, [isRevealed]);
 
     const className =
-        "flex w-full cursor-pointer items-center gap-1 bg-muted px-1.5 py-0.5 text-xs leading-tight transition-colors hover:bg-muted/70";
+        "flex h-9 w-40 cursor-pointer items-center justify-center gap-1.5 bg-muted px-3 text-sm transition-colors hover:bg-muted/70 sm:w-48";
 
     if (!isRevealed) {
         return (
@@ -33,7 +33,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                 className={className}
                 onClick={() => setIsRevealed(true)}
             >
-                <RiCoinsLine className="size-3.5 shrink-0" />
+                <RiCoinsLine className="size-4 shrink-0" />
                 Tap for balance
             </button>
         );
@@ -46,7 +46,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
             title="Cash accounts"
             className={className}
         >
-            <RiCoinsLine className="size-3.5 shrink-0" />
+            <RiCoinsLine className="size-4 shrink-0" />
             <span className="animate-in truncate font-medium tabular-nums duration-300 fade-in slide-in-from-left-2">
                 {entries.length === 0
                     ? formatCurrency(0)
