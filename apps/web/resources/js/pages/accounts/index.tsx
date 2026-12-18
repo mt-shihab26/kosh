@@ -10,6 +10,7 @@ import { Filters } from "@/components/screens/accounts/filters";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
 import { PageHeader } from "@/components/elements/page-header";
+import { SettingsTabs } from "@/components/screens/settings/settings-layout";
 import { TotalBalance } from "@/components/elements/total-balance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -39,6 +40,8 @@ const Accounts = ({
             title="Accounts"
             breadcrumbs={[{ title: "Accounts", href: route("accounts.index") }]}
         >
+            <SettingsTabs />
+
             <PageHeader
                 title="Accounts"
                 count={accounts.length}

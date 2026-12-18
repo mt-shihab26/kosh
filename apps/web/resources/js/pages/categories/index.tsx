@@ -9,6 +9,7 @@ import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
 import { PageHeader } from "@/components/elements/page-header";
+import { SettingsTabs } from "@/components/screens/settings/settings-layout";
 import { Filters } from "@/components/screens/categories/filters";
 import { CategoryTotals, hasTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
@@ -35,6 +36,8 @@ const Categories = ({
             title="Categories"
             breadcrumbs={[{ title: "Categories", href: route("categories.index") }]}
         >
+            <SettingsTabs />
+
             <PageHeader
                 title="Categories"
                 count={categories.length}

@@ -123,14 +123,6 @@ class SettingsController extends Controller
     }
 
     /**
-     * Show the appearance settings page.
-     */
-    public function appearance(): Response
-    {
-        return inertia('settings/appearance');
-    }
-
-    /**
      * Update the user's appearance settings, such as whether amounts are hidden.
      */
     public function updateAppearance(AppearanceUpdateRequest $request): RedirectResponse

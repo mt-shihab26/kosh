@@ -2,7 +2,6 @@ import {
     RiArrowLeftRightLine,
     RiGitRepositoryLine,
     RiLayoutGridLine,
-    RiPaletteLine,
     RiPriceTag3Line,
     RiShieldCheckLine,
     RiUserLine,
@@ -17,20 +16,8 @@ export const mainLinks = [
         icon: RiLayoutGridLine,
     },
     {
-        title: "Accounts",
-        shortTitle: "Accounts",
-        href: route("accounts.index"),
-        icon: RiWallet3Line,
-    },
-    {
-        title: "Categories",
-        shortTitle: "Categories",
-        href: route("categories.index"),
-        icon: RiPriceTag3Line,
-    },
-    {
         title: "Transactions",
-        shortTitle: "Activity",
+        shortTitle: "Transactions",
         href: route("transactions.index"),
         icon: RiArrowLeftRightLine,
     },
@@ -51,13 +38,18 @@ export const settingsLinks = [
         icon: RiUserLine,
     },
     {
+        title: "Accounts",
+        href: route("accounts.index"),
+        icon: RiWallet3Line,
+    },
+    {
+        title: "Categories",
+        href: route("categories.index"),
+        icon: RiPriceTag3Line,
+    },
+    {
         title: "Security",
         href: route("settings.security.edit"),
         icon: RiShieldCheckLine,
-    },
-    {
-        title: "Appearance",
-        href: route("settings.appearance.edit"),
-        icon: RiPaletteLine,
     },
 ];

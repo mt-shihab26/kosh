@@ -8,6 +8,8 @@ import { PasswordInput } from "@/components/forms/password-input";
 import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
 
+import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
+import { HideAmountsInput } from "@/components/screens/settings/appearance/hide-amounts-input";
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
@@ -120,6 +122,16 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             </Button>
                         </div>
                     </Form>
+                </div>
+
+                <div className="space-y-6">
+                    <Heading
+                        variant="small"
+                        title="Appearance"
+                        description="Choose a theme and whether amounts are shown"
+                    />
+                    <AppearanceTabs />
+                    <HideAmountsInput />
                 </div>
 
                 <DeleteUser />

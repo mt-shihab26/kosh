@@ -6,34 +6,43 @@ import { cn, toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
 
-export const SettingsLayout = ({ children }: { children: ReactNode }) => {
+export const SettingsTabs = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <>
-            <nav className="grid grid-cols-3 gap-1 bg-muted p-1" aria-label="Settings">
-                {settingsLinks.map((item) => {
-                    const isActive = isCurrentOrParentUrl(item.href);
+        <nav
+            className="mx-auto grid w-full max-w-136 grid-cols-4 gap-1 bg-muted p-1"
+            aria-label="Settings"
+        >
+            {settingsLinks.map((item) => {
+                const isActive = isCurrentOrParentUrl(item.href);
 
-                    return (
-                        <Link
-                            key={toUrl(item.href)}
-                            href={item.href}
-                            prefetch
-                            aria-current={isActive ? "page" : undefined}
-                            className={cn(
-                                "flex min-w-0 cursor-pointer items-center justify-center gap-2 py-1.5 text-sm whitespace-nowrap transition-colors",
-                                isActive
-                                    ? "bg-background font-medium shadow-xs"
-                                    : "text-muted-foreground hover:bg-background/60",
-                            )}
-                        >
-                            <item.icon className="hidden size-4 text-foreground min-[400px]:block" />
-                            {item.title}
-                        </Link>
-                    );
-                })}
-            </nav>
+                return (
+                    <Link
+                        key={toUrl(item.href)}
+                        href={item.href}
+                        prefetch
+                        aria-current={isActive ? "page" : undefined}
+                        className={cn(
+                            "flex min-w-0 cursor-pointer items-center justify-center gap-2 py-1.5 text-xs tracking-tight whitespace-nowrap transition-colors max-[359px]:text-[11px] min-[400px]:text-sm min-[400px]:tracking-normal",
+                            isActive
+                                ? "bg-background font-medium shadow-xs"
+                                : "text-muted-foreground hover:bg-background/60",
+                        )}
+                    >
+                        <item.icon className="hidden size-4 shrink-0 text-foreground sm:block" />
+                        <span className="truncate">{item.title}</span>
+                    </Link>
+                );
+            })}
+        </nav>
+    );
+};
+
+export const SettingsLayout = ({ children }: { children: ReactNode }) => {
+    return (
+        <>
+            <SettingsTabs />
 
             <section className="space-y-12">{children}</section>
         </>

@@ -17,7 +17,7 @@ Route::prefix("dashboard")->middleware(['auth', 'verified'])->group(function () 
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
 });
 
-Route::prefix('/accounts')->middleware(['auth', 'verified'])->group(function () {
+Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [AccountController::class, 'index'])->name('accounts.index');
     Route::get('create', [AccountController::class, 'create'])->name('accounts.create');
     Route::post('/', [AccountController::class, 'store'])->name('accounts.store');
@@ -27,7 +27,7 @@ Route::prefix('/accounts')->middleware(['auth', 'verified'])->group(function () 
     Route::delete('{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
 });
 
-Route::prefix('/categories')->middleware(['auth', 'verified'])->group(function () {
+Route::prefix('/settings/categories')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [CategoryController::class, 'index'])->name('categories.index');
     Route::get('create', [CategoryController::class, 'create'])->name('categories.create');
     Route::post('/', [CategoryController::class, 'store'])->name('categories.store');
@@ -70,7 +70,6 @@ Route::prefix('/settings')->middleware('auth')->group(function () {
     });
 
     Route::prefix('/appearance')->middleware('verified')->group(function () {
-        Route::get('/', [SettingsController::class, 'appearance'])->name('settings.appearance.edit');
         Route::patch('/', [SettingsController::class, 'updateAppearance'])->name('settings.appearance.update');
     });
 });
