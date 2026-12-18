@@ -16,7 +16,6 @@ const CreateCategory = ({
     return (
         <AppLayout
             title="New category"
-            size="narrow"
             breadcrumbs={[
                 { title: "Categories", href: route("categories.index") },
                 ...ancestors.toReversed().map((ancestor) => ({

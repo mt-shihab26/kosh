@@ -16,7 +16,6 @@ const EditCategory = ({
     return (
         <AppLayout
             title={`Edit ${category.name}`}
-            size="narrow"
             breadcrumbs={[
                 { title: "Categories", href: route("categories.index") },
                 ...ancestors.toReversed().map((ancestor) => ({

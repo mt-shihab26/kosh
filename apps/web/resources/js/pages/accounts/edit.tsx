@@ -15,7 +15,6 @@ const EditAccount = ({
     return (
         <AppLayout
             title={`Edit ${account.name}`}
-            size="narrow"
             breadcrumbs={[
                 { title: "Accounts", href: route("accounts.index") },
                 { title: account.name, href: route("accounts.show", account.id) },

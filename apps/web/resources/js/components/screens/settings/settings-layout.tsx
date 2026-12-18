@@ -113,7 +113,7 @@ const SettingsMenu = () => {
 
 export const SettingsLayout = ({ children }: { children: ReactNode }) => {
     return (
-        <div className="mx-auto grid w-full max-w-4xl gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
+        <div className="grid w-full gap-6 md:grid-cols-[12rem_minmax(0,1fr)] md:gap-10">
             <aside className="md:sticky md:top-20 md:self-start">
                 <SettingsSidebar />
                 <SettingsMenu />

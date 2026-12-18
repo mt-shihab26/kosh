@@ -7,7 +7,6 @@ const EditTag = ({ tag }: { tag: NonNullable<ComponentProps<typeof TagForm>["tag
     return (
         <AppLayout
             title={`Edit ${tag.name}`}
-            size="narrow"
             breadcrumbs={[
                 { title: "Tags", href: route("tags.index") },
                 { title: tag.name, href: route("tags.show", tag.id) },

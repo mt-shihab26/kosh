@@ -28,7 +28,6 @@ const ImportExport = ({
     return (
         <AppLayout
             title="Import & export"
-            size="narrow"
             breadcrumbs={[
                 { title: "Transactions", href: route("transactions.index") },
                 { title: "Import & export", href: route("import-export.index") },

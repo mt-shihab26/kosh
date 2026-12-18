@@ -13,7 +13,6 @@ const CreateAccount = ({
     return (
         <AppLayout
             title="New account"
-            size="narrow"
             breadcrumbs={[
                 { title: "Accounts", href: route("accounts.index") },
                 { title: "New account", href: route("accounts.create") },

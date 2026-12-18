@@ -19,7 +19,6 @@ const EditTransaction = ({
     return (
         <AppLayout
             title="Edit transaction"
-            size="narrow"
             breadcrumbs={[
                 { title: "Transactions", href: route("transactions.index") },
                 { title: "Transaction", href: route("transactions.show", transaction.id) },

@@ -29,7 +29,6 @@ const Attachments = ({
     return (
         <AppLayout
             title="Attachments"
-            size="narrow"
             breadcrumbs={[
                 { title: "Transactions", href: route("transactions.index") },
                 { title: "Attachments", href: route("attachments.index") },

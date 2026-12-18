@@ -5,7 +5,6 @@ const CreateTag = () => {
     return (
         <AppLayout
             title="New tag"
-            size="narrow"
             breadcrumbs={[
                 { title: "Tags", href: route("tags.index") },
                 { title: "New tag", href: route("tags.create") },

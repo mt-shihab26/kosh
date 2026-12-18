@@ -19,7 +19,6 @@ const CreateTransaction = ({
     return (
         <AppLayout
             title="New transaction"
-            size="narrow"
             breadcrumbs={[
                 { title: "Transactions", href: route("transactions.index") },
                 { title: "New transaction", href: route("transactions.create") },
