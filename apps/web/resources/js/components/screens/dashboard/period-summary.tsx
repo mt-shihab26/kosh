@@ -23,7 +23,7 @@ const Change = ({
     comparedTo: string;
     isGoodWhenUp: boolean;
 }) => {
-    if (previous === 0) {
+    if (previous === 0 || current === 0) {
         return <span className="text-xs text-muted-foreground">— {comparedTo}</span>;
     }
 

@@ -36,6 +36,8 @@ class DashboardController extends Controller
 
         return inertia('dashboard', [
             'balances' => $user->balances(),
+            'accounts' => $user->accounts()->with('logo')->whereNull('archived_at')->orderBy('name')->get(['id', 'name', 'type', 'color', 'icon', 'currency']),
+            'accountBalances' => $user->accountBalances(),
             'summaries' => $this->summaries($user, $today),
             'recentTransactions' => $recentTransactions,
             'setup' => $this->setup($user),
