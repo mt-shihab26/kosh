@@ -68,8 +68,8 @@ export const PeriodSummary = ({
             href={route("transactions.index", { from: summary.from, to: summary.to })}
             className="flex flex-col gap-4 border p-4 transition-colors hover:bg-muted/50"
         >
-            <div className="flex items-baseline justify-between gap-2">
-                <span className="text-sm font-medium">{title}</span>
+            <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
+                <span className="text-sm font-medium whitespace-nowrap">{title}</span>
                 <span className="text-xs text-muted-foreground">
                     {formatDateRange(summary.from, summary.to)}
                 </span>

@@ -47,7 +47,7 @@ const Dashboard = ({
 
             <PeriodSummaries summaries={summaries} />
 
-            <div className="grid gap-4 lg:grid-cols-3">
+            <div className="grid gap-4 *:min-w-0 lg:grid-cols-3">
                 <div className="lg:col-span-2">
                     <CashFlowChart cashFlow={cashFlow} />
                 </div>

@@ -57,8 +57,8 @@ export const TransactionRow = ({
                     />
                 </div>
 
-                <div className="flex min-w-0 items-center justify-between gap-3 text-xs text-muted-foreground sm:hidden">
-                    <span className="flex min-w-0 items-center gap-1.5">
+                <div className="flex min-w-0 items-center justify-between gap-2 text-xs text-muted-foreground sm:hidden">
+                    <span className="flex min-w-0 flex-1 items-center gap-1.5 overflow-hidden">
                         {label && (
                             <>
                                 <span
@@ -72,13 +72,13 @@ export const TransactionRow = ({
                                               : "bg-muted-foreground/50",
                                     )}
                                 />
-                                <span className="truncate">{label}</span>
-                                <span aria-hidden>·</span>
+                                <span className="min-w-0 shrink-[100] truncate">{label}</span>
+                                <span aria-hidden className="shrink-0">·</span>
                             </>
                         )}
-                        <span className="shrink-0">{when}</span>
+                        <span className="min-w-0 truncate">{when}</span>
                     </span>
-                    <span className="max-w-[45%] shrink-0 truncate">{accounts}</span>
+                    <span className="max-w-[40%] min-w-0 truncate">{accounts}</span>
                 </div>
 
                 <span className="hidden min-w-0 truncate text-sm text-muted-foreground sm:block">

@@ -13,10 +13,10 @@ export const RecentTransactions = ({
     return (
         <div className="flex flex-col border">
             <div className="flex items-center justify-between gap-4 border-b p-4">
-                <span className="text-sm font-medium">Recent transactions</span>
+                <span className="truncate text-sm font-medium">Recent transactions</span>
                 <Link
                     href={viewAllHref}
-                    className="-my-2 py-2 text-sm text-muted-foreground underline-offset-4 hover:underline"
+                    className="-my-2 shrink-0 py-2 text-sm whitespace-nowrap text-muted-foreground underline-offset-4 hover:underline"
                 >
                     View all
                 </Link>
