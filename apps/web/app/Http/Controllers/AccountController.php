@@ -9,6 +9,7 @@ use App\Http\Requests\Accounts\IndexAccountRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
 use App\Models\Account;
+use App\Models\Category;
 use App\Models\File;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
@@ -94,9 +95,19 @@ class AccountController extends Controller
 
         $account->load("logo")->loadCount("transactions");
 
+        $recentTransactions = $account->transactions()
+            ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->orderByDesc("occurred_at")
+            ->orderByDesc("created_at")
+            ->limit(10)
+            ->get();
+
+        Category::inheritColors($request->user(), $recentTransactions->pluck("category"));
+
         return inertia("accounts/show", [
             "account" => $account,
             "balance" => $account->balance(),
+            "recentTransactions" => $recentTransactions,
         ]);
     }
 

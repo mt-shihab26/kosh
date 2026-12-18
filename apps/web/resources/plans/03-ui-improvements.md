@@ -11,6 +11,6 @@ None of these need new tables.
 ## New features
 
 - [x] "Save & add another", and a floating "+" button on mobile.
-- [ ] Recent transactions or a chart on the account and category pages.
+- [x] Recent transactions or a chart on the account and category pages.
 - [ ] A ⌘K command palette and keyboard shortcuts.
 - [ ] A welcome guide for new users.

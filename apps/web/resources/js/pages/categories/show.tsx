@@ -11,10 +11,12 @@ import { CategoryTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { RecentTransactions } from "@/components/screens/transactions/recent";
 
 const ShowCategory = ({
     category,
     ancestors,
+    recentTransactions,
 }: {
     category: TCategory & {
         transactions_count: number;
@@ -28,6 +30,7 @@ const ShowCategory = ({
         })[];
     };
     ancestors: Pick<TCategory, "id" | "name">[];
+    recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
 }) => {
     const subcategories = category.categories;
 
@@ -207,6 +210,15 @@ const ShowCategory = ({
                         </div>
                     )}
                 </div>
+
+                <RecentTransactions
+                    transactions={recentTransactions}
+                    viewAllHref={route("transactions.index", {
+                        category_id: category.id,
+                        from: "",
+                        to: "",
+                    })}
+                />
             </div>
         </AppLayout>
     );

@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import type { TAccount, TFile } from "@/types/models";
 
 import { formatCount, formatCurrency, formatDateTime } from "@/lib/formats";
@@ -9,13 +10,16 @@ import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { RecentTransactions } from "@/components/screens/transactions/recent";
 
 const ShowAccount = ({
     account,
     balance,
+    recentTransactions,
 }: {
     account: TAccount & { logo: TFile | null; transactions_count: number };
     balance: number;
+    recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
 }) => {
     return (
         <AppLayout
@@ -133,6 +137,15 @@ const ShowAccount = ({
                         </div>
                     )}
                 </dl>
+
+                <RecentTransactions
+                    transactions={recentTransactions}
+                    viewAllHref={route("transactions.index", {
+                        account_id: account.id,
+                        from: "",
+                        to: "",
+                    })}
+                />
             </div>
         </AppLayout>
     );

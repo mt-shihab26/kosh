@@ -109,10 +109,19 @@ class CategoryController extends Controller
         $category->setAttribute("totals", $category->totals());
         $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $subcategory->totals()));
 
-        Category::inheritColors($request->user(), [$category, ...$category->categories]);
+        $recentTransactions = $request->user()->transactions()
+            ->whereIn("category_id", [$category->id, ...$category->descendantIds()])
+            ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->orderByDesc("occurred_at")
+            ->orderByDesc("created_at")
+            ->limit(10)
+            ->get();
+
+        Category::inheritColors($request->user(), [$category, ...$category->categories, ...$recentTransactions->pluck("category")]);
 
         return inertia("categories/show", [
             "category" => $category,
+            "recentTransactions" => $recentTransactions,
             "ancestors" => $this->ancestors($category),
         ]);
     }

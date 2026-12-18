@@ -4,7 +4,7 @@ import { AppLayout } from "@/layouts/app-layout";
 import { TotalBalance } from "@/components/elements/total-balance";
 import { CashFlowChart } from "@/components/screens/dashboard/cash-flow-chart";
 import { PeriodSummary } from "@/components/screens/dashboard/period-summary";
-import { RecentTransactions } from "@/components/screens/dashboard/recent-transactions";
+import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { TopCategories } from "@/components/screens/dashboard/top-categories";
 
 type TSummary = ComponentProps<typeof PeriodSummary>["summary"];
@@ -67,7 +67,10 @@ const Dashboard = ({
                     <TopCategories topCategories={topCategories} totals={summaries.month.current} />
                 </div>
 
-                <RecentTransactions transactions={recentTransactions} />
+                <RecentTransactions
+                    transactions={recentTransactions}
+                    viewAllHref={route("transactions.index", { from: "", to: "" })}
+                />
             </div>
         </AppLayout>
     );

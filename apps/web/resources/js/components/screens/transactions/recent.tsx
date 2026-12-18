@@ -5,15 +5,17 @@ import { TransactionRow } from "@/components/screens/transactions/row";
 
 export const RecentTransactions = ({
     transactions,
+    viewAllHref,
 }: {
     transactions: ComponentProps<typeof TransactionRow>["transaction"][];
+    viewAllHref: string;
 }) => {
     return (
         <div className="flex flex-col border">
             <div className="flex items-center justify-between gap-4 border-b p-4">
                 <span className="text-sm font-medium">Recent transactions</span>
                 <Link
-                    href={route("transactions.index", { from: "", to: "" })}
+                    href={viewAllHref}
                     className="text-sm text-muted-foreground underline-offset-4 hover:underline"
                 >
                     View all
