@@ -3,16 +3,16 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
-use Inertia\Response;
+use Illuminate\Http\RedirectResponse;
 
 class HomeController extends Controller
 {
     /**
-     * Show the welcome page.
+     * Send visitors to the dashboard, which asks guests to log in first.
      */
-    public function index(): Response
+    public function index(): RedirectResponse
     {
-        return inertia('welcome');
+        return to_route('dashboard.index');
     }
 
     /**

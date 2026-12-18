@@ -150,9 +150,9 @@ On Transactions the filter card is about 330px tall on a phone (date, search, so
 - Sticky hover after a tap: Tailwind v4's `hover:` only applies on devices that can hover, so nothing to change; worth confirming on a real iPhone.
 - Not done: hiding the header while scrolling down. It's optional and changes how the app feels, so it's left for a separate decision.
 
-## [ ] 18. Welcome page
+## [x] 18. Welcome page
 
-- `/` is still Laravel's starter page, with the "Laravel 13" artwork spilling past the screen edge on phones. Replace it with a Kosh landing page, or redirect to the dashboard or login. That's a product decision and a separate piece of work, but it's the first thing a new phone visitor sees.
+- Removed Laravel's starter page (`pages/welcome.tsx`). `/` keeps its `home` route name, so the auth logo links still work, but `HomeController@index` now redirects to the dashboard, and the `auth` middleware sends guests on to the login page.
 
 ## How to check
 
