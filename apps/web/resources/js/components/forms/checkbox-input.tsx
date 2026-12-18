@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 export const CheckboxInput = ({
     id,
     label,
+    labelClassName,
     error,
     className,
     checked,
@@ -17,6 +18,7 @@ export const CheckboxInput = ({
     ...props
 }: Omit<ComponentProps<typeof Checkbox>, "checked" | "onCheckedChange" | "onChange"> & {
     label: string;
+    labelClassName?: string;
     error?: string;
     checked: boolean;
     onChange: (checked: boolean) => void;
@@ -35,7 +37,9 @@ export const CheckboxInput = ({
                     aria-invalid={error ? true : undefined}
                     {...props}
                 />
-                <Label htmlFor={inputId}>{label}</Label>
+                <Label htmlFor={inputId} className={labelClassName}>
+                    {label}
+                </Label>
             </div>
             <InputError message={error} />
         </div>

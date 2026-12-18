@@ -1,6 +1,7 @@
 import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
 
 import { CheckboxInput } from "@/components/forms/checkbox-input";
+import { Money } from "@/components/elements/money";
 
 export const HideAmountsInput = () => {
     const { isHidden, setHidden } = useHiddenAmounts();
@@ -10,12 +11,18 @@ export const HideAmountsInput = () => {
             <CheckboxInput
                 name="hide_amounts"
                 label="Hide amounts"
+                labelClassName="cursor-pointer"
                 checked={isHidden}
                 onChange={setHidden}
             />
             <p className="pl-7 text-sm text-muted-foreground">
-                Show "৳••••" instead of every amount, for when someone can see your screen. Saved
-                to your account, so it applies on every device.
+                Mask every amount when someone can see your screen.
+            </p>
+            <p className="pl-7 text-sm">
+                <span className="text-muted-foreground">Preview: </span>
+                <span className="font-medium tabular-nums">
+                    <Money amount={12450} />
+                </span>
             </p>
         </div>
     );
