@@ -230,6 +230,31 @@ export const formatDateRange = (from: string, to: string): string => {
 };
 
 /**
+ * Format a "YYYY-MM-DD" day as "Today", "Yesterday", or with its weekday, such as "Mon, Dec 14, 2026".
+ */
+export const formatDay = (value: string): string => {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (value === formatDateInput()) {
+        return "Today";
+    }
+
+    if (value === formatDateInput(yesterday)) {
+        return "Yesterday";
+    }
+
+    return new Intl.DateTimeFormat(LOCALE, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    }).format(date);
+};
+
+/**
  * Format a size in bytes with the largest fitting unit, as "512 B", "1.5 KB" or "20 MB".
  */
 export const formatFileSize = (bytes: number): string => {

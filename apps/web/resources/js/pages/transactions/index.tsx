@@ -1,15 +1,35 @@
 import type { ComponentProps } from "react";
 
+import { formatDateInput } from "@/lib/formats";
+
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiArrowLeftRightLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionRow } from "@/components/screens/transactions/row";
+import { DayHeader } from "@/components/screens/transactions/day-header";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Button } from "@/components/ui/button";
 
+type TRow = ComponentProps<typeof TransactionRow>["transaction"];
+
+/**
+ * Group transactions by their local "YYYY-MM-DD" day, keeping their order.
+ */
+const groupByDay = (transactions: TRow[]): [string, TRow[]][] => {
+    const groups = new Map<string, TRow[]>();
+
+    for (const transaction of transactions) {
+        const date = formatDateInput(transaction.occurred_at);
+        groups.set(date, [...(groups.get(date) ?? []), transaction]);
+    }
+
+    return [...groups.entries()];
+};
+
 const Transactions = ({
     transactions,
+    days,
     types,
     accounts,
     categories,
@@ -17,7 +37,7 @@ const Transactions = ({
     filters,
 }: {
     transactions: {
-        data: ComponentProps<typeof TransactionRow>["transaction"][];
+        data: TRow[];
         current_page: number;
         last_page: number;
         total: number;
@@ -26,6 +46,7 @@ const Transactions = ({
         prev_page_url: string | null;
         next_page_url: string | null;
     };
+    days: Record<string, ComponentProps<typeof DayHeader>["totals"]> | null;
     types: ComponentProps<typeof Filters>["types"];
     accounts: ComponentProps<typeof Filters>["accounts"];
     categories: ComponentProps<typeof Filters>["categories"];
@@ -89,6 +110,21 @@ const Transactions = ({
                                 : "Record today's income, expenses and transfers, or pick another date range"
                         }
                     />
+                ) : days ? (
+                    <div className="flex flex-col gap-4">
+                        {groupByDay(transactions.data).map(([date, dayTransactions]) => (
+                            <div key={date} className="flex flex-col divide-y border">
+                                <DayHeader date={date} totals={days[date] ?? {}} />
+                                {dayTransactions.map((transaction) => (
+                                    <TransactionRow
+                                        key={transaction.id}
+                                        transaction={transaction}
+                                        isTimeOnly
+                                    />
+                                ))}
+                            </div>
+                        ))}
+                    </div>
                 ) : (
                     <div className="flex flex-col divide-y border">
                         {transactions.data.map((transaction) => (

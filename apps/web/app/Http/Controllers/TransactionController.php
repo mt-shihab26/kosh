@@ -14,6 +14,8 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Timezone;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -55,15 +57,17 @@ class TransactionController extends Controller
             ? [$filters["category_id"], ...$request->user()->categories()->whereKey($filters["category_id"])->firstOrFail()->descendantIds()]
             : [];
 
-        $transactions = $request->user()->transactions()
-            ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+        $query = $request->user()->transactions()
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("description", "%{$search}%")->orWhereHas("category", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))))
             ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
             ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
             ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->whereIn("category_id", $categoryIds))
             ->when($filters["from"], fn (Builder $q, string $from) => $q->where("occurred_at", ">=", Carbon::parse($from, $timezone)->startOfDay()->utc()))
-            ->when($filters["to"], fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()))
+            ->when($filters["to"], fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()));
+
+        $transactions = (clone $query)
+            ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
             ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount"))
@@ -75,6 +79,7 @@ class TransactionController extends Controller
 
         return inertia("transactions/index", [
             "transactions" => $transactions,
+            "days" => in_array($filters["sort"], ["latest", "oldest"], true) ? $this->dayTotals($query, $transactions->getCollection(), $timezone) : null,
             "types" => $this->types(),
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
@@ -249,6 +254,46 @@ class TransactionController extends Controller
         }
 
         return $outgoing;
+    }
+
+    /**
+     * Get the income and expense of each day on the page, per currency, counting every
+     * matching transaction on that day, including the ones on other pages.
+     *
+     * Days are the user's local days. Transfers between the user's own accounts are left out,
+     * since no money comes in or goes out. For example:
+     *
+     *     // ["2026-12-15" => ["BDT" => ["income" => "5000.00", "expense" => "2000.00"]]]
+     *
+     * @param  HasMany<Transaction, User>  $query
+     * @param  EloquentCollection<int, Transaction>  $page
+     * @return array<string, array<string, array{income: numeric-string, expense: numeric-string}>>
+     */
+    private function dayTotals(HasMany $query, EloquentCollection $page, string $timezone): array
+    {
+        if ($page->isEmpty()) {
+            return [];
+        }
+
+        $first = $page->min("occurred_at")->copy()->setTimezone($timezone)->startOfDay();
+        $last = $page->max("occurred_at")->copy()->setTimezone($timezone)->addDay()->startOfDay();
+
+        return (clone $query)
+            ->with("account:id,currency")
+            ->whereNull("transaction_id")
+            ->where("occurred_at", ">=", $first->utc())
+            ->where("occurred_at", "<", $last->utc())
+            ->get(["id", "account_id", "type", "amount", "occurred_at"])
+            ->groupBy(fn (Transaction $transaction): string => $transaction->occurred_at->copy()->setTimezone($timezone)->toDateString())
+            ->map(fn (EloquentCollection $day): array => $day
+                ->groupBy(fn (Transaction $transaction): string => $transaction->account->currency->value)
+                ->sortKeys()
+                ->map(fn (EloquentCollection $transactions): array => [
+                    "income" => $transactions->where("type", TransactionType::Income)->reduce(fn (string $sum, Transaction $transaction): string => bcadd($sum, $transaction->amount, 2), "0.00"),
+                    "expense" => $transactions->where("type", TransactionType::Expense)->reduce(fn (string $sum, Transaction $transaction): string => bcadd($sum, $transaction->amount, 2), "0.00"),
+                ])
+                ->all())
+            ->all();
     }
 
     /**

@@ -1,6 +1,6 @@
 import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
-import { formatDateTime, formatTransactionTitle } from "@/lib/formats";
+import { formatDateTime, formatTime, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
@@ -9,6 +9,7 @@ import { Badge } from "@/components/ui/badge";
 
 export const TransactionRow = ({
     transaction,
+    isTimeOnly = false,
 }: {
     transaction: TTransaction & {
         account: Pick<TAccount, "id" | "name" | "currency">;
@@ -21,6 +22,7 @@ export const TransactionRow = ({
               })
             | null;
     };
+    isTimeOnly?: boolean;
 }) => {
     const other = transaction.transaction;
 
@@ -38,7 +40,10 @@ export const TransactionRow = ({
                     })}
                 </span>
                 <span className="truncate text-sm text-muted-foreground">
-                    {formatDateTime(transaction.occurred_at)} · {transaction.account.name}
+                    {isTimeOnly
+                        ? formatTime(transaction.occurred_at)
+                        : formatDateTime(transaction.occurred_at)}{" "}
+                    · {transaction.account.name}
                     {other &&
                         (transaction.type === "income"
                             ? ` ← ${other.account.name}`
