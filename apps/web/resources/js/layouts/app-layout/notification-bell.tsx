@@ -44,7 +44,7 @@ export const NotificationBell = () => {
             >
                 <RiNotification3Line className="size-5 text-foreground" />
                 {notifications.unread > 0 && (
-                    <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center bg-destructive px-1 text-[10px] leading-none font-semibold text-white tabular-nums">
+                    <span className="absolute top-1.5 right-1.5 flex h-4 min-w-4 items-center justify-center bg-destructive px-1 text-[10px] leading-none font-semibold text-white tabular-nums dark:text-background">
                         {notifications.unread > 9 ? "9+" : notifications.unread}
                     </span>
                 )}

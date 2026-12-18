@@ -18,6 +18,7 @@ export const CategorySelectInput = ({
     hideLabel,
     error,
     className,
+    triggerClassName,
     emptyLabel,
     includeArchived = false,
     nameOnly = false,
@@ -31,6 +32,7 @@ export const CategorySelectInput = ({
     hideLabel?: boolean;
     error?: string;
     className?: string;
+    triggerClassName?: string;
     emptyLabel?: string;
     includeArchived?: boolean;
     nameOnly?: boolean;
@@ -62,6 +64,7 @@ export const CategorySelectInput = ({
             hideLabel={hideLabel}
             error={error}
             className={className}
+            triggerClassName={triggerClassName}
             options={emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : options}
             value={value}
             onChange={onChange}

@@ -1,6 +1,7 @@
 import type { TCategoryOption } from "@/types/options";
 
 import { CategorySelectInput } from "@/components/forms/category-select-input";
+import { activeFilterClassName } from "@/components/forms/form-field";
 
 export const CategoryFilter = ({
     value,
@@ -39,6 +40,7 @@ export const CategoryFilter = ({
                     includeArchived
                     nameOnly
                     categories={options}
+                    triggerClassName={path[depth] ? activeFilterClassName : undefined}
                     value={path[depth]?.value ?? ""}
                     onChange={(selected) => onChange(selected || (parent?.value ?? ""))}
                 />

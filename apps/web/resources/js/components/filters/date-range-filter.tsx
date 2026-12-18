@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { formatDateInput, formatDateRange } from "@/lib/formats";
-import { borderedInputClassName } from "@/components/forms/form-field";
+import { activeFilterClassName, borderedInputClassName } from "@/components/forms/form-field";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
 
 import { Calendar } from "@/components/ui/calendar";
@@ -77,9 +77,11 @@ const labelFor = (range: TRange): string => {
 
 export const DateRangeFilter = ({
     value,
+    isActive = false,
     onChange,
 }: {
     value: TRange;
+    isActive?: boolean;
     onChange: (value: TRange) => void;
 }) => {
     const isMobile = useIsMobile();
@@ -122,9 +124,10 @@ export const DateRangeFilter = ({
                 "cursor-pointer",
                 "flex h-10 w-full shrink-0 items-center gap-2 border text-sm whitespace-nowrap md:w-auto",
                 borderedInputClassName,
+                isActive && activeFilterClassName,
             )}
         >
-            <RiCalendarLine className="size-4 text-muted-foreground" />
+            <RiCalendarLine className={cn("size-4", isActive ? "text-primary" : "text-muted-foreground")} />
             {labelFor(value)}
             <RiArrowDownSLine className="ml-auto size-4 text-muted-foreground" />
         </button>

@@ -10,6 +10,8 @@ import type { ReactNode } from "react";
 
 import { useId } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { borderedInputClassName, FormField } from "./form-field";
 
 export const SelectInput = <TValue extends string>({
@@ -19,6 +21,7 @@ export const SelectInput = <TValue extends string>({
     hideLabel,
     error,
     className,
+    triggerClassName,
     options,
     value,
     onChange,
@@ -29,6 +32,7 @@ export const SelectInput = <TValue extends string>({
     hideLabel?: boolean;
     error?: string;
     className?: string;
+    triggerClassName?: string;
     options: { value: TValue; label: string; icon?: ReactNode }[];
     value: TValue;
     onChange: (value: TValue) => void;
@@ -52,7 +56,7 @@ export const SelectInput = <TValue extends string>({
             >
                 <SelectTrigger
                     id={inputId}
-                    className={`w-full cursor-pointer ${borderedInputClassName}`}
+                    className={cn("w-full cursor-pointer", borderedInputClassName, triggerClassName)}
                     aria-labelledby={label ? `${inputId}-label` : undefined}
                     aria-invalid={error ? true : undefined}
                 >
@@ -74,7 +78,7 @@ export const SelectInput = <TValue extends string>({
                 <SelectContent className="w-auto min-w-(--anchor-width)">
                     {options.map((option) => (
                         <SelectItem
-                            className="cursor-pointer"
+                            className="cursor-pointer *:[span]:last:text-primary"
                             key={option.value || "none"}
                             value={option.value}
                         >

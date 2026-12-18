@@ -54,6 +54,7 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
     const status = (
         <StatusFilter
             value={filters.status}
+            isActive={filters.status !== defaults.status}
             onChange={(status) => applyFilters({ ...filters, status }, defaults)}
         />
     );
@@ -62,6 +63,7 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
         <SortFilter
             options={sortOptions}
             value={filters.sort}
+            isActive={filters.sort !== defaults.sort}
             onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
         />
     );

@@ -39,8 +39,8 @@ Give the grays a little of the primary's hue (≈17) so surfaces feel warm inste
 ### Primary and ring
 
 - Light `--primary` stays `oklch(0.514 0.222 16.935)`.
-- Dark `--primary` is too dim today (`0.455`). Raise it to `oklch(0.6 0.22 17)` so buttons and active states stand out on the dark background, and keep white text readable on it.
-- `--ring` and `--sidebar-ring` become the primary (`oklch(0.514 0.222 16.935)` light, `oklch(0.6 0.22 17)` dark), so focus rings are rose instead of gray. The base layer's `outline-ring/50` picks it up.
+- Dark `--primary` is too dim today (`0.455`). Raise it to `oklch(0.68 0.19 17)`, with dark text on it (`--primary-foreground: oklch(0.16 0.008 17)`): rose text then reads at 5.8:1 on cards, and button text at 6.2:1. White text on a rose bright enough for dark mode can't reach 4.5:1.
+- `--ring` and `--sidebar-ring` become the primary (`oklch(0.514 0.222 16.935)` light, `oklch(0.68 0.19 17)` dark), so focus rings are rose instead of gray. The base layer's `outline-ring/50` picks it up.
 - `--sidebar-primary` matches `--primary` in each mode.
 
 ### Money tokens
@@ -53,7 +53,7 @@ Add three aliases in `@theme inline`, so the meaning lives in one place and the 
 --color-transfer: var(--info);
 ```
 
-`--success`, `--destructive` and `--info` already have light and dark values. Check dark `--destructive` (`0.704 0.191 22`) next to the new dark primary; if they look the same, move expense a little toward red (`hue ≈ 25`) and keep primary at 17.
+`--success`, `--destructive` and `--info` already have light and dark values. In light mode they were darkened to pass contrast as text: `--success: oklch(0.5 0.125 163)`, `--info: oklch(0.5 0.15 242)`, `--destructive: oklch(0.54 0.23 27)`. Dark `--destructive` moved to hue 25 to stay apart from the primary. In dark mode the solid income, expense and transfer fills (the type tabs and the notification count) use `text-background`, since white on them is only 2.5–2.9:1.
 
 ### Charts
 
@@ -138,9 +138,9 @@ Where color is added, and why. Everything uses tokens or the entity's own `COLOR
 
 ### Filters and forms
 
-- The mobile "Filters" button gets `border-primary/40 text-primary` while any filter is set, and the active date preset is `bg-primary/10 text-primary`. Per-filter triggers on desktop are not colored yet: each filter would need its default passed in.
+- Filters with a value other than their default get `activeFilterClassName` (`border-primary/40 text-primary`, in `form-field.tsx`): status, sort and date range through an `isActive` prop, the account and category selects through `triggerClassName`. The type filters are tabs and already show their value. The mobile "Filters" button does the same while any filter is set, and the active date preset is `bg-primary/10 text-primary`.
 - `filters/clear-filter.tsx`: `text-primary` link style.
-- Pickers: the selected category's check icon is `text-primary`, and the selected color swatch's outline is `outline-primary`. The account select's check lives in `components/ui/select.tsx`, so it is left as is.
+- Pickers: the selected category's check icon is `text-primary`, and the selected color swatch's outline is `outline-primary`. Select items (`SelectInput`, status and sort filters) color their check with `*:[span]:last:text-primary` on the item, so `components/ui/select.tsx` stays untouched.
 - `forms/file-upload.tsx`: drop zone on drag-over `border-primary bg-primary/5`.
 
 ### Settings and auth
@@ -152,9 +152,9 @@ Where color is added, and why. Everything uses tokens or the entity's own `COLOR
 
 ## [x] 5. Check
 
-- Walk every page in light and dark (and System), on desktop and at phone width in iframes (see the mobile plan), looking for gray leftovers and anything too loud.
-- Contrast: body text and `text-muted-foreground` on `--background`, `--card` and `--muted` at least 4.5:1; colored amounts (`text-income`, `text-expense`) at least 4.5:1 on both card colors; white on `--primary` at least 4.5:1 in both modes. Adjust the token's lightness, not the usage, when something fails.
+- Walked the dashboard, accounts, an account page, transactions, the transaction form and settings in light and dark; the dashboard at 390, 360 and 320px in iframes (no sideways scroll); and login, register and forgot password, logged out, in `credentialless` iframes, in both modes.
+- Contrast, measured in the browser for both modes: text, muted text, income, expense, transfer and primary on `--background`, `--card` and `--muted`; colored text on its own `/10` or `/15` pill; text on the solid primary, income, expense and transfer fills. Every pair is at least 4.5:1.
 - Money colors are never the only signal: amounts keep their `+`/`−` sign and the transaction icon keeps its arrow, for color-blind users.
-- Hidden amounts (`<Money>` masked) keep their color, so the masked value still shows income vs expense. Decide if that leaks too much; if so, masked amounts use `text-muted-foreground`.
+- Hidden amounts keep their color. Masked amounts already show their `+`/`−` sign, so the color gives away nothing more.
 - Toasts (`elements/sonner.tsx`) already use `success`/`info`/`warning`/`destructive` and pick up any token changes.
 - The grep from section 3 finds nothing outside `lib/colors.ts`.

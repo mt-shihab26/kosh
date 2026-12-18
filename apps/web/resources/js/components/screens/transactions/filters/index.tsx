@@ -6,6 +6,7 @@ import { useCallback } from "react";
 import { CategoryFilter } from "./category-filter";
 import { DateRangeFilter } from "../../../filters/date-range-filter";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
+import { activeFilterClassName } from "@/components/forms/form-field";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { TransactionTypeFilter } from "@/components/filters/transaction-type-filter";
@@ -67,6 +68,7 @@ export const Filters = ({
     const dateRange = (
         <DateRangeFilter
             value={{ from: filters.from, to: filters.to }}
+            isActive={filters.from !== defaults.from || filters.to !== defaults.to}
             onChange={({ from, to }) => applyFilters({ ...filters, from, to }, defaults)}
         />
     );
@@ -84,6 +86,7 @@ export const Filters = ({
         <SortFilter
             options={sortOptions}
             value={filters.sort}
+            isActive={filters.sort !== defaults.sort}
             onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
         />
     );
@@ -104,6 +107,9 @@ export const Filters = ({
             emptyLabel="All accounts"
             includeArchived
             accounts={accounts}
+            triggerClassName={
+                filters.account_id !== defaults.account_id ? activeFilterClassName : undefined
+            }
             value={filters.account_id}
             onChange={(account_id) => applyFilters({ ...filters, account_id }, defaults)}
         />

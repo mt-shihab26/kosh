@@ -6,7 +6,9 @@ import {
     SelectValue,
 } from "@/components/ui/select";
 
-import { borderedInputClassName } from "@/components/forms/form-field";
+import { cn } from "@/lib/utils";
+
+import { activeFilterClassName, borderedInputClassName } from "@/components/forms/form-field";
 
 type TStatus = "all" | "active" | "archived";
 
@@ -18,9 +20,11 @@ const statusOptions: { value: TStatus; label: string }[] = [
 
 export const StatusFilter = ({
     value,
+    isActive = false,
     onChange,
 }: {
     value: TStatus;
+    isActive?: boolean;
     onChange: (value: TStatus) => void;
 }) => {
     return (
@@ -31,13 +35,17 @@ export const StatusFilter = ({
         >
             <SelectTrigger
                 aria-label="Status"
-                className={`w-full cursor-pointer md:w-44 ${borderedInputClassName}`}
+                className={cn(
+                    "w-full cursor-pointer md:w-44",
+                    borderedInputClassName,
+                    isActive && activeFilterClassName,
+                )}
             >
                 <SelectValue />
             </SelectTrigger>
             <SelectContent>
                 {statusOptions.map((option) => (
-                    <SelectItem className="cursor-pointer" key={option.value} value={option.value}>
+                    <SelectItem className="cursor-pointer *:[span]:last:text-primary" key={option.value} value={option.value}>
                         {option.label}
                     </SelectItem>
                 ))}

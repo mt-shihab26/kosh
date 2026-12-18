@@ -17,6 +17,7 @@ export const AccountSelectInput = ({
     hideLabel,
     error,
     className,
+    triggerClassName,
     emptyLabel,
     includeArchived = false,
     accounts,
@@ -29,6 +30,7 @@ export const AccountSelectInput = ({
     hideLabel?: boolean;
     error?: string;
     className?: string;
+    triggerClassName?: string;
     emptyLabel?: string;
     includeArchived?: boolean;
     accounts: TAccountOption[];
@@ -59,6 +61,7 @@ export const AccountSelectInput = ({
             hideLabel={hideLabel}
             error={error}
             className={className}
+            triggerClassName={triggerClassName}
             options={emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : options}
             value={value}
             onChange={onChange}
