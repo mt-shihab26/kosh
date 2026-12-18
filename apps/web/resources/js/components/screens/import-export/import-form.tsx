@@ -17,6 +17,7 @@ import { SelectInput } from "@/components/forms/select-input";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Spinner } from "@/components/ui/spinner";
+import { ImportInstructions } from "./import-guide";
 
 type TAmountStyle = "signed" | "type" | "split";
 
@@ -186,11 +187,14 @@ export const ImportForm = ({
     if (step === "file" || columns === null) {
         return (
             <div className="flex flex-col gap-4">
-                <p className="text-sm text-muted-foreground">
-                    Import transactions from your bank's CSV export. The first row must hold the
-                    column names. You'll match the columns and see a preview before anything is
-                    imported.
-                </p>
+                <div className="flex items-start justify-between gap-4">
+                    <p className="text-sm text-muted-foreground">
+                        Import transactions from your bank's CSV export. The first row must hold
+                        the column names. You'll match the columns and see a preview before
+                        anything is imported.
+                    </p>
+                    <ImportInstructions />
+                </div>
                 <FileUpload
                     label="CSV file"
                     accept=".csv,text/csv"
@@ -241,6 +245,11 @@ export const ImportForm = ({
     if (step === "columns" || preview === null) {
         return (
             <div className="flex flex-col gap-6">
+                <div className="flex items-center justify-between gap-4">
+                    <h2 className="text-sm font-medium">Match the columns</h2>
+                    <ImportInstructions />
+                </div>
+
                 {fileSummary}
 
                 <div className="overflow-x-auto border">
