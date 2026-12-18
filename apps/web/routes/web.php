@@ -16,8 +16,18 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys'])->name('well-known.passkeys');
 
-Route::prefix("dashboard")->middleware(['auth', 'verified'])->group(function () {
+Route::prefix("/dashboard")->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
+});
+
+Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [TransactionController::class, 'index'])->name('transactions.index');
+    Route::get('create', [TransactionController::class, 'create'])->name('transactions.create');
+    Route::post('/', [TransactionController::class, 'store'])->name('transactions.store');
+    Route::get('{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
+    Route::get('{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
+    Route::patch('{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
+    Route::delete('{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
 });
 
 Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(function () {
@@ -48,16 +58,6 @@ Route::prefix('/settings/tags')->middleware(['auth', 'verified'])->group(functio
     Route::get('{tag}/edit', [TagController::class, 'edit'])->name('tags.edit');
     Route::patch('{tag}', [TagController::class, 'update'])->name('tags.update');
     Route::delete('{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
-});
-
-Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/', [TransactionController::class, 'index'])->name('transactions.index');
-    Route::get('create', [TransactionController::class, 'create'])->name('transactions.create');
-    Route::post('/', [TransactionController::class, 'store'])->name('transactions.store');
-    Route::get('{transaction}', [TransactionController::class, 'show'])->name('transactions.show');
-    Route::get('{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
-    Route::patch('{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
-    Route::delete('{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
 });
 
 Route::prefix('/attachments')->middleware(['auth', 'verified'])->group(function () {

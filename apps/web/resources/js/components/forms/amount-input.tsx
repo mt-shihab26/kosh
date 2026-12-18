@@ -37,7 +37,7 @@ export const AmountInput = ({
             className={className}
         >
             <InputGroup className="border-input has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[aria-invalid=true]]:border-destructive dark:has-[[aria-invalid=true]]:border-destructive/50">
-                <InputGroupAddon className="pl-3">{formatCurrencySymbol(currency)}</InputGroupAddon>
+                <InputGroupAddon className="pl-3 text-foreground">{formatCurrencySymbol(currency)}</InputGroupAddon>
                 <InputGroupInput
                     id={inputId}
                     type="number"
