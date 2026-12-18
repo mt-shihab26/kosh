@@ -3,13 +3,13 @@ import type { TCurrency } from "@/types/enums";
 import { useEffect, useState } from "react";
 
 import { RiCoinsLine } from "@remixicon/react";
-import { Link } from "@inertiajs/react";
 import { Money } from "@/components/elements/money";
 
 const REVEAL_SECONDS = 5;
 
 export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency, string>> }) => {
     const entries = Object.entries(balances) as [TCurrency, string][];
+
     const [isRevealed, setIsRevealed] = useState(false);
 
     useEffect(() => {
@@ -27,14 +27,15 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
 
     return (
         <div className="flex h-9 w-full max-w-40 items-stretch bg-muted sm:w-48 sm:max-w-none">
-            {isRevealed ? (
-                <Link
-                    href={route("accounts.index", { type: "cash" })}
-                    aria-label="Cash balance"
-                    title="Cash accounts"
-                    className={className}
-                >
-                    <RiCoinsLine className="size-4 shrink-0" />
+            <button
+                type="button"
+                aria-label={isRevealed ? "Hide cash balance" : "Show cash balance"}
+                title={isRevealed ? "Hide cash balance" : "Show cash balance"}
+                className={className}
+                onClick={() => setIsRevealed((revealed) => !revealed)}
+            >
+                <RiCoinsLine className="size-4 shrink-0" />
+                {isRevealed ? (
                     <span className="animate-in truncate font-medium tabular-nums duration-300 fade-in slide-in-from-left-2">
                         {entries.length === 0 ? (
                             <Money amount={0} />
@@ -47,20 +48,13 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                             ))
                         )}
                     </span>
-                </Link>
-            ) : (
-                <button
-                    type="button"
-                    aria-label="Show cash balance"
-                    title="Show cash balance"
-                    className={className}
-                    onClick={() => setIsRevealed(true)}
-                >
-                    <RiCoinsLine className="size-4 shrink-0" />
-                    <span className="truncate sm:hidden">Balance</span>
-                    <span className="hidden truncate sm:inline">Tap for balance</span>
-                </button>
-            )}
+                ) : (
+                    <>
+                        <span className="truncate sm:hidden">Balance</span>
+                        <span className="hidden truncate sm:inline">Tap for balance</span>
+                    </>
+                )}
+            </button>
         </div>
     );
 };
