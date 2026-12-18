@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\FileCollection;
 use App\Enums\TransactionType;
 use App\Http\Requests\Transactions\IndexTransactionRequest;
@@ -95,6 +96,8 @@ class TransactionController extends Controller
 
     /**
      * Show the form for creating a new resource.
+     *
+     * The account is the one in the "account" query, else the most recently created active cash account.
      */
     public function create(Request $request): Response
     {
@@ -102,6 +105,12 @@ class TransactionController extends Controller
         $account = is_string($accountId) && Str::isUuid($accountId)
             ? $request->user()->accounts()->find($accountId)
             : null;
+
+        $account ??= $request->user()->accounts()
+            ->whereNull("archived_at")
+            ->where("type", AccountType::Cash)
+            ->latest()
+            ->first();
 
         return inertia("transactions/create", [
             "types" => $this->types(),
