@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { formatDateInput } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiAddLine, RiArrowLeftRightLine, RiAttachment2 } from "@remixicon/react";
+import { RiAddLine, RiArrowLeftRightLine, RiAttachment2, RiFileTransferLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionRow } from "@/components/screens/transactions/row";
@@ -72,6 +72,16 @@ const Transactions = ({
                         >
                             <RiAttachment2 className="size-4" />
                             <span className="hidden sm:inline">Attachments</span>
+                        </Button>
+                        <Button
+                            className="cursor-pointer"
+                            variant="outline"
+                            nativeButton={false}
+                            aria-label="Import & export"
+                            render={<Link href={route("import-export.index")} />}
+                        >
+                            <RiFileTransferLine className="size-4" />
+                            <span className="hidden sm:inline">Import &amp; export</span>
                         </Button>
                         <Button
                             className="cursor-pointer"

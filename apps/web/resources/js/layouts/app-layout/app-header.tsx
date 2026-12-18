@@ -6,10 +6,11 @@ import {
 
 import type { ComponentProps } from "react";
 
-import { usePage } from "@inertiajs/react";
+import { Link, usePage } from "@inertiajs/react";
 import { cn } from "@/lib/utils";
 import { useInitials } from "@/hooks/use-initials";
 
+import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 
@@ -26,7 +27,7 @@ export const AppHeader = ({
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const page = usePage();
-    const { auth, cashBalances } = page.props.shared;
+    const { auth, cashBalances, name } = page.props.shared;
     const getInitials = useInitials();
     const isTabPage = useIsTabPage();
 
@@ -40,11 +41,27 @@ export const AppHeader = ({
 
                     <div
                         className={cn(
-                            "min-w-0 flex-1 justify-center",
-                            isTabPage ? "flex" : "hidden sm:flex",
+                            "flex min-w-0 items-center justify-center gap-2",
+                            isTabPage ? "flex-1" : "shrink-0 sm:flex-1",
                         )}
                     >
-                        <HeaderBalance balances={cashBalances} />
+                        <Link
+                            href={route("dashboard.index")}
+                            prefetch
+                            aria-label={`${name} home`}
+                            title={name}
+                            className="flex aspect-square size-9 shrink-0 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground"
+                        >
+                            <AppLogoIcon className="size-5 fill-current text-sidebar-primary-foreground" />
+                        </Link>
+                        <div
+                            className={cn(
+                                "min-w-0 flex-1 justify-center sm:flex-none",
+                                isTabPage ? "flex" : "hidden sm:flex",
+                            )}
+                        >
+                            <HeaderBalance balances={cashBalances} />
+                        </div>
                     </div>
 
                     <div className="flex shrink-0 items-center justify-end sm:gap-1">
