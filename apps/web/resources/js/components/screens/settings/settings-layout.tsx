@@ -5,44 +5,37 @@ import { settingsLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { Heading } from "@/components/screens/settings/heading";
-import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 
 export const SettingsLayout = ({ children }: { children: ReactNode }) => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <div className="px-4 py-6">
-            <Heading title="Settings" description="Manage your profile and account settings" />
+        <>
+            <nav className="grid grid-cols-3 gap-1 bg-muted p-1" aria-label="Settings">
+                {settingsLinks.map((item) => {
+                    const isActive = isCurrentOrParentUrl(item.href);
 
-            <div className="flex flex-col lg:flex-row lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
-                    <nav className="flex flex-col space-y-1 space-x-0" aria-label="Settings">
-                        {settingsLinks.map((item, index) => (
-                            <Button
-                                key={`${toUrl(item.href)}-${index}`}
-                                size="sm"
-                                variant="ghost"
-                                className={cn("cursor-pointer", "w-full justify-start", {
-                                    "bg-muted": isCurrentOrParentUrl(item.href),
-                                })}
-                                nativeButton={false}
-                                render={<Link href={item.href} />}
-                            >
-                                {item.icon && <item.icon className="size-4.5" />}
-                                {item.title}
-                            </Button>
-                        ))}
-                    </nav>
-                </aside>
+                    return (
+                        <Link
+                            key={toUrl(item.href)}
+                            href={item.href}
+                            prefetch
+                            aria-current={isActive ? "page" : undefined}
+                            className={cn(
+                                "flex cursor-pointer items-center justify-center gap-2 py-1.5 text-sm transition-colors",
+                                isActive
+                                    ? "bg-background font-medium shadow-xs"
+                                    : "text-muted-foreground hover:bg-background/60",
+                            )}
+                        >
+                            <item.icon className="size-4 text-foreground" />
+                            {item.title}
+                        </Link>
+                    );
+                })}
+            </nav>
 
-                <Separator className="my-6 lg:hidden" />
-
-                <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">{children}</section>
-                </div>
-            </div>
-        </div>
+            <section className="space-y-12">{children}</section>
+        </>
     );
 };

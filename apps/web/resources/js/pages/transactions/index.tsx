@@ -9,14 +9,12 @@ import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionRow } from "@/components/screens/transactions/row";
 import { DayHeader } from "@/components/screens/transactions/day-header";
 import { EmptyState } from "@/components/elements/empty-state";
+import { PageHeader } from "@/components/elements/page-header";
 import { PageLinks } from "@/components/elements/page-links";
 import { Button } from "@/components/ui/button";
 
 type TRow = ComponentProps<typeof TransactionRow>["transaction"];
 
-/**
- * Group transactions by their local "YYYY-MM-DD" day, keeping their order.
- */
 const groupByDay = (transactions: TRow[]): [string, TRow[]][] => {
     const groups = new Map<string, TRow[]>();
 
@@ -57,20 +55,15 @@ const Transactions = ({
             title="Transactions"
             breadcrumbs={[{ title: "Transactions", href: route("transactions.index") }]}
         >
-            <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-xl font-semibold tracking-tight">
-                            Transactions{" "}
-                            <span className="text-muted-foreground">({transactions.total})</span>
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Income, expenses and transfers between your accounts
-                        </p>
-                    </div>
+            <PageHeader
+                title="Transactions"
+                count={transactions.total}
+                description="Income, expenses and transfers between your accounts"
+                actions={
                     <Button
                         className="cursor-pointer"
                         nativeButton={false}
+                        aria-label="New transaction"
                         render={
                             <Link
                                 href={route(
@@ -81,55 +74,55 @@ const Transactions = ({
                         }
                     >
                         <RiAddLine className="size-4" />
-                        New transaction
+                        <span className="hidden sm:inline">New transaction</span>
                     </Button>
-                </div>
+                }
+            />
 
-                <Filters
-                    filters={filters}
-                    defaults={defaults}
-                    types={types}
-                    accounts={accounts}
-                    categories={categories}
+            <Filters
+                filters={filters}
+                defaults={defaults}
+                types={types}
+                accounts={accounts}
+                categories={categories}
+            />
+
+            {transactions.data.length === 0 ? (
+                <EmptyState
+                    icon={RiArrowLeftRightLine}
+                    title={
+                        isFiltered ? "No transactions match your filters" : "No transactions today"
+                    }
+                    description={
+                        isFiltered
+                            ? "Try a different search or clear the filters"
+                            : "Record today's income, expenses and transfers, or pick another date range"
+                    }
                 />
+            ) : days ? (
+                <div className="flex flex-col gap-4">
+                    {groupByDay(transactions.data).map(([date, dayTransactions]) => (
+                        <div key={date} className="flex flex-col divide-y border">
+                            <DayHeader date={date} totals={days[date] ?? {}} />
+                            {dayTransactions.map((transaction) => (
+                                <TransactionRow
+                                    key={transaction.id}
+                                    transaction={transaction}
+                                    isTimeOnly
+                                />
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <div className="flex flex-col divide-y border">
+                    {transactions.data.map((transaction) => (
+                        <TransactionRow key={transaction.id} transaction={transaction} />
+                    ))}
+                </div>
+            )}
 
-                {transactions.data.length === 0 ? (
-                    <EmptyState
-                        icon={RiArrowLeftRightLine}
-                        title={
-                            isFiltered ? "No transactions match your filters" : "No transactions today"
-                        }
-                        description={
-                            isFiltered
-                                ? "Try a different search or clear the filters"
-                                : "Record today's income, expenses and transfers, or pick another date range"
-                        }
-                    />
-                ) : days ? (
-                    <div className="flex flex-col gap-4">
-                        {groupByDay(transactions.data).map(([date, dayTransactions]) => (
-                            <div key={date} className="flex flex-col divide-y border">
-                                <DayHeader date={date} totals={days[date] ?? {}} />
-                                {dayTransactions.map((transaction) => (
-                                    <TransactionRow
-                                        key={transaction.id}
-                                        transaction={transaction}
-                                        isTimeOnly
-                                    />
-                                ))}
-                            </div>
-                        ))}
-                    </div>
-                ) : (
-                    <div className="flex flex-col divide-y border">
-                        {transactions.data.map((transaction) => (
-                            <TransactionRow key={transaction.id} transaction={transaction} />
-                        ))}
-                    </div>
-                )}
-
-                {transactions.last_page > 1 && <PageLinks paginator={transactions} />}
-            </div>
+            {transactions.last_page > 1 && <PageLinks paginator={transactions} />}
         </AppLayout>
     );
 };

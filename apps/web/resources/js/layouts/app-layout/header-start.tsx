@@ -9,20 +9,19 @@ import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 
 import { Breadcrumbs } from "./breadcrumbs";
 
-/**
- * The start of the header: the logo on the tab pages, and a back arrow with the page title on every other page.
- *
- * The arrow goes to the page's parent breadcrumb, or to the dashboard when it has none, such as on the settings pages.
- */
+export const useIsTabPage = (): boolean => {
+    const { isCurrentUrl } = useCurrentUrl();
+
+    return mainLinks.some((link) => isCurrentUrl(link.href));
+};
+
 export const HeaderStart = ({
     breadcrumbs,
 }: {
     breadcrumbs: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const { name } = usePage().props.shared;
-    const { isCurrentUrl } = useCurrentUrl();
-
-    const isTabPage = mainLinks.some((link) => isCurrentUrl(link.href));
+    const isTabPage = useIsTabPage();
     const current = breadcrumbs.at(-1);
 
     if (isTabPage || !current) {
@@ -51,7 +50,7 @@ export const HeaderStart = ({
             >
                 <RiArrowLeftLine className="size-5" />
             </Link>
-            <span className="hidden truncate text-sm leading-tight font-semibold sm:inline">
+            <span className="truncate text-sm leading-tight font-semibold">
                 {current.title}
             </span>
         </div>

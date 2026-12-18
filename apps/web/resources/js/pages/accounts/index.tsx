@@ -9,6 +9,7 @@ import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
+import { PageHeader } from "@/components/elements/page-header";
 import { TotalBalance } from "@/components/elements/total-balance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,80 +39,75 @@ const Accounts = ({
             title="Accounts"
             breadcrumbs={[{ title: "Accounts", href: route("accounts.index") }]}
         >
-            <div className="flex flex-col gap-6 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-4">
-                    <div>
-                        <h1 className="text-xl font-semibold tracking-tight">
-                            Accounts{" "}
-                            <span className="text-muted-foreground">({accounts.length})</span>
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Cash, bank and MFS accounts you track
-                        </p>
-                    </div>
+            <PageHeader
+                title="Accounts"
+                count={accounts.length}
+                description="Cash, bank and MFS accounts you track"
+                actions={
                     <Button
                         className="cursor-pointer"
                         nativeButton={false}
+                        aria-label="New account"
                         render={<Link href={route("accounts.create")} />}
                     >
                         <RiAddLine className="size-4" />
-                        New account
+                        <span className="hidden sm:inline">New account</span>
                     </Button>
-                </div>
+                }
+            />
 
-                <TotalBalance balances={balances} className="border p-4" />
+            <TotalBalance balances={balances} className="border p-4" />
 
-                <Filters filters={filters} defaults={defaults} types={types} />
+            <Filters filters={filters} defaults={defaults} types={types} />
 
-                {accounts.length === 0 ? (
-                    <EmptyState
-                        icon={RiWallet3Line}
-                        title={isFiltered ? "No accounts match your filters" : "No accounts yet"}
-                        description={
-                            isFiltered
-                                ? "Try a different search or clear the filters"
-                                : "Add your first account to start tracking money"
-                        }
-                    />
-                ) : (
-                    <div className="flex flex-col divide-y border">
-                        {accounts.map((account) => (
-                            <Link
-                                key={account.id}
-                                href={route("accounts.show", account.id)}
-                                className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
-                            >
-                                <EntityAvatar
-                                    color={account.color}
-                                    icon={account.icon}
-                                    logo={account.logo?.url}
-                                    fallback="wallet"
-                                />
-                                <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                    <span className="truncate font-medium">{account.name}</span>
-                                    {account.description && (
-                                        <span className="truncate text-sm text-muted-foreground">
-                                            {account.description}
-                                        </span>
-                                    )}
-                                </div>
-                                <div className="flex items-center gap-3">
-                                    {account.archived_at && (
-                                        <Badge variant="secondary">Archived</Badge>
-                                    )}
-                                    <Badge>{account.type}</Badge>
-                                    <span className="font-medium tabular-nums">
-                                        <Money
-                                            amount={Number(accountBalances[account.id])}
-                                            currency={account.currency}
-                                        />
+            {accounts.length === 0 ? (
+                <EmptyState
+                    icon={RiWallet3Line}
+                    title={isFiltered ? "No accounts match your filters" : "No accounts yet"}
+                    description={
+                        isFiltered
+                            ? "Try a different search or clear the filters"
+                            : "Add your first account to start tracking money"
+                    }
+                />
+            ) : (
+                <div className="flex flex-col divide-y border">
+                    {accounts.map((account) => (
+                        <Link
+                            key={account.id}
+                            href={route("accounts.show", account.id)}
+                            className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                        >
+                            <EntityAvatar
+                                color={account.color}
+                                icon={account.icon}
+                                logo={account.logo?.url}
+                                fallback="wallet"
+                            />
+                            <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                <span className="truncate font-medium">{account.name}</span>
+                                {account.description && (
+                                    <span className="truncate text-sm text-muted-foreground">
+                                        {account.description}
                                     </span>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                )}
-            </div>
+                                )}
+                            </div>
+                            <div className="flex items-center gap-3">
+                                {account.archived_at && (
+                                    <Badge variant="secondary">Archived</Badge>
+                                )}
+                                <Badge>{account.type}</Badge>
+                                <span className="font-medium tabular-nums">
+                                    <Money
+                                        amount={Number(accountBalances[account.id])}
+                                        currency={account.currency}
+                                    />
+                                </span>
+                            </div>
+                        </Link>
+                    ))}
+                </div>
+            )}
         </AppLayout>
     );
 };

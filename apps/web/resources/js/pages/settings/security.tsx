@@ -49,6 +49,7 @@ const Security = (
     return (
         <AppLayout
             title="Security settings"
+            size="narrow"
             breadcrumbs={[
                 {
                     title: "Security settings",

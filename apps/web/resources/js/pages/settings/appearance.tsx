@@ -9,6 +9,7 @@ const Appearance = () => {
     return (
         <AppLayout
             title="Appearance settings"
+            size="narrow"
             breadcrumbs={[
                 {
                     title: "Appearance settings",

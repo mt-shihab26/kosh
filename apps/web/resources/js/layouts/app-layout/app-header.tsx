@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 
 import { UserMenuContent } from "./user-menu-content";
 import { Breadcrumbs } from "./breadcrumbs";
-import { HeaderStart } from "./header-start";
+import { HeaderStart, useIsTabPage } from "./header-start";
 import { HeaderBalance } from "./header-balance";
 import { CommandPalette } from "./command-palette";
 import { NotificationBell } from "./notification-bell";
@@ -27,6 +27,7 @@ export const AppHeader = ({
     const page = usePage();
     const { auth, cashBalances } = page.props.shared;
     const getInitials = useInitials();
+    const isTabPage = useIsTabPage();
 
     return (
         <header className="sticky top-0 z-50 bg-background">
@@ -34,7 +35,9 @@ export const AppHeader = ({
                 <div className="mx-auto grid h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 md:max-w-7xl">
                     <HeaderStart breadcrumbs={breadcrumbs} />
 
-                    <HeaderBalance balances={cashBalances} />
+                    <div className={isTabPage ? "flex" : "hidden sm:flex"}>
+                        <HeaderBalance balances={cashBalances} />
+                    </div>
 
                     <div className="flex items-center justify-end gap-1">
                         <CommandPalette />

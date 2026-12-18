@@ -15,20 +15,19 @@ const EditAccount = ({
     return (
         <AppLayout
             title={`Edit ${account.name}`}
+            size="narrow"
             breadcrumbs={[
                 { title: "Accounts", href: route("accounts.index") },
                 { title: account.name, href: route("accounts.show", account.id) },
                 { title: `Edit ${account.name}`, href: route("accounts.edit", account.id) },
             ]}
         >
-            <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold tracking-tight">Edit account</h1>
-                    <p className="text-sm text-muted-foreground">Update {account.name}</p>
-                </div>
-
-                <AccountForm account={account} types={types} currencies={currencies} />
+            <div>
+                <h1 className="sr-only">Edit account</h1>
+                <p className="text-sm text-muted-foreground">Update {account.name}</p>
             </div>
+
+            <AccountForm account={account} types={types} currencies={currencies} />
         </AppLayout>
     );
 };

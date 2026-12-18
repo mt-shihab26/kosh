@@ -35,48 +35,46 @@ const Dashboard = ({
                 },
             ]}
         >
-            <div className="flex flex-col gap-4 p-4">
-                <WelcomeGuide setup={setup} />
+            <WelcomeGuide setup={setup} />
 
-                <div className="border p-4">
-                    <TotalBalance balances={balances} />
-                </div>
+            <div className="border p-4">
+                <TotalBalance balances={balances} />
+            </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                    <PeriodSummary
-                        title="Today"
-                        comparedTo="vs yesterday"
-                        summary={summaries.today}
-                    />
-                    <PeriodSummary
-                        title="This week"
-                        comparedTo="vs last week"
-                        summary={summaries.week}
-                    />
-                    <PeriodSummary
-                        title="This month"
-                        comparedTo="vs last month"
-                        summary={summaries.month}
-                    />
-                    <PeriodSummary
-                        title="This year"
-                        comparedTo="vs last year"
-                        summary={summaries.year}
-                    />
-                </div>
-
-                <div className="grid gap-4 lg:grid-cols-3">
-                    <div className="lg:col-span-2">
-                        <CashFlowChart cashFlow={cashFlow} />
-                    </div>
-                    <TopCategories topCategories={topCategories} totals={summaries.month.current} />
-                </div>
-
-                <RecentTransactions
-                    transactions={recentTransactions}
-                    viewAllHref={route("transactions.index", { from: "", to: "" })}
+            <div className="grid gap-4 sm:grid-cols-2">
+                <PeriodSummary
+                    title="Today"
+                    comparedTo="vs yesterday"
+                    summary={summaries.today}
+                />
+                <PeriodSummary
+                    title="This week"
+                    comparedTo="vs last week"
+                    summary={summaries.week}
+                />
+                <PeriodSummary
+                    title="This month"
+                    comparedTo="vs last month"
+                    summary={summaries.month}
+                />
+                <PeriodSummary
+                    title="This year"
+                    comparedTo="vs last year"
+                    summary={summaries.year}
                 />
             </div>
+
+            <div className="grid gap-4 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                    <CashFlowChart cashFlow={cashFlow} />
+                </div>
+                <TopCategories topCategories={topCategories} totals={summaries.month.current} />
+            </div>
+
+            <RecentTransactions
+                transactions={recentTransactions}
+                viewAllHref={route("transactions.index", { from: "", to: "" })}
+            />
         </AppLayout>
     );
 };
