@@ -9,8 +9,8 @@ import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
-import { PageHeader } from "@/components/elements/page-header";
-import { SettingsTabs } from "@/components/screens/settings/settings-layout";
+import { Heading } from "@/components/screens/settings/heading";
+import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 import { TotalBalance } from "@/components/elements/total-balance";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,79 +38,88 @@ const Accounts = ({
     return (
         <AppLayout
             title="Accounts"
+            size="narrow"
             breadcrumbs={[{ title: "Accounts", href: route("accounts.index") }]}
         >
-            <SettingsTabs />
+            <SettingsLayout>
+                <h1 className="sr-only">Accounts</h1>
 
-            <PageHeader
-                title="Accounts"
-                count={accounts.length}
-                description="Cash, bank and MFS accounts you track"
-                actions={
-                    <Button
-                        className="cursor-pointer"
-                        nativeButton={false}
-                        aria-label="New account"
-                        render={<Link href={route("accounts.create")} />}
-                    >
-                        <RiAddLine className="size-4" />
-                        <span className="hidden sm:inline">New account</span>
-                    </Button>
-                }
-            />
-
-            <TotalBalance balances={balances} className="border p-4" />
-
-            <Filters filters={filters} defaults={defaults} types={types} />
-
-            {accounts.length === 0 ? (
-                <EmptyState
-                    icon={RiWallet3Line}
-                    title={isFiltered ? "No accounts match your filters" : "No accounts yet"}
-                    description={
-                        isFiltered
-                            ? "Try a different search or clear the filters"
-                            : "Add your first account to start tracking money"
-                    }
-                />
-            ) : (
-                <div className="flex flex-col divide-y border">
-                    {accounts.map((account) => (
-                        <Link
-                            key={account.id}
-                            href={route("accounts.show", account.id)}
-                            className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                <div className="space-y-6">
+                    <div className="flex items-center justify-between gap-4">
+                        <Heading
+                            variant="small"
+                            title={`Accounts (${accounts.length})`}
+                            description="Cash, bank and MFS accounts you track"
+                        />
+                        <Button
+                            className="shrink-0 cursor-pointer"
+                            nativeButton={false}
+                            aria-label="New account"
+                            render={<Link href={route("accounts.create")} />}
                         >
-                            <EntityAvatar
-                                color={account.color}
-                                icon={account.icon}
-                                logo={account.logo?.url}
-                                fallback="wallet"
-                            />
-                            <div className="flex min-w-0 flex-1 flex-col gap-1">
-                                <span className="truncate font-medium">{account.name}</span>
-                                {account.description && (
-                                    <span className="truncate text-sm text-muted-foreground">
-                                        {account.description}
-                                    </span>
-                                )}
-                            </div>
-                            <div className="flex shrink-0 items-center gap-3">
-                                {account.archived_at && (
-                                    <Badge variant="secondary">Archived</Badge>
-                                )}
-                                <Badge className="hidden sm:inline-flex">{account.type}</Badge>
-                                <span className="font-medium whitespace-nowrap tabular-nums">
-                                    <Money
-                                        amount={Number(accountBalances[account.id])}
-                                        currency={account.currency}
+                            <RiAddLine className="size-4" />
+                            New
+                        </Button>
+                    </div>
+
+                    <TotalBalance balances={balances} className="border p-4" />
+
+                    <Filters filters={filters} defaults={defaults} types={types} />
+
+                    {accounts.length === 0 ? (
+                        <EmptyState
+                            icon={RiWallet3Line}
+                            title={
+                                isFiltered ? "No accounts match your filters" : "No accounts yet"
+                            }
+                            description={
+                                isFiltered
+                                    ? "Try a different search or clear the filters"
+                                    : "Add your first account to start tracking money"
+                            }
+                        />
+                    ) : (
+                        <div className="flex flex-col divide-y border">
+                            {accounts.map((account) => (
+                                <Link
+                                    key={account.id}
+                                    href={route("accounts.show", account.id)}
+                                    className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                                >
+                                    <EntityAvatar
+                                        color={account.color}
+                                        icon={account.icon}
+                                        logo={account.logo?.url}
+                                        fallback="wallet"
                                     />
-                                </span>
-                            </div>
-                        </Link>
-                    ))}
+                                    <div className="flex min-w-0 flex-1 flex-col gap-1">
+                                        <span className="truncate font-medium">{account.name}</span>
+                                        {account.description && (
+                                            <span className="truncate text-sm text-muted-foreground">
+                                                {account.description}
+                                            </span>
+                                        )}
+                                    </div>
+                                    <div className="flex shrink-0 items-center gap-3">
+                                        {account.archived_at && (
+                                            <Badge variant="secondary">Archived</Badge>
+                                        )}
+                                        <Badge className="hidden sm:inline-flex">
+                                            {account.type}
+                                        </Badge>
+                                        <span className="font-medium whitespace-nowrap tabular-nums">
+                                            <Money
+                                                amount={Number(accountBalances[account.id])}
+                                                currency={account.currency}
+                                            />
+                                        </span>
+                                    </div>
+                                </Link>
+                            ))}
+                        </div>
+                    )}
                 </div>
-            )}
+            </SettingsLayout>
         </AppLayout>
     );
 };

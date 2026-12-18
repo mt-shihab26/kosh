@@ -9,9 +9,7 @@ import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { StatusFilter } from "@/components/filters/status-filter";
 import { AccountTypeFilter } from "@/components/filters/account-type-filter";
-import { ClearFilter } from "@/components/filters/clear-filter";
 import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 type TSort = "latest" | "oldest" | "name_asc" | "name_desc";
 
@@ -51,7 +49,6 @@ export const Filters = ({
     defaults: TFilters;
     types: TAccountTypeOption[];
 }) => {
-    const isMobile = useIsMobile();
     const changeSearch = useCallback(
         (search: string) => applyFilters({ ...filters, search }, defaults),
         [filters, defaults],
@@ -89,34 +86,15 @@ export const Filters = ({
         />
     );
 
-    if (isMobile) {
-        return (
-            <MobileFilters
-                search={search}
-                activeCount={countActiveFilters(filters, defaults, ["search"])}
-                onClear={() => applyFilters(defaults, defaults)}
-            >
-                {type}
-                {status}
-                {sort}
-            </MobileFilters>
-        );
-    }
-
     return (
-        <div className="flex flex-col gap-3 border p-4">
-            <div className="flex flex-row items-center gap-3">
-                {search}
-                {status}
-                {sort}
-                <ClearFilter
-                    filters={filters}
-                    defaults={defaults}
-                    onClear={() => applyFilters(defaults, defaults)}
-                />
-            </div>
-
+        <MobileFilters
+            search={search}
+            activeCount={countActiveFilters(filters, defaults, ["search"])}
+            onClear={() => applyFilters(defaults, defaults)}
+        >
             {type}
-        </div>
+            {status}
+            {sort}
+        </MobileFilters>
     );
 };

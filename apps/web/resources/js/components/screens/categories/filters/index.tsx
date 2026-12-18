@@ -6,9 +6,7 @@ import { useCallback } from "react";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { StatusFilter } from "@/components/filters/status-filter";
-import { ClearFilter } from "@/components/filters/clear-filter";
 import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 type TSort = "latest" | "oldest" | "name_asc" | "name_desc";
 
@@ -39,7 +37,6 @@ const applyFilters = (filters: TFilters, defaults: TFilters): void => {
 };
 
 export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TFilters }) => {
-    const isMobile = useIsMobile();
     const changeSearch = useCallback(
         (search: string) => applyFilters({ ...filters, search }, defaults),
         [filters, defaults],
@@ -69,29 +66,14 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
         />
     );
 
-    if (isMobile) {
-        return (
-            <MobileFilters
-                search={search}
-                activeCount={countActiveFilters(filters, defaults, ["search"])}
-                onClear={() => applyFilters(defaults, defaults)}
-            >
-                {status}
-                {sort}
-            </MobileFilters>
-        );
-    }
-
     return (
-        <div className="flex flex-row items-center gap-3 border p-4">
-            {search}
+        <MobileFilters
+            search={search}
+            activeCount={countActiveFilters(filters, defaults, ["search"])}
+            onClear={() => applyFilters(defaults, defaults)}
+        >
             {status}
             {sort}
-            <ClearFilter
-                filters={filters}
-                defaults={defaults}
-                onClear={() => applyFilters(defaults, defaults)}
-            />
-        </div>
+        </MobileFilters>
     );
 };
