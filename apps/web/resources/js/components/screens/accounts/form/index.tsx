@@ -77,6 +77,7 @@ export const AccountForm = ({
                 <AmountInput
                     label="Opening balance"
                     name="opening_balance"
+                    allowNegative
                     currency={data.currency}
                     value={data.opening_balance}
                     onChange={(value) => setData("opening_balance", value)}

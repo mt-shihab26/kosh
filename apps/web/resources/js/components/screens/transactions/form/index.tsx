@@ -123,7 +123,6 @@ export const TransactionForm = ({
                     label="Amount"
                     name="amount"
                     currency={currency}
-                    min="0.01"
                     value={data.amount}
                     onChange={(value) => setData("amount", value)}
                     error={errors.amount}
