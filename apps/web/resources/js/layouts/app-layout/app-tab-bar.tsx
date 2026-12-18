@@ -5,6 +5,7 @@ import { RiAddLine } from "@remixicon/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { mainLinks } from "@/lib/links";
 import { cn } from "@/lib/utils";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const Tab = ({
     title,
@@ -56,13 +57,23 @@ export const AppTabBar = () => {
                         <Tab key={tab.title} {...tab} />
                     ))}
                     <div className="flex items-center justify-center">
-                        <Link
-                            href={route("transactions.create", accountId ? { account: accountId } : {})}
-                            aria-label="New transaction"
-                            className="flex size-12 items-center justify-center bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
-                        >
-                            <RiAddLine className="size-6" />
-                        </Link>
+                        <Tooltip>
+                            <TooltipTrigger
+                                render={
+                                    <Link
+                                        href={route(
+                                            "transactions.create",
+                                            accountId ? { account: accountId } : {},
+                                        )}
+                                        aria-label="New transaction"
+                                        className="flex size-12 items-center justify-center bg-primary text-primary-foreground shadow-lg transition-colors hover:bg-primary/90"
+                                    />
+                                }
+                            >
+                                <RiAddLine className="size-6" />
+                            </TooltipTrigger>
+                            <TooltipContent>New transaction</TooltipContent>
+                        </Tooltip>
                     </div>
                     {tabs.slice(1).map((tab) => (
                         <Tab key={tab.title} {...tab} />
