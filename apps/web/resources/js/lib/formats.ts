@@ -127,6 +127,21 @@ export const formatCurrency = (value: number, currency = CURRENCY): string => {
 };
 
 /**
+ * Format the sign of a currency, such as "৳" for BDT or "$" for USD.
+ */
+export const formatCurrencySymbol = (currency = CURRENCY): string => {
+    return (
+        new Intl.NumberFormat(LOCALE, {
+            style: "currency",
+            currency,
+            currencyDisplay: "narrowSymbol",
+        })
+            .formatToParts(0)
+            .find((part) => part.type === "currency")?.value ?? currency
+    );
+};
+
+/**
  * Format a count with the right singular or plural noun, as "1 subcategory" or "3 subcategories".
  */
 export const formatCount = (count: number, singular: string, plural = `${singular}s`): string => {

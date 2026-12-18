@@ -11,6 +11,7 @@ import { CheckboxInput } from "@/components/forms/checkbox-input";
 import { TabsInput } from "@/components/forms/tabs-input";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
+import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -71,12 +72,10 @@ export const AccountForm = ({
             />
 
             <div className="grid gap-6 sm:grid-cols-2">
-                <TextInput
+                <AmountInput
                     label="Opening balance"
                     name="opening_balance"
-                    type="number"
-                    step="0.01"
-                    inputMode="decimal"
+                    currency={data.currency}
                     value={data.opening_balance}
                     onChange={(value) => setData("opening_balance", value)}
                     error={errors.opening_balance}

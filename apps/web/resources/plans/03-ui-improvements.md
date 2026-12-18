@@ -6,7 +6,7 @@ None of these need new tables.
 
 - [x] Group transactions by day, with each day's totals.
 - [x] Page numbers instead of only Previous/Next.
-- [ ] A currency sign in the amount field.
+- [x] A currency sign in the amount field.
 
 ## New features
 

@@ -16,6 +16,7 @@ import { CategoryInput } from "@/components/forms/category-input";
 import { FileUpload } from "@/components/forms/file-upload";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
+import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { FileList } from "@/components/elements/file-list";
 import { Button } from "@/components/ui/button";
@@ -68,6 +69,8 @@ export const TransactionForm = ({
     }));
 
     const isTransfer = data.type === "transfer";
+    const currency =
+        accounts.find((account) => account.value === data.account_id)?.currency ?? "BDT";
 
     const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
         (file) => !data.remove_attachments.includes(file.id),
@@ -97,13 +100,11 @@ export const TransactionForm = ({
             />
 
             <div className="grid gap-6 sm:grid-cols-2">
-                <TextInput
+                <AmountInput
                     label="Amount"
                     name="amount"
-                    type="number"
-                    step="0.01"
+                    currency={currency}
                     min="0.01"
-                    inputMode="decimal"
                     value={data.amount}
                     onChange={(value) => setData("amount", value)}
                     error={errors.amount}
