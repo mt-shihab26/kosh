@@ -34,12 +34,12 @@ export const AttachmentRow = ({
     const FileIcon = isPdf ? RiFilePdf2Line : RiFileLine;
 
     return (
-        <li className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4">
+        <li className="flex flex-col gap-3 p-4">
             <a
                 href={attachment.url}
                 target="_blank"
                 rel="noreferrer"
-                className="group flex min-w-0 flex-1 items-center gap-3"
+                className="group flex min-w-0 items-center gap-3"
             >
                 {isImage ? (
                     <img
@@ -67,7 +67,7 @@ export const AttachmentRow = ({
             {transaction && (
                 <Link
                     href={route("transactions.show", transaction.id)}
-                    className="flex min-w-0 items-center gap-3 border p-2 transition-colors hover:bg-muted/50 sm:w-72 sm:shrink-0"
+                    className="flex min-w-0 items-center gap-3 border p-2 transition-colors hover:bg-muted/50"
                 >
                     <TransactionIcon
                         transaction={transaction}
