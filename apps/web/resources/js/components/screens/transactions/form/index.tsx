@@ -7,6 +7,7 @@ import {
 import type { TFile, TTransaction } from "@/types/models";
 import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
 
+import { useRef } from "react";
 import { useForm } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
@@ -61,11 +62,14 @@ export const TransactionForm = ({
         remove_attachments: [] as string[],
     });
 
+    const isAddingAnother = useRef(false);
+
     transform((data) => ({
         ...data,
         category_id: data.category_id || null,
         occurred_at: formatUtcDateTime(data.occurred_at),
         ...(transaction && { _method: "patch" }),
+        ...(isAddingAnother.current && { add_another: true }),
     }));
 
     const isTransfer = data.type === "transfer";
@@ -206,11 +210,27 @@ export const TransactionForm = ({
                 )}
             </div>
 
-            <div className="flex items-center gap-3">
-                <Button className="cursor-pointer" type="submit" disabled={processing}>
+            <div className="flex flex-wrap items-center gap-3">
+                <Button
+                    className="cursor-pointer"
+                    type="submit"
+                    disabled={processing}
+                    onClick={() => (isAddingAnother.current = false)}
+                >
                     {processing && <Spinner />}
                     {transaction ? "Save changes" : "Create transaction"}
                 </Button>
+                {!transaction && (
+                    <Button
+                        className="cursor-pointer"
+                        type="submit"
+                        variant="outline"
+                        disabled={processing}
+                        onClick={() => (isAddingAnother.current = true)}
+                    >
+                        Save & add another
+                    </Button>
+                )}
                 <Button
                     className="cursor-pointer"
                     variant="ghost"

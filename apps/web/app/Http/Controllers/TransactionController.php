@@ -128,6 +128,10 @@ class TransactionController extends Controller
 
         $this->saveAttachments($request, $transaction);
 
+        if ($request->boolean("add_another")) {
+            return to_route("transactions.create", ["account" => $validated["account_id"]])->with("success", __("Transaction created."));
+        }
+
         return to_route("transactions.show", $transaction)->with("success", __("Transaction created."));
     }
 

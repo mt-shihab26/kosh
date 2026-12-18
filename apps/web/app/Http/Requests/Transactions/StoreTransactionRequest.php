@@ -54,6 +54,7 @@ class StoreTransactionRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'attachments' => ['array'],
             'attachments.*' => ['file', 'max:20480'],
+            'add_another' => ['boolean'],
         ];
     }
 
