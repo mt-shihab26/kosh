@@ -1,42 +1,38 @@
 import type { ComponentProps } from "react";
 
-import { Link, usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import { mainLinks } from "@/lib/links";
-import { cn } from "@/lib/utils";
 
 import { RiArrowLeftLine } from "@remixicon/react";
 
 import { Breadcrumbs } from "./breadcrumbs";
-
-export const useIsTabPage = (): boolean => {
-    const { isCurrentUrl } = useCurrentUrl();
-
-    return mainLinks.some((link) => isCurrentUrl(link.href));
-};
 
 export const HeaderStart = ({
     breadcrumbs,
 }: {
     breadcrumbs: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
-    const { name } = usePage().props.shared;
     const { isCurrentUrl } = useCurrentUrl();
-    const isTabPage = useIsTabPage();
     const current = breadcrumbs.at(-1);
 
-    if (!current || isCurrentUrl(route("dashboard.index"))) {
+    if (!current) {
+        return <div className="hidden sm:block" />;
+    }
+
+    if (isCurrentUrl(route("dashboard.index"))) {
         return (
-            <span className="hidden truncate text-sm leading-tight font-semibold sm:inline">
-                {current?.title ?? name}
-            </span>
+            <div className="hidden min-w-0 sm:block">
+                <span className="truncate text-sm leading-tight font-semibold">
+                    {current.title}
+                </span>
+            </div>
         );
     }
 
     const parent = breadcrumbs.at(-2);
 
     return (
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 shrink-0 items-center gap-2">
             <Link
                 href={parent?.href ?? route("dashboard.index")}
                 prefetch
@@ -46,12 +42,7 @@ export const HeaderStart = ({
             >
                 <RiArrowLeftLine className="size-5" />
             </Link>
-            <span
-                className={cn(
-                    "truncate text-sm leading-tight font-semibold",
-                    isTabPage && "hidden sm:inline",
-                )}
-            >
+            <span className="hidden truncate text-sm leading-tight font-semibold sm:inline">
                 {current.title}
             </span>
         </div>

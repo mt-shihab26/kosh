@@ -7,7 +7,6 @@ import {
 import type { ComponentProps } from "react";
 
 import { Link, usePage } from "@inertiajs/react";
-import { cn } from "@/lib/utils";
 import { useInitials } from "@/hooks/use-initials";
 
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
@@ -16,7 +15,7 @@ import { Button } from "@/components/ui/button";
 
 import { UserMenuContent } from "./user-menu-content";
 import { Breadcrumbs } from "./breadcrumbs";
-import { HeaderStart, useIsTabPage } from "./header-start";
+import { HeaderStart } from "./header-start";
 import { HeaderBalance } from "./header-balance";
 import { CommandPalette } from "./command-palette";
 import { NotificationBell } from "./notification-bell";
@@ -29,22 +28,14 @@ export const AppHeader = ({
     const page = usePage();
     const { auth, cashBalances, name } = page.props.shared;
     const getInitials = useInitials();
-    const isTabPage = useIsTabPage();
 
     return (
         <header className="sticky top-0 z-50 bg-background">
             <div className="border-b border-sidebar-border/80">
                 <div className="mx-auto flex h-16 items-center gap-2 px-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:max-w-7xl">
-                    <div className={cn("min-w-0", isTabPage ? "shrink-0" : "flex-1")}>
-                        <HeaderStart breadcrumbs={breadcrumbs} />
-                    </div>
+                    <HeaderStart breadcrumbs={breadcrumbs} />
 
-                    <div
-                        className={cn(
-                            "flex min-w-0 items-center justify-center gap-2",
-                            isTabPage ? "flex-1" : "shrink-0 sm:flex-1",
-                        )}
-                    >
+                    <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
                         <Link
                             href={route("dashboard.index")}
                             prefetch
@@ -54,12 +45,7 @@ export const AppHeader = ({
                         >
                             <AppLogoIcon className="size-5 fill-current text-sidebar-primary-foreground" />
                         </Link>
-                        <div
-                            className={cn(
-                                "min-w-0 flex-1 justify-center sm:flex-none",
-                                isTabPage ? "flex" : "hidden sm:flex",
-                            )}
-                        >
+                        <div className="flex min-w-0 flex-1 justify-center sm:flex-none">
                             <HeaderBalance balances={cashBalances} />
                         </div>
                     </div>

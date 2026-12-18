@@ -50,7 +50,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                     </span>
                 ) : (
                     <>
-                        <span className="truncate sm:hidden">Balance</span>
+                        <span className="truncate max-[359px]:sr-only sm:hidden">Balance</span>
                         <span className="hidden truncate sm:inline">Tap for balance</span>
                     </>
                 )}
