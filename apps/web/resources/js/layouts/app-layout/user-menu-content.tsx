@@ -15,6 +15,7 @@ import { toUrl } from "@/lib/utils";
 import { Link } from "@inertiajs/react";
 import { RiLogoutBoxRLine, RiSettings3Line } from "@remixicon/react";
 
+import { ThemeSwitch } from "./theme-switch";
 import { UserInfo } from "./user-info";
 
 export const UserMenuContent = ({ user }: { user: TUser }) => {
@@ -65,6 +66,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                         {item.title}
                     </DropdownMenuItem>
                 ))}
+                <ThemeSwitch />
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem

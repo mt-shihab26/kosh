@@ -29,11 +29,11 @@ An eye icon that masks every amount in the app with one tap, for when someone ca
 - Form inputs (`AmountInput`) stay visible, since you're typing the amount yourself.
 - Open question: should the choice also mask amounts in the ⌘K palette and page titles if they ever show amounts? Neither does today.
 
-## [ ] 3. Light/dark switch in the profile menu
+## [x] 3. Light/dark switch in the profile menu
 
 A quick theme switch, without adding another icon to the header.
 
-- Add it to `user-menu-content.tsx` under Settings and Repository, as three options (Light, Dark, System) or one item that cycles through them.
+- Added to `user-menu-content.tsx` under Settings and Repository as `ThemeSwitch`: a "Theme" row with three icon buttons (Light, Dark, System), not a submenu, since submenus are awkward on touch screens. Clicking one keeps the menu open, so the change shows right away.
 - Use the existing `useAppearance()` hook (`updateAppearance`), the same one Settings → Appearance uses, so both stay in sync.
 - Settings → Appearance stays as it is.
 
