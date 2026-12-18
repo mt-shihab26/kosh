@@ -33,7 +33,7 @@ export const NotificationBell = () => {
                     <Button
                         variant="ghost"
                         size="icon"
-                        className="relative size-10 cursor-pointer"
+                        className="relative size-9 cursor-pointer sm:size-10"
                         aria-label={
                             notifications.unread > 0
                                 ? `Notifications, ${notifications.unread} unread`

@@ -177,15 +177,24 @@ const ShowCategory = ({
                                         fallback="tag"
                                         className="size-8"
                                     />
-                                    <span className="truncate">{subcategory.name}</span>
+                                    <div className="flex min-w-0 flex-col gap-0.5">
+                                        <span className="truncate">{subcategory.name}</span>
+                                        <CategoryTotals
+                                            totals={subcategory.totals}
+                                            className="text-xs sm:hidden"
+                                        />
+                                    </div>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <CategoryTotals totals={subcategory.totals} />
+                                <div className="flex shrink-0 items-center gap-3">
+                                    <CategoryTotals
+                                        totals={subcategory.totals}
+                                        className="hidden sm:flex"
+                                    />
                                     {subcategory.archived_at && (
                                         <Badge variant="secondary">Archived</Badge>
                                     )}
                                     {subcategory.categories_count > 0 && (
-                                        <Badge>
+                                        <Badge className="hidden sm:inline-flex">
                                             {formatCount(
                                                 subcategory.categories_count,
                                                 "subcategory",

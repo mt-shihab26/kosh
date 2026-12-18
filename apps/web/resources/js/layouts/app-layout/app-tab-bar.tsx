@@ -8,11 +8,13 @@ import { cn } from "@/lib/utils";
 
 const Tab = ({
     title,
+    shortTitle,
     href,
     icon: Icon,
     isActive,
 }: {
     title: string;
+    shortTitle: string;
     href: string;
     icon: RemixiconComponentType;
     isActive: boolean;
@@ -21,15 +23,17 @@ const Tab = ({
         <Link
             href={href}
             prefetch
+            aria-label={title}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-                "relative flex flex-col items-center justify-center gap-1 text-xs transition-colors hover:bg-muted/50",
+                "relative flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[10px] tracking-tight transition-colors hover:bg-muted/50 min-[400px]:text-xs min-[400px]:tracking-normal",
                 isActive ? "font-medium text-foreground" : "text-muted-foreground",
             )}
         >
             {isActive && <span className="absolute inset-x-4 top-0 h-0.5 bg-foreground" />}
             <Icon className="size-5 text-foreground" />
-            {title}
+            <span className="max-w-full truncate sm:hidden">{shortTitle}</span>
+            <span className="hidden max-w-full truncate sm:inline">{title}</span>
         </Link>
     );
 };

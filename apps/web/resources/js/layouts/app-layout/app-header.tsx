@@ -7,6 +7,7 @@ import {
 import type { ComponentProps } from "react";
 
 import { usePage } from "@inertiajs/react";
+import { cn } from "@/lib/utils";
 import { useInitials } from "@/hooks/use-initials";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -32,14 +33,21 @@ export const AppHeader = ({
     return (
         <header className="sticky top-0 z-50 bg-background">
             <div className="border-b border-sidebar-border/80">
-                <div className="mx-auto grid h-16 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 px-4 md:max-w-7xl">
-                    <HeaderStart breadcrumbs={breadcrumbs} />
+                <div className="mx-auto flex h-16 items-center gap-2 px-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:max-w-7xl">
+                    <div className={cn("min-w-0", isTabPage ? "shrink-0" : "flex-1")}>
+                        <HeaderStart breadcrumbs={breadcrumbs} />
+                    </div>
 
-                    <div className={isTabPage ? "flex" : "hidden sm:flex"}>
+                    <div
+                        className={cn(
+                            "min-w-0 flex-1 justify-center",
+                            isTabPage ? "flex" : "hidden sm:flex",
+                        )}
+                    >
                         <HeaderBalance balances={cashBalances} />
                     </div>
 
-                    <div className="flex items-center justify-end gap-1">
+                    <div className="flex shrink-0 items-center justify-end sm:gap-1">
                         <CommandPalette />
                         <NotificationBell />
                         <DropdownMenu>
@@ -47,7 +55,7 @@ export const AppHeader = ({
                                 render={
                                     <Button
                                         variant="ghost"
-                                        className="size-10 cursor-pointer p-1"
+                                        className="size-9 cursor-pointer p-1 sm:size-10"
                                     />
                                 }
                             >

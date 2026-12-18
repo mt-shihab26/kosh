@@ -12,21 +12,25 @@ import {
 export const mainLinks = [
     {
         title: "Dashboard",
+        shortTitle: "Home",
         href: route("dashboard.index"),
         icon: RiLayoutGridLine,
     },
     {
         title: "Accounts",
+        shortTitle: "Accounts",
         href: route("accounts.index"),
         icon: RiWallet3Line,
     },
     {
         title: "Categories",
+        shortTitle: "Categories",
         href: route("categories.index"),
         icon: RiPriceTag3Line,
     },
     {
         title: "Transactions",
+        shortTitle: "Activity",
         href: route("transactions.index"),
         icon: RiArrowLeftRightLine,
     },

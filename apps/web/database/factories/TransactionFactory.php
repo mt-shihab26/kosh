@@ -29,7 +29,7 @@ class TransactionFactory extends Factory
             'category_id' => $user->categories()->inRandomOrder()->first()->id ?? Category::factory()->for($user),
             'transaction_id' => null,
             'type' => TransactionType::Expense,
-            'amount' => $this->signedAmount(TransactionType::Expense),
+            'amount' => $this->amountFor(TransactionType::Expense),
             'occurred_at' => fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d H:i:00'),
             'description' => fake()->optional()->sentence(3),
         ];
@@ -89,24 +89,24 @@ class TransactionFactory extends Factory
     }
 
     /**
-     * Set the transaction type along with an amount signed to match it.
+     * Set the transaction type along with a realistic amount for it.
      */
     private function ofType(TransactionType $type): static
     {
         return $this->state(fn (array $attributes) => [
             'type' => $type,
-            'amount' => $this->signedAmount($type),
+            'amount' => $this->amountFor($type),
         ]);
     }
 
     /**
-     * Get a realistic amount, positive for income and negative for expenses.
+     * Get a realistic amount for the type. Amounts are always positive; the type says which way the money moves.
      */
-    private function signedAmount(TransactionType $type): string
+    private function amountFor(TransactionType $type): string
     {
         return match ($type) {
             TransactionType::Income => (string) fake()->randomFloat(2, 5000, 80000),
-            TransactionType::Expense => (string) -fake()->randomFloat(2, 50, 5000),
+            TransactionType::Expense => (string) fake()->randomFloat(2, 50, 5000),
         };
     }
 }

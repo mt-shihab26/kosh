@@ -59,6 +59,27 @@ export const formatTime = (value: TDateInput | null | undefined, fallback = EMPT
 };
 
 /**
+ * Format a date and time briefly for list rows, as "Dec 18 · 4:08 PM", adding the year only when it isn't this year.
+ */
+export const formatShortDateTime = (
+    value: TDateInput | null | undefined,
+    fallback = EMPTY,
+): string => {
+    if (value === null || value === undefined) {
+        return fallback;
+    }
+
+    const date = toDate(value);
+    const day = new Intl.DateTimeFormat(LOCALE, {
+        month: "short",
+        day: "numeric",
+        year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+    }).format(date);
+
+    return `${day} · ${formatTime(date)}`;
+};
+
+/**
  * Format a date relative to now, as "3 days ago" or "in 2 hours".
  */
 export const formatRelativeTime = (

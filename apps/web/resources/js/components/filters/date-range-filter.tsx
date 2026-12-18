@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 import { formatDateInput, formatDateRange } from "@/lib/formats";
 import { borderedInputClassName } from "@/components/forms/form-field";
+import { ResponsivePopup } from "@/components/elements/responsive-popup";
 
 import { Calendar } from "@/components/ui/calendar";
 import { RiArrowDownSLine, RiCalendarLine } from "@remixicon/react";
@@ -80,6 +82,7 @@ export const DateRangeFilter = ({
     value: TRange;
     onChange: (value: TRange) => void;
 }) => {
+    const isMobile = useIsMobile();
     const [open, setOpen] = useState(false);
     const [pending, setPending] = useState(value);
     const [rangeStart, setRangeStart] = useState<Date | null>(null);
@@ -111,57 +114,87 @@ export const DateRangeFilter = ({
         setOpen(false);
     };
 
+    const trigger = (
+        <button
+            type="button"
+            aria-label="Date range"
+            className={cn(
+                "cursor-pointer",
+                "flex h-10 shrink-0 items-center gap-2 border text-sm whitespace-nowrap",
+                borderedInputClassName,
+            )}
+        >
+            <RiCalendarLine className="size-4 text-muted-foreground" />
+            {labelFor(value)}
+            <RiArrowDownSLine className="ml-auto size-4 text-muted-foreground" />
+        </button>
+    );
+
+    const renderPresets = (className: string) =>
+        presets().map((preset) => {
+            const isActive = preset.range.from === pending.from && preset.range.to === pending.to;
+
+            return (
+                <button
+                    key={preset.label}
+                    type="button"
+                    className={cn(
+                        "cursor-pointer",
+                        "text-left text-sm transition-colors hover:bg-muted",
+                        className,
+                        isActive && "bg-muted font-medium",
+                    )}
+                    onClick={() => selectPreset(preset.range)}
+                >
+                    {preset.label}
+                </button>
+            );
+        });
+
+    const renderCalendar = (numberOfMonths: number, fallbackMonth: Date) => (
+        <Calendar
+            mode="range"
+            numberOfMonths={numberOfMonths}
+            defaultMonth={parseDate(pending.from) ?? fallbackMonth}
+            selected={{ from: parseDate(pending.from), to: parseDate(pending.to) }}
+            onSelect={selectDay}
+            disabled={{ after: new Date() }}
+        />
+    );
+
+    if (isMobile) {
+        return (
+            <ResponsivePopup
+                open={open}
+                onOpenChange={changeOpen}
+                title="Date range"
+                trigger={trigger}
+                className="overflow-y-auto"
+            >
+                <div className="grid shrink-0 grid-cols-2 gap-2">
+                    {renderPresets("border px-3 py-2.5")}
+                </div>
+                <div className="flex shrink-0 justify-center border">
+                    {renderCalendar(1, new Date())}
+                </div>
+            </ResponsivePopup>
+        );
+    }
+
     return (
         <Popover open={open} onOpenChange={changeOpen}>
-            <PopoverTrigger
-                aria-label="Date range"
-                className={cn(
-                    "cursor-pointer",
-                    "flex h-10 shrink-0 items-center gap-2 border text-sm whitespace-nowrap",
-                    borderedInputClassName,
-                )}
-            >
-                <RiCalendarLine className="size-4 text-muted-foreground" />
-                {labelFor(value)}
-                <RiArrowDownSLine className="ml-auto size-4 text-muted-foreground" />
-            </PopoverTrigger>
+            <PopoverTrigger render={trigger} />
             <PopoverContent align="start" className="w-auto p-0">
-                <div className="flex flex-col sm:flex-row">
-                    <div className="relative border-b sm:w-44 sm:border-r sm:border-b-0">
-                        <div className="flex max-h-48 flex-col gap-0.5 overflow-y-auto p-2 sm:absolute sm:inset-0 sm:max-h-none">
-                            {presets().map((preset) => {
-                                const isActive =
-                                    preset.range.from === pending.from &&
-                                    preset.range.to === pending.to;
-
-                                return (
-                                    <button
-                                        key={preset.label}
-                                        type="button"
-                                        className={cn(
-                                            "cursor-pointer",
-                                            "px-2 py-1.5 text-left text-sm transition-colors hover:bg-muted",
-                                            isActive && "bg-muted font-medium",
-                                        )}
-                                        onClick={() => selectPreset(preset.range)}
-                                    >
-                                        {preset.label}
-                                    </button>
-                                );
-                            })}
+                <div className="flex flex-row">
+                    <div className="relative w-44 border-r">
+                        <div className="absolute inset-0 flex flex-col gap-0.5 overflow-y-auto p-2">
+                            {renderPresets("px-2 py-1.5")}
                         </div>
                     </div>
-                    <Calendar
-                        mode="range"
-                        numberOfMonths={2}
-                        defaultMonth={
-                            parseDate(pending.from) ??
-                            new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1)
-                        }
-                        selected={{ from: parseDate(pending.from), to: parseDate(pending.to) }}
-                        onSelect={selectDay}
-                        disabled={{ after: new Date() }}
-                    />
+                    {renderCalendar(
+                        2,
+                        new Date(new Date().getFullYear(), new Date().getMonth() - 1, 1),
+                    )}
                 </div>
             </PopoverContent>
         </Popover>

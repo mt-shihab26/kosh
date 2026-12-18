@@ -10,7 +10,7 @@ import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
 import { PageHeader } from "@/components/elements/page-header";
 import { Filters } from "@/components/screens/categories/filters";
-import { CategoryTotals } from "@/components/screens/categories/totals";
+import { CategoryTotals, hasTotals } from "@/components/screens/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
@@ -94,14 +94,28 @@ const Categories = ({
                                         {category.description}
                                     </span>
                                 )}
+                                {(hasTotals(category.totals) || category.categories_count > 0) && (
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 sm:hidden">
+                                        <CategoryTotals totals={category.totals} />
+                                        {category.categories_count > 0 && (
+                                            <span className="text-xs text-muted-foreground">
+                                                {formatCount(
+                                                    category.categories_count,
+                                                    "subcategory",
+                                                    "subcategories",
+                                                )}
+                                            </span>
+                                        )}
+                                    </div>
+                                )}
                             </div>
-                            <div className="flex items-center gap-3">
-                                <CategoryTotals totals={category.totals} />
+                            <div className="flex shrink-0 items-center gap-3">
+                                <CategoryTotals totals={category.totals} className="hidden sm:flex" />
                                 {category.archived_at && (
                                     <Badge variant="secondary">Archived</Badge>
                                 )}
                                 {category.categories_count > 0 && (
-                                    <Badge>
+                                    <Badge className="hidden sm:inline-flex">
                                         {formatCount(
                                             category.categories_count,
                                             "subcategory",

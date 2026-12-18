@@ -9,7 +9,7 @@ import { formatArchivedLabel, formatPath } from "@/lib/formats";
 import { borderedInputClassName, FormField } from "./form-field";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Input } from "@/components/ui/input";
 
 type TCategory = {
@@ -166,86 +166,89 @@ export const CategoryInput = ({
 
     return (
         <FormField id={inputId} label={label} error={error} className={className}>
-            <Dialog open={open} onOpenChange={changeOpen}>
-                <DialogTrigger
-                    id={inputId}
-                    aria-labelledby={label ? `${inputId}-label` : undefined}
-                    aria-invalid={error ? true : undefined}
-                    className={cn(
-                        "cursor-pointer",
-                        "flex h-10 w-full items-center gap-2 border bg-transparent text-left text-sm",
-                        borderedInputClassName,
-                    )}
-                >
-                    {selected && (
-                        <EntityAvatar
-                            color={selected.color}
-                            icon={selected.icon}
-                            logo={selected.logo}
-                            fallback="tag"
-                            className="size-6"
-                        />
-                    )}
-                    <span className={cn("truncate", !selected && "text-muted-foreground")}>
-                        {selected
-                            ? formatPath(selectedPath.map((category) => labelOf(category)))
-                            : emptyLabel}
-                    </span>
-                    <RiArrowDownSLine className="ml-auto size-4 shrink-0 text-muted-foreground" />
-                </DialogTrigger>
-                <DialogContent className="flex max-h-[80vh] flex-col gap-4">
-                    <DialogTitle>{label ?? "Category"}</DialogTitle>
-
-                    <div className="relative">
-                        <RiSearchLine className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                        <Input
-                            type="search"
-                            aria-label="Search categories"
-                            placeholder="Search categories"
-                            className={`${borderedInputClassName} pl-9`}
-                            value={search}
-                            onChange={(e) => changeSearch(e.target.value)}
-                            onKeyDown={(e) => {
-                                if (e.key === "Enter" && bestMatch) {
-                                    e.preventDefault();
-                                    choose(bestMatch.value);
-                                }
-                            }}
-                        />
-                    </div>
-
-                    <div className="-mx-2 flex min-h-0 flex-col overflow-y-auto">
-                        {!query && (
-                            <CategoryRow
-                                label={emptyLabel}
-                                depth={0}
-                                isSelected={!selected}
-                                hasToggleColumn
-                                onClick={() => choose("")}
+            <ResponsivePopup
+                open={open}
+                onOpenChange={changeOpen}
+                title={label ?? "Category"}
+                trigger={
+                    <button
+                        type="button"
+                        id={inputId}
+                        aria-labelledby={label ? `${inputId}-label` : undefined}
+                        aria-invalid={error ? true : undefined}
+                        className={cn(
+                            "cursor-pointer",
+                            "flex h-10 w-full items-center gap-2 border bg-transparent text-left text-sm",
+                            borderedInputClassName,
+                        )}
+                    >
+                        {selected && (
+                            <EntityAvatar
+                                color={selected.color}
+                                icon={selected.icon}
+                                logo={selected.logo}
+                                fallback="tag"
+                                className="size-6"
                             />
                         )}
-                        {rows.map(({ category, depth }) => (
-                            <CategoryRow
-                                key={category.value}
-                                label={labelOf(category)}
-                                depth={depth}
-                                category={category}
-                                isSelected={category.value === value}
-                                isBestMatch={category === bestMatch}
-                                hasToggleColumn
-                                isExpanded={expanded.has(category.value)}
-                                onToggle={hasChildren(category) ? () => toggle(category) : undefined}
-                                onClick={() => choose(category.value)}
-                            />
-                        ))}
-                        {query && rows.length === 0 && (
-                            <p className="px-2 py-6 text-center text-muted-foreground">
-                                No categories match "{search.trim()}"
-                            </p>
-                        )}
-                    </div>
-                </DialogContent>
-            </Dialog>
+                        <span className={cn("truncate", !selected && "text-muted-foreground")}>
+                            {selected
+                                ? formatPath(selectedPath.map((category) => labelOf(category)))
+                                : emptyLabel}
+                        </span>
+                        <RiArrowDownSLine className="ml-auto size-4 shrink-0 text-muted-foreground" />
+                    </button>
+                }
+            >
+                <div className="relative">
+                    <RiSearchLine className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                        type="search"
+                        aria-label="Search categories"
+                        placeholder="Search categories"
+                        className={`${borderedInputClassName} pl-9`}
+                        value={search}
+                        onChange={(e) => changeSearch(e.target.value)}
+                        onKeyDown={(e) => {
+                            if (e.key === "Enter" && bestMatch) {
+                                e.preventDefault();
+                                choose(bestMatch.value);
+                            }
+                        }}
+                    />
+                </div>
+
+                <div className="-mx-2 flex min-h-0 flex-col overflow-y-auto">
+                    {!query && (
+                        <CategoryRow
+                            label={emptyLabel}
+                            depth={0}
+                            isSelected={!selected}
+                            hasToggleColumn
+                            onClick={() => choose("")}
+                        />
+                    )}
+                    {rows.map(({ category, depth }) => (
+                        <CategoryRow
+                            key={category.value}
+                            label={labelOf(category)}
+                            depth={depth}
+                            category={category}
+                            isSelected={category.value === value}
+                            isBestMatch={category === bestMatch}
+                            hasToggleColumn
+                            isExpanded={expanded.has(category.value)}
+                            onToggle={hasChildren(category) ? () => toggle(category) : undefined}
+                            onClick={() => choose(category.value)}
+                        />
+                    ))}
+                    {query && rows.length === 0 && (
+                        <p className="px-2 py-6 text-center text-muted-foreground">
+                            No categories match "{search.trim()}"
+                        </p>
+                    )}
+                </div>
+            </ResponsivePopup>
         </FormField>
     );
 };

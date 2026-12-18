@@ -17,7 +17,7 @@ import { FileUpload } from "./file-upload";
 import { borderedInputClassName, FormField } from "./form-field";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
@@ -103,138 +103,141 @@ export const AppearanceInput = ({
 
     return (
         <FormField id={inputId} label={label} error={error} className={className}>
-            <Dialog open={open} onOpenChange={changeOpen}>
-                <DialogTrigger
-                    id={inputId}
-                    aria-labelledby={label ? `${inputId}-label` : undefined}
-                    aria-invalid={error ? true : undefined}
-                    className={cn(
-                        "cursor-pointer",
-                        "flex h-10 w-full items-center gap-2 border bg-transparent text-left text-sm",
-                        borderedInputClassName,
-                    )}
-                >
-                    <EntityAvatar
-                        color={value.color}
-                        icon={value.icon}
-                        logo={logo}
-                        fallback={fallback}
-                        className="size-6"
-                    />
-                    <span
+            <ResponsivePopup
+                open={open}
+                onOpenChange={changeOpen}
+                title={label ?? "Appearance"}
+                trigger={
+                    <button
+                        type="button"
+                        id={inputId}
+                        aria-labelledby={label ? `${inputId}-label` : undefined}
+                        aria-invalid={error ? true : undefined}
                         className={cn(
-                            "truncate",
-                            !logo && !value.icon && !value.color && "text-muted-foreground",
+                            "cursor-pointer",
+                            "flex h-10 w-full items-center gap-2 border bg-transparent text-left text-sm",
+                            borderedInputClassName,
                         )}
                     >
-                        {[
-                            value.color ? COLORS[value.color].label : null,
-                            logo ? "Logo" : value.icon ? ICONS[value.icon].label : null,
-                        ]
-                            .filter(Boolean)
-                            .join(" · ") || "None"}
-                    </span>
-                    <RiArrowDownSLine className="ml-auto size-4 shrink-0 text-muted-foreground" />
-                </DialogTrigger>
-                <DialogContent className="flex max-h-[80vh] flex-col gap-4">
-                    <DialogTitle>{label ?? "Appearance"}</DialogTitle>
-
-                    <ColorInput
-                        label="Color"
-                        value={value.color}
-                        onChange={(color) => onChange({ ...value, color })}
-                    />
-
-                    <Tabs
-                        value={tab}
-                        onValueChange={(selected) => setTab(selected as "icon" | "logo")}
-                        className="flex min-h-0 flex-col gap-4"
-                    >
-                        <TabsList>
-                            <TabsTrigger className="cursor-pointer" value="icon">
-                                Icon
-                            </TabsTrigger>
-                            <TabsTrigger className="cursor-pointer" value="logo">
-                                Logo
-                            </TabsTrigger>
-                        </TabsList>
-
-                        <TabsContent value="icon" className="flex min-h-0 flex-col gap-4">
-                            <div className="relative">
-                                <RiSearchLine className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input
-                                    type="search"
-                                    aria-label="Search icons"
-                                    placeholder="Search icons"
-                                    className={`${borderedInputClassName} pl-9`}
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                />
-                            </div>
-
-                            <div className="grid min-h-0 grid-cols-4 gap-1 overflow-y-auto sm:grid-cols-6">
-                                {!query && (
-                                    <IconOption
-                                        label="None"
-                                        isSelected={!logo && value.icon === null}
-                                        onClick={() => chooseIcon(null)}
-                                    >
-                                        <RiProhibited2Line className="size-5 text-muted-foreground" />
-                                    </IconOption>
-                                )}
-                                {icons.map((icon) => {
-                                    const Icon = ICONS[icon].icon;
-
-                                    return (
-                                        <IconOption
-                                            key={icon}
-                                            label={ICONS[icon].label}
-                                            isSelected={!logo && icon === value.icon}
-                                            onClick={() => chooseIcon(icon)}
-                                        >
-                                            <Icon className="size-5" />
-                                        </IconOption>
-                                    );
-                                })}
-                            </div>
-
-                            {icons.length === 0 && (
-                                <p className="px-2 py-6 text-center text-muted-foreground">
-                                    No icons match "{search.trim()}"
-                                </p>
+                        <EntityAvatar
+                            color={value.color}
+                            icon={value.icon}
+                            logo={logo}
+                            fallback={fallback}
+                            className="size-6"
+                        />
+                        <span
+                            className={cn(
+                                "truncate",
+                                !logo && !value.icon && !value.color && "text-muted-foreground",
                             )}
-                        </TabsContent>
+                        >
+                            {[
+                                value.color ? COLORS[value.color].label : null,
+                                logo ? "Logo" : value.icon ? ICONS[value.icon].label : null,
+                            ]
+                                .filter(Boolean)
+                                .join(" · ") || "None"}
+                        </span>
+                        <RiArrowDownSLine className="ml-auto size-4 shrink-0 text-muted-foreground" />
+                    </button>
+                }
+            >
+                <ColorInput
+                    label="Color"
+                    value={value.color}
+                    onChange={(color) => onChange({ ...value, color })}
+                />
 
-                        <TabsContent value="logo" className="flex flex-col gap-4">
-                            <div className="grid grid-cols-[auto_1fr] gap-4">
-                                <EntityAvatar
-                                    color={value.color}
-                                    icon={null}
-                                    logo={logo}
-                                    fallback={fallback}
-                                    className="aspect-square h-full w-auto"
-                                />
-                                <FileUpload
-                                    accept="image/png,image/jpeg,image/webp"
-                                    hint="PNG, JPG or WebP, up to 1 MB"
-                                    onChange={([file]) => chooseLogo(file)}
-                                />
-                            </div>
-                            {logo && (
-                                <Button
-                                    type="button"
-                                    variant="outline"
-                                    className="cursor-pointer self-start"
-                                    onClick={removeLogo}
+                <Tabs
+                    value={tab}
+                    onValueChange={(selected) => setTab(selected as "icon" | "logo")}
+                    className="flex min-h-0 flex-col gap-4"
+                >
+                    <TabsList>
+                        <TabsTrigger className="cursor-pointer" value="icon">
+                            Icon
+                        </TabsTrigger>
+                        <TabsTrigger className="cursor-pointer" value="logo">
+                            Logo
+                        </TabsTrigger>
+                    </TabsList>
+
+                    <TabsContent value="icon" className="flex min-h-0 flex-col gap-4">
+                        <div className="relative">
+                            <RiSearchLine className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                type="search"
+                                aria-label="Search icons"
+                                placeholder="Search icons"
+                                className={`${borderedInputClassName} pl-9`}
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                            />
+                        </div>
+
+                        <div className="grid min-h-0 grid-cols-4 gap-1 overflow-y-auto sm:grid-cols-6">
+                            {!query && (
+                                <IconOption
+                                    label="None"
+                                    isSelected={!logo && value.icon === null}
+                                    onClick={() => chooseIcon(null)}
                                 >
-                                    <RiDeleteBinLine className="size-4" />
-                                    Remove logo
-                                </Button>
+                                    <RiProhibited2Line className="size-5 text-muted-foreground" />
+                                </IconOption>
                             )}
-                        </TabsContent>
-                    </Tabs>
-                </DialogContent>
-            </Dialog>
+                            {icons.map((icon) => {
+                                const Icon = ICONS[icon].icon;
+
+                                return (
+                                    <IconOption
+                                        key={icon}
+                                        label={ICONS[icon].label}
+                                        isSelected={!logo && icon === value.icon}
+                                        onClick={() => chooseIcon(icon)}
+                                    >
+                                        <Icon className="size-5" />
+                                    </IconOption>
+                                );
+                            })}
+                        </div>
+
+                        {icons.length === 0 && (
+                            <p className="px-2 py-6 text-center text-muted-foreground">
+                                No icons match "{search.trim()}"
+                            </p>
+                        )}
+                    </TabsContent>
+
+                    <TabsContent value="logo" className="flex flex-col gap-4">
+                        <div className="grid grid-cols-[auto_1fr] gap-4">
+                            <EntityAvatar
+                                color={value.color}
+                                icon={null}
+                                logo={logo}
+                                fallback={fallback}
+                                className="aspect-square h-full w-auto"
+                            />
+                            <FileUpload
+                                accept="image/png,image/jpeg,image/webp"
+                                hint="PNG, JPG or WebP, up to 1 MB"
+                                onChange={([file]) => chooseLogo(file)}
+                            />
+                        </div>
+                        {logo && (
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="cursor-pointer self-start"
+                                onClick={removeLogo}
+                            >
+                                <RiDeleteBinLine className="size-4" />
+                                Remove logo
+                            </Button>
+                        )}
+                    </TabsContent>
+                </Tabs>
+            </ResponsivePopup>
         </FormField>
     );
 };

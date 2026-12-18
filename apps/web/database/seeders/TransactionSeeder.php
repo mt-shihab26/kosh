@@ -49,7 +49,7 @@ class TransactionSeeder extends Seeder
         $description = "Transfer from {$from->name} to {$to->name}";
 
         $outgoing = Transaction::factory()->forAccount($from)->expense()->transfer()->create([
-            'amount' => -$amount,
+            'amount' => $amount,
             'occurred_at' => $occurredAt,
             'description' => $description,
         ]);

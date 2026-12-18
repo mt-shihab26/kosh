@@ -92,12 +92,12 @@ const Accounts = ({
                                     </span>
                                 )}
                             </div>
-                            <div className="flex items-center gap-3">
+                            <div className="flex shrink-0 items-center gap-3">
                                 {account.archived_at && (
                                     <Badge variant="secondary">Archived</Badge>
                                 )}
-                                <Badge>{account.type}</Badge>
-                                <span className="font-medium tabular-nums">
+                                <Badge className="hidden sm:inline-flex">{account.type}</Badge>
+                                <span className="font-medium whitespace-nowrap tabular-nums">
                                     <Money
                                         amount={Number(accountBalances[account.id])}
                                         currency={account.currency}

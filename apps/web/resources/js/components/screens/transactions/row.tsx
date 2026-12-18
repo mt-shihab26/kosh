@@ -1,8 +1,9 @@
 import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
-import { formatDateTime, formatTime, formatTransactionTitle } from "@/lib/formats";
+import { formatShortDateTime, formatTime, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
+import { cn } from "@/lib/utils";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
 import { Badge } from "@/components/ui/badge";
@@ -29,7 +30,7 @@ export const TransactionRow = ({
     return (
         <Link
             href={route("transactions.show", transaction.id)}
-            className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+            className="flex items-center gap-3 p-4 transition-colors hover:bg-muted/50 sm:gap-4"
         >
             <TransactionIcon transaction={transaction} category={transaction.category} />
             <div className="flex min-w-0 flex-1 flex-col gap-1">
@@ -39,18 +40,22 @@ export const TransactionRow = ({
                         otherAccountName: other?.account.name ?? null,
                     })}
                 </span>
-                <span className="truncate text-sm text-muted-foreground">
-                    {isTimeOnly
-                        ? formatTime(transaction.occurred_at)
-                        : formatDateTime(transaction.occurred_at)}{" "}
-                    · {transaction.account.name}
-                    {other &&
-                        (transaction.type === "income"
-                            ? ` ← ${other.account.name}`
-                            : ` → ${other.account.name}`)}
+                <span className="flex min-w-0 gap-1 text-xs whitespace-nowrap text-muted-foreground sm:text-sm">
+                    <span className="truncate">
+                        {isTimeOnly
+                            ? formatTime(transaction.occurred_at)
+                            : formatShortDateTime(transaction.occurred_at)}
+                    </span>
+                    <span className={cn("min-w-0 shrink-[100] truncate", !isTimeOnly && "hidden sm:inline")}>
+                        · {transaction.account.name}
+                        {other &&
+                            (transaction.type === "income"
+                                ? ` ← ${other.account.name}`
+                                : ` → ${other.account.name}`)}
+                    </span>
                 </span>
             </div>
-            <div className="flex shrink-0 items-center gap-3">
+            <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
                 {other ? (
                     <Badge variant="secondary" className="hidden sm:inline-flex">
                         Transfer

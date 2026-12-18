@@ -8,7 +8,7 @@ The order to build them in: shared layout (1–3) → shared rows and amounts (4
 
 ## Shared layout
 
-## [ ] 1. Header: icons overlap the balance pill on tab pages
+## [x] 1. Header: icons overlap the balance pill on tab pages
 
 On Dashboard, Accounts, Categories and Transactions the search icon sits on top of the "Tap for balance" pill, which reads "Tap for bala🔍". At 320px the pill text is cut to "Tap for…".
 
@@ -17,7 +17,7 @@ On Dashboard, Accounts, Categories and Transactions the search icon sits on top 
 - Drop the gap between the right icons to `gap-0` below `sm` and make the search and bell buttons `size-9` there, so the three fit in about 108px.
 - Check at 320px: logo (32px) | pill (128px) | icons (108px) plus padding has to fit in 320px.
 
-## [ ] 2. Header: inner pages leave a gap on the right and cut the title short
+## [x] 2. Header: inner pages leave a gap on the right and cut the title short
 
 On every inner page (an account, a form, settings) the search, bell and avatar stop around two-thirds across and leave empty space at the right edge, while the title is cut to "Edit …", "New t…", "Profi…".
 
@@ -25,39 +25,42 @@ On every inner page (an account, a form, settings) the search, bell and avatar s
 - On inner pages below `sm`, switch the grid to two columns, `grid-cols-[minmax(0,1fr)_auto]`, and don't render the balance cell at all. From `sm` up keep the three columns.
 - With the full width, "Edit transaction", "New category", "Appearance" and most account names fit without "…".
 
-## [ ] 3. Tab bar: "Categories" and "Transactions" run into each other
+## [x] 3. Tab bar: "Categories" and "Transactions" run into each other
 
 Below about 400px the labels touch ("CategoriesTransactions"), and at 320px they overlap and get cut off.
 
 - Each tab is a fifth of the bar, so about 78px at 390px and 64px at 320px. "Transactions" in the app font is about 85px wide.
-- Use shorter labels below `sm` only through a `shortTitle` on `mainLinks` in `lib/links.ts` ("Home", "Accounts", "Categories", "Activity"), or shrink the label to `text-[11px]` with `truncate` and `px-1`. Shorter labels read better; pick one and use it in both the tab bar and nowhere else, since the sidebar and command palette keep the full names.
-- Give each tab a `min-w-0` so a long label can never push the grid wider than the screen.
+- `mainLinks` in `lib/links.ts` has a `shortTitle` ("Home", "Accounts", "Categories", "Activity") that the tab bar shows below `sm`; from `sm` up it shows the full `title`. The sidebar and command palette keep the full names, and each tab's `aria-label` is the full name.
+- Below 400px the label is `text-[10px] tracking-tight`, so "Categories" fits a 64px tab at 320px. From 400px up it's back to `text-xs`.
+- Each tab has `min-w-0` and `truncate`, so a long label can never push the grid wider than the screen.
 
 ## Shared rows and amounts
 
-## [ ] 4. Amounts show a double minus
+## [x] 4. Amounts show a double minus
 
 Every expense reads "--৳3,794.52" (dashboard, account and category pages, the transactions list and a transaction's page). This happens on desktop too, but it stands out more on a narrow row.
 
-- Amounts are stored signed (expenses negative, `TransactionFactory::signedAmount`), and `formatSignedCurrency` adds its own "−" in front of `formatCurrency(value)`, which already has a "-".
-- Format the absolute value in `formatSignedCurrency`: `formatCurrency(Math.abs(value), currency)`. `Money` with `isPositive` then shows one sign everywhere. Check the transaction edit form, which shows "-3794.52" in the amount field, and decide whether the form should show the amount without its sign, since the type tabs already say it's an expense.
-- The same signed totals are why every "Top spending" share on the dashboard is 0% with empty bars: `total > 0` is false when the month's expense total is negative. Use `Math.abs` for both the total and each category's total there.
+- The app stores every amount as positive (`StoreTransactionRequest` and `UpdateTransactionRequest` require `gt:0`) and the `type` says which way the money moves; `Account` balances add income and subtract expenses on that basis. Only the seeded data broke this: `TransactionFactory::signedAmount` made expenses negative, and `TransactionSeeder::createTransfer` stored the outgoing side as `-$amount`.
+- Fixed at the source instead of hiding it with `Math.abs` in the formatters: the factory's `amountFor()` returns positive amounts for both types, and the seeder's transfer stores `$amount` on both sides. `formatSignedCurrency` already adds the one sign it needs.
+- The negative seeded rows also inflated every balance (subtracting a negative expense adds it), broke "Top spending" (every share 0% with empty bars, since the month's expense total was negative), and made seeded expenses fail validation when edited ("-3794.52" in the amount field).
+- The local database still has the old rows until it's reseeded with `php artisan migrate:fresh --seed`.
 
-## [ ] 5. Transaction rows: dates cut off
+## [x] 5. Transaction rows: dates cut off
 
 In the dashboard and the account and category "Recent transactions" lists, the second line reads "Dec 18, 2026, 4:…", so the time is lost.
 
-- `TransactionRow` shows `formatDateTime` when `isTimeOnly` is false. On phones show a shorter date: "Dec 18 · 4:08 PM", dropping the year when it's the current year. Add a `formatShortDateTime` in `lib/formats.ts` and use it below `sm`, or for every row, since the year is rarely needed in a recent list.
-- The account name after the date gets cut off first; that's fine, since the account and category pages already say which account it is.
+- `formatShortDateTime` in `lib/formats.ts` gives "Dec 18 · 4:08 PM", adding the year only when it isn't this year. `TransactionRow` uses it for every row that isn't time-only, since the full date and time zone are on the transaction's own page.
+- The second line is `text-xs` below `sm`, and the row's gap is `gap-3` there, so the date fits next to the amount at 320px.
+- The date and the account name are separate spans. The account part shrinks first (`shrink-[100]`), and on date rows it's hidden below `sm`, since on the account and category pages it's already known and on the dashboard the date matters more. The Transactions list, whose rows show only the time, keeps "4:08 PM · Wallet".
 
-## [ ] 6. Category rows: the name disappears
+## [x] 6. Category rows: the name disappears
 
 On Categories the names are cut to "Fa…", "Fi…", "Li…", and at 320px they're gone completely. The totals and the "5 SUBCATEGORIES" badge take all the room. On a category's page the subcategory amounts wrap onto two lines ("+" on one, "৳7,281.35" on the next).
 
-- Stack the row on phones: name and description on the left, the totals underneath the name as a second line instead of on the right.
-- Hide the subcategories badge below `sm` and show the count in the description line instead ("5 subcategories · Spending on yourself…"), or drop it on phones, since the row opens the category anyway.
-- Add `whitespace-nowrap` to the amount in `CategoryTotals` so the sign never wraps away from the number.
-- Accounts has the same layout with less pressure ("Cash you …" next to the badge and balance). Hide the type badge below `sm` there too; the icon already shows the type.
+- Below `sm` the category row stacks: name, description, then a line with the totals and "5 subcategories" under them. The right-hand totals and the subcategories badge show from `sm` up. The "Archived" badge stays on the right at every size.
+- `CategoryTotals` is `whitespace-nowrap`, so the sign never wraps away from the number, and exports `hasTotals()` so the list only adds the extra line when there's something to show.
+- Subcategory rows on a category's page show their totals under the name below `sm`, and hide the subcategories badge there.
+- Accounts: the type badge is hidden below `sm` (the icon already shows the type), and the balance is `whitespace-nowrap` and never shrinks.
 
 ## Popups
 
@@ -66,7 +69,6 @@ On Categories the names are cut to "Fa…", "Fi…", "Li…", and at 320px they'
 The appearance picker, category picker, date range filter and command palette are centred dialogs or popovers. On a phone they're hard to reach with a thumb, and the date range popover runs off the bottom of the screen under the tab bar, so the last week of the month can't be tapped.
 
 - `components/ui/drawer.tsx` (Base UI's drawer) is already in the project. Show these as a bottom drawer below `md`, using the existing `useIsMobile()` hook, and keep the dialog or popover from `md` up.
-- Note: `drawer.tsx` imports `cn` from `"cn"` instead of `"@/lib/utils"`. It isn't used anywhere yet, so that hasn't failed; check it builds before relying on it (and ask before editing `components/ui`).
 - Rather than repeating the switch in every picker, add one `ResponsivePopup` element in `components/elements` that renders a `Drawer` or a `Dialog` with the same title and content, and use it in `AppearanceInput`, `CategoryInput`, `DateRangeFilter` and `CommandPalette`.
 - Sheets get `max-h-[85dvh]` and a scrollable body, so the title and close button stay put while the list scrolls. Replace `max-h-[80vh]` with `dvh` in the dialogs too, since `vh` on iOS includes the area behind the browser bars.
 - In the date range filter, the presets list and calendar stack on phones today with the list limited to `max-h-48`. In the sheet, show the presets as a two-column grid of chips above the calendar instead of a scrolling list.

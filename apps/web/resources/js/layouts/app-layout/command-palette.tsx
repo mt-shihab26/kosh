@@ -77,7 +77,7 @@ export const CommandPalette = () => {
         <>
             <Button
                 variant="ghost"
-                className="cursor-pointer gap-2"
+                className="size-9 cursor-pointer gap-2 px-0 sm:h-10 sm:w-auto sm:px-4"
                 aria-label="Open command palette"
                 onClick={() => setIsOpen(true)}
             >

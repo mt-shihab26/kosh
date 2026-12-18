@@ -23,10 +23,10 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
     }, [isRevealed]);
 
     const className =
-        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 text-sm transition-colors hover:bg-muted/70";
+        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-2 text-sm sm:px-3 transition-colors hover:bg-muted/70";
 
     return (
-        <div className="flex h-9 w-40 items-stretch bg-muted sm:w-48">
+        <div className="flex h-9 w-full max-w-40 items-stretch bg-muted sm:w-48 sm:max-w-none">
             {isRevealed ? (
                 <Link
                     href={route("accounts.index", { type: "cash" })}
@@ -57,7 +57,8 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                     onClick={() => setIsRevealed(true)}
                 >
                     <RiCoinsLine className="size-4 shrink-0" />
-                    <span className="truncate">Tap for balance</span>
+                    <span className="truncate sm:hidden">Balance</span>
+                    <span className="hidden truncate sm:inline">Tap for balance</span>
                 </button>
             )}
         </div>
