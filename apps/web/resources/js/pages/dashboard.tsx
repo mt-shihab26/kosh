@@ -6,6 +6,7 @@ import { CashFlowChart } from "@/components/screens/dashboard/cash-flow-chart";
 import { PeriodSummary } from "@/components/screens/dashboard/period-summary";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { TopCategories } from "@/components/screens/dashboard/top-categories";
+import { WelcomeGuide } from "@/components/screens/dashboard/welcome-guide";
 
 type TSummary = ComponentProps<typeof PeriodSummary>["summary"];
 
@@ -13,12 +14,14 @@ const Dashboard = ({
     balances,
     summaries,
     recentTransactions,
+    setup,
     cashFlow,
     topCategories,
 }: {
     balances: ComponentProps<typeof TotalBalance>["balances"];
     summaries: { today: TSummary; week: TSummary; month: TSummary; year: TSummary };
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    setup: ComponentProps<typeof WelcomeGuide>["setup"];
     cashFlow?: ComponentProps<typeof CashFlowChart>["cashFlow"];
     topCategories?: ComponentProps<typeof TopCategories>["topCategories"];
 }) => {
@@ -33,6 +36,8 @@ const Dashboard = ({
             ]}
         >
             <div className="flex flex-col gap-4 p-4">
+                <WelcomeGuide setup={setup} />
+
                 <div className="border p-4">
                     <TotalBalance balances={balances} />
                 </div>

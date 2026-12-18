@@ -38,9 +38,24 @@ class DashboardController extends Controller
             'balances' => $user->balances(),
             'summaries' => $this->summaries($user, $today),
             'recentTransactions' => $recentTransactions,
+            'setup' => $this->setup($user),
             'cashFlow' => Inertia::defer(fn (): array => $this->cashFlow($user, $today, 12)),
             'topCategories' => Inertia::defer(fn (): array => $this->topExpenseCategories($user, $today->copy()->startOfMonth(), $today, 5)),
         ]);
+    }
+
+    /**
+     * Get which of the first steps the user has taken, for the welcome guide.
+     *
+     * @return array{account: bool, category: bool, transaction: bool}
+     */
+    private function setup(User $user): array
+    {
+        return [
+            'account' => $user->accounts()->exists(),
+            'category' => $user->categories()->exists(),
+            'transaction' => $user->transactions()->exists(),
+        ];
     }
 
     /**
