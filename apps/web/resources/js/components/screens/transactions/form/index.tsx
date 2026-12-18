@@ -123,6 +123,9 @@ export const TransactionForm = ({
                     label="Amount"
                     name="amount"
                     currency={currency}
+                    sign={data.type === "income" ? "+" : data.type === "expense" ? "-" : undefined}
+                    size="lg"
+                    className="sm:col-span-2"
                     value={data.amount}
                     onChange={(value) => setData("amount", value)}
                     error={errors.amount}

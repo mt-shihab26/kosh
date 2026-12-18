@@ -20,6 +20,7 @@ export const NumberInput = ({
     decimalScale = 0,
     allowNegative = false,
     prefix,
+    size = "default",
     max,
     placeholder,
     required,
@@ -37,6 +38,7 @@ export const NumberInput = ({
     decimalScale?: number;
     allowNegative?: boolean;
     prefix?: ReactNode;
+    size?: "default" | "lg";
     max?: number;
     placeholder?: string;
     required?: boolean;
@@ -70,7 +72,11 @@ export const NumberInput = ({
             autoFocus={autoFocus}
             aria-invalid={error ? true : undefined}
             customInput={prefix === undefined ? Input : InputGroupInput}
-            className={cn("tabular-nums", prefix === undefined ? borderedInputClassName : "pr-3")}
+            className={cn(
+                "tabular-nums",
+                prefix === undefined ? borderedInputClassName : "pr-3",
+                size === "lg" && cn("text-lg font-medium md:text-lg", prefix === undefined ? "h-12" : "h-auto"),
+            )}
         />
     );
 
@@ -85,8 +91,17 @@ export const NumberInput = ({
             {prefix === undefined ? (
                 field
             ) : (
-                <InputGroup className="border-input has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[aria-invalid=true]]:border-destructive dark:has-[[aria-invalid=true]]:border-destructive/50">
-                    <InputGroupAddon className="pl-3 text-foreground">{prefix}</InputGroupAddon>
+                <InputGroup
+                    className={cn(
+                        "border-input has-[[data-slot=input-group-control]:focus-visible]:border-ring has-[[aria-invalid=true]]:border-destructive dark:has-[[aria-invalid=true]]:border-destructive/50",
+                        size === "lg" && "h-12",
+                    )}
+                >
+                    <InputGroupAddon
+                        className={cn("pl-3 text-foreground", size === "lg" && "text-lg font-medium")}
+                    >
+                        {prefix}
+                    </InputGroupAddon>
                     {field}
                 </InputGroup>
             )}
