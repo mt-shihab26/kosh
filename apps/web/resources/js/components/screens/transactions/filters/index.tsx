@@ -132,7 +132,7 @@ export const Filters = ({
         />
     );
 
-    const tag = tags.length > 0 && (
+    const tag = (
         <SelectInput
             label="Tag"
             hideLabel

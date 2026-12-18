@@ -87,7 +87,7 @@ class TransactionController extends Controller
             "types" => $this->types(),
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
-            "tags" => $this->tagOptions($request->user()),
+            "tags" => Tag::optionsFor($request->user()),
             "defaults" => $defaults,
             "filters" => $filters,
         ]);
@@ -108,7 +108,7 @@ class TransactionController extends Controller
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
             "accountId" => $account?->id,
-            "tags" => $this->tagOptions($request->user()),
+            "tags" => Tag::optionsFor($request->user()),
         ]);
     }
 
@@ -173,7 +173,7 @@ class TransactionController extends Controller
             "types" => $this->types(),
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
-            "tags" => $this->tagOptions($request->user()),
+            "tags" => Tag::optionsFor($request->user()),
         ]);
     }
 
@@ -368,20 +368,6 @@ class TransactionController extends Controller
 
         $transaction->syncTagNames($names);
         $transaction->transaction?->syncTagNames($names);
-    }
-
-    /**
-     * Get the user's tags as options for the form and filters.
-     *
-     * @return array<int, array{value: string, label: string, color: string|null}>
-     */
-    private function tagOptions(User $user): array
-    {
-        return $user->tags()
-            ->orderBy("name")
-            ->get(["id", "name", "color"])
-            ->map(fn (Tag $tag): array => ["value" => $tag->id, "label" => $tag->name, "color" => $tag->color?->value])
-            ->all();
     }
 
     /**

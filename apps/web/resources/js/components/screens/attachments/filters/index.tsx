@@ -1,9 +1,13 @@
+import type { TTagOption } from "@/types/options";
+
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { TabsInput } from "@/components/forms/tabs-input";
+import { SelectInput } from "@/components/forms/select-input";
+import { activeFilterClassName } from "@/components/forms/form-field";
 import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";
 
 type TKind = "all" | "image" | "pdf" | "other";
@@ -13,6 +17,7 @@ type TSort = "latest" | "oldest" | "largest" | "name_asc";
 type TFilters = {
     search: string;
     kind: TKind;
+    tag_id: string;
     sort: TSort;
 };
 
@@ -43,7 +48,15 @@ const applyFilters = (filters: TFilters, defaults: TFilters): void => {
     });
 };
 
-export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TFilters }) => {
+export const Filters = ({
+    filters,
+    defaults,
+    tags,
+}: {
+    filters: TFilters;
+    defaults: TFilters;
+    tags: TTagOption[];
+}) => {
     const changeSearch = useCallback(
         (search: string) => applyFilters({ ...filters, search }, defaults),
         [filters, defaults],
@@ -69,6 +82,21 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
         />
     );
 
+    const tag = (
+        <SelectInput
+            label="Tag"
+            hideLabel
+            className="md:w-auto"
+            triggerClassName={filters.tag_id !== defaults.tag_id ? activeFilterClassName : undefined}
+            options={[
+                { value: "", label: "All tags" },
+                ...tags.map((tag) => ({ ...tag, label: `#${tag.label}` })),
+            ]}
+            value={filters.tag_id}
+            onChange={(tag_id) => applyFilters({ ...filters, tag_id }, defaults)}
+        />
+    );
+
     const sort = (
         <SortFilter
             options={sortOptions}
@@ -85,6 +113,7 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
             onClear={() => applyFilters(defaults, defaults)}
         >
             {kind}
+            {tag}
             {sort}
         </MobileFilters>
     );

@@ -44,6 +44,20 @@ class Tag extends Model
     }
 
     /**
+     * Get the user's tags as options for forms and filters, sorted by name.
+     *
+     * @return array<int, array{value: string, label: string, color: string|null}>
+     */
+    public static function optionsFor(User $user): array
+    {
+        return $user->tags()
+            ->orderBy('name')
+            ->get(['id', 'name', 'color'])
+            ->map(fn (Tag $tag): array => ['value' => $tag->id, 'label' => $tag->name, 'color' => $tag->color?->value])
+            ->all();
+    }
+
+    /**
      * Get the user that owns the tag.
      *
      * @return BelongsTo<User, $this>

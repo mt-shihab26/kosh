@@ -10,6 +10,7 @@ import { PageLinks } from "@/components/elements/page-links";
 
 const Attachments = ({
     attachments,
+    tags,
     defaults,
     filters,
 }: {
@@ -17,10 +18,13 @@ const Attachments = ({
         data: ComponentProps<typeof AttachmentRow>["attachment"][];
         last_page: number;
     };
+    tags: ComponentProps<typeof Filters>["tags"];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
 }) => {
-    const isFiltered = filters.search !== defaults.search || filters.kind !== defaults.kind;
+    const isFiltered = filters.search !== defaults.search ||
+        filters.kind !== defaults.kind ||
+        filters.tag_id !== defaults.tag_id;
 
     return (
         <AppLayout
@@ -37,7 +41,7 @@ const Attachments = ({
                 description="Receipts and files attached to your transactions"
             />
 
-            <Filters filters={filters} defaults={defaults} />
+            <Filters filters={filters} defaults={defaults} tags={tags} />
 
             {attachments.data.length === 0 ? (
                 <EmptyState

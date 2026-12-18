@@ -19,6 +19,7 @@ class DatabaseSeeder extends Seeder
             AccountSeeder::class,
             CategorySeeder::class,
             TransactionSeeder::class,
+            TagSeeder::class,
         ]);
     }
 }
