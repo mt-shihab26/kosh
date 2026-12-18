@@ -9,6 +9,7 @@ import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionRow } from "@/components/screens/transactions/row";
 import { DayHeader } from "@/components/screens/transactions/day-header";
 import { EmptyState } from "@/components/elements/empty-state";
+import { PageLinks } from "@/components/elements/page-links";
 import { Button } from "@/components/ui/button";
 
 type TRow = ComponentProps<typeof TransactionRow>["transaction"];
@@ -36,15 +37,9 @@ const Transactions = ({
     defaults,
     filters,
 }: {
-    transactions: {
+    transactions: ComponentProps<typeof PageLinks>["paginator"] & {
         data: TRow[];
-        current_page: number;
         last_page: number;
-        total: number;
-        from: number | null;
-        to: number | null;
-        prev_page_url: string | null;
-        next_page_url: string | null;
     };
     days: Record<string, ComponentProps<typeof DayHeader>["totals"]> | null;
     types: ComponentProps<typeof Filters>["types"];
@@ -133,48 +128,7 @@ const Transactions = ({
                     </div>
                 )}
 
-                {transactions.last_page > 1 && (
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <p className="text-sm text-muted-foreground">
-                            Showing {transactions.from}–{transactions.to} of {transactions.total}
-                        </p>
-                        <div className="flex items-center gap-2">
-                            <Button
-                                className="cursor-pointer"
-                                variant="outline"
-                                disabled={!transactions.prev_page_url}
-                                nativeButton={false}
-                                render={
-                                    transactions.prev_page_url ? (
-                                        <Link href={transactions.prev_page_url} preserveScroll />
-                                    ) : (
-                                        <span />
-                                    )
-                                }
-                            >
-                                Previous
-                            </Button>
-                            <span className="text-sm text-muted-foreground">
-                                Page {transactions.current_page} of {transactions.last_page}
-                            </span>
-                            <Button
-                                className="cursor-pointer"
-                                variant="outline"
-                                disabled={!transactions.next_page_url}
-                                nativeButton={false}
-                                render={
-                                    transactions.next_page_url ? (
-                                        <Link href={transactions.next_page_url} preserveScroll />
-                                    ) : (
-                                        <span />
-                                    )
-                                }
-                            >
-                                Next
-                            </Button>
-                        </div>
-                    </div>
-                )}
+                {transactions.last_page > 1 && <PageLinks paginator={transactions} />}
             </div>
         </AppLayout>
     );
