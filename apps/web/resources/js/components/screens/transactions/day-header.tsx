@@ -1,6 +1,8 @@
 import type { TCurrency } from "@/types/enums";
 
-import { formatCurrency, formatDay } from "@/lib/formats";
+import { formatDay } from "@/lib/formats";
+
+import { Money } from "@/components/elements/money";
 
 export const DayHeader = ({
     date,
@@ -19,12 +21,16 @@ export const DayHeader = ({
                     <span key={currency} className="flex gap-3">
                         {Number(income) > 0 && (
                             <span className="text-emerald-600 dark:text-emerald-400">
-                                +{formatCurrency(Number(income), currency)}
+                                <Money amount={Number(income)} currency={currency} isPositive />
                             </span>
                         )}
                         {Number(expense) > 0 && (
                             <span className="text-destructive">
-                                −{formatCurrency(Number(expense), currency)}
+                                <Money
+                                    amount={Number(expense)}
+                                    currency={currency}
+                                    isPositive={false}
+                                />
                             </span>
                         )}
                     </span>

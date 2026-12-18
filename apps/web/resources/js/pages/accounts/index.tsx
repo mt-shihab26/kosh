@@ -4,7 +4,7 @@ import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiWallet3Line } from "@remixicon/react";
-import { formatCurrency } from "@/lib/formats";
+import { Money } from "@/components/elements/money";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
@@ -101,10 +101,10 @@ const Accounts = ({
                                     )}
                                     <Badge>{account.type}</Badge>
                                     <span className="font-medium tabular-nums">
-                                        {formatCurrency(
-                                            Number(accountBalances[account.id]),
-                                            account.currency,
-                                        )}
+                                        <Money
+                                            amount={Number(accountBalances[account.id])}
+                                            currency={account.currency}
+                                        />
                                     </span>
                                 </div>
                             </Link>

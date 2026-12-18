@@ -1,8 +1,9 @@
 import type { TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
-import { formatCount, formatDateTime, formatSignedCurrency } from "@/lib/formats";
+import { formatCount, formatDateTime } from "@/lib/formats";
 
+import { Money } from "@/components/elements/money";
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiArrowLeftRightLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
@@ -105,13 +106,13 @@ const ShowCategory = ({
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Income</dt>
                         <dd className="font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
-                            {formatSignedCurrency(Number(category.totals.income), true)}
+                            <Money amount={Number(category.totals.income)} isPositive />
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Expense</dt>
                         <dd className="font-medium text-destructive tabular-nums">
-                            {formatSignedCurrency(Number(category.totals.expense), false)}
+                            <Money amount={Number(category.totals.expense)} isPositive={false} />
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">

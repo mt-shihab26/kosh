@@ -1,10 +1,16 @@
 import type { TCurrency } from "@/types/enums";
 
-import { Link } from "@inertiajs/react";
 import { cn } from "@/lib/utils";
-import { formatCurrency, formatDateRange, formatNumber, formatSignedCurrency } from "@/lib/formats";
+import { formatDateRange, formatNumber } from "@/lib/formats";
 
-type TTotals = { income: string; expense: string; net: string };
+import { Money } from "@/components/elements/money";
+import { Link } from "@inertiajs/react";
+
+type TTotals = {
+    income: string;
+    expense: string;
+    net: string;
+};
 
 const Change = ({
     current,
@@ -84,9 +90,15 @@ export const PeriodSummary = ({
                                     net < 0 && "text-destructive",
                                 )}
                             >
-                                {net === 0
-                                    ? formatCurrency(0, currency)
-                                    : formatSignedCurrency(Math.abs(net), net > 0, currency)}
+                                {net === 0 ? (
+                                    <Money amount={0} currency={currency} />
+                                ) : (
+                                    <Money
+                                        amount={Math.abs(net)}
+                                        currency={currency}
+                                        isPositive={net > 0}
+                                    />
+                                )}
                             </span>
                         </div>
 
@@ -94,7 +106,10 @@ export const PeriodSummary = ({
                             <div className="flex flex-col gap-1">
                                 <dt className="text-xs text-muted-foreground">Income</dt>
                                 <dd className="text-sm font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
-                                    {formatCurrency(Number(current?.income ?? 0), currency)}
+                                    <Money
+                                        amount={Number(current?.income ?? 0)}
+                                        currency={currency}
+                                    />
                                 </dd>
                                 <Change
                                     current={Number(current?.income ?? 0)}
@@ -106,7 +121,10 @@ export const PeriodSummary = ({
                             <div className="flex flex-col gap-1">
                                 <dt className="text-xs text-muted-foreground">Expense</dt>
                                 <dd className="text-sm font-medium text-destructive tabular-nums">
-                                    {formatCurrency(Number(current?.expense ?? 0), currency)}
+                                    <Money
+                                        amount={Number(current?.expense ?? 0)}
+                                        currency={currency}
+                                    />
                                 </dd>
                                 <Change
                                     current={Number(current?.expense ?? 0)}

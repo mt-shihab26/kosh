@@ -17,17 +17,17 @@ On every page that isn't one of the four tabs (an account, category or transacti
 - Deeper pages, like a subcategory under "Living › Food", go back one level at a time. The full path stays on the page itself (`categories/show` already shows the parent as a badge).
 - Check the 16 pages that pass `breadcrumbs`, so each one's last breadcrumb reads well as a title and its parent is the right place to go back to.
 
-## [ ] 2. Hide amounts
+## [x] 2. Hide amounts
 
 An eye icon that masks every amount in the app with one tap, for when someone can see your screen, such as "৳ ••••" instead of "৳12,450.00".
 
 - Keep the choice in a small store like `use-appearance.ts` (`useSyncExternalStore`, saved in `localStorage`), exposed as a `useHiddenAmounts()` hook with `isHidden` and `toggle()`.
-- The eye button sits in the header next to "Tap for balance", or inside the pill on phones if space is tight. Its icon shows the current state (`RiEyeLine` / `RiEyeOffLine`).
+- The eye button sits inside the "Tap for balance" pill, at its right end, on every screen size: with the notifications bell there is no spare room beside the pill on a phone. Its icon shows the current state (`RiEyeLine` / `RiEyeOffLine`), and the choice is kept in step across open tabs.
 - Amounts are formatted in 34 places across 12 files (`formatCurrency`, `formatSignedCurrency`, `formatCompactNumber`). Add a `<Money>` element in `components/elements` that formats an amount and masks it when hidden, and replace the direct calls in JSX with it.
 - Chart axes and tooltips in `cash-flow-chart.tsx` and `top-categories.tsx` mask their numbers too. The bars and shares can stay, since they show proportions, not amounts.
 - When amounts are hidden, "Tap for balance" also shows the masked amount when tapped. Hidden wins over revealed.
 - Form inputs (`AmountInput`) stay visible, since you're typing the amount yourself.
-- Open question: should the choice also mask amounts in the ⌘K palette and page titles if they ever show amounts? Neither does today.
+- Percentages (category shares, "↑12% vs last month") stay visible, and so does the screen-reader summary of the cash-flow chart, which never shows on screen. The ⌘K palette and page titles show no amounts today; anything that adds one should use `<Money>`.
 
 ## [x] 3. Light/dark switch in the profile menu
 

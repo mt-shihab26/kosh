@@ -2,7 +2,8 @@ import type { TCurrency } from "@/types/enums";
 import type { TTransaction } from "@/types/models";
 
 import { cn } from "@/lib/utils";
-import { formatSignedCurrency } from "@/lib/formats";
+
+import { Money } from "@/components/elements/money";
 
 export const TransactionAmount = ({
     transaction,
@@ -25,7 +26,7 @@ export const TransactionAmount = ({
                 className,
             )}
         >
-            {formatSignedCurrency(Number(transaction.amount), isIncome, currency)}
+            <Money amount={Number(transaction.amount)} currency={currency} isPositive={isIncome} />
         </span>
     );
 };

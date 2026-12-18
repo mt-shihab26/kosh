@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { formatSignedCurrency } from "@/lib/formats";
+
+import { Money } from "@/components/elements/money";
 
 export const CategoryTotals = ({
     totals,
@@ -18,11 +19,13 @@ export const CategoryTotals = ({
         <div className={cn("flex items-center gap-3 text-sm font-medium tabular-nums", className)}>
             {income > 0 && (
                 <span className="text-emerald-600 dark:text-emerald-400">
-                    {formatSignedCurrency(income, true)}
+                    <Money amount={income} isPositive />
                 </span>
             )}
             {expense > 0 && (
-                <span className="text-destructive">{formatSignedCurrency(expense, false)}</span>
+                <span className="text-destructive">
+                    <Money amount={expense} isPositive={false} />
+                </span>
             )}
         </div>
     );

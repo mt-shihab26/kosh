@@ -1,8 +1,3 @@
-import type { ChartConfig } from "@/components/ui/chart";
-import type { TCurrency } from "@/types/enums";
-
-import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { formatCompactNumber, formatCurrency, formatMonth, formatNumber } from "@/lib/formats";
 import {
     ChartContainer,
     ChartLegend,
@@ -10,6 +5,15 @@ import {
     ChartTooltip,
     ChartTooltipContent,
 } from "@/components/ui/chart";
+
+import type { ChartConfig } from "@/components/ui/chart";
+import type { TCurrency } from "@/types/enums";
+
+import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
+import { formatCompactNumber, formatMonth, formatNumber } from "@/lib/formats";
+
+import { Money } from "@/components/elements/money";
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const config = {
@@ -22,6 +26,8 @@ export const CashFlowChart = ({
 }: {
     cashFlow?: Partial<Record<TCurrency, { month: string; income: string; expense: string }[]>>;
 }) => {
+    const { isHidden } = useHiddenAmounts();
+
     const entries = Object.entries(cashFlow ?? {}) as [
         TCurrency,
         { month: string; income: string; expense: string }[],
@@ -69,7 +75,9 @@ export const CashFlowChart = ({
                                     tickLine={false}
                                     axisLine={false}
                                     width={56}
-                                    tickFormatter={(value: number) => formatCompactNumber(value)}
+                                    tickFormatter={(value: number) =>
+                                        isHidden ? "••" : formatCompactNumber(value)
+                                    }
                                 />
                                 <ChartTooltip
                                     content={
@@ -83,7 +91,10 @@ export const CashFlowChart = ({
                                                         {config[name as keyof typeof config]?.label}
                                                     </span>
                                                     <span className="font-medium tabular-nums">
-                                                        {formatCurrency(Number(value), currency)}
+                                                        <Money
+                                                            amount={Number(value)}
+                                                            currency={currency}
+                                                        />
                                                     </span>
                                                 </div>
                                             )}

@@ -1,8 +1,9 @@
 import type { ComponentProps } from "react";
 import type { TAccount, TFile } from "@/types/models";
 
-import { formatCount, formatCurrency, formatDateTime } from "@/lib/formats";
+import { formatCount, formatDateTime } from "@/lib/formats";
 
+import { Money } from "@/components/elements/money";
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiArrowLeftRightLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
@@ -40,7 +41,9 @@ const ShowAccount = ({
                             className="size-12"
                         />
                         <div className="flex min-w-0 flex-col gap-1">
-                            <h1 className="text-xl font-semibold tracking-tight break-words">{account.name}</h1>
+                            <h1 className="text-xl font-semibold tracking-tight break-words">
+                                {account.name}
+                            </h1>
                             <div className="flex items-center gap-3">
                                 <Badge>{account.type}</Badge>
                                 {account.archived_at && <Badge variant="secondary">Archived</Badge>}
@@ -93,7 +96,7 @@ const ShowAccount = ({
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Current balance</dt>
                         <dd className="font-medium tabular-nums">
-                            {formatCurrency(balance, account.currency)}
+                            <Money amount={balance} currency={account.currency} />
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">
@@ -115,7 +118,10 @@ const ShowAccount = ({
                     <div className="flex flex-col gap-1">
                         <dt className="text-sm text-muted-foreground">Opening balance</dt>
                         <dd className="font-medium tabular-nums">
-                            {formatCurrency(Number(account.opening_balance), account.currency)}
+                            <Money
+                                amount={Number(account.opening_balance)}
+                                currency={account.currency}
+                            />
                         </dd>
                     </div>
                     <div className="flex flex-col gap-1">

@@ -1,11 +1,14 @@
 import type { TColor, TCurrency, TIcon } from "@/types/enums";
 
-import { Link } from "@inertiajs/react";
-import { formatCurrency, formatNumber } from "@/lib/formats";
+import { formatNumber } from "@/lib/formats";
 import { cn } from "@/lib/utils";
-import { COLORS } from "@/lib/colors";
+
+import { Money } from "@/components/elements/money";
+import { Link } from "@inertiajs/react";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Skeleton } from "@/components/ui/skeleton";
+
+import { COLORS } from "@/lib/colors";
 
 type TTopCategory = {
     id: string | null;
@@ -41,7 +44,7 @@ const Row = ({
                     </span>
                 </span>
                 <span className="shrink-0 text-sm tabular-nums">
-                    {formatCurrency(Number(category.total), currency)}
+                    <Money amount={Number(category.total)} currency={currency} />
                     <span className="ml-2 text-xs text-muted-foreground">
                         {formatNumber(share, 0)}%
                     </span>
