@@ -16,47 +16,23 @@ import {
     CommandItem,
     CommandList,
     CommandSeparator,
-    CommandShortcut,
 } from "@/components/ui/command";
 
 type TCommand = {
     title: string;
     href: string;
     icon: RemixiconComponentType;
-    keys?: string[];
 };
 
 const createCommands: TCommand[] = [
-    { title: "New transaction", href: route("transactions.create"), icon: RiAddLine, keys: ["N"] },
+    { title: "New transaction", href: route("transactions.create"), icon: RiAddLine },
     { title: "New account", href: route("accounts.create"), icon: RiAddLine },
     { title: "New category", href: route("categories.create"), icon: RiAddLine },
 ];
 
-const goToKeys: Record<string, string> = {
-    Dashboard: "D",
-    Accounts: "A",
-    Categories: "C",
-    Transactions: "T",
-};
-
-const goToCommands: TCommand[] = mainLinks.map((link) => ({
-    ...link,
-    keys: goToKeys[link.title] ? ["G", goToKeys[link.title]] : undefined,
-}));
+const goToCommands: TCommand[] = mainLinks;
 
 const settingsCommands: TCommand[] = settingsLinks;
-
-/**
- * Determine if a key press happened while typing in a field, where shortcuts must not fire.
- */
-const isTyping = (event: KeyboardEvent): boolean => {
-    const target = event.target as HTMLElement | null;
-
-    return (
-        target !== null &&
-        (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))
-    );
-};
 
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
@@ -64,56 +40,16 @@ export const CommandPalette = () => {
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
-        let isAwaitingGoTo = false;
-        let goToTimeout: ReturnType<typeof setTimeout> | undefined;
-
         const onKeyDown = (event: KeyboardEvent): void => {
             if (event.key.toLowerCase() === "k" && (event.metaKey || event.ctrlKey)) {
                 event.preventDefault();
                 setIsOpen((open) => !open);
-
-                return;
-            }
-
-            if (event.metaKey || event.ctrlKey || event.altKey || isTyping(event)) {
-                return;
-            }
-
-            const key = event.key.toUpperCase();
-
-            if (isAwaitingGoTo) {
-                isAwaitingGoTo = false;
-                clearTimeout(goToTimeout);
-
-                const command = goToCommands.find((command) => command.keys?.[1] === key);
-
-                if (command) {
-                    event.preventDefault();
-                    router.visit(command.href);
-                }
-
-                return;
-            }
-
-            if (key === "G") {
-                isAwaitingGoTo = true;
-                goToTimeout = setTimeout(() => (isAwaitingGoTo = false), 1000);
-
-                return;
-            }
-
-            if (key === "N") {
-                event.preventDefault();
-                router.visit(route("transactions.create"));
             }
         };
 
         document.addEventListener("keydown", onKeyDown);
 
-        return () => {
-            document.removeEventListener("keydown", onKeyDown);
-            clearTimeout(goToTimeout);
-        };
+        return () => document.removeEventListener("keydown", onKeyDown);
     }, []);
 
     const run = (command: TCommand): void => {
@@ -132,15 +68,6 @@ export const CommandPalette = () => {
                 >
                     <command.icon />
                     {command.title}
-                    {command.keys && (
-                        <CommandShortcut>
-                            <KbdGroup>
-                                {command.keys.map((key) => (
-                                    <Kbd key={key}>{key}</Kbd>
-                                ))}
-                            </KbdGroup>
-                        </CommandShortcut>
-                    )}
                 </CommandItem>
             ))}
         </CommandGroup>
