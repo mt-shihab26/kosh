@@ -50,27 +50,32 @@ export const externalLinks = [
 export const settingsLinks = [
     {
         title: "Profile",
+        group: "Personal",
         href: route("settings.profile.edit"),
         icon: RiUserLine,
     },
     {
+        title: "Security",
+        group: "Personal",
+        href: route("settings.security.edit"),
+        icon: RiShieldCheckLine,
+    },
+    {
         title: "Accounts",
+        group: "Finance",
         href: route("accounts.index"),
         icon: RiWallet3Line,
     },
     {
         title: "Categories",
+        group: "Finance",
         href: route("categories.index"),
         icon: RiPriceTag3Line,
     },
     {
         title: "Tags",
+        group: "Finance",
         href: route("tags.index"),
         icon: RiHashtag,
-    },
-    {
-        title: "Security",
-        href: route("settings.security.edit"),
-        icon: RiShieldCheckLine,
     },
 ];

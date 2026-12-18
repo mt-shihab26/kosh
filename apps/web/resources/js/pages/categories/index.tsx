@@ -36,7 +36,6 @@ const Categories = ({
     return (
         <AppLayout
             title="Categories"
-            size="narrow"
             breadcrumbs={[{ title: "Categories", href: route("categories.index") }]}
         >
             <SettingsLayout>

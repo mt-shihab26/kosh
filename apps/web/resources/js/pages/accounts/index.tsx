@@ -41,7 +41,6 @@ const Accounts = ({
     return (
         <AppLayout
             title="Accounts"
-            size="narrow"
             breadcrumbs={[{ title: "Accounts", href: route("accounts.index") }]}
         >
             <SettingsLayout>

@@ -32,7 +32,6 @@ const Tags = ({
     return (
         <AppLayout
             title="Tags"
-            size="narrow"
             breadcrumbs={[{ title: "Tags", href: route("tags.index") }]}
         >
             <SettingsLayout>

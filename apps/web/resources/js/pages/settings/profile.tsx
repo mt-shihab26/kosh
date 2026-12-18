@@ -34,7 +34,6 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
     return (
         <AppLayout
             title="Profile settings"
-            size="narrow"
             breadcrumbs={[
                 {
                     title: "Profile settings",
