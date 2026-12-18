@@ -11,8 +11,8 @@ export const EmptyState = ({
 }) => {
     return (
         <div className="flex flex-col items-center gap-3 border border-dashed p-10 text-center">
-            <div className="flex size-12 items-center justify-center bg-muted">
-                <Icon className="size-6 text-muted-foreground" />
+            <div className="flex size-12 items-center justify-center bg-primary/10 text-primary">
+                <Icon className="size-6" />
             </div>
             <p className="font-medium">{title}</p>
             <p className="text-sm text-muted-foreground">{description}</p>

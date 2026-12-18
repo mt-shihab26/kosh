@@ -23,10 +23,10 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
     }, [isRevealed]);
 
     const className =
-        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-2 text-sm sm:px-3 transition-colors hover:bg-muted/70";
+        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-2 text-sm sm:px-3 transition-colors hover:bg-primary/15";
 
     return (
-        <div className="flex h-9 w-full max-w-40 items-stretch bg-muted sm:w-48 sm:max-w-none">
+        <div className="flex h-9 w-full max-w-40 items-stretch bg-primary/10 text-primary sm:w-48 sm:max-w-none">
             <button
                 type="button"
                 aria-label={isRevealed ? "Hide cash balance" : "Show cash balance"}

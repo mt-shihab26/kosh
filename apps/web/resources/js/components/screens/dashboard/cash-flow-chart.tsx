@@ -18,7 +18,7 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const config = {
-    income: { label: "Income", color: "var(--color-emerald-500)" },
+    income: { label: "Income", color: "var(--success)" },
     expense: { label: "Expense", color: "var(--destructive)" },
 } satisfies ChartConfig;
 

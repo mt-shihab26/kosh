@@ -27,11 +27,11 @@ const Tab = ({
             aria-current={isActive ? "page" : undefined}
             className={cn(
                 "relative flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 [-webkit-tap-highlight-color:transparent] text-[10px] tracking-tight transition-colors hover:bg-muted/50 min-[400px]:text-xs min-[400px]:tracking-normal",
-                isActive ? "font-medium text-foreground" : "text-muted-foreground",
+                isActive ? "font-medium text-primary" : "text-muted-foreground",
             )}
         >
-            {isActive && <span className="absolute inset-x-4 top-0 h-0.5 bg-foreground" />}
-            <Icon className="size-5 text-foreground" />
+            {isActive && <span className="absolute inset-x-4 top-0 h-0.5 bg-primary" />}
+            <Icon className={cn("size-5", isActive ? "text-primary" : "text-foreground")} />
             <span className="max-w-full truncate sm:hidden">{shortTitle}</span>
             <span className="hidden max-w-full truncate sm:inline">{title}</span>
         </Link>

@@ -62,7 +62,7 @@ export const ColorInput = ({
                                           "border-transparent text-white",
                                       )
                                     : "bg-background text-muted-foreground",
-                                isSelected && "outline-2 outline-foreground",
+                                isSelected && "outline-2 outline-primary",
                             )}
                         >
                             {isSelected && swatch.value ? (

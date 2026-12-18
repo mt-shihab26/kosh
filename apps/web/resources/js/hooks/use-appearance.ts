@@ -52,7 +52,7 @@ const applyTheme = (appearance: TAppearance): void => {
     document.documentElement.style.colorScheme = isDark ? "dark" : "light";
     document
         .querySelector('meta[name="theme-color"]')
-        ?.setAttribute("content", isDark ? "#0a0a0a" : "#ffffff");
+        ?.setAttribute("content", isDark ? "#110c0c" : "#fdfcfc");
 };
 
 const subscribe = (callback: () => void) => {

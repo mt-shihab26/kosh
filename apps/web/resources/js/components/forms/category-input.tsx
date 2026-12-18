@@ -316,7 +316,7 @@ const CategoryRow = ({
                     />
                 )}
                 <span className="truncate">{label}</span>
-                {isSelected && <RiCheckLine className="ml-auto size-4 shrink-0" />}
+                {isSelected && <RiCheckLine className="ml-auto size-4 shrink-0 text-primary" />}
             </button>
             {onToggle && (
                 <Button

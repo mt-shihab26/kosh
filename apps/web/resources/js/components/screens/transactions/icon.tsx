@@ -21,11 +21,11 @@ export const TransactionIcon = ({
         return (
             <div
                 className={cn(
-                    "flex size-10 shrink-0 items-center justify-center bg-muted",
+                    "flex size-10 shrink-0 items-center justify-center bg-transfer/10 dark:bg-transfer/15",
                     className,
                 )}
             >
-                <RiArrowLeftRightLine className="size-5 text-muted-foreground" />
+                <RiArrowLeftRightLine className="size-5 text-transfer" />
             </div>
         );
     }
@@ -49,7 +49,7 @@ export const TransactionIcon = ({
                 <Arrow
                     className={cn(
                         "size-3",
-                        isIncome ? "text-emerald-600 dark:text-emerald-400" : "text-destructive",
+                        isIncome ? "text-income" : "text-expense",
                     )}
                 />
             </span>

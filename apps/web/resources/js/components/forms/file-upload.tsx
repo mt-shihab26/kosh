@@ -55,7 +55,7 @@ export const FileUpload = ({
                 className={cn(
                     "cursor-pointer",
                     "flex flex-col items-center gap-1 border border-dashed border-input p-4 text-center text-sm transition-colors hover:bg-muted/50 has-focus-visible:border-ring",
-                    isDragging && "border-ring bg-muted/50",
+                    isDragging && "border-primary bg-primary/5",
                     error && "border-destructive",
                 )}
             >

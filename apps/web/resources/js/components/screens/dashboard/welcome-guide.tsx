@@ -57,6 +57,12 @@ export const WelcomeGuide = ({
 
     return (
         <div className="flex flex-col border">
+            <div className="h-1 bg-muted">
+                <div
+                    className="h-full bg-primary transition-[width]"
+                    style={{ width: `${(doneCount / steps.length) * 100}%` }}
+                />
+            </div>
             <div className="flex items-start justify-between gap-4 border-b p-4">
                 <div className="flex flex-col gap-1">
                     <span className="font-medium">
@@ -81,9 +87,9 @@ export const WelcomeGuide = ({
                 {steps.map((step) => (
                     <li key={step.title} className="flex items-center gap-4 p-4">
                         {step.isDone ? (
-                            <RiCheckboxCircleFill className="size-5 shrink-0" />
+                            <RiCheckboxCircleFill className="size-5 shrink-0 text-success" />
                         ) : (
-                            <RiCheckboxBlankCircleLine className="size-5 shrink-0" />
+                            <RiCheckboxBlankCircleLine className="size-5 shrink-0 text-muted-foreground" />
                         )}
                         <div className="flex min-w-0 flex-1 flex-col gap-1">
                             <span

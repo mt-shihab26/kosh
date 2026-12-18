@@ -2,6 +2,8 @@ import type { ComponentProps } from "react";
 import type { TAccount, TFile } from "@/types/models";
 
 import { formatCount } from "@/lib/formats";
+import { cn } from "@/lib/utils";
+import { COLORS } from "@/lib/colors";
 
 import { Money } from "@/components/elements/money";
 import { Link } from "@inertiajs/react";
@@ -32,7 +34,12 @@ const ShowAccount = ({
                 { title: account.name, href: route("accounts.show", account.id) },
             ]}
         >
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div
+                className={cn(
+                    "flex flex-wrap items-start justify-between gap-4 border p-4",
+                    account.color ? COLORS[account.color].band : "bg-muted/50",
+                )}
+            >
                 <div className="flex min-w-0 items-center gap-4">
                     <EntityAvatar
                         color={account.color}

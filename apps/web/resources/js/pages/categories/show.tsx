@@ -2,6 +2,8 @@ import type { TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { formatCount } from "@/lib/formats";
+import { cn } from "@/lib/utils";
+import { COLORS } from "@/lib/colors";
 
 import { Money } from "@/components/elements/money";
 import { Link } from "@inertiajs/react";
@@ -49,7 +51,12 @@ const ShowCategory = ({
                 { title: category.name, href: route("categories.show", category.id) },
             ]}
         >
-            <div className="flex flex-wrap items-start justify-between gap-4">
+            <div
+                className={cn(
+                    "flex flex-wrap items-start justify-between gap-4 border p-4",
+                    category.color ? COLORS[category.color].band : "bg-muted/50",
+                )}
+            >
                 <div className="flex min-w-0 items-center gap-4">
                     <EntityAvatar
                         color={category.color}
@@ -106,13 +113,13 @@ const ShowCategory = ({
             <DetailList>
                 <DetailRow
                     label="Income"
-                    valueClassName="font-medium text-emerald-600 tabular-nums dark:text-emerald-400"
+                    valueClassName="font-medium text-income tabular-nums"
                 >
                     <Money amount={Number(category.totals.income)} isPositive />
                 </DetailRow>
                 <DetailRow
                     label="Expense"
-                    valueClassName="font-medium text-destructive tabular-nums"
+                    valueClassName="font-medium text-expense tabular-nums"
                 >
                     <Money amount={Number(category.totals.expense)} isPositive={false} />
                 </DetailRow>

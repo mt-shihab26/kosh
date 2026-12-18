@@ -142,7 +142,7 @@ export const DateRangeFilter = ({
                         "cursor-pointer",
                         "text-left text-sm transition-colors hover:bg-muted",
                         className,
-                        isActive && "bg-muted font-medium",
+                        isActive && "bg-primary/10 font-medium text-primary hover:bg-primary/15",
                     )}
                     onClick={() => selectPreset(preset.range)}
                 >

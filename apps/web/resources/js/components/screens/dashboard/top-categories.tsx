@@ -54,7 +54,7 @@ const Row = ({
                 <div
                     className={cn(
                         "h-full",
-                        category.color ? COLORS[category.color].solid : "bg-destructive",
+                        category.color ? COLORS[category.color].solid : "bg-expense",
                     )}
                     style={{ width: `${share}%` }}
                 />

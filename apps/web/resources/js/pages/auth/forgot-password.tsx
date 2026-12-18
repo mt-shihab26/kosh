@@ -23,7 +23,7 @@ const ForgotPassword = ({ status }: { status?: string }) => {
             description="Enter your email to receive a password reset link"
         >
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>
+                <div className="mb-4 text-center text-sm font-medium text-success">{status}</div>
             )}
 
             <div className="space-y-6">

@@ -1,6 +1,7 @@
 import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
 import { formatShortDateTime, formatTime, formatTransactionTitle } from "@/lib/formats";
+import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { cn } from "@/lib/utils";
@@ -57,12 +58,22 @@ export const TransactionRow = ({
             </div>
             <div className="flex shrink-0 items-center gap-3 whitespace-nowrap">
                 {other ? (
-                    <Badge variant="secondary" className="hidden sm:inline-flex">
+                    <Badge
+                        variant="outline"
+                        className="hidden border-transfer/20 bg-transfer/10 text-transfer sm:inline-flex"
+                    >
                         Transfer
                     </Badge>
                 ) : (
                     transaction.category && (
-                        <Badge variant="outline" className="hidden sm:inline-flex">
+                        <Badge
+                            variant="outline"
+                            className={cn(
+                                "hidden sm:inline-flex",
+                                transaction.category.color &&
+                                    cn("border-transparent", COLORS[transaction.category.color].tint),
+                            )}
+                        >
                             {transaction.category.name}
                         </Badge>
                     )

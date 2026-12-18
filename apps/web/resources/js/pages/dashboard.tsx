@@ -37,7 +37,7 @@ const Dashboard = ({
         >
             <WelcomeGuide setup={setup} />
 
-            <div className="border p-4">
+            <div className="border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10">
                 <TotalBalance balances={balances} />
             </div>
 

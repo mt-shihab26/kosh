@@ -2,6 +2,8 @@ import type { TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { formatCount, formatPath } from "@/lib/formats";
+import { cn } from "@/lib/utils";
+import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
@@ -78,7 +80,10 @@ const Categories = ({
                                 <Link
                                     key={category.id}
                                     href={route("categories.show", category.id)}
-                                    className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                                    className={cn(
+                                        "flex items-center gap-4 border-l-2 p-4 transition-colors hover:bg-muted/50",
+                                        category.color ? COLORS[category.color].edge : "border-l-transparent",
+                                    )}
                                 >
                                     <EntityAvatar
                                         color={category.color}

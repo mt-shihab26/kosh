@@ -33,10 +33,10 @@ const Change = ({
     return (
         <span
             className={cn(
-                "text-xs tabular-nums",
+                "w-fit px-1.5 py-0.5 text-xs tabular-nums",
                 isUp === isGoodWhenUp
-                    ? "text-emerald-600 dark:text-emerald-400"
-                    : "text-destructive",
+                    ? "bg-income/10 text-income dark:bg-income/15"
+                    : "bg-expense/10 text-expense dark:bg-expense/15",
             )}
         >
             {isUp ? "↑" : "↓"}
@@ -87,7 +87,7 @@ export const PeriodSummary = ({
                             <span
                                 className={cn(
                                     "text-2xl font-semibold tabular-nums",
-                                    net < 0 && "text-destructive",
+                                    net < 0 && "text-expense",
                                 )}
                             >
                                 {net === 0 ? (
@@ -105,7 +105,7 @@ export const PeriodSummary = ({
                         <dl className="grid grid-cols-2 gap-3">
                             <div className="flex flex-col gap-1">
                                 <dt className="text-xs text-muted-foreground">Income</dt>
-                                <dd className="text-sm font-medium whitespace-nowrap text-emerald-600 tabular-nums dark:text-emerald-400">
+                                <dd className="text-sm font-medium whitespace-nowrap text-income tabular-nums">
                                     <Money
                                         amount={Number(current?.income ?? 0)}
                                         currency={currency}
@@ -120,7 +120,7 @@ export const PeriodSummary = ({
                             </div>
                             <div className="flex flex-col gap-1">
                                 <dt className="text-xs text-muted-foreground">Expense</dt>
-                                <dd className="text-sm font-medium whitespace-nowrap text-destructive tabular-nums">
+                                <dd className="text-sm font-medium whitespace-nowrap text-expense tabular-nums">
                                     <Money
                                         amount={Number(current?.expense ?? 0)}
                                         currency={currency}

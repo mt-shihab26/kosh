@@ -26,7 +26,7 @@ export const NavFooter = ({
                     {items.map((item) => (
                         <SidebarMenuItem key={item.title}>
                             <SidebarMenuButton
-                                className="text-neutral-600 hover:text-neutral-800 dark:text-neutral-300 dark:hover:text-neutral-100"
+                                className="text-muted-foreground hover:text-foreground"
                                 render={
                                     <a
                                         href={toUrl(item.href)}

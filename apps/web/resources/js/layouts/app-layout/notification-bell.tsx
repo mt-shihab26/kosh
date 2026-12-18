@@ -72,7 +72,7 @@ export const NotificationBell = () => {
                                     className={cn(
                                         "mt-1.5 size-2 shrink-0",
                                         notification.read_at === null
-                                            ? "bg-destructive"
+                                            ? "bg-primary"
                                             : "bg-transparent",
                                     )}
                                 />

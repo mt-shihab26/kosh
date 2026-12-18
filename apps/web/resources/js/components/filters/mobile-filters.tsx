@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { useState } from "react";
 
+import { cn } from "@/lib/utils";
+
 import { RiCloseLine, RiEqualizerLine } from "@remixicon/react";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Button } from "@/components/ui/button";
@@ -38,7 +40,13 @@ export const MobileFilters = ({
                 title="Filters"
                 className="overflow-y-auto"
                 trigger={
-                    <Button variant="outline" className="shrink-0 cursor-pointer px-3">
+                    <Button
+                        variant="outline"
+                        className={cn(
+                            "shrink-0 cursor-pointer px-3",
+                            activeCount > 0 && "border-primary/40 text-primary hover:text-primary",
+                        )}
+                    >
                         <RiEqualizerLine className="size-4" />
                         Filters
                         {activeCount > 0 && <span className="tabular-nums">· {activeCount}</span>}

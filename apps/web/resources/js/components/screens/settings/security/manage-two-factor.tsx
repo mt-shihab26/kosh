@@ -65,6 +65,9 @@ export const ManageTwoFactor = (props: {
             />
             {twoFactorEnabled ? (
                 <div className="flex flex-col items-start justify-start space-y-4">
+                    <span className="border border-success/20 bg-success/10 px-2 py-0.5 text-xs font-medium text-success">
+                        Enabled
+                    </span>
                     <p className="text-sm text-muted-foreground">
                         You will be prompted for a secure, random pin during login, which you can
                         retrieve from the TOTP-supported application on your phone.

@@ -6,11 +6,11 @@ import { TabsInput } from "./tabs-input";
  * The active tab's color for each transaction type: green income, red expense, blue transfer.
  */
 export const TRANSACTION_TYPE_CLASS_NAMES: Record<TTransactionTypeOption["value"], string> = {
-    income: "data-active:bg-emerald-600 data-active:text-white dark:data-active:border-emerald-600 dark:data-active:bg-emerald-600 dark:data-active:text-white",
+    income: "data-active:bg-income data-active:text-white dark:data-active:border-income dark:data-active:bg-income dark:data-active:text-white",
     expense:
-        "data-active:bg-destructive data-active:text-white dark:data-active:border-destructive dark:data-active:bg-destructive dark:data-active:text-white",
+        "data-active:bg-expense data-active:text-white dark:data-active:border-expense dark:data-active:bg-expense dark:data-active:text-white",
     transfer:
-        "data-active:bg-sky-600 data-active:text-white dark:data-active:border-sky-600 dark:data-active:bg-sky-600 dark:data-active:text-white",
+        "data-active:bg-transfer data-active:text-white dark:data-active:border-transfer dark:data-active:bg-transfer dark:data-active:text-white",
 };
 
 export const TransactionTypeInput = ({

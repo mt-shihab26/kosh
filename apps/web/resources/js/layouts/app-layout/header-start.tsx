@@ -28,7 +28,7 @@ export const HeaderStart = ({
         return (
             <Link href={route("dashboard.index")} prefetch className="flex w-fit items-center gap-2">
                 <div className="flex aspect-square size-8 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground">
-                    <AppLogoIcon className="size-5 fill-current text-white dark:text-black" />
+                    <AppLogoIcon className="size-5 fill-current text-sidebar-primary-foreground" />
                 </div>
                 <span className="hidden text-sm leading-tight font-semibold sm:inline">
                     {name}

@@ -21,8 +21,8 @@ export const TransactionAmount = ({
         <span
             className={cn(
                 "font-medium tabular-nums",
-                !isTransfer && isIncome && "text-emerald-600 dark:text-emerald-400",
-                !isTransfer && !isIncome && "text-destructive",
+                !isTransfer && isIncome && "text-income",
+                !isTransfer && !isIncome && "text-expense",
                 className,
             )}
         >

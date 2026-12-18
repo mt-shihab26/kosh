@@ -30,7 +30,7 @@ export const ThemeSwitch = () => {
                         className={cn(
                             "flex size-7 cursor-pointer items-center justify-center text-foreground transition-colors",
                             appearance === value
-                                ? "bg-background shadow-xs"
+                                ? "bg-background text-primary shadow-xs"
                                 : "hover:bg-background/60",
                         )}
                     >

@@ -56,9 +56,23 @@ const ShowTransaction = ({
                         <h1 className="text-xl font-semibold tracking-tight break-words">{title}</h1>
                         <div className="flex items-center gap-3">
                             {other ? (
-                                <Badge variant="secondary">Transfer</Badge>
+                                <Badge
+                                    variant="outline"
+                                    className="border-transfer/20 bg-transfer/10 text-transfer"
+                                >
+                                    Transfer
+                                </Badge>
                             ) : (
-                                <Badge>{isIncome ? "Income" : "Expense"}</Badge>
+                                <Badge
+                                    variant="outline"
+                                    className={
+                                        isIncome
+                                            ? "border-income/20 bg-income/10 text-income"
+                                            : "border-expense/20 bg-expense/10 text-expense"
+                                    }
+                                >
+                                    {isIncome ? "Income" : "Expense"}
+                                </Badge>
                             )}
                             <TransactionAmount
                                 transaction={transaction}

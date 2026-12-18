@@ -29,12 +29,12 @@ export const CategoryTotals = ({
             )}
         >
             {income > 0 && (
-                <span className="text-emerald-600 dark:text-emerald-400">
+                <span className="text-income">
                     <Money amount={income} isPositive />
                 </span>
             )}
             {expense > 0 && (
-                <span className="text-destructive">
+                <span className="text-expense">
                     <Money amount={expense} isPositive={false} />
                 </span>
             )}

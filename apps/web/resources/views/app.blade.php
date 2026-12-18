@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="theme-color" content="{{ ($appearance ?? 'system') === 'dark' ? '#0a0a0a' : '#ffffff' }}">
+        <meta name="theme-color" content="{{ ($appearance ?? 'system') === 'dark' ? '#110c0c' : '#fdfcfc' }}">
 
         <script>
             (function() {
@@ -19,10 +19,10 @@
 
         <style>
             html {
-                background-color: oklch(1 0 0);
+                background-color: oklch(0.995 0.002 17);
             }
             html.dark {
-                background-color: oklch(0.145 0 0);
+                background-color: oklch(0.16 0.008 17);
             }
         </style>
 

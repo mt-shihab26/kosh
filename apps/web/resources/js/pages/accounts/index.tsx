@@ -2,6 +2,9 @@ import type { TAccount, TFile } from "@/types/models";
 import type { TAccountTypeOption } from "@/types/options";
 import type { ComponentProps } from "react";
 
+import { cn } from "@/lib/utils";
+import { COLORS } from "@/lib/colors";
+
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiWallet3Line } from "@remixicon/react";
 import { Money } from "@/components/elements/money";
@@ -62,7 +65,10 @@ const Accounts = ({
                         </Button>
                     </div>
 
-                    <TotalBalance balances={balances} className="border p-4" />
+                    <TotalBalance
+                        balances={balances}
+                        className="border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10"
+                    />
 
                     <Filters filters={filters} defaults={defaults} types={types} />
 
@@ -84,7 +90,10 @@ const Accounts = ({
                                 <Link
                                     key={account.id}
                                     href={route("accounts.show", account.id)}
-                                    className="flex items-center gap-4 p-4 transition-colors hover:bg-muted/50"
+                                    className={cn(
+                                        "flex items-center gap-4 border-l-2 p-4 transition-colors hover:bg-muted/50",
+                                        account.color ? COLORS[account.color].edge : "border-l-transparent",
+                                    )}
                                 >
                                     <EntityAvatar
                                         color={account.color}

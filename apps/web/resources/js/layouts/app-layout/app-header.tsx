@@ -65,7 +65,7 @@ export const AppHeader = ({
                                         src={auth.user?.avatar}
                                         alt={auth.user?.name}
                                     />
-                                    <AvatarFallback className="rounded-none bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                                    <AvatarFallback className="rounded-none bg-primary/10 text-primary dark:bg-primary/15">
                                         {getInitials(auth.user?.name ?? "")}
                                     </AvatarFallback>
                                 </Avatar>

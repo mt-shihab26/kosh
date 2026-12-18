@@ -20,12 +20,12 @@ export const DayHeader = ({
                 {entries.map(([currency, { income, expense }]) => (
                     <span key={currency} className="flex gap-3">
                         {Number(income) > 0 && (
-                            <span className="text-emerald-600 dark:text-emerald-400">
+                            <span className="text-income">
                                 <Money amount={Number(income)} currency={currency} isPositive />
                             </span>
                         )}
                         {Number(expense) > 0 && (
-                            <span className="text-destructive">
+                            <span className="text-expense">
                                 <Money
                                     amount={Number(expense)}
                                     currency={currency}
