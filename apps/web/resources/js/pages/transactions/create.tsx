@@ -24,26 +24,28 @@ const CreateTransaction = ({
                 { title: "New transaction", href: route("transactions.create") },
             ]}
         >
-            <div>
-                <h1 className="sr-only">New transaction</h1>
-                <p className="hidden text-sm text-muted-foreground sm:block">
-                    Record income, an expense or a transfer between accounts
-                </p>
-            </div>
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
+                <div>
+                    <h1 className="sr-only">New transaction</h1>
+                    <p className="hidden text-sm text-muted-foreground sm:block">
+                        Record income, an expense or a transfer between accounts
+                    </p>
+                </div>
 
-            {accounts.length === 0 ? (
-                <p className="border border-dashed p-6 text-center text-sm text-muted-foreground">
-                    Add an account before recording transactions
-                </p>
-            ) : (
-                <TransactionForm
-                    types={types}
-                    accounts={accounts}
-                    categories={categories}
-                    tags={tags}
-                    accountId={accountId}
-                />
-            )}
+                {accounts.length === 0 ? (
+                    <p className="border border-dashed p-6 text-center text-sm text-muted-foreground">
+                        Add an account before recording transactions
+                    </p>
+                ) : (
+                    <TransactionForm
+                        types={types}
+                        accounts={accounts}
+                        categories={categories}
+                        tags={tags}
+                        accountId={accountId}
+                    />
+                )}
+            </div>
         </AppLayout>
     );
 };

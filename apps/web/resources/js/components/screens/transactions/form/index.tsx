@@ -234,7 +234,7 @@ export const TransactionForm = ({
                 )}
             </div>
 
-            <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center gap-3 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:flex-wrap">
+            <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center gap-3 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:flex-wrap sm:justify-center sm:border-t-0 sm:bg-transparent sm:p-0">
                 <Button
                     className="flex-1 cursor-pointer sm:flex-none"
                     type="submit"
