@@ -430,8 +430,11 @@ export const ImportForm = ({
 
             {preview.valid > 0 && (
                 <p className="text-sm text-muted-foreground">
-                    {formatCount(preview.categorized, "row")} got a category. The rest are imported
-                    without one.
+                    {preview.categorized === 0
+                        ? "No rows got a category. They are imported without one."
+                        : preview.categorized >= preview.valid
+                          ? "Every row got a category."
+                          : `${formatCount(preview.categorized, "row")} got a category. The rest are imported without one.`}
                 </p>
             )}
 

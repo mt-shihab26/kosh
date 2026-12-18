@@ -50,7 +50,7 @@ const rules = [
         title: "Date (required)",
         items: [
             "Any of 2026-12-31, 31/12/2026, 12/31/2026, 31-12-2026, 31.12.2026 or 31 Dec 2026.",
-            'A time is optional: 2026-12-31 18:30. Pick the format in the next step, or leave it on "Detect automatically".',
+            'A time is optional: 2026-12-31 18:30. Pick the format in the next step, or leave it on "Detect automatically", which reads 03/12/2026 as 3 December unless a date like 12/31/2026 shows the month comes first.',
         ],
     },
     {

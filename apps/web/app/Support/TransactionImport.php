@@ -111,6 +111,10 @@ class TransactionImport
     {
         $categories = $this->categoryLookup();
 
+        if ($this->mapping['date_format'] === 'auto') {
+            $this->mapping['date_format'] = $this->detectDateFormat($csv);
+        }
+
         $rows = collect($csv->rows)
             ->map(fn (array $fields, int $number): array => $this->parseRow($number, $fields, $categories))
             ->values();
@@ -252,7 +256,9 @@ class TransactionImport
                 return $this->checkAmount(TransactionType::Expense, ltrim($debit, '-'));
             }
 
-            return [null, null, __('Both the debit and the credit are empty.')];
+            return $credit === null && $debit === null
+                ? [null, null, __('Both the debit and the credit are empty.')]
+                : [null, null, __('The amount is zero.')];
         }
 
         $raw = $value($this->mapping['amount']);
@@ -349,6 +355,43 @@ class TransactionImport
             }
         }
 
+        return $this->parseDateInFormat($value, $format);
+    }
+
+    /**
+     * Pick the date format that reads the most of the file's dates, for the "auto" choice.
+     *
+     * A tie goes to the format listed first, so "03/12/2026" reads as 3 December when no date in
+     * the file tells day-first and month-first apart. Falls back to "auto", which lets Carbon guess
+     * each date, when no format reads any of them.
+     */
+    private function detectDateFormat(CsvFile $csv): string
+    {
+        $dates = collect($csv->rows)
+            ->map(fn (array $fields): string => $fields[$this->mapping['date']] ?? '')
+            ->filter()
+            ->take(500);
+
+        $best = 'auto';
+        $bestCount = 0;
+
+        foreach (array_keys(self::DATE_FORMATS) as $format) {
+            $count = $dates->filter(fn (string $date): bool => $this->parseDateInFormat($date, $format) !== null)->count();
+
+            if ($count > $bestCount) {
+                $best = $format;
+                $bestCount = $count;
+            }
+        }
+
+        return $best;
+    }
+
+    /**
+     * Read a date in the given format, with or without a time.
+     */
+    private function parseDateInFormat(string $value, string $format): ?Carbon
+    {
         foreach (["{$format} H:i:s", "{$format} H:i", "{$format} g:i A", "!{$format}"] as $candidate) {
             try {
                 $date = Carbon::createFromFormat($candidate, $value, $this->timezone);
