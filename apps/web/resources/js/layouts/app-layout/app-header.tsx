@@ -1,19 +1,10 @@
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-
 import type { ComponentProps } from "react";
 
 import { Link, usePage } from "@inertiajs/react";
-import { useInitials } from "@/hooks/use-initials";
 
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
 
-import { UserMenuContent } from "./user-menu-content";
+import { UserMenu } from "./user-menu";
 import { Breadcrumbs } from "./breadcrumbs";
 import { HeaderStart } from "./header-start";
 import { HeaderBalance } from "./header-balance";
@@ -27,7 +18,6 @@ export const AppHeader = ({
 }) => {
     const page = usePage();
     const { auth, cashBalances, name } = page.props.shared;
-    const getInitials = useInitials();
 
     return (
         <header className="sticky top-0 z-50 bg-background">
@@ -53,30 +43,7 @@ export const AppHeader = ({
                     <div className="flex shrink-0 items-center justify-end sm:gap-1">
                         <CommandPalette />
                         <NotificationBell />
-                        <DropdownMenu>
-                            <DropdownMenuTrigger
-                                render={
-                                    <Button
-                                        variant="ghost"
-                                        className="size-9 cursor-pointer p-1 sm:size-10"
-                                    />
-                                }
-                            >
-                                <Avatar className="size-8 overflow-hidden rounded-none after:rounded-none">
-                                    <AvatarImage
-                                        className="rounded-none"
-                                        src={auth.user?.avatar}
-                                        alt={auth.user?.name}
-                                    />
-                                    <AvatarFallback className="rounded-none bg-primary/10 text-primary dark:bg-primary/15">
-                                        {getInitials(auth.user?.name ?? "")}
-                                    </AvatarFallback>
-                                </Avatar>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent className="w-56" align="end">
-                                {auth.user && <UserMenuContent user={auth.user} />}
-                            </DropdownMenuContent>
-                        </DropdownMenu>
+                        {auth.user && <UserMenu user={auth.user} />}
                     </div>
                 </div>
             </div>
