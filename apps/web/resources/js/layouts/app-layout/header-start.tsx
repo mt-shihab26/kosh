@@ -3,6 +3,7 @@ import type { ComponentProps } from "react";
 import { Link, usePage } from "@inertiajs/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { mainLinks } from "@/lib/links";
+import { cn } from "@/lib/utils";
 
 import { RiArrowLeftLine } from "@remixicon/react";
 
@@ -20,10 +21,11 @@ export const HeaderStart = ({
     breadcrumbs: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const { name } = usePage().props.shared;
+    const { isCurrentUrl } = useCurrentUrl();
     const isTabPage = useIsTabPage();
     const current = breadcrumbs.at(-1);
 
-    if (isTabPage || !current) {
+    if (!current || isCurrentUrl(route("dashboard.index"))) {
         return (
             <span className="hidden truncate text-sm leading-tight font-semibold sm:inline">
                 {current?.title ?? name}
@@ -44,7 +46,12 @@ export const HeaderStart = ({
             >
                 <RiArrowLeftLine className="size-5" />
             </Link>
-            <span className="truncate text-sm leading-tight font-semibold">
+            <span
+                className={cn(
+                    "truncate text-sm leading-tight font-semibold",
+                    isTabPage && "hidden sm:inline",
+                )}
+            >
                 {current.title}
             </span>
         </div>
