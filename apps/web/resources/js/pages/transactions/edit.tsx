@@ -20,7 +20,7 @@ const EditTransaction = ({
             breadcrumbs={[
                 { title: "Transactions", href: route("transactions.index") },
                 { title: "Transaction", href: route("transactions.show", transaction.id) },
-                { title: "Edit", href: route("transactions.edit", transaction.id) },
+                { title: "Edit transaction", href: route("transactions.edit", transaction.id) },
             ]}
         >
             <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">

@@ -18,7 +18,7 @@ const EditAccount = ({
             breadcrumbs={[
                 { title: "Accounts", href: route("accounts.index") },
                 { title: account.name, href: route("accounts.show", account.id) },
-                { title: "Edit", href: route("accounts.edit", account.id) },
+                { title: `Edit ${account.name}`, href: route("accounts.edit", account.id) },
             ]}
         >
             <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">

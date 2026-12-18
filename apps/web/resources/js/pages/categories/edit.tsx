@@ -23,7 +23,7 @@ const EditCategory = ({
                     href: route("categories.show", ancestor.id),
                 })),
                 { title: category.name, href: route("categories.show", category.id) },
-                { title: "Edit", href: route("categories.edit", category.id) },
+                { title: `Edit ${category.name}`, href: route("categories.edit", category.id) },
             ]}
         >
             <div className="mx-auto flex w-full max-w-xl flex-col gap-6 p-4">

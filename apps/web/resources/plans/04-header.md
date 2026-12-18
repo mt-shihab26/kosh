@@ -4,12 +4,14 @@ What to add to the mobile-app header: the logo on the left, "Tap for balance" in
 
 The order to build them in: back arrow → hide amounts → theme switch.
 
-## [ ] 1. Back arrow and page title on inner pages
+## [x] 1. Back arrow and page title on inner pages
 
 On every page that isn't one of the four tabs (an account, category or transaction page, a form, settings), replace the logo on the left with a "←" back arrow and the page title, the way mobile apps do. The logo stays on Dashboard, Accounts, Categories and Transactions.
 
-- `AppHeader` already gets the `breadcrumbs` every page passes to `AppLayout`. A page with one breadcrumb is a tab page and shows the logo. A page with more than one shows the back arrow and the title.
-- The arrow links to the parent breadcrumb, `breadcrumbs[breadcrumbs.length - 2].href`, not `history.back()`, so it still works when the page was opened from a link or after a refresh.
+- `AppHeader` already gets the `breadcrumbs` every page passes to `AppLayout`. A page whose URL is one of the four tab links (`mainLinks`) shows the logo; every other page shows the back arrow and the title. The settings pages have only one breadcrumb, so counting breadcrumbs isn't enough.
+- The arrow links to the parent breadcrumb, `breadcrumbs[breadcrumbs.length - 2].href`, not `history.back()`, so it still works when the page was opened from a link or after a refresh. A page with no parent, such as settings, goes back to the dashboard.
+- On phones only the arrow shows; the title appears from the `sm` breakpoint up, since the page's own heading sits right below.
+- The edit pages' last breadcrumb was just "Edit"; it's now "Edit bKash" (the account or category name) or "Edit transaction".
 - The title is the last breadcrumb's `title`, shown in one line and cut off with "…" so it never pushes the balance pill out of the centre.
 - Remove the separate breadcrumbs row under the header (the `breadcrumbs.length > 1` block in `app-header.tsx`). The back arrow replaces it, and the header becomes a single row on every page.
 - Deeper pages, like a subcategory under "Living › Food", go back one level at a time. The full path stays on the page itself (`categories/show` already shows the parent as a badge).
