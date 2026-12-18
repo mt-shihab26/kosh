@@ -17,10 +17,17 @@ export const PageHeader = ({
                 <h1 className="text-xl font-semibold tracking-tight">
                     {title}
                     {count !== undefined && (
-                        <span className="text-muted-foreground"> ({count})</span>
+                        <span className="hidden text-muted-foreground sm:inline"> ({count})</span>
                     )}
                 </h1>
-                {description && <p className="text-sm text-muted-foreground">{description}</p>}
+                {count !== undefined && (
+                    <p className="text-xs text-muted-foreground sm:hidden">
+                        {count.toLocaleString()} total
+                    </p>
+                )}
+                {description && (
+                    <p className="hidden text-sm text-muted-foreground sm:block">{description}</p>
+                )}
             </div>
             {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
         </div>

@@ -14,8 +14,8 @@ export const DayHeader = ({
     const entries = Object.entries(totals) as [TCurrency, { income: string; expense: string }][];
 
     return (
-        <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 bg-muted/50 px-4 py-2 text-sm">
-            <span className="font-medium">{formatDay(date)}</span>
+        <div className="sticky top-16 z-10 flex items-center justify-between gap-4 bg-muted px-4 py-2 text-xs sm:static sm:bg-muted/50 sm:text-sm">
+            <span className="shrink-0 font-medium">{formatDay(date)}</span>
             <div className="flex flex-col items-end gap-0.5 tabular-nums">
                 {entries.map(([currency, { income, expense }]) => (
                     <span key={currency} className="flex gap-3">

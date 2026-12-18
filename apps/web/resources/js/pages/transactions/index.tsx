@@ -64,7 +64,7 @@ const Transactions = ({
                 actions={
                     <>
                         <Button
-                            className="cursor-pointer"
+                            className="cursor-pointer max-sm:w-10 max-sm:px-0"
                             variant="outline"
                             nativeButton={false}
                             aria-label="Attachments"
@@ -74,7 +74,7 @@ const Transactions = ({
                             <span className="hidden sm:inline">Attachments</span>
                         </Button>
                         <Button
-                            className="cursor-pointer"
+                            className="cursor-pointer max-sm:w-10 max-sm:px-0"
                             variant="outline"
                             nativeButton={false}
                             aria-label="Import & export"
@@ -84,7 +84,7 @@ const Transactions = ({
                             <span className="hidden sm:inline">Import &amp; export</span>
                         </Button>
                         <Button
-                            className="cursor-pointer"
+                            className="cursor-pointer max-sm:w-10 max-sm:px-0"
                             nativeButton={false}
                             aria-label="New transaction"
                             render={
@@ -125,9 +125,9 @@ const Transactions = ({
                     }
                 />
             ) : days ? (
-                <div className="flex flex-col gap-4">
+                <div className="-mx-4 flex flex-col gap-3 sm:mx-0 sm:gap-4">
                     {groupByDay(transactions.data).map(([date, dayTransactions]) => (
-                        <div key={date} className="flex flex-col divide-y border">
+                        <div key={date} className="flex flex-col divide-y border-y sm:border">
                             <DayHeader date={date} totals={days[date] ?? {}} />
                             {dayTransactions.map((transaction) => (
                                 <TransactionRow
@@ -140,7 +140,7 @@ const Transactions = ({
                     ))}
                 </div>
             ) : (
-                <div className="flex flex-col divide-y border">
+                <div className="-mx-4 flex flex-col divide-y border-y sm:mx-0 sm:border">
                     {transactions.data.map((transaction) => (
                         <TransactionRow key={transaction.id} transaction={transaction} />
                     ))}
