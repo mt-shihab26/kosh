@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { usePage } from "@inertiajs/react";
 
-import { Link, usePage } from "@inertiajs/react";
+import { Link } from "@inertiajs/react";
 import { RiCheckboxCircleFill, RiCheckboxBlankCircleLine, RiCloseLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
 
@@ -20,7 +21,8 @@ export const WelcomeGuide = ({
     const steps = [
         {
             title: "Add an account",
-            description: "Cash in hand, a bank account or a mobile wallet like bKash, with its current balance.",
+            description:
+                "Cash in hand, a bank account or a mobile wallet like bKash, with its current balance.",
             href: route("accounts.create"),
             action: "Add account",
             isDone: setup.account,
@@ -34,7 +36,8 @@ export const WelcomeGuide = ({
         },
         {
             title: "Record a transaction",
-            description: "Log income, an expense or a transfer between accounts. Press N anywhere to start one.",
+            description:
+                "Log income, an expense or a transfer between accounts. Press N anywhere to start one.",
             href: route("transactions.create"),
             action: "Add transaction",
             isDone: setup.transaction,
@@ -57,7 +60,8 @@ export const WelcomeGuide = ({
             <div className="flex items-start justify-between gap-4 border-b p-4">
                 <div className="flex flex-col gap-1">
                     <span className="font-medium">
-                        Welcome{auth.user ? `, ${auth.user.name.split(" ")[0]}` : ""}! Let's get you set up
+                        Welcome{auth.user ? `, ${auth.user.name.split(" ")[0]}` : ""}! Let's get you
+                        set up
                     </span>
                     <span className="text-sm text-muted-foreground">
                         {doneCount} of {steps.length} done · Press Ctrl/⌘ K any time to jump around
@@ -90,7 +94,9 @@ export const WelcomeGuide = ({
                             >
                                 {step.title}
                             </span>
-                            <span className="text-sm text-muted-foreground">{step.description}</span>
+                            <span className="text-sm text-muted-foreground">
+                                {step.description}
+                            </span>
                         </div>
                         {!step.isDone && (
                             <Button
