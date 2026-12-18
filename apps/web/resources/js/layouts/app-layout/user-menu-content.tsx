@@ -66,8 +66,9 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                         {item.title}
                     </DropdownMenuItem>
                 ))}
-                <ThemeSwitch />
             </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <ThemeSwitch />
             <DropdownMenuSeparator />
             <DropdownMenuItem
                 render={

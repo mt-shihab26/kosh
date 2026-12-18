@@ -4,7 +4,7 @@ import type { TAppearance } from "@/hooks/use-appearance";
 import { useAppearance } from "@/hooks/use-appearance";
 import { cn } from "@/lib/utils";
 
-import { RiComputerLine, RiContrast2Line, RiMoonLine, RiSunLine } from "@remixicon/react";
+import { RiComputerLine, RiMoonLine, RiSunLine } from "@remixicon/react";
 
 const options: { value: TAppearance; icon: RemixiconComponentType; label: string }[] = [
     { value: "light", icon: RiSunLine, label: "Light" },
@@ -16,11 +16,7 @@ export const ThemeSwitch = () => {
     const { appearance, updateAppearance } = useAppearance();
 
     return (
-        <div className="flex items-center justify-between gap-2 px-2 py-1 text-sm">
-            <span className="flex items-center">
-                <RiContrast2Line className="mr-2 size-4" />
-                Theme
-            </span>
+        <div className="flex justify-center px-2 py-1">
             <div role="radiogroup" aria-label="Theme" className="flex gap-0.5 bg-muted p-0.5">
                 {options.map(({ value, icon: Icon, label }) => (
                     <button
