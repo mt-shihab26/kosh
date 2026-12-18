@@ -13,6 +13,7 @@ export type TUser = {
     email: string;
     avatar?: string;
     email_verified_at: string | null;
+    hide_amounts: boolean;
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;

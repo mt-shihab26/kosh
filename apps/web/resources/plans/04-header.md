@@ -19,10 +19,10 @@ On every page that isn't one of the four tabs (an account, category or transacti
 
 ## [x] 2. Hide amounts
 
-An eye icon that masks every amount in the app with one tap, for when someone can see your screen, such as "৳ ••••" instead of "৳12,450.00".
+A setting that masks every amount in the app, for when someone can see your screen, such as "৳ ••••" instead of "৳12,450.00".
 
-- Keep the choice in a small store like `use-appearance.ts` (`useSyncExternalStore`, saved in `localStorage`), exposed as a `useHiddenAmounts()` hook with `isHidden` and `toggle()`.
-- The eye button sits inside the "Tap for balance" pill, at its right end, on every screen size: with the notifications bell there is no spare room beside the pill on a phone. Its icon shows the current state (`RiEyeLine` / `RiEyeOffLine`), and the choice is kept in step across open tabs.
+- The choice is saved on the user, in a `hide_amounts` column (default off), so it follows them to every device. `useHiddenAmounts()` reads it from `shared.auth.user` and saves it with `PATCH settings.appearance.update` (`AppearanceUpdateRequest`).
+- It's a "Hide amounts" checkbox in Settings → Appearance, below the theme, not a button in the header.
 - Amounts are formatted in 34 places across 12 files (`formatCurrency`, `formatSignedCurrency`, `formatCompactNumber`). Add a `<Money>` element in `components/elements` that formats an amount and masks it when hidden, and replace the direct calls in JSX with it.
 - Chart axes and tooltips in `cash-flow-chart.tsx` and `top-categories.tsx` mask their numbers too. The bars and shares can stay, since they show proportions, not amounts.
 - When amounts are hidden, "Tap for balance" also shows the masked amount when tapped. Hidden wins over revealed.

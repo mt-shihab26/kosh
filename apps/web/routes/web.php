@@ -71,5 +71,6 @@ Route::prefix('/settings')->middleware('auth')->group(function () {
 
     Route::prefix('/appearance')->middleware('verified')->group(function () {
         Route::get('/', [SettingsController::class, 'appearance'])->name('settings.appearance.edit');
+        Route::patch('/', [SettingsController::class, 'updateAppearance'])->name('settings.appearance.update');
     });
 });

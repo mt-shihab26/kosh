@@ -3,6 +3,7 @@ import { Heading } from "@/components/screens/settings/heading";
 
 import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
+import { HideAmountsInput } from "@/components/screens/settings/appearance/hide-amounts-input";
 
 const Appearance = () => {
     return (
@@ -24,6 +25,7 @@ const Appearance = () => {
                         description="Update the appearance settings for your account"
                     />
                     <AppearanceTabs />
+                    <HideAmountsInput />
                 </div>
             </SettingsLayout>
         </AppLayout>

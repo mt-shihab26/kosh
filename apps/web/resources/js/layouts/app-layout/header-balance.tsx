@@ -1,9 +1,8 @@
 import type { TCurrency } from "@/types/enums";
 
 import { useEffect, useState } from "react";
-import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
 
-import { RiCoinsLine, RiEyeLine, RiEyeOffLine } from "@remixicon/react";
+import { RiCoinsLine } from "@remixicon/react";
 import { Link } from "@inertiajs/react";
 import { Money } from "@/components/elements/money";
 
@@ -12,7 +11,6 @@ const REVEAL_SECONDS = 5;
 export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency, string>> }) => {
     const entries = Object.entries(balances) as [TCurrency, string][];
     const [isRevealed, setIsRevealed] = useState(false);
-    const { isHidden, toggle } = useHiddenAmounts();
 
     useEffect(() => {
         if (!isRevealed) {
@@ -25,7 +23,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
     }, [isRevealed]);
 
     const className =
-        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-2 text-xs transition-colors hover:bg-muted/70 sm:text-sm";
+        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-3 text-sm transition-colors hover:bg-muted/70";
 
     return (
         <div className="flex h-9 w-40 items-stretch bg-muted sm:w-48">
@@ -62,16 +60,6 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                     <span className="truncate">Tap for balance</span>
                 </button>
             )}
-            <button
-                type="button"
-                aria-label={isHidden ? "Show amounts" : "Hide amounts"}
-                aria-pressed={isHidden}
-                title={isHidden ? "Show amounts" : "Hide amounts"}
-                className="flex w-9 shrink-0 cursor-pointer items-center justify-center border-l border-background transition-colors hover:bg-muted/70"
-                onClick={toggle}
-            >
-                {isHidden ? <RiEyeOffLine className="size-4" /> : <RiEyeLine className="size-4" />}
-            </button>
         </div>
     );
 };

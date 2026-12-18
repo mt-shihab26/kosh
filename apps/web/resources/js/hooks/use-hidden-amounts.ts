@@ -1,44 +1,23 @@
-import { useSyncExternalStore } from "react";
-
-const STORAGE_KEY = "hide-amounts";
-
-const listeners = new Set<() => void>();
-
-const getSnapshot = (): boolean => {
-    return typeof window !== "undefined" && localStorage.getItem(STORAGE_KEY) === "1";
-};
-
-const notify = (): void => listeners.forEach((listener) => listener());
-
-const subscribe = (callback: () => void) => {
-    listeners.add(callback);
-
-    // Keep other tabs in step when the choice changes in one of them.
-    const onStorage = (event: StorageEvent): void => {
-        if (event.key === STORAGE_KEY) {
-            callback();
-        }
-    };
-
-    window.addEventListener("storage", onStorage);
-
-    return () => {
-        listeners.delete(callback);
-        window.removeEventListener("storage", onStorage);
-    };
-};
+import { router, usePage } from "@inertiajs/react";
 
 /**
  * Whether amounts are masked across the app, such as "৳••••" instead of "৳12,450.00",
- * for when someone can see the screen. The choice is kept in localStorage.
+ * for when someone can see the screen. The choice is saved on the user, so it follows
+ * them to every device, and is changed in Settings → Appearance.
  */
-export const useHiddenAmounts = (): { isHidden: boolean; toggle: () => void } => {
-    const isHidden = useSyncExternalStore(subscribe, getSnapshot, () => false);
+export const useHiddenAmounts = (): {
+    isHidden: boolean;
+    setHidden: (isHidden: boolean) => void;
+} => {
+    const { auth } = usePage().props.shared;
 
-    const toggle = (): void => {
-        localStorage.setItem(STORAGE_KEY, isHidden ? "0" : "1");
-        notify();
+    const setHidden = (isHidden: boolean): void => {
+        router.patch(
+            route("settings.appearance.update"),
+            { hide_amounts: isHidden },
+            { preserveScroll: true, preserveState: true },
+        );
     };
 
-    return { isHidden, toggle };
+    return { isHidden: auth.user?.hide_amounts ?? false, setHidden };
 };
