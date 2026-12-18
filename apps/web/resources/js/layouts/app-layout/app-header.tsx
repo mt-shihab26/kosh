@@ -8,16 +8,12 @@ import type { ComponentProps } from "react";
 
 import { usePage } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
-import { externalLinks } from "@/lib/links";
-import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { NavIcon } from "./nav-icon";
 import { UserMenuContent } from "./user-menu-content";
 import { Breadcrumbs } from "./breadcrumbs";
 import { HeaderBalance } from "./header-balance";
@@ -53,33 +49,6 @@ export const AppHeader = ({
 
                     <div className="flex items-center justify-end gap-1">
                         <CommandPalette />
-                        <div className="relative flex items-center gap-1">
-                            <div className="hidden gap-1 sm:flex">
-                                {externalLinks.map((item) => (
-                                    <Tooltip key={item.title}>
-                                        <TooltipTrigger>
-                                            <a
-                                                href={toUrl(item.href)}
-                                                target="_blank"
-                                                rel="noopener noreferrer"
-                                                className="group inline-flex h-9 w-9 items-center justify-center bg-transparent p-0 text-sm font-medium text-accent-foreground ring-offset-background transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
-                                            >
-                                                <span className="sr-only">{item.title}</span>
-                                                {item.icon && (
-                                                    <NavIcon
-                                                        icon={item.icon}
-                                                        className="opacity-80 group-hover:opacity-100"
-                                                    />
-                                                )}
-                                            </a>
-                                        </TooltipTrigger>
-                                        <TooltipContent>
-                                            <p>{item.title}</p>
-                                        </TooltipContent>
-                                    </Tooltip>
-                                ))}
-                            </div>
-                        </div>
                         <DropdownMenu>
                             <DropdownMenuTrigger
                                 render={

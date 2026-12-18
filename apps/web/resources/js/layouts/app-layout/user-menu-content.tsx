@@ -9,6 +9,8 @@ import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
+import { externalLinks } from "@/lib/links";
+import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
 import { RiLogoutBoxRLine, RiSettings3Line } from "@remixicon/react";
@@ -47,6 +49,22 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                     <RiSettings3Line className="mr-2 size-4" />
                     Settings
                 </DropdownMenuItem>
+                {externalLinks.map((item) => (
+                    <DropdownMenuItem
+                        key={item.title}
+                        render={
+                            <a
+                                className="block w-full cursor-pointer"
+                                href={toUrl(item.href)}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            />
+                        }
+                    >
+                        <item.icon className="mr-2 size-4" />
+                        {item.title}
+                    </DropdownMenuItem>
+                ))}
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuItem
