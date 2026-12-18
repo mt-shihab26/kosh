@@ -27,7 +27,6 @@ import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
-import { AppLogo } from "./app-logo";
 import { NavIcon } from "./nav-icon";
 import { UserMenuContent } from "./user-menu-content";
 import { Breadcrumbs } from "./breadcrumbs";
@@ -42,7 +41,7 @@ export const AppHeader = ({
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
     const page = usePage();
-    const { auth, cashBalances } = page.props.shared;
+    const { name, auth, cashBalances } = page.props.shared;
     const getInitials = useInitials();
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
@@ -108,13 +107,19 @@ export const AppHeader = ({
                         </Sheet>
                     </div>
 
-                    <Link
-                        href={route("dashboard.index")}
-                        prefetch
-                        className="flex items-center gap-2"
-                    >
-                        <AppLogo />
-                    </Link>
+                    <div className="flex w-36 flex-col gap-1">
+                        <Link
+                            href={route("dashboard.index")}
+                            prefetch
+                            className="flex items-center gap-2"
+                        >
+                            <div className="flex aspect-square size-7 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground">
+                                <AppLogoIcon className="size-4 fill-current text-white dark:text-black" />
+                            </div>
+                            <span className="truncate text-sm leading-tight font-semibold">{name}</span>
+                        </Link>
+                        <HeaderBalance balances={cashBalances} />
+                    </div>
 
                     {/* Desktop Navigation */}
                     <div className="ml-6 hidden h-full items-center gap-6 lg:flex">
@@ -148,7 +153,6 @@ export const AppHeader = ({
                     </div>
 
                     <div className="ml-auto flex items-center gap-2">
-                        <HeaderBalance balances={cashBalances} />
                         <CommandPalette />
                         <div className="relative flex items-center gap-1">
                             <div className="hidden gap-1 lg:flex">

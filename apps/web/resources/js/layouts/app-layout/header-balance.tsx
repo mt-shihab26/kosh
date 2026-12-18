@@ -2,7 +2,7 @@ import type { TCurrency } from "@/types/enums";
 
 import { useEffect, useState } from "react";
 import { Link } from "@inertiajs/react";
-import { RiCashLine } from "@remixicon/react";
+import { RiCoinsLine } from "@remixicon/react";
 import { formatCurrency } from "@/lib/formats";
 
 const REVEAL_SECONDS = 5;
@@ -22,13 +22,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
     }, [isRevealed]);
 
     const className =
-        "hidden cursor-pointer items-center gap-2 p-1 pr-2 text-sm transition-colors hover:bg-muted sm:flex";
-
-    const icon = (
-        <div className="flex aspect-square size-8 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground">
-            <RiCashLine className="size-5" />
-        </div>
-    );
+        "flex w-full cursor-pointer items-center gap-1 bg-muted px-1.5 py-0.5 text-xs leading-tight transition-colors hover:bg-muted/70";
 
     if (!isRevealed) {
         return (
@@ -39,8 +33,8 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                 className={className}
                 onClick={() => setIsRevealed(true)}
             >
-                {icon}
-                <span className="font-semibold">Tap for balance</span>
+                <RiCoinsLine className="size-3.5 shrink-0" />
+                Tap for balance
             </button>
         );
     }
@@ -52,8 +46,8 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
             title="Cash accounts"
             className={className}
         >
-            {icon}
-            <span className="animate-in font-semibold tabular-nums duration-300 fade-in slide-in-from-left-2">
+            <RiCoinsLine className="size-3.5 shrink-0" />
+            <span className="animate-in truncate font-medium tabular-nums duration-300 fade-in slide-in-from-left-2">
                 {entries.length === 0
                     ? formatCurrency(0)
                     : entries
