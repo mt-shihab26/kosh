@@ -1,6 +1,6 @@
 import type { route as ziggyRoute } from "ziggy-js";
 import type { TCurrency } from "./enums";
-import type { TUser } from "./models";
+import type { TNotification, TUser } from "./models";
 
 declare global {
     var route: typeof ziggyRoute;
@@ -19,6 +19,10 @@ declare module "@inertiajs/core" {
                 name: string;
                 sidebarOpen: boolean;
                 cashBalances: Partial<Record<TCurrency, string>>;
+                notifications: {
+                    unread: number;
+                    latest: TNotification[];
+                };
                 auth: {
                     user: TUser;
                 };

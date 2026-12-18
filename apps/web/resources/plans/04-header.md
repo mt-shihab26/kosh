@@ -1,6 +1,6 @@
 # Header
 
-What to add to the mobile-app header: the logo on the left, "Tap for balance" in the centre, and search and the avatar on the right. None of these need new tables. Keep the header to one row and avoid adding more icons than these.
+What to add to the mobile-app header: the logo on the left, "Tap for balance" in the centre, and search, notifications and the avatar on the right. Only the notifications bell needs a new table. Keep the header to one row and avoid adding more icons than these.
 
 The order to build them in: back arrow → hide amounts → theme switch.
 
@@ -37,9 +37,20 @@ A quick theme switch, without adding another icon to the header.
 - Use the existing `useAppearance()` hook (`updateAppearance`), the same one Settings → Appearance uses, so both stay in sync.
 - Settings → Appearance stays as it is.
 
+## [x] 4. Notifications bell
+
+A bell between search and the avatar, with the unread count, built on Laravel's database notifications.
+
+- `notifications` table from `php artisan make:notifications-table`, with `uuidMorphs('notifiable')` since users have UUIDs. `User` already uses `Notifiable`.
+- Each notification stores `title`, `body` and an optional `url` in its data. `User::notificationFeed()` returns the unread count and the latest 10, shared with every page as `shared.notifications`.
+- `NotificationBell` in the header: a red count on the bell (9+ above nine), and a menu listing each notification with a dot while unread and how long ago it came. Clicking one opens its `url`.
+- Everything is marked as read when the menu closes (`POST notifications.read`), so unread ones stay marked while they're being read.
+- The first notification is `WelcomeNotification`, sent on registration (`CreateNewUser`) and to the seeded test user.
+- Next: reminders that need their own tables. Recurring transactions due today, and budgets passing 80% and 100%, each as a notification class with the same `title`, `body` and `url`.
+- Open question: should old read notifications be pruned, say after 90 days?
+
 ## Left out on purpose
 
-- **Notifications or reminders**: there's nothing to notify about yet. Revisit with recurring transactions or budgets, which need their own tables.
 - **More nav links or quick actions**: the bottom tab bar and ⌘K already cover these, and they'd crowd the header on phones.
 - **More balances** (total, bank, per account): the pill is a quick cash check; the dashboard shows the full total balance.
 

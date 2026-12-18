@@ -78,3 +78,12 @@ export type TFile = {
     created_at: string;
     updated_at: string;
 };
+
+export type TNotification = {
+    id: string;
+    title: string;
+    body: string;
+    url: string | null;
+    read_at: string | null;
+    created_at: string | null;
+};

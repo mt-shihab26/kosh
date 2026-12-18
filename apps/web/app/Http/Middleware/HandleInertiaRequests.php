@@ -45,6 +45,7 @@ class HandleInertiaRequests extends Middleware
                     'user' => $request->user(),
                 ],
                 'cashBalances' => fn () => $request->user()?->balances(AccountType::Cash) ?? [],
+                'notifications' => fn () => $request->user()?->notificationFeed() ?? ['unread' => 0, 'latest' => []],
                 'flash' => fn () => $this->flash($request),
             ],
 

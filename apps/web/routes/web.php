@@ -5,6 +5,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -44,6 +45,10 @@ Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function
     Route::get('{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
     Route::patch('{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
     Route::delete('{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+});
+
+Route::prefix('/notifications')->middleware(['auth', 'verified'])->group(function () {
+    Route::post('/read', [NotificationController::class, 'read'])->name('notifications.read');
 });
 
 Route::prefix('/files')->middleware(['auth', 'verified'])->group(function () {

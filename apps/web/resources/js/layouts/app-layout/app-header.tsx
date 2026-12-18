@@ -17,6 +17,7 @@ import { Breadcrumbs } from "./breadcrumbs";
 import { HeaderStart } from "./header-start";
 import { HeaderBalance } from "./header-balance";
 import { CommandPalette } from "./command-palette";
+import { NotificationBell } from "./notification-bell";
 
 export const AppHeader = ({
     breadcrumbs = [],
@@ -37,6 +38,7 @@ export const AppHeader = ({
 
                     <div className="flex items-center justify-end gap-1">
                         <CommandPalette />
+                        <NotificationBell />
                         <DropdownMenu>
                             <DropdownMenuTrigger
                                 render={

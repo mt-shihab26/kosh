@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
@@ -109,6 +110,31 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function files(): HasMany
     {
         return $this->hasMany(File::class);
+    }
+
+    /**
+     * Get the user's latest notifications and how many are unread, for the bell in the header.
+     *
+     * @return array{unread: int, latest: list<array{id: string, title: string, body: string, url: string|null, read_at: string|null, created_at: string|null}>}
+     */
+    public function notificationFeed(int $limit = 10): array
+    {
+        return [
+            'unread' => $this->unreadNotifications()->count(),
+            'latest' => $this->notifications()
+                ->limit($limit)
+                ->get()
+                ->map(fn (DatabaseNotification $notification): array => [
+                    'id' => $notification->id,
+                    'title' => $notification->data['title'] ?? '',
+                    'body' => $notification->data['body'] ?? '',
+                    'url' => $notification->data['url'] ?? null,
+                    'read_at' => $notification->read_at?->toJSON(),
+                    'created_at' => $notification->created_at?->toJSON(),
+                ])
+                ->values()
+                ->all(),
+        ];
     }
 
     /**
