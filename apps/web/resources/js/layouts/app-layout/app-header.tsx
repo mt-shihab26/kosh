@@ -32,6 +32,7 @@ import { NavIcon } from "./nav-icon";
 import { UserMenuContent } from "./user-menu-content";
 import { Breadcrumbs } from "./breadcrumbs";
 import { HeaderBalance } from "./header-balance";
+import { CommandPalette } from "./command-palette";
 
 const activeItemStyles = "text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100";
 
@@ -148,6 +149,7 @@ export const AppHeader = ({
 
                     <div className="ml-auto flex items-center gap-2">
                         <HeaderBalance balances={cashBalances} />
+                        <CommandPalette />
                         <div className="relative flex items-center gap-1">
                             <div className="hidden gap-1 lg:flex">
                                 {externalLinks.map((item) => (
