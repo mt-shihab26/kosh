@@ -1,7 +1,62 @@
 import type { TCategoryOption } from "@/types/options";
 
-import { CategorySelectInput } from "@/components/forms/category-select-input";
+import { formatArchivedLabel } from "@/lib/formats";
+
+import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { activeFilterClassName } from "@/components/forms/form-field";
+import { SelectInput } from "@/components/forms/select-input";
+
+const CategorySelectInput = ({
+    label,
+    hideLabel,
+    className,
+    triggerClassName,
+    emptyLabel,
+    includeArchived = false,
+    nameOnly = false,
+    categories,
+    value,
+    onChange,
+}: {
+    label?: string;
+    hideLabel?: boolean;
+    className?: string;
+    triggerClassName?: string;
+    emptyLabel?: string;
+    includeArchived?: boolean;
+    nameOnly?: boolean;
+    categories: TCategoryOption[];
+    value: string;
+    onChange: (value: string) => void;
+}) => {
+    const options = categories
+        .filter((category) => includeArchived || !category.archived || category.value === value)
+        .map((category) => ({
+            value: category.value,
+            label: formatArchivedLabel(nameOnly ? category.name : category.label, category.archived),
+            icon: (
+                <EntityAvatar
+                    color={category.color}
+                    icon={category.icon}
+                    logo={category.logo}
+                    fallback="tag"
+                    className="size-5"
+                />
+            ),
+        }));
+
+    return (
+        <SelectInput
+            label={label}
+            hideLabel={hideLabel}
+            className={className}
+            triggerClassName={triggerClassName}
+            options={emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : options}
+            value={value}
+            onChange={onChange}
+        />
+    );
+};
 
 export const CategoryFilter = ({
     value,

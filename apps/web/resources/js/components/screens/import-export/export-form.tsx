@@ -4,10 +4,11 @@ import { useState } from "react";
 
 import { RiDownload2Line } from "@remixicon/react";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
-import { CategorySelectInput } from "@/components/forms/category-select-input";
+import { CategoryFilter } from "@/components/screens/transactions/filters/category-filter";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
 
 type TType = "" | "income" | "expense" | "transfer";
 
@@ -66,16 +67,19 @@ export const ExportForm = ({
                     value={filters.type}
                     onChange={(value) => change("type", value)}
                 />
-                <CategorySelectInput
-                    label="Category"
-                    emptyLabel="All categories"
-                    includeArchived
-                    categories={categories}
-                    value={filters.category_id}
-                    onChange={(value) => change("category_id", value)}
-                />
+                <div className="grid gap-2 sm:col-span-2">
+                    <Label>Category</Label>
+                    <div className="flex flex-col gap-2 md:flex-row md:flex-wrap">
+                        <CategoryFilter
+                            categories={categories}
+                            value={filters.category_id}
+                            onChange={(value) => change("category_id", value)}
+                        />
+                    </div>
+                </div>
                 <SelectInput
                     label="Tag"
+                    className="sm:col-span-2"
                     options={[
                         { value: "", label: "All tags" },
                         ...tags.map((tag) => ({ value: tag.value, label: `#${tag.label}` })),
