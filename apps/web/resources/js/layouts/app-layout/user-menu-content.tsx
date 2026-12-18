@@ -3,13 +3,16 @@ import {
     DropdownMenuItem,
     DropdownMenuLabel,
     DropdownMenuSeparator,
+    DropdownMenuSub,
+    DropdownMenuSubContent,
+    DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 
 import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
-import { externalLinks } from "@/lib/links";
+import { externalLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
@@ -37,19 +40,30 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-                <DropdownMenuItem
-                    render={
-                        <Link
-                            className="block w-full cursor-pointer"
-                            href={route("settings.profile.edit")}
-                            prefetch
-                            onClick={cleanup}
-                        />
-                    }
-                >
-                    <RiSettings3Line className="mr-2 size-4" />
-                    Settings
-                </DropdownMenuItem>
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
+                        <RiSettings3Line className="mr-2 size-4" />
+                        Settings
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                        {settingsLinks.map((item) => (
+                            <DropdownMenuItem
+                                key={item.title}
+                                render={
+                                    <Link
+                                        className="block w-full cursor-pointer"
+                                        href={item.href}
+                                        prefetch
+                                        onClick={cleanup}
+                                    />
+                                }
+                            >
+                                <item.icon className="mr-2 size-4" />
+                                {item.title}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuSubContent>
+                </DropdownMenuSub>
                 {externalLinks.map((item) => (
                     <DropdownMenuItem
                         key={item.title}
