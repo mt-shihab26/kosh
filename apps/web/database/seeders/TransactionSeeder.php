@@ -21,9 +21,9 @@ class TransactionSeeder extends Seeder
             $accounts = $user->accounts()->whereNull('archived_at')->get();
 
             $accounts->each(function (Account $account): void {
-                Transaction::factory(15)->forAccount($account)->expense()->create();
-                Transaction::factory(2)->forAccount($account)->income()->create();
-                Transaction::factory(fake()->numberBetween(1, 3))->forAccount($account)->expense()->create([
+                Transaction::factory(700)->forAccount($account)->expense()->create();
+                Transaction::factory(20)->forAccount($account)->income()->create();
+                Transaction::factory(fake()->numberBetween(60, 80))->forAccount($account)->expense()->create([
                     'occurred_at' => fn (): string => fake()->dateTimeBetween('today', 'now')->format('Y-m-d H:i:00'),
                 ]);
             });
