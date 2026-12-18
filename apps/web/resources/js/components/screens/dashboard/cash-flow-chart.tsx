@@ -10,6 +10,7 @@ import type { ChartConfig } from "@/components/ui/chart";
 import type { TCurrency } from "@/types/enums";
 
 import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { formatCompactNumber, formatMonth, formatNumber } from "@/lib/formats";
 
 import { Money } from "@/components/elements/money";
@@ -27,6 +28,7 @@ export const CashFlowChart = ({
     cashFlow?: Partial<Record<TCurrency, { month: string; income: string; expense: string }[]>>;
 }) => {
     const { isHidden } = useHiddenAmounts();
+    const isMobile = useIsMobile();
 
     const entries = Object.entries(cashFlow ?? {}) as [
         TCurrency,
@@ -69,12 +71,15 @@ export const CashFlowChart = ({
                                     tickLine={false}
                                     axisLine={false}
                                     tickMargin={8}
-                                    tickFormatter={(month: string) => formatMonth(month)}
+                                    interval={isMobile ? 0 : "preserveEnd"}
+                                    tickFormatter={(month: string) =>
+                                        isMobile ? formatMonth(month).charAt(0) : formatMonth(month)
+                                    }
                                 />
                                 <YAxis
                                     tickLine={false}
                                     axisLine={false}
-                                    width={56}
+                                    width={isMobile ? 40 : 56}
                                     tickFormatter={(value: number) =>
                                         isHidden ? "••" : formatCompactNumber(value)
                                     }

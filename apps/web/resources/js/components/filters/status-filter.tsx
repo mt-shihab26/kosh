@@ -31,7 +31,7 @@ export const StatusFilter = ({
         >
             <SelectTrigger
                 aria-label="Status"
-                className={`cursor-pointer md:w-44 ${borderedInputClassName}`}
+                className={`w-full cursor-pointer md:w-44 ${borderedInputClassName}`}
             >
                 <SelectValue />
             </SelectTrigger>

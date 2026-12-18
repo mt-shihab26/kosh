@@ -21,7 +21,7 @@ export const SortFilter = <TSort extends string>({
         <Select items={options} value={value} onValueChange={(sort) => onChange(sort as TSort)}>
             <SelectTrigger
                 aria-label="Sort"
-                className={`cursor-pointer md:w-44 ${borderedInputClassName}`}
+                className={`w-full cursor-pointer md:w-44 ${borderedInputClassName}`}
             >
                 <SelectValue />
             </SelectTrigger>

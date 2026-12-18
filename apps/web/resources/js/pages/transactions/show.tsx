@@ -1,6 +1,6 @@
 import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 
-import { formatDateTime, formatPath, formatTransactionTitle } from "@/lib/formats";
+import { formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { RiEditLine } from "@remixicon/react";
@@ -9,6 +9,7 @@ import { FileList } from "@/components/elements/file-list";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
+import { DateTime } from "@/components/elements/date-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
@@ -93,13 +94,15 @@ const ShowTransaction = ({
             </div>
 
             <DetailList>
-                <DetailRow label="Date & time">{formatDateTime(transaction.occurred_at)}</DetailRow>
+                <DetailRow label="Date & time">
+                    <DateTime value={transaction.occurred_at} />
+                </DetailRow>
                 {other ? (
                     <>
                         <DetailRow label="From account">
                             <Link
                                 href={route("accounts.show", fromAccount.id)}
-                                className="underline-offset-4 hover:underline"
+                                className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
                             >
                                 {fromAccount.name}
                             </Link>
@@ -108,7 +111,7 @@ const ShowTransaction = ({
                             <DetailRow label="To account">
                                 <Link
                                     href={route("accounts.show", toAccount.id)}
-                                    className="underline-offset-4 hover:underline"
+                                    className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
                                 >
                                     {toAccount.name}
                                 </Link>
@@ -120,7 +123,7 @@ const ShowTransaction = ({
                         <DetailRow label="Account">
                             <Link
                                 href={route("accounts.show", transaction.account.id)}
-                                className="underline-offset-4 hover:underline"
+                                className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
                             >
                                 {transaction.account.name}
                             </Link>
@@ -129,7 +132,7 @@ const ShowTransaction = ({
                             {transaction.category ? (
                                 <Link
                                     href={route("categories.show", transaction.category.id)}
-                                    className="underline-offset-4 hover:underline"
+                                    className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
                                 >
                                     {formatPath([
                                         ...categoryAncestors
@@ -145,7 +148,9 @@ const ShowTransaction = ({
                     </>
                 )}
                 <DetailRow label="Description">{transaction.description ?? "—"}</DetailRow>
-                <DetailRow label="Recorded">{formatDateTime(transaction.created_at)}</DetailRow>
+                <DetailRow label="Recorded">
+                    <DateTime value={transaction.created_at} />
+                </DetailRow>
             </DetailList>
 
             {attachments.length > 0 && (

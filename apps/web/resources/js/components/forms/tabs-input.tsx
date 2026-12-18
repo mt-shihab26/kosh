@@ -11,6 +11,7 @@ export const TabsInput = <TValue extends string>({
     hideLabel,
     error,
     className,
+    listClassName,
     options,
     value,
     onChange,
@@ -21,6 +22,7 @@ export const TabsInput = <TValue extends string>({
     hideLabel?: boolean;
     error?: string;
     className?: string;
+    listClassName?: string;
     options: { value: TValue; label: string; className?: string }[];
     value: TValue;
     onChange: (value: TValue) => void;
@@ -39,6 +41,7 @@ export const TabsInput = <TValue extends string>({
             <Tabs value={value} onValueChange={(selected) => onChange(selected as TValue)}>
                 <TabsList
                     id={inputId}
+                    className={listClassName}
                     aria-labelledby={label ? `${inputId}-label` : undefined}
                     aria-invalid={error ? true : undefined}
                 >

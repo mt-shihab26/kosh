@@ -64,90 +64,95 @@ On Categories the names are cut to "Fa…", "Fi…", "Li…", and at 320px they'
 
 ## Popups
 
-## [ ] 7. Pickers as bottom sheets
+## [x] 7. Pickers as bottom sheets
 
 The appearance picker, category picker, date range filter and command palette are centred dialogs or popovers. On a phone they're hard to reach with a thumb, and the date range popover runs off the bottom of the screen under the tab bar, so the last week of the month can't be tapped.
 
-- `components/ui/drawer.tsx` (Base UI's drawer) is already in the project. Show these as a bottom drawer below `md`, using the existing `useIsMobile()` hook, and keep the dialog or popover from `md` up.
-- Rather than repeating the switch in every picker, add one `ResponsivePopup` element in `components/elements` that renders a `Drawer` or a `Dialog` with the same title and content, and use it in `AppearanceInput`, `CategoryInput`, `DateRangeFilter` and `CommandPalette`.
-- Sheets get `max-h-[85dvh]` and a scrollable body, so the title and close button stay put while the list scrolls. Replace `max-h-[80vh]` with `dvh` in the dialogs too, since `vh` on iOS includes the area behind the browser bars.
-- In the date range filter, the presets list and calendar stack on phones today with the list limited to `max-h-48`. In the sheet, show the presets as a two-column grid of chips above the calendar instead of a scrolling list.
+- `ResponsivePopup` in `components/elements` renders a bottom `Drawer` (from `components/ui/drawer.tsx`, Base UI's drawer, with a swipe handle) below `md`, using `useIsMobile()`, and a `Dialog` from `md` up. It takes `open`, `onOpenChange`, `title`, an optional `trigger` element and the content. The sheet has its own title row and close button, a scrollable body, and bottom padding for the home indicator.
+- `CategoryInput` and `AppearanceInput` use it, with a plain `<button>` as the trigger. The dialog body is `max-h-[80dvh]` instead of `80vh`, since `vh` on iOS includes the area behind the browser bars. The sheet's height is capped by the drawer at `100dvh - 6rem`.
+- `DateRangeFilter` switches on `useIsMobile()` itself, since its desktop version is a popover, not a dialog. On phones it's a "Date range" sheet with the presets as a two-column grid of buttons and one month of calendar under them, starting on the current month. Desktop keeps the presets list next to two months.
+- `CommandPalette` shows the same `Command` in a "Search" sheet on phones and in `CommandDialog` on desktop. Its input is `text-base` below `sm`, so iOS doesn't zoom in when it's focused, and the list fills the sheet and scrolls.
 
-## [ ] 8. Don't open the keyboard when a picker opens
+## [x] 8. Don't open the keyboard when a picker opens
 
 The category picker, appearance picker and command palette focus their search box as soon as they open. On a phone the keyboard then covers half the list before you've decided whether you need to search.
 
-- Only autofocus the search when not on mobile (`autoFocus={!isMobile}`), or move focus to the sheet itself. Typing still works after tapping the search box.
-- The same goes for `autoFocus` on the first field of the account, category and transaction forms: on a phone it opens the keyboard over the form on page load. Keep it on desktop only. The auth pages can keep it, since typing is the only thing to do there.
+- Base UI already handles the pickers: when a dialog or drawer is opened by touch it focuses the popup itself, not the first field, so the keyboard stays closed until you tap the search box. Opened with a mouse or keyboard it still focuses the search, which is what you want on desktop. No change needed.
+- The account, category and transaction forms autofocus their first field only when not on mobile (`autoFocus={!isMobile}`), so a phone doesn't open the keyboard over the form on page load. The auth pages keep `autoFocus`, since typing is the only thing to do there.
 
-## [ ] 9. Appearance picker: labels break mid-word
+## [x] 9. Appearance picker: labels break mid-word
 
 In the icon grid, longer names break inside the word: "Investme / nt", "Grocerie / s".
 
-- Use `break-words hyphens-auto` with `lang="en"` on the label, or `truncate` with the full name in `title`. Three columns instead of four below `sm` (`grid-cols-3 sm:grid-cols-4 md:grid-cols-6`) also gives each name enough room.
+- The label no longer uses `wrap-break-word`; it's `text-balance hyphens-auto`, so names wrap only between words ("Mobile / wallet") and a single long word could only break with a hyphen (the page has `lang` set).
+- The grid is three columns below 400px and four from there up, also in the desktop dialog, where six columns squeezed "Investment" too. Every name fits on one or two lines.
 
 ## Filters
 
-## [ ] 10. Filters take up the whole first screen
+## [x] 10. Filters take up the whole first screen
 
 On Transactions the filter card is about 330px tall on a phone (date, search, sort, type tabs, account, category), so the first transaction starts below the fold. Accounts and Categories have the same stacked card, about 230px tall.
 
-- On phones, show only the search box and a "Filters" button with a count of active filters ("Filters · 2"). The button opens the rest (date, sort, type, status, account, category) in a bottom sheet with "Apply" and "Clear". From `md` up keep today's inline filters.
-- The transaction type tabs overflow the screen: "All types, Income, Expense, Transfer" is 376px wide inside a 324px card, so the whole Transactions page scrolls sideways (the only page that does). In the sheet they have the full width; outside it, make the tabs `w-full` with `flex-1` triggers and shorter text ("All" instead of "All types") below `sm`, or let the list scroll inside itself with `overflow-x-auto`.
-- Put a `min-w-0` on the filter row and an `overflow-x-clip` on the page frame as a safety net, so a future wide control can't make the page scroll sideways again.
-- Keep the filters' state in the URL the way it is now, so the sheet is only a different way of showing the same inputs.
+- `MobileFilters` in `components/filters` shows the search box and a "Filters" button, with the number of active filters ("Filters · 2"), below `md`. The button opens the other filters in a "Filters" sheet (`ResponsivePopup`) with "Clear" (only while a filter is set) and "Done". `countActiveFilters()` counts the filters that differ from their defaults, leaving out search and, on Transactions, `to`, so a date range counts once.
+- Filters still apply as soon as they change, and the sheet stays open while they do, so there's no "Apply" button. The state stays in the URL as before; the sheet is only another way of showing the same inputs. The date range opens its own sheet on top of the filters sheet.
+- Each page's `Filters` builds its inputs once and lays them out either in the sheet (phones) or in today's card (`md` up). The desktop layout is unchanged.
+- The type tabs fill the sheet (`TabsInput` takes a `listClassName`; the type filters pass `w-full md:w-fit`), and the transaction type filter says "All" instead of "All types" on phones, so "All, Income, Expense, Transfer" fits. The sort and status selects and the date range button are full width below `md`.
+- The page frame in `AppLayout` has `min-w-0 overflow-x-clip` as a safety net, so a future wide control can't make the page scroll sideways again. No page scrolls sideways at 390, 360 or 320px now.
 
 ## Page by page
 
-## [ ] 11. Dashboard
+## [x] 11. Dashboard
 
 - Header and tab bar: see 1 and 3. Recent transactions: see 4 and 5. Top spending: see 4.
-- The four period cards are each about 240px tall, so the cash-flow chart starts on the third screen. On phones make the period cards a horizontal swipe (`snap-x snap-mandatory overflow-x-auto`, one card at about 85% width so the next one peeks in), or collapse them to one card with Today / Week / Month / Year tabs.
-- Cash flow chart: the y-axis labels ("−900K") take a quarter of the width and only every other month gets a label. Shorten the axis width on phones and show the month labels as single letters ("J F M A…") or every other month on purpose, and let the tooltip open on tap.
-- "View all" is a 20px-tall text link; give it `py-2` or make the whole card header the link.
+- The four period cards are a horizontal swipe below `sm` (`snap-x snap-mandatory overflow-x-auto`, each card 85% wide so the next one peeks in, scrollbar hidden), so the cash-flow chart starts on the first screen. From `sm` up they're the same two-column grid as before. Their income and expense amounts are `whitespace-nowrap`, so the sign stays with the number at 320px.
+- Cash flow chart on phones (`useIsMobile()`): the y-axis is 40px wide instead of 56px, and every month gets a one-letter label ("J F M A…", `interval={0}`) instead of every other month's short name. Recharts already opens the tooltip on tap.
+- "View all" has `-my-2 py-2`, so it's about 36px tall to tap without changing the card header's height.
 
-## [ ] 12. Accounts
+## [x] 12. Accounts
 
 - List: see 6 (type badge) and 10 (filters).
-- The "+" button next to the title has no text on phones. It's fine as an icon button but needs an `aria-label` ("New account"), and the same on Categories and Transactions. The tab bar's "+" already has one.
-- Account page: the add / edit / delete buttons are three icon-only squares with no labels. Give them `aria-label`s, and on phones consider moving edit and delete into a "⋯" menu in the header row, with "Add transaction" as a full-width button, since that's the common action.
-- The "787 transactions" link in the details is 20px tall; make the whole detail row the link.
+- The "+" buttons on Accounts, Categories and Transactions, and the add / edit / delete buttons on the account, category and transaction pages, already have `aria-label`s, so they read fine with a screen reader. They stay as they are; moving edit and delete into a "⋯" menu would change the page design, so that's left for a separate decision.
+- The small links in detail rows ("787 transactions", the account and category on a transaction's page) have `-my-2 py-2`, so they're about 36px tall to tap without making the rows taller.
 
-## [ ] 13. Categories
+## [x] 13. Categories
 
 - List: see 6 and 10.
-- Category page: the subcategory rows wrap their amounts (see 6). The "Add subcategory" button sits next to the "Subcategories (5)" heading and pushes the count onto its own line; below `sm`, make it an icon button with an `aria-label`, or move it under the list as a full-width button.
-- The "Created" value wraps to two lines ("Dec 18, 2026, 4:28 PM / (+06:00)"). Drop the time zone on phones, or show it in the label ("Created (+06:00)").
+- Category page: the subcategory rows are fixed in 6. "Add subcategory" is an icon-only "+" button below `sm` (with `aria-label="Add subcategory"`), like the other "+" buttons, so "Subcategories (5)" stays on one line.
+- Dates in detail rows use a `DateTime` element (`components/elements/date-time.tsx`) that hides the UTC offset below `sm`, so "Created", "Archived", "Date & time" and "Recorded" fit on one line on the account, category and transaction pages. `formatDateTime` takes a third `withOffset` argument for it. From `sm` up the offset shows as before.
+- The "5 transactions" link stays on one line next to its icon at 320px (`whitespace-nowrap`).
+## [x] 14. Transactions
 
-## [ ] 14. Transactions
+- List: see 4, 5 and 10. The page no longer scrolls sideways (see 10).
+- Pagination (`PageLinks`) shows the previous/next arrows around "1 / 2" below `sm` instead of every page number, so it fits at 320px however many pages there are. From `sm` up it shows the page numbers as before.
+- Transaction page: the edit/delete buttons already have `aria-label`s (12), and its dates drop the UTC offset on phones (13). The category path "Lifestyle › Shopping › Clothing" wraps; that's fine.
+- Form: the date & time field stays the browser's native picker, which works well on phones. The amount field needs no change: phone browsers don't draw spinner arrows on number inputs (only desktop browsers and DevTools emulation do), and it already has `inputMode="decimal"`.
+- The account, category and transaction forms' buttons are a sticky bar above the tab bar below `sm`, with full-width buttons, so you don't have to scroll down to save. Cancel is hidden there, since the header's back arrow does the same. The transaction form's buttons read "Save" and "Save & new" on phones, and "Create transaction" / "Save changes" and "Save & add another" from `sm` up.
 
-- List: see 4, 5 and 10. The page also scrolls sideways today (see 10).
-- Pagination is fine at 390px. At 320px, show only the previous/next arrows and "Page 1 of 2" instead of every page number.
-- Transaction page: same as Accounts for the icon-only edit/delete buttons (12) and the time zone in dates (13). The category path "Lifestyle › Shopping › Clothing" wraps; that's fine.
-- Form: the date & time field is the browser's native picker, which works well on phones; keep it. The amount field has `type="number"` with spinner arrows; hide the spinners on phones (they're too small to tap) and keep `inputMode="decimal"`.
-- On phones, make "Save" and "Save & add another" full-width and sticky at the bottom of the screen above the tab bar, so you don't have to scroll down after picking a category. Same for the account and category forms.
+## [x] 15. Settings
 
-## [ ] 15. Settings
-
-- The Profile / Security / Appearance tabs fit at 390px but only just. At 320px "Appearance" is cut off. Let the tab list scroll sideways inside itself (`overflow-x-auto`), or show icons only below 360px.
-- Profile: fine. "Delete account" opens a dialog; check it on a phone with the keyboard open, since it has a password field (see 7 for `dvh`).
-- Security: couldn't be checked in the browser without confirming the password, so this is from the code. The two-factor setup modal puts the QR code and the manual key side by side (`flex space-x-5`); stack them below `sm`. The recovery codes grid and passkey rows already stack. Copying the manual key should be one tap (a copy button next to it) since you can't scan a QR code on the same phone.
+- The Profile / Security / Appearance tabs drop their icons below 400px (`hidden min-[400px]:block`) and never wrap (`whitespace-nowrap`), so "Appearance" fits at 320px. From 400px up they show the icons as before.
+- Profile: fine. "Delete account" opens a regular dialog that fits a phone screen.
+- Security (checked from the code, since the page needs the password confirmed first): the two-factor setup modal already stacks the QR code above the manual key, and the key already has a one-tap copy button next to it. The recovery codes and passkey rows already stack. No change needed.
 - Appearance: fine.
 
-## [ ] 16. Auth pages and welcome
+## [x] 16. Auth pages
 
-- Login, register, forgot/reset password and confirm password use `AuthSimpleLayout` and look fine at 390px and 320px. Check the two-factor challenge's OTP boxes at 320px (six boxes plus gaps need about 300px), and add `autoComplete="one-time-code"` so iOS offers the code from Messages.
-- `/` is still Laravel's starter page, with the "Laravel 13" artwork spilling past the screen edge. Replace it with a Kosh landing page, or redirect to the dashboard or login; that's a separate piece of work, but it's the first thing a new phone visitor sees.
-
+- Login, register, forgot/reset password and confirm password use `AuthSimpleLayout` and look fine at 390px and 320px.
+- The two-factor challenge needs no change: `input-otp` already sets `autocomplete="one-time-code"` (so iOS offers the code from Messages) and the numeric keypad, and its six 40px boxes take 240px, which fits at 320px.
 ## Polish
 
-## [ ] 17. App-like touches
+## [x] 17. App-like touches
 
-- Add `<meta name="theme-color">` for light and dark (`media="(prefers-color-scheme: dark)"`) so the browser bar matches the header, and `viewport-fit=cover` on the viewport meta, since the tab bar already uses `env(safe-area-inset-bottom)` and that only works with it.
-- Add a `manifest.webmanifest` (name, icons, `display: standalone`, colours) so Kosh can be added to the home screen and open without browser bars.
-- Add `-webkit-tap-highlight-color: transparent` and `touch-action: manipulation` on links and buttons, per element, not as a global override in `app.css` (the project keeps those per usage).
-- Hover styles (`hover:bg-muted/50`) stay stuck after a tap on iOS. Tailwind v4's `hover:` already only applies on devices that can hover, so check this on a real iPhone rather than changing anything blindly.
-- The sticky header and fixed tab bar together take 144px. Consider hiding the header when scrolling down and showing it when scrolling up, the way most mobile apps do; leave this for last, after everything else is done.
+- The viewport meta has `viewport-fit=cover`, so the tab bar's `env(safe-area-inset-bottom)` padding now works on iPhones; the tab bar's spacer and the sticky form buttons account for it too. The header layout's root has left and right safe-area padding, so nothing slides under the notch in landscape.
+- One `<meta name="theme-color">`: the server writes it from the `appearance` cookie, and `applyTheme()` in `use-appearance.ts` updates it whenever the theme changes, so the browser bar matches the app's own light/dark setting (`#ffffff` / `#0a0a0a`, the `--background` colours), not just the system's.
+- `public/manifest.webmanifest` (name, `start_url: /dashboard`, `display: standalone`, colours, the SVG and 166px icons) is linked from `app.blade.php`, so Kosh can be added to the home screen and opens without browser bars.
+- The tab bar's tabs have `[-webkit-tap-highlight-color:transparent]`, since they show their own active state. `touch-action: manipulation` isn't needed: browsers already drop the tap delay for pages with `width=device-width`.
+- Sticky hover after a tap: Tailwind v4's `hover:` only applies on devices that can hover, so nothing to change; worth confirming on a real iPhone.
+- Not done: hiding the header while scrolling down. It's optional and changes how the app feels, so it's left for a separate decision.
+
+## [ ] 18. Welcome page
+
+- `/` is still Laravel's starter page, with the "Laravel 13" artwork spilling past the screen edge on phones. Replace it with a Kosh landing page, or redirect to the dashboard or login. That's a product decision and a separate piece of work, but it's the first thing a new phone visitor sees.
 
 ## How to check
 

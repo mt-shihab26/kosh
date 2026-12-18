@@ -26,7 +26,7 @@ const Tab = ({
             aria-label={title}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-                "relative flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[10px] tracking-tight transition-colors hover:bg-muted/50 min-[400px]:text-xs min-[400px]:tracking-normal",
+                "relative flex min-w-0 flex-col items-center justify-center gap-1 px-0.5 [-webkit-tap-highlight-color:transparent] text-[10px] tracking-tight transition-colors hover:bg-muted/50 min-[400px]:text-xs min-[400px]:tracking-normal",
                 isActive ? "font-medium text-foreground" : "text-muted-foreground",
             )}
         >
@@ -46,7 +46,7 @@ export const AppTabBar = () => {
 
     return (
         <>
-            <div className="h-20" aria-hidden />
+            <div className="h-[calc(5rem+env(safe-area-inset-bottom))]" aria-hidden />
             <nav
                 aria-label="Main"
                 className="fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border/80 bg-background pb-[env(safe-area-inset-bottom)]"

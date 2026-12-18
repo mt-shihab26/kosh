@@ -16,7 +16,11 @@ export const AppShell = ({
     const isOpen = usePage().props.shared.sidebarOpen;
 
     if (variant === "header") {
-        return <div className="flex min-h-screen w-full flex-col">{children}</div>;
+        return (
+            <div className="flex min-h-screen w-full flex-col pr-[env(safe-area-inset-right)] pl-[env(safe-area-inset-left)]">
+                {children}
+            </div>
+        );
     }
 
     return <SidebarProvider defaultOpen={isOpen}>{children}</SidebarProvider>;

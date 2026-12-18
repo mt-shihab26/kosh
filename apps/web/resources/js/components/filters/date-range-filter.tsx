@@ -120,7 +120,7 @@ export const DateRangeFilter = ({
             aria-label="Date range"
             className={cn(
                 "cursor-pointer",
-                "flex h-10 shrink-0 items-center gap-2 border text-sm whitespace-nowrap",
+                "flex h-10 w-full shrink-0 items-center gap-2 border text-sm whitespace-nowrap md:w-auto",
                 borderedInputClassName,
             )}
         >

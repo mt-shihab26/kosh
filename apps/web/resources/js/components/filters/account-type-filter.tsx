@@ -16,6 +16,7 @@ export const AccountTypeFilter = ({
         <TabsInput<TAccountType | "all">
             label="Type"
             hideLabel
+            listClassName="w-full md:w-fit"
             options={[{ value: "all", label: "All types" }, ...types]}
             value={value || "all"}
             onChange={(type) => onChange(type === "all" ? "" : type)}

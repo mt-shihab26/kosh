@@ -20,7 +20,7 @@ export const AppLayout = ({
             <Head title={title} />
             <div
                 className={cn(
-                    "mx-auto flex w-full flex-col gap-6 p-4",
+                    "mx-auto flex w-full min-w-0 flex-col gap-6 overflow-x-clip p-4",
                     size === "narrow" ? "max-w-xl" : "max-w-7xl",
                 )}
             >

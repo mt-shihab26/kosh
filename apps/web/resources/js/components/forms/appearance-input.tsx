@@ -176,7 +176,7 @@ export const AppearanceInput = ({
                             />
                         </div>
 
-                        <div className="grid min-h-0 grid-cols-4 gap-1 overflow-y-auto sm:grid-cols-6">
+                        <div className="grid min-h-0 grid-cols-3 gap-1 overflow-y-auto min-[400px]:grid-cols-4">
                             {!query && (
                                 <IconOption
                                     label="None"
@@ -265,7 +265,7 @@ const IconOption = ({
             )}
         >
             {children}
-            <span className="w-full text-center leading-tight wrap-break-word">{label}</span>
+            <span className="w-full text-center leading-tight text-balance hyphens-auto">{label}</span>
         </button>
     );
 };

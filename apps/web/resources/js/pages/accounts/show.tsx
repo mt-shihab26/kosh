@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import type { TAccount, TFile } from "@/types/models";
 
-import { formatCount, formatDateTime } from "@/lib/formats";
+import { formatCount } from "@/lib/formats";
 
 import { Money } from "@/components/elements/money";
 import { Link } from "@inertiajs/react";
@@ -9,6 +9,7 @@ import { RiAddLine, RiArrowLeftRightLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
+import { DateTime } from "@/components/elements/date-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
@@ -103,7 +104,7 @@ const ShowAccount = ({
                             from: "",
                             to: "",
                         })}
-                        className="inline-flex items-center gap-2 underline-offset-4 hover:underline"
+                        className="-my-2 inline-flex items-center gap-2 py-2 whitespace-nowrap underline-offset-4 hover:underline"
                     >
                         <RiArrowLeftRightLine className="size-4 text-muted-foreground" />
                         {formatCount(account.transactions_count, "transaction")}
@@ -117,9 +118,13 @@ const ShowAccount = ({
                 </DetailRow>
                 <DetailRow label="Currency">{account.currency}</DetailRow>
                 <DetailRow label="Description">{account.description ?? "—"}</DetailRow>
-                <DetailRow label="Created">{formatDateTime(account.created_at)}</DetailRow>
+                <DetailRow label="Created">
+                    <DateTime value={account.created_at} />
+                </DetailRow>
                 {account.archived_at && (
-                    <DetailRow label="Archived">{formatDateTime(account.archived_at)}</DetailRow>
+                    <DetailRow label="Archived">
+                        <DateTime value={account.archived_at} />
+                    </DetailRow>
                 )}
             </DetailList>
 

@@ -9,6 +9,7 @@ import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/
 
 import { useRef } from "react";
 import { useForm } from "@inertiajs/react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
@@ -39,6 +40,7 @@ export const TransactionForm = ({
     categories: TCategoryOption[];
     accountId?: string | null;
 }) => {
+    const isMobile = useIsMobile();
     const other = transaction?.transaction ?? null;
     const isIncomingSide = other !== null && transaction?.type === "income";
     const defaultAccountId =
@@ -113,7 +115,7 @@ export const TransactionForm = ({
                     onChange={(value) => setData("amount", value)}
                     error={errors.amount}
                     required
-                    autoFocus
+                    autoFocus={!isMobile}
                     placeholder="0.00"
                 />
 
@@ -210,29 +212,33 @@ export const TransactionForm = ({
                 )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center gap-3 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0 sm:flex-wrap">
                 <Button
-                    className="cursor-pointer"
+                    className="flex-1 cursor-pointer sm:flex-none"
                     type="submit"
                     disabled={processing}
                     onClick={() => (isAddingAnother.current = false)}
                 >
                     {processing && <Spinner />}
-                    {transaction ? "Save changes" : "Create transaction"}
+                    <span className="sm:hidden">Save</span>
+                    <span className="hidden sm:inline">
+                        {transaction ? "Save changes" : "Create transaction"}
+                    </span>
                 </Button>
                 {!transaction && (
                     <Button
-                        className="cursor-pointer"
+                        className="flex-1 cursor-pointer sm:flex-none"
                         type="submit"
                         variant="outline"
                         disabled={processing}
                         onClick={() => (isAddingAnother.current = true)}
                     >
-                        Save & add another
+                        <span className="sm:hidden">Save & new</span>
+                        <span className="hidden sm:inline">Save & add another</span>
                     </Button>
                 )}
                 <Button
-                    className="cursor-pointer"
+                    className="hidden cursor-pointer sm:inline-flex"
                     variant="ghost"
                     nativeButton={false}
                     render={

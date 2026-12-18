@@ -105,7 +105,7 @@ export const PeriodSummary = ({
                         <dl className="grid grid-cols-2 gap-3">
                             <div className="flex flex-col gap-1">
                                 <dt className="text-xs text-muted-foreground">Income</dt>
-                                <dd className="text-sm font-medium text-emerald-600 tabular-nums dark:text-emerald-400">
+                                <dd className="text-sm font-medium whitespace-nowrap text-emerald-600 tabular-nums dark:text-emerald-400">
                                     <Money
                                         amount={Number(current?.income ?? 0)}
                                         currency={currency}
@@ -120,7 +120,7 @@ export const PeriodSummary = ({
                             </div>
                             <div className="flex flex-col gap-1">
                                 <dt className="text-xs text-muted-foreground">Expense</dt>
-                                <dd className="text-sm font-medium text-destructive tabular-nums">
+                                <dd className="text-sm font-medium whitespace-nowrap text-destructive tabular-nums">
                                     <Money
                                         amount={Number(current?.expense ?? 0)}
                                         currency={currency}

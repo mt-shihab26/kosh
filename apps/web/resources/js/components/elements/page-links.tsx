@@ -18,6 +18,8 @@ export const PageLinks = ({
     className?: string;
 }) => {
     const pages = paginator.links.slice(1, -1);
+    const currentPage = pages.find((page) => page.active)?.label;
+    const lastPage = pages.at(-1)?.label;
 
     return (
         <div className={cn("flex flex-wrap items-center justify-between gap-4", className)}>
@@ -42,18 +44,21 @@ export const PageLinks = ({
                 >
                     <RiArrowLeftSLine className="size-4" />
                 </Button>
+                <span className="px-2 text-sm tabular-nums sm:hidden">
+                    {currentPage} / {lastPage}
+                </span>
                 {pages.map((page, index) =>
                     page.url === null ? (
                         <span
                             key={`gap-${index}`}
-                            className="flex size-9 items-center justify-center text-sm text-muted-foreground"
+                            className="hidden size-9 items-center justify-center text-sm text-muted-foreground sm:flex"
                         >
                             …
                         </span>
                     ) : (
                         <Button
                             key={page.label}
-                            className="cursor-pointer tabular-nums"
+                            className="hidden cursor-pointer tabular-nums sm:inline-flex"
                             variant={page.active ? "outline" : "ghost"}
                             size="icon"
                             aria-current={page.active ? "page" : undefined}

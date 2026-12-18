@@ -22,13 +22,13 @@ export const SettingsLayout = ({ children }: { children: ReactNode }) => {
                             prefetch
                             aria-current={isActive ? "page" : undefined}
                             className={cn(
-                                "flex cursor-pointer items-center justify-center gap-2 py-1.5 text-sm transition-colors",
+                                "flex min-w-0 cursor-pointer items-center justify-center gap-2 py-1.5 text-sm whitespace-nowrap transition-colors",
                                 isActive
                                     ? "bg-background font-medium shadow-xs"
                                     : "text-muted-foreground hover:bg-background/60",
                             )}
                         >
-                            <item.icon className="size-4 text-foreground" />
+                            <item.icon className="hidden size-4 text-foreground min-[400px]:block" />
                             {item.title}
                         </Link>
                     );

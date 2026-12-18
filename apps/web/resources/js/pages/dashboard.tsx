@@ -41,7 +41,7 @@ const Dashboard = ({
                 <TotalBalance balances={balances} />
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 [scrollbar-width:none] *:w-[85%] *:shrink-0 *:snap-start sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:*:w-auto">
                 <PeriodSummary
                     title="Today"
                     comparedTo="vs yesterday"

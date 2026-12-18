@@ -3,8 +3,10 @@ import type { RemixiconComponentType } from "@remixicon/react";
 import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
 import { mainLinks, settingsLinks } from "@/lib/links";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 import { RiAddLine, RiSearchLine } from "@remixicon/react";
+import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
 import {
@@ -37,6 +39,7 @@ const settingsCommands: TCommand[] = settingsLinks;
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export const CommandPalette = () => {
+    const isMobile = useIsMobile();
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
@@ -73,6 +76,20 @@ export const CommandPalette = () => {
         </CommandGroup>
     );
 
+    const palette = (
+        <Command className="min-h-0">
+            <CommandInput placeholder="Type a command…" className="text-base sm:text-sm" />
+            <CommandList className="max-h-none min-h-0 flex-1 sm:max-h-72">
+                <CommandEmpty>No results found.</CommandEmpty>
+                {renderGroup("Create", createCommands)}
+                <CommandSeparator />
+                {renderGroup("Go to", goToCommands)}
+                <CommandSeparator />
+                {renderGroup("Settings", settingsCommands)}
+            </CommandList>
+        </Command>
+    );
+
     return (
         <>
             <Button
@@ -88,19 +105,20 @@ export const CommandPalette = () => {
                 </KbdGroup>
             </Button>
 
-            <CommandDialog open={isOpen} onOpenChange={setIsOpen}>
-                <Command>
-                    <CommandInput placeholder="Type a command…" />
-                    <CommandList>
-                        <CommandEmpty>No results found.</CommandEmpty>
-                        {renderGroup("Create", createCommands)}
-                        <CommandSeparator />
-                        {renderGroup("Go to", goToCommands)}
-                        <CommandSeparator />
-                        {renderGroup("Settings", settingsCommands)}
-                    </CommandList>
-                </Command>
-            </CommandDialog>
+            {isMobile ? (
+                <ResponsivePopup
+                    open={isOpen}
+                    onOpenChange={setIsOpen}
+                    title="Search"
+                    className="px-0 pt-2"
+                >
+                    {palette}
+                </ResponsivePopup>
+            ) : (
+                <CommandDialog open={isOpen} onOpenChange={setIsOpen}>
+                    {palette}
+                </CommandDialog>
+            )}
         </>
     );
 };

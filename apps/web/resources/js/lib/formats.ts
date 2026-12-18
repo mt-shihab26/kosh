@@ -31,9 +31,13 @@ export const formatUtcOffset = (value: TDateInput = new Date()): string => {
 };
 
 /**
- * Format a date and time in local time, in the medium and short styles, with the UTC offset, such as "Dec 14, 2026, 2:30 PM (+06:00)".
+ * Format a date and time in local time, in the medium and short styles, with the UTC offset unless left out, such as "Dec 14, 2026, 2:30 PM (+06:00)".
  */
-export const formatDateTime = (value: TDateInput | null | undefined, fallback = EMPTY): string => {
+export const formatDateTime = (
+    value: TDateInput | null | undefined,
+    fallback = EMPTY,
+    withOffset = true,
+): string => {
     if (value === null || value === undefined) {
         return fallback;
     }
@@ -44,7 +48,7 @@ export const formatDateTime = (value: TDateInput | null | undefined, fallback = 
         timeStyle: "short",
     }).format(date);
 
-    return `${formatted} (${formatUtcOffset(date)})`;
+    return withOffset ? `${formatted} (${formatUtcOffset(date)})` : formatted;
 };
 
 /**

@@ -16,7 +16,7 @@ export const RecentTransactions = ({
                 <span className="text-sm font-medium">Recent transactions</span>
                 <Link
                     href={viewAllHref}
-                    className="text-sm text-muted-foreground underline-offset-4 hover:underline"
+                    className="-my-2 py-2 text-sm text-muted-foreground underline-offset-4 hover:underline"
                 >
                     View all
                 </Link>

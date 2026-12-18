@@ -10,6 +10,8 @@ import { SortFilter } from "@/components/filters/sort-filter";
 import { StatusFilter } from "@/components/filters/status-filter";
 import { AccountTypeFilter } from "@/components/filters/account-type-filter";
 import { ClearFilter } from "@/components/filters/clear-filter";
+import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type TSort = "latest" | "oldest" | "name_asc" | "name_desc";
 
@@ -49,32 +51,64 @@ export const Filters = ({
     defaults: TFilters;
     types: TAccountTypeOption[];
 }) => {
+    const isMobile = useIsMobile();
     const changeSearch = useCallback(
         (search: string) => applyFilters({ ...filters, search }, defaults),
         [filters, defaults],
     );
 
+    const search = (
+        <SearchFilter
+            label="Search accounts"
+            placeholder="Search by name or description"
+            value={filters.search}
+            onChange={changeSearch}
+        />
+    );
+
+    const status = (
+        <StatusFilter
+            value={filters.status}
+            onChange={(status) => applyFilters({ ...filters, status }, defaults)}
+        />
+    );
+
+    const sort = (
+        <SortFilter
+            options={sortOptions}
+            value={filters.sort}
+            onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
+        />
+    );
+
+    const type = (
+        <AccountTypeFilter
+            value={filters.type}
+            types={types}
+            onChange={(type) => applyFilters({ ...filters, type }, defaults)}
+        />
+    );
+
+    if (isMobile) {
+        return (
+            <MobileFilters
+                search={search}
+                activeCount={countActiveFilters(filters, defaults, ["search"])}
+                onClear={() => applyFilters(defaults, defaults)}
+            >
+                {type}
+                {status}
+                {sort}
+            </MobileFilters>
+        );
+    }
+
     return (
         <div className="flex flex-col gap-3 border p-4">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <SearchFilter
-                    label="Search accounts"
-                    placeholder="Search by name or description"
-                    value={filters.search}
-                    onChange={changeSearch}
-                />
-
-                <StatusFilter
-                    value={filters.status}
-                    onChange={(status) => applyFilters({ ...filters, status }, defaults)}
-                />
-
-                <SortFilter
-                    options={sortOptions}
-                    value={filters.sort}
-                    onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
-                />
-
+            <div className="flex flex-row items-center gap-3">
+                {search}
+                {status}
+                {sort}
                 <ClearFilter
                     filters={filters}
                     defaults={defaults}
@@ -82,11 +116,7 @@ export const Filters = ({
                 />
             </div>
 
-            <AccountTypeFilter
-                value={filters.type}
-                types={types}
-                onChange={(type) => applyFilters({ ...filters, type }, defaults)}
-            />
+            {type}
         </div>
     );
 };
