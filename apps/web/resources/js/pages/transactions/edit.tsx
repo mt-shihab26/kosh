@@ -8,11 +8,13 @@ const EditTransaction = ({
     types,
     accounts,
     categories,
+    tags,
 }: {
     transaction: NonNullable<ComponentProps<typeof TransactionForm>["transaction"]>;
     types: ComponentProps<typeof TransactionForm>["types"];
     accounts: ComponentProps<typeof TransactionForm>["accounts"];
     categories: ComponentProps<typeof TransactionForm>["categories"];
+    tags: ComponentProps<typeof TransactionForm>["tags"];
 }) => {
     return (
         <AppLayout
@@ -38,6 +40,7 @@ const EditTransaction = ({
                 types={types}
                 accounts={accounts}
                 categories={categories}
+                tags={tags}
             />
         </AppLayout>
     );

@@ -7,11 +7,13 @@ const CreateTransaction = ({
     types,
     accounts,
     categories,
+    tags,
     accountId,
 }: {
     types: ComponentProps<typeof TransactionForm>["types"];
     accounts: ComponentProps<typeof TransactionForm>["accounts"];
     categories: ComponentProps<typeof TransactionForm>["categories"];
+    tags: ComponentProps<typeof TransactionForm>["tags"];
     accountId: ComponentProps<typeof TransactionForm>["accountId"];
 }) => {
     return (
@@ -39,6 +41,7 @@ const CreateTransaction = ({
                     types={types}
                     accounts={accounts}
                     categories={categories}
+                    tags={tags}
                     accountId={accountId}
                 />
             )}

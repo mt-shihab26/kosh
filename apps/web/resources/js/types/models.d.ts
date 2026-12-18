@@ -80,6 +80,16 @@ export type TFile = {
     updated_at: string;
 };
 
+export type TTag = {
+    id: string;
+    user_id: string;
+    name: string;
+    color: TColor | null;
+    description: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
 export type TNotification = {
     id: string;
     title: string;

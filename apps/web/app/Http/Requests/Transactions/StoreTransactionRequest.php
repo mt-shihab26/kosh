@@ -52,6 +52,8 @@ class StoreTransactionRequest extends FormRequest
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'occurred_at' => ['required', 'date'],
             'description' => ['nullable', 'string', 'max:255'],
+            'tags' => ['array', 'max:10'],
+            'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
             'attachments' => ['array'],
             'attachments.*' => ['file', 'max:20480'],
             'add_another' => ['boolean'],

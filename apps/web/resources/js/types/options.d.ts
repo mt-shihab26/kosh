@@ -35,3 +35,9 @@ export type TTransactionTypeOption = {
     value: TTransactionType | "transfer";
     label: string;
 };
+
+export type TTagOption = {
+    value: string;
+    label: string;
+    color: TColor | null;
+};

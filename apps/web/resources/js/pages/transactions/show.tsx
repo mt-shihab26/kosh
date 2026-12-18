@@ -1,4 +1,4 @@
-import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
+import type { TAccount, TCategory, TFile, TTag, TTransaction } from "@/types/models";
 
 import { formatPath, formatTransactionTitle } from "@/lib/formats";
 
@@ -6,6 +6,7 @@ import { Link } from "@inertiajs/react";
 import { RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
+import { TagBadge } from "@/components/elements/tag-badge";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
@@ -22,6 +23,7 @@ const ShowTransaction = ({
         account: TAccount;
         category: (TCategory & { logo: TFile | null }) | null;
         files: TFile[];
+        tags: Pick<TTag, "id" | "name" | "color">[];
         transaction: (TTransaction & { account: TAccount; files: TFile[] }) | null;
     };
     categoryAncestors: Pick<TCategory, "id" | "name">[];
@@ -162,6 +164,23 @@ const ShowTransaction = ({
                     </>
                 )}
                 <DetailRow label="Description">{transaction.description ?? "—"}</DetailRow>
+                <DetailRow label="Tags">
+                    {transaction.tags.length === 0 ? (
+                        "—"
+                    ) : (
+                        <span className="flex flex-wrap justify-end gap-1.5">
+                            {transaction.tags.map((tag) => (
+                                <Link
+                                    key={tag.id}
+                                    href={route("tags.show", tag.id)}
+                                    className="transition-opacity hover:opacity-80"
+                                >
+                                    <TagBadge name={tag.name} color={tag.color} />
+                                </Link>
+                            ))}
+                        </span>
+                    )}
+                </DetailRow>
                 <DetailRow label="Recorded">
                     <DateTime value={transaction.created_at} />
                 </DetailRow>

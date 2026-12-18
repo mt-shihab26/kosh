@@ -4,8 +4,13 @@ import {
     formatUtcOffset,
 } from "@/lib/formats";
 
-import type { TFile, TTransaction } from "@/types/models";
-import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
+import type { TFile, TTag, TTransaction } from "@/types/models";
+import type {
+    TAccountOption,
+    TCategoryOption,
+    TTagOption,
+    TTransactionTypeOption,
+} from "@/types/options";
 
 import { useRef } from "react";
 import { useForm } from "@inertiajs/react";
@@ -16,6 +21,7 @@ import { Form } from "@/components/forms/form";
 import { TransactionTypeInput } from "@/components/forms/transaction-type-input";
 import { CategoryInput } from "@/components/forms/category-input";
 import { FileUpload } from "@/components/forms/file-upload";
+import { TagsInput } from "@/components/forms/tags-input";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { AmountInput } from "@/components/forms/amount-input";
@@ -29,15 +35,18 @@ export const TransactionForm = ({
     types,
     accounts,
     categories,
+    tags,
     accountId,
 }: {
     transaction?: TTransaction & {
         files: TFile[];
+        tags: Pick<TTag, "id" | "name" | "color">[];
         transaction: (Pick<TTransaction, "id" | "account_id" | "type"> & { files: TFile[] }) | null;
     };
     types: TTransactionTypeOption[];
     accounts: TAccountOption[];
     categories: TCategoryOption[];
+    tags: TTagOption[];
     accountId?: string | null;
 }) => {
     const isMobile = useIsMobile();
@@ -60,6 +69,7 @@ export const TransactionForm = ({
         amount: transaction?.amount ?? "",
         occurred_at: formatDateTimeInput(transaction?.occurred_at),
         description: transaction?.description ?? "",
+        tags: transaction?.tags.map((tag) => tag.name) ?? [],
         attachments: [] as File[],
         remove_attachments: [] as string[],
     });
@@ -83,6 +93,9 @@ export const TransactionForm = ({
     );
     const attachmentsError = Object.entries(errors).find(
         ([key]) => key === "attachments" || key.startsWith("attachments."),
+    )?.[1];
+    const tagsError = Object.entries(errors).find(
+        ([key]) => key === "tags" || key.startsWith("tags."),
     )?.[1];
 
     const submit = (): void => {
@@ -179,6 +192,15 @@ export const TransactionForm = ({
                 onChange={(value) => setData("description", value)}
                 error={errors.description}
                 placeholder="Optional"
+            />
+
+            <TagsInput
+                id="tags"
+                label="Tags"
+                options={tags}
+                value={data.tags}
+                onChange={(value) => setData("tags", value)}
+                error={tagsError}
             />
 
             <div className="flex flex-col gap-3">

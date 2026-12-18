@@ -1,4 +1,9 @@
-import type { TAccountOption, TCategoryOption, TTransactionTypeOption } from "@/types/options";
+import type {
+    TAccountOption,
+    TCategoryOption,
+    TTagOption,
+    TTransactionTypeOption,
+} from "@/types/options";
 
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
@@ -6,6 +11,7 @@ import { useCallback } from "react";
 import { CategoryFilter } from "./category-filter";
 import { DateRangeFilter } from "../../../filters/date-range-filter";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
+import { SelectInput } from "@/components/forms/select-input";
 import { activeFilterClassName } from "@/components/forms/form-field";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
@@ -21,6 +27,7 @@ type TFilters = {
     type: TTransactionTypeOption["value"] | "";
     account_id: string;
     category_id: string;
+    tag_id: string;
     from: string;
     to: string;
     sort: TSort;
@@ -52,12 +59,14 @@ export const Filters = ({
     types,
     accounts,
     categories,
+    tags,
 }: {
     filters: TFilters;
     defaults: TFilters;
     types: TTransactionTypeOption[];
     accounts: TAccountOption[];
     categories: TCategoryOption[];
+    tags: TTagOption[];
 }) => {
     const isMobile = useIsMobile();
     const changeSearch = useCallback(
@@ -76,7 +85,7 @@ export const Filters = ({
     const search = (
         <SearchFilter
             label="Search transactions"
-            placeholder="Search by description or category"
+            placeholder="Search by description, category or tag"
             value={filters.search}
             onChange={changeSearch}
         />
@@ -123,6 +132,21 @@ export const Filters = ({
         />
     );
 
+    const tag = tags.length > 0 && (
+        <SelectInput
+            label="Tag"
+            hideLabel
+            className="md:w-auto"
+            triggerClassName={filters.tag_id !== defaults.tag_id ? activeFilterClassName : undefined}
+            options={[
+                { value: "", label: "All tags" },
+                ...tags.map((tag) => ({ ...tag, label: `#${tag.label}` })),
+            ]}
+            value={filters.tag_id}
+            onChange={(tag_id) => applyFilters({ ...filters, tag_id }, defaults)}
+        />
+    );
+
     if (isMobile) {
         return (
             <MobileFilters
@@ -134,6 +158,7 @@ export const Filters = ({
                 {type}
                 {account}
                 {category}
+                {tag}
                 {sort}
             </MobileFilters>
         );
@@ -156,6 +181,7 @@ export const Filters = ({
                 {type}
                 {account}
                 {category}
+                {tag}
             </div>
         </div>
     );

@@ -41,6 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
  * @property-read Collection<int, File> $files
+ * @property-read Collection<int, Tag> $tags
  */
 #[Fillable(['name', 'email', 'password', 'hide_amounts'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -82,6 +83,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function accounts(): HasMany
     {
         return $this->hasMany(Account::class);
+    }
+
+    /**
+     * Get the tags the user made.
+     *
+     * @return HasMany<Tag, $this>
+     */
+    public function tags(): HasMany
+    {
+        return $this->hasMany(Tag::class);
     }
 
     /**

@@ -32,6 +32,7 @@ const Transactions = ({
     types,
     accounts,
     categories,
+    tags,
     defaults,
     filters,
 }: {
@@ -43,6 +44,7 @@ const Transactions = ({
     types: ComponentProps<typeof Filters>["types"];
     accounts: ComponentProps<typeof Filters>["accounts"];
     categories: ComponentProps<typeof Filters>["categories"];
+    tags: ComponentProps<typeof Filters>["tags"];
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
 }) => {
@@ -97,6 +99,7 @@ const Transactions = ({
                 types={types}
                 accounts={accounts}
                 categories={categories}
+                tags={tags}
             />
 
             {transactions.data.length === 0 ? (

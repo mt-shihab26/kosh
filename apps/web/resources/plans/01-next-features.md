@@ -59,9 +59,9 @@ Accounts have a `Currency` (BDT, USD, EUR, GBP, INR, SAR, AED), so totals across
 
 Recommendation: A for now, B once reports exist. Transfers between accounts in different currencies also need two amounts, one for each side.
 
-## 7. Tags and attachments
+## [x] 7. Tags and attachments
 
-- [ ] **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports.
+- [x] **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports (once reports exist). Managed on their own pages under settings (`/settings/tags`: list, create, edit, delete, with a color, a description and income/expense totals), picked from a select in the transaction form, where a "New tag" button adds a new one, kept on both sides of a transfer, and matched by search. Deleting a tag keeps its transactions.
 - [x] **Attachments**: receipt photos or PDFs on a transaction, kept on the configured disk with a size and type limit. Show thumbnails on `transactions/show`.
 
 ## 8. API for the desktop app

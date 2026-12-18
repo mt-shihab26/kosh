@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
@@ -30,6 +31,7 @@ use Illuminate\Support\Carbon;
  * @property-read Category|null $category
  * @property-read Transaction|null $transaction
  * @property-read Collection<int, File> $files
+ * @property-read Collection<int, Tag> $tags
  */
 #[Fillable(['account_id', 'category_id', 'transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
 class Transaction extends Model
@@ -114,6 +116,51 @@ class Transaction extends Model
     public function files(): MorphMany
     {
         return $this->morphMany(File::class, 'fileable');
+    }
+
+    /**
+     * Get the tags on the transaction.
+     *
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * Replace the transaction's tags with the given names, making the ones the user doesn't have yet.
+     *
+     * Names are trimmed, and match the user's existing tags whatever their case. For example:
+     *
+     *     $transaction->syncTagNames(["trip-2026", "Eid"]);
+     *
+     * @param  array<int, string>  $names
+     */
+    public function syncTagNames(array $names): void
+    {
+        $existing = Tag::query()
+            ->where('user_id', $this->user_id)
+            ->get()
+            ->keyBy(fn (Tag $tag): string => mb_strtolower($tag->name));
+
+        $tagIds = collect($names)
+            ->map(fn (string $name): string => trim(preg_replace('/\s+/', ' ', $name)))
+            ->filter()
+            ->unique(fn (string $name): string => mb_strtolower($name))
+            ->map(function (string $name) use ($existing): string {
+                $tag = $existing->get(mb_strtolower($name));
+
+                if ($tag === null) {
+                    $tag = new Tag(['name' => $name]);
+                    $tag->user_id = $this->user_id;
+                    $tag->save();
+                }
+
+                return $tag->id;
+            });
+
+        $this->tags()->sync($tagIds->values()->all());
     }
 
     /**

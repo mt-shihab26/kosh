@@ -8,6 +8,7 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +37,16 @@ Route::prefix('/settings/categories')->middleware(['auth', 'verified'])->group(f
     Route::get('{category}/edit', [CategoryController::class, 'edit'])->name('categories.edit');
     Route::patch('{category}', [CategoryController::class, 'update'])->name('categories.update');
     Route::delete('{category}', [CategoryController::class, 'destroy'])->name('categories.destroy');
+});
+
+Route::prefix('/settings/tags')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [TagController::class, 'index'])->name('tags.index');
+    Route::get('create', [TagController::class, 'create'])->name('tags.create');
+    Route::post('/', [TagController::class, 'store'])->name('tags.store');
+    Route::get('{tag}', [TagController::class, 'show'])->name('tags.show');
+    Route::get('{tag}/edit', [TagController::class, 'edit'])->name('tags.edit');
+    Route::patch('{tag}', [TagController::class, 'update'])->name('tags.update');
+    Route::delete('{tag}', [TagController::class, 'destroy'])->name('tags.destroy');
 });
 
 Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function () {

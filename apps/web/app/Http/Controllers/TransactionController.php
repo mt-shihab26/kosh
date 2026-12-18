@@ -9,6 +9,7 @@ use App\Http\Requests\Transactions\StoreTransactionRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
 use App\Models\Account;
 use App\Models\Category;
+use App\Models\Tag;
 use App\Models\File;
 use App\Models\Transaction;
 use App\Models\User;
@@ -38,6 +39,7 @@ class TransactionController extends Controller
             "type" => "",
             "account_id" => "",
             "category_id" => "",
+            "tag_id" => "",
             "from" => Carbon::today($timezone)->toDateString(),
             "to" => Carbon::today($timezone)->toDateString(),
             "sort" => "latest",
@@ -48,6 +50,7 @@ class TransactionController extends Controller
             "type" => $validated["type"] ?? $defaults["type"],
             "account_id" => $validated["account_id"] ?? $defaults["account_id"],
             "category_id" => $validated["category_id"] ?? $defaults["category_id"],
+            "tag_id" => $validated["tag_id"] ?? $defaults["tag_id"],
             "from" => $request->has("from") ? ($validated["from"] ?? "") : $defaults["from"],
             "to" => $request->has("to") ? ($validated["to"] ?? "") : $defaults["to"],
             "sort" => $validated["sort"] ?? $defaults["sort"],
@@ -58,11 +61,12 @@ class TransactionController extends Controller
             : [];
 
         $query = $request->user()->transactions()
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("description", "%{$search}%")->orWhereHas("category", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("description", "%{$search}%")->orWhereHas("category", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))->orWhereHas("tags", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))))
             ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
             ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
             ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->whereIn("category_id", $categoryIds))
+            ->when($filters["tag_id"], fn (Builder $q, string $tagId) => $q->whereHas("tags", fn (Builder $q) => $q->whereKey($tagId)))
             ->when($filters["from"], fn (Builder $q, string $from) => $q->where("occurred_at", ">=", Carbon::parse($from, $timezone)->startOfDay()->utc()))
             ->when($filters["to"], fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()));
 
@@ -83,6 +87,7 @@ class TransactionController extends Controller
             "types" => $this->types(),
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
+            "tags" => $this->tagOptions($request->user()),
             "defaults" => $defaults,
             "filters" => $filters,
         ]);
@@ -103,6 +108,7 @@ class TransactionController extends Controller
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
             "accountId" => $account?->id,
+            "tags" => $this->tagOptions($request->user()),
         ]);
     }
 
@@ -127,6 +133,7 @@ class TransactionController extends Controller
         });
 
         $this->saveAttachments($request, $transaction);
+        $this->saveTags($request, $transaction);
 
         if ($request->boolean("add_another")) {
             return to_route("transactions.create", ["account" => $validated["account_id"]])->with("success", __("Transaction created."));
@@ -142,7 +149,7 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["account", "category.logo", "files", "transaction.account", "transaction.files"]);
+        $transaction->load(["account", "category.logo", "files", "tags:id,name,color", "transaction.account", "transaction.files"]);
 
         Category::inheritColors($request->user(), [$transaction->category]);
 
@@ -159,13 +166,14 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["files", "transaction:id,account_id,type", "transaction.files"]);
+        $transaction->load(["files", "tags:id,name,color", "transaction:id,account_id,type", "transaction.files"]);
 
         return inertia("transactions/edit", [
             "transaction" => $transaction,
             "types" => $this->types(),
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
+            "tags" => $this->tagOptions($request->user()),
         ]);
     }
 
@@ -213,6 +221,7 @@ class TransactionController extends Controller
         });
 
         $this->saveAttachments($request, $transaction);
+        $this->saveTags($request, $transaction->refresh());
 
         return to_route("transactions.show", $transaction)->with("success", __("Transaction updated."));
     }
@@ -347,6 +356,32 @@ class TransactionController extends Controller
         foreach ($request->file("attachments", []) as $upload) {
             File::saveUpload($transaction, $upload, FileCollection::Attachments);
         }
+    }
+
+    /**
+     * Give the transaction, and the other side of its transfer, the tags from the request, making
+     * the ones the user doesn't have yet.
+     */
+    private function saveTags(Request $request, Transaction $transaction): void
+    {
+        $names = $request->array("tags");
+
+        $transaction->syncTagNames($names);
+        $transaction->transaction?->syncTagNames($names);
+    }
+
+    /**
+     * Get the user's tags as options for the form and filters.
+     *
+     * @return array<int, array{value: string, label: string, color: string|null}>
+     */
+    private function tagOptions(User $user): array
+    {
+        return $user->tags()
+            ->orderBy("name")
+            ->get(["id", "name", "color"])
+            ->map(fn (Tag $tag): array => ["value" => $tag->id, "label" => $tag->name, "color" => $tag->color?->value])
+            ->all();
     }
 
     /**

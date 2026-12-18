@@ -2,6 +2,7 @@ import {
     RiArrowLeftRightLine,
     RiAttachment2,
     RiGitRepositoryLine,
+    RiHashtag,
     RiLayoutGridLine,
     RiPriceTag3Line,
     RiShieldCheckLine,
@@ -55,6 +56,11 @@ export const settingsLinks = [
         title: "Categories",
         href: route("categories.index"),
         icon: RiPriceTag3Line,
+    },
+    {
+        title: "Tags",
+        href: route("tags.index"),
+        icon: RiHashtag,
     },
     {
         title: "Security",
