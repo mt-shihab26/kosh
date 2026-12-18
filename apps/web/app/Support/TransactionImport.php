@@ -74,9 +74,9 @@ class TransactionImport
      */
     public static function guessMapping(array $header): array
     {
-        $find = function (string $pattern) use ($header): ?int {
+        $find = function (string $pattern, array $skip = []) use ($header): ?int {
             foreach ($header as $index => $name) {
-                if (preg_match($pattern, Str::lower($name))) {
+                if (! in_array($index, $skip, true) && preg_match($pattern, Str::lower($name))) {
                     return $index;
                 }
             }
@@ -86,7 +86,7 @@ class TransactionImport
 
         $debit = $find('/debit|withdraw|money out|paid out|\bdr\b/');
         $credit = $find('/credit|deposit|money in|paid in|\bcr\b/');
-        $amount = $find('/amount|amt|value|sum|total/');
+        $amount = $find('/amount|amt|value|sum|total/', [$debit, $credit]);
         $type = $find('/^type$|transaction type|cr\/dr|dr\/cr|direction/');
         $style = $amount === null && $debit !== null && $credit !== null ? 'split' : ($type !== null ? 'type' : 'signed');
 
