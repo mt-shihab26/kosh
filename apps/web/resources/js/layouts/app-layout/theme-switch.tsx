@@ -12,9 +12,6 @@ const options: { value: TAppearance; icon: RemixiconComponentType; label: string
     { value: "system", icon: RiComputerLine, label: "System" },
 ];
 
-/**
- * A compact light, dark and system switch for the profile menu, in step with Settings → Appearance.
- */
 export const ThemeSwitch = () => {
     const { appearance, updateAppearance } = useAppearance();
 

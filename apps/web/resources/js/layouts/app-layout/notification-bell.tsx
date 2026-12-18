@@ -18,9 +18,6 @@ import { Button } from "@/components/ui/button";
 export const NotificationBell = () => {
     const { notifications } = usePage().props.shared;
 
-    /**
-     * Mark everything as read once the menu closes, so unread ones stay marked while they're being read.
-     */
     const onOpenChange = (isOpen: boolean): void => {
         if (isOpen || notifications.unread === 0) {
             return;
