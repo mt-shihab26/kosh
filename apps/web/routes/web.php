@@ -6,6 +6,7 @@ use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ImportExportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
@@ -61,6 +62,14 @@ Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function
 
 Route::prefix('/attachments')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [AttachmentController::class, 'index'])->name('attachments.index');
+});
+
+Route::prefix('/import-export')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [ImportExportController::class, 'index'])->name('import-export.index');
+    Route::post('columns', [ImportExportController::class, 'columns'])->name('import-export.columns');
+    Route::post('preview', [ImportExportController::class, 'preview'])->name('import-export.preview');
+    Route::post('import', [ImportExportController::class, 'import'])->name('import-export.import');
+    Route::get('export', [ImportExportController::class, 'export'])->name('import-export.export');
 });
 
 Route::prefix('/notifications')->middleware(['auth', 'verified'])->group(function () {

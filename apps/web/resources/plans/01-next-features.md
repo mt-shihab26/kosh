@@ -35,13 +35,15 @@ Templates for rent, salary and subscriptions, so they don't have to be entered b
 - Add `recurring_transaction_id` (nullable) to `transactions` so every created transaction links back to its template.
 - Handle month-end dates (31st → last day of the month).
 
-## 4. CSV import and export
+## [x] 4. CSV import and export
 
-- **Import** has four steps: upload the CSV, match its columns to date/amount/description (and type, or a signed amount), pick the account, then preview.
-- During preview, flag likely duplicates: same account, date and amount, and a similar description.
-- Optionally use rules to pick a category (description contains X → category Y). Rules could be their own table later.
-- Run large files in a queued job (`make:job`).
-- **Export**: download the currently filtered transaction list as CSV from `transactions/index`, using the same filters as `TransactionController::index`.
+Both live on one page, `/import-export` (`ImportExportController`), linked from the profile menu and the command palette. No table: the browser keeps the file and sends it with each step.
+
+- [x] **Import** has three steps: choose the CSV, match its columns (date and date format; a signed amount, an amount plus a type column, or debit and credit columns; description; category) and pick the account, then preview. Columns are guessed from their names. Up to 5 MB and 5,000 rows.
+- [x] The preview flags rows that can't be imported and likely duplicates: same account, type, local day and amount, and a similar description. Duplicates are skipped unless ticked.
+- [x] Categories come from a category column (name or full path) or, optionally, from the user's latest transaction with the same description. A rules table could come later.
+- [x] The import runs in a queued job (`ImportTransactions`) and sends a notification when it finishes.
+- [x] **Export**: download transactions as CSV, filtered by account, type, category, tag and date range. The file can be imported again.
 
 ## 5. Reports
 

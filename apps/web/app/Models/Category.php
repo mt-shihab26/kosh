@@ -167,6 +167,49 @@ class Category extends Model
     }
 
     /**
+     * Get the user's categories as options for forms and filters, labelled with their full path
+     * such as "Lifestyle › Eating Out", sorted by that path.
+     *
+     * A category with no color of its own gets the color of its nearest ancestor that has one.
+     *
+     * @return array<int, array{value: string, label: string, name: string, parent: string|null, color: string|null, icon: string|null, logo: string|null, archived: bool}>
+     */
+    public static function optionsFor(User $user): array
+    {
+        $all = $user->categories()
+            ->with('logo')
+            ->get(['id', 'name', 'category_id', 'color', 'icon', 'archived_at'])
+            ->keyBy('id');
+
+        return $all
+            ->map(function (Category $category) use ($all): array {
+                $names = [$category->name];
+                $color = $category->color;
+                $parentId = $category->category_id;
+
+                while ($parentId !== null && $all->has($parentId)) {
+                    array_unshift($names, $all[$parentId]->name);
+                    $color ??= $all[$parentId]->color;
+                    $parentId = $all[$parentId]->category_id;
+                }
+
+                return [
+                    'value' => $category->id,
+                    'label' => implode(' › ', $names),
+                    'name' => $category->name,
+                    'parent' => $category->category_id,
+                    'color' => $color?->value,
+                    'icon' => $category->icon?->value,
+                    'logo' => $category->logo?->url,
+                    'archived' => $category->archived_at !== null,
+                ];
+            })
+            ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+    }
+
+    /**
      * Get the income and expense totals of the category, including every category nested under it.
      *
      * Transactions on archived accounts are left out, as if the accounts were deleted.

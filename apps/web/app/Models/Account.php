@@ -73,6 +73,29 @@ class Account extends Model
     }
 
     /**
+     * Get the user's accounts as options for forms and filters, sorted by name.
+     *
+     * @return array<int, array{value: string, label: string, currency: string, color: string|null, icon: string|null, logo: string|null, archived: bool}>
+     */
+    public static function optionsFor(User $user): array
+    {
+        return $user->accounts()
+            ->with('logo')
+            ->orderBy('name')
+            ->get(['id', 'name', 'color', 'icon', 'currency', 'archived_at'])
+            ->map(fn (Account $account): array => [
+                'value' => $account->id,
+                'label' => $account->name,
+                'currency' => $account->currency->value,
+                'color' => $account->color?->value,
+                'icon' => $account->icon?->value,
+                'logo' => $account->logo?->url,
+                'archived' => $account->archived_at !== null,
+            ])
+            ->all();
+    }
+
+    /**
      * Get the user that owns the account.
      *
      * @return BelongsTo<User, $this>
