@@ -1,6 +1,7 @@
 import type { TFile } from "@/types/models";
 
-import { RiCloseLine, RiFileLine } from "@remixicon/react";
+import { RiCloseLine } from "@remixicon/react";
+import { FileThumbnail } from "@/components/elements/file-thumbnail";
 import { formatFileSize } from "@/lib/formats";
 
 import { Button } from "@/components/ui/button";
@@ -23,17 +24,11 @@ export const FileList = ({
         <ul className="flex flex-col divide-y border">
             {files.map((file) => (
                 <li key={file.id} className="flex items-center gap-3 p-2">
-                    {file.thumbnail_url && file.mime_type?.startsWith("image/") ? (
-                        <img
-                            src={file.thumbnail_url}
-                            alt=""
-                            className="size-10 shrink-0 bg-muted object-cover"
-                        />
-                    ) : (
-                        <div className="flex size-10 shrink-0 items-center justify-center bg-muted">
-                            <RiFileLine className="size-5 text-muted-foreground" />
-                        </div>
-                    )}
+                    <FileThumbnail
+                        mimeType={file.mime_type}
+                        src={file.thumbnail_url}
+                        className="size-10"
+                    />
                     <div className="flex min-w-0 flex-1 flex-col">
                         {file.url ? (
                             <a

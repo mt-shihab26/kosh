@@ -1,6 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { useId, useState } from "react";
+import { useObjectUrls } from "@/hooks/use-object-urls";
 import { formatCount } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 
@@ -17,21 +18,38 @@ export const AttachmentsInput = ({
     label = "Attachments",
     error,
     hint,
-    files,
+    storedFiles,
+    newFiles,
     onAdd,
-    onRemove,
+    onRemoveStored,
+    onRemoveNew,
 }: {
     id?: string;
     label?: string;
     error?: string;
     hint?: string;
-    files: ComponentProps<typeof FileList>["files"];
+    storedFiles: ComponentProps<typeof FileList>["files"];
+    newFiles: File[];
     onAdd: (files: File[]) => void;
-    onRemove: (id: string) => void;
+    onRemoveStored: (id: string) => void;
+    onRemoveNew: (index: number) => void;
 }) => {
     const generatedId = useId();
     const inputId = id ?? generatedId;
     const [open, setOpen] = useState(false);
+    const newFileUrls = useObjectUrls(newFiles);
+
+    const files = [
+        ...storedFiles,
+        ...newFiles.map((file, index) => ({
+            id: `new-${index}`,
+            name: file.name,
+            size: file.size,
+            mime_type: file.type,
+            url: newFileUrls[index],
+            thumbnail_url: newFileUrls[index],
+        })),
+    ];
 
     return (
         <FormField id={inputId} label={label} error={error}>
@@ -65,7 +83,14 @@ export const AttachmentsInput = ({
 
                 {files.length > 0 && (
                     <div className="min-h-0 overflow-y-auto">
-                        <FileList files={files} onRemove={onRemove} />
+                        <FileList
+                            files={files}
+                            onRemove={(id) =>
+                                id.startsWith("new-")
+                                    ? onRemoveNew(Number(id.slice(4)))
+                                    : onRemoveStored(id)
+                            }
+                        />
                     </div>
                 )}
 

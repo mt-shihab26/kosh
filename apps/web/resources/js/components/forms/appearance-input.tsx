@@ -1,7 +1,8 @@
 import type { TColor, TIcon } from "@/types/enums";
 import type { ReactNode } from "react";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
+import { useObjectUrl } from "@/hooks/use-object-urls";
 import {
     RiArrowDownSLine,
     RiDeleteBinLine,
@@ -56,20 +57,7 @@ export const AppearanceInput = ({
     const [open, setOpen] = useState(false);
     const [tab, setTab] = useState<"icon" | "logo">("icon");
     const [search, setSearch] = useState("");
-    const [preview, setPreview] = useState<string | null>(null);
-
-    useEffect(() => {
-        if (!value.logo) {
-            setPreview(null);
-
-            return;
-        }
-
-        const url = URL.createObjectURL(value.logo);
-        setPreview(url);
-
-        return () => URL.revokeObjectURL(url);
-    }, [value.logo]);
+    const preview = useObjectUrl(value.logo);
 
     const logo = preview ?? (value.remove_logo ? null : storedLogo);
 

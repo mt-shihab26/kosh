@@ -3,7 +3,7 @@ import type { TAccount, TCategory, TFile, TTransaction } from "@/types/models";
 import { formatFileSize, formatShortDateTime, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiFileLine, RiFilePdf2Line } from "@remixicon/react";
+import { FileThumbnail } from "@/components/elements/file-thumbnail";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
 
@@ -29,10 +29,6 @@ export const AttachmentRow = ({
     };
 }) => {
     const transaction = attachment.fileable;
-    const isImage = attachment.mime_type.startsWith("image/");
-    const isPdf = attachment.mime_type === "application/pdf";
-    const FileIcon = isPdf ? RiFilePdf2Line : RiFileLine;
-
     return (
         <li className="flex flex-col gap-3 p-4">
             <a
@@ -41,18 +37,11 @@ export const AttachmentRow = ({
                 rel="noreferrer"
                 className="group flex min-w-0 items-center gap-3"
             >
-                {isImage ? (
-                    <img
-                        src={attachment.thumbnail_url}
-                        alt=""
-                        loading="lazy"
-                        className="size-12 shrink-0 bg-muted object-cover"
-                    />
-                ) : (
-                    <div className="flex size-12 shrink-0 items-center justify-center bg-primary/10 text-primary">
-                        <FileIcon className="size-6" />
-                    </div>
-                )}
+                <FileThumbnail
+                    mimeType={attachment.mime_type}
+                    src={attachment.thumbnail_url}
+                    className="size-12"
+                />
                 <div className="flex min-w-0 flex-col gap-0.5">
                     <span className="truncate font-medium underline-offset-4 group-hover:underline">
                         {attachment.name}

@@ -207,22 +207,15 @@ export const TransactionForm = ({
             <AttachmentsInput
                 hint="Receipts, bills or any other file, up to 20 MB each"
                 error={attachmentsError}
-                files={[
-                    ...storedAttachments,
-                    ...data.attachments.map((file, index) => ({
-                        id: `new-${index}`,
-                        name: file.name,
-                        size: file.size,
-                    })),
-                ]}
+                storedFiles={storedAttachments}
+                newFiles={data.attachments}
                 onAdd={(files) => setData("attachments", [...data.attachments, ...files])}
-                onRemove={(id) =>
-                    id.startsWith("new-")
-                        ? setData(
-                              "attachments",
-                              data.attachments.filter((_, index) => `new-${index}` !== id),
-                          )
-                        : setData("remove_attachments", [...data.remove_attachments, id])
+                onRemoveStored={(id) => setData("remove_attachments", [...data.remove_attachments, id])}
+                onRemoveNew={(index) =>
+                    setData(
+                        "attachments",
+                        data.attachments.filter((_, fileIndex) => fileIndex !== index),
+                    )
                 }
             />
 
