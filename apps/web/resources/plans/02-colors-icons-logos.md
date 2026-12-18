@@ -2,16 +2,16 @@
 
 Each account and category gets a color, plus either an icon or an uploaded logo, never both. Logos are stored in a general `files` table, attached to models with a morph relation, which transaction attachments can reuse later.
 
-## Data
+## [x] Data
 
-- Migration adding `color` and `icon` (nullable strings) to `accounts` and `categories`.
-- `Color` enum: about 12 palette keys (slate, red, orange, amber, green, emerald, teal, sky, blue, indigo, violet, pink). Palette keys, not hex, so colors work in light and dark mode.
-- `Icon` enum: curated Remix icon keys (wallet, bank, cash, card, food, home, transport, health, shopping, salary, bills, travel, …).
-- Mirror both as `TColor` and `TIcon` in `types/enums.d.ts`, with a map from icon key to component.
-- Add `color`/`icon` to fillable, casts and `config/defaults`.
-- A subcategory with no color of its own uses the nearest parent's color. Icons are not inherited.
+- [x] Migration adding `color` and `icon` (nullable strings) to `accounts` and `categories`.
+- [x] `Color` enum: about 12 palette keys (slate, red, orange, amber, green, emerald, teal, sky, blue, indigo, violet, pink). Palette keys, not hex, so colors work in light and dark mode.
+- [x] `Icon` enum: curated Remix icon keys (wallet, bank, cash, card, food, home, transport, health, shopping, salary, bills, travel, …).
+- [x] Mirror both as `TColor` and `TIcon` in `types/enums.d.ts`, with a map from icon key to component.
+- [x] Add `color`/`icon` to fillable, casts and `config/defaults`.
+- [x] A subcategory with no color of its own uses the nearest parent's color. Icons are not inherited.
 
-## Files table
+## [x] Files table
 
 `php artisan make:model File -mf`
 
@@ -28,45 +28,46 @@ Each account and category gets a color, plus either an icon or an uploaded logo,
 | `width`, `height`                | nullable, images only                                                   |
 | `thumbnail_path`                 | nullable, images only, next to the file: `{id}-thumb.webp`              |
 
-- No morph map in `AppServiceProvider`. The morph relations live on the models, and `fileable_type` stores the model class (Laravel's default).
-- Relations: `File::fileable()`, `files()` on each model, `logo()` (morphOne) on accounts and categories.
-- Deleting a `File` deletes the stored file and its thumbnail. Deleting a model deletes its files. Deleting a user deletes `files/{user_id}`.
-- `files:prune` command removes orphan rows and files.
-- Every upload is stored as its own copy. The `checksum` is saved for each file, to use later if needed (e.g. spotting duplicates).
+- [x] No morph map in `AppServiceProvider`. The morph relations live on the models, and `fileable_type` stores the model class (Laravel's default).
+- [x] Relations: `File::fileable()`, `files()` on each model, `logo()` (morphOne) on accounts and categories.
+- [x] Deleting a `File` deletes the stored file and its thumbnail. Deleting a model deletes its files. Deleting a user deletes `files/{user_id}`.
+- [x] `files:prune` command removes orphan rows and files.
+- [x] Every upload is stored as its own copy. The `checksum` is saved for each file, to use later if needed (e.g. spotting duplicates).
 
-## Storage and access
+## [x] Storage and access
 
-- Private `local` disk. Serve through `files.show`, which checks the owner.
-- Images and PDFs inline, everything else as a download, always with `nosniff`.
-- `File::url` accessor returns `route('files.show', $file)`.
+- [x] Private `local` disk. Serve through `files.show`, which checks the owner.
+- [x] Images and PDFs inline, everything else as a download, always with `nosniff`.
+- [x] `File::url` accessor returns `route('files.show', $file)`.
 
-## Uploading
+## [x] Uploading
 
-- No generic uploader. Each model's own controller handles its files in `store` and `update`:
-    - `AccountController` and `CategoryController`: `logo` (png/jpg/webp, max 1 MB, no SVG) and `remove_logo`. A new logo replaces the old one and clears the icon; choosing an icon deletes the logo.
-    - `TransactionController`: `attachments[]` (any type, max 20 MB each) and `remove_attachments[]` (file ids of that transaction).
-- Validate in each model's existing `Store…Request` and `Update…Request`.
-- One shared helper saves an upload as a `File` on a model, reading mime, size, checksum and dimensions on the server.
-- `FileController` only has `show`, for serving.
-- No per-user storage limit for now.
+- [x] No generic uploader. Each model's own controller handles its files in `store` and `update`:
+    - [x] `AccountController` and `CategoryController`: `logo` (png/jpg/webp, max 1 MB, no SVG) and `remove_logo`. A new logo replaces the old one and clears the icon; choosing an icon deletes the logo.
+    - [x] `TransactionController`: `attachments[]` (any type, max 20 MB each) and `remove_attachments[]` (file ids of that transaction).
+- [x] Validate in each model's existing `Store…Request` and `Update…Request`.
+- [x] One shared helper saves an upload as a `File` on a model, reading mime, size, checksum and dimensions on the server.
+- [x] `FileController` only has `show`, for serving.
+- [x] No per-user storage limit for now.
 
-## Images
+## [x] Images
 
-- Use Laravel's own `Image` facade (`Illuminate\Image`). It needs `composer require intervention/image:^4.2`. GD and Imagick are already installed.
-- Logos: `Image::fromUpload(...)->orient()->cover(256, 256)->toWebp()`, stored instead of the original.
-- Image attachments: keep the original, and save a thumbnail with `orient()->scale(320)->toWebp()` in a queued job.
-- `File::thumbnailUrl` serves the thumbnail through `files.show`. Lists use it, and fall back to the original until the job has run.
+- [x] Use Laravel's own `Image` facade (`Illuminate\Image`). It needs `composer require intervention/image:^4.2`. GD and Imagick are already installed.
+- [x] Logos: `Image::fromUpload(...)->orient()->cover(256, 256)->toWebp()`, stored instead of the original.
+- [x] Image attachments: keep the original, and save a thumbnail with `orient()->scale(320)->toWebp()` in a queued job.
+- [x] `File::thumbnailUrl` serves the thumbnail through `files.show`. Lists use it, and fall back to the original until the job has run.
 
-## Display
+## [x] Display
 
-- `EntityAvatar`: logo, else icon, else default icon, on the chosen color.
-- Use on account and category pages, pickers, transaction rows and dashboard top spending.
-- Transaction rows show both: the category avatar with a small income/expense arrow badge in its corner. Transfers keep the ⇄ icon.
-- Category color on top spending bars and report charts.
+- [x] `EntityAvatar`: logo, else icon, else default icon, on the chosen color.
+- [x] Use on account and category pages, pickers, transaction rows and dashboard top spending.
+- [x] Transaction rows show both: the category avatar with a small income/expense arrow badge in its corner. Transfers keep the ⇄ icon.
+- [x] Category color on top spending bars.
+- [ ] Category color on report charts, once a reports page exists.
 
-## Forms
+## [x] Forms
 
-- One "Appearance" dialog, shared by the account and category forms: color swatches (plus "None"), then Icon and Logo tabs, an icon grid with search or a logo upload with preview and remove.
-- Validate with `Rule::enum(Color::class)` and `Rule::enum(Icon::class)`, nullable.
-- Forms with files go as multipart. PHP doesn't parse multipart `PATCH`, so send updates as `post` with `_method: "patch"`.
-- Shared `FileUpload` and `FileList` components, plus `formatFileSize` and a `TFile` type.
+- [x] One "Appearance" dialog, shared by the account and category forms: color swatches (plus "None"), then Icon and Logo tabs, an icon grid with search or a logo upload with preview and remove.
+- [x] Validate with `Rule::enum(Color::class)` and `Rule::enum(Icon::class)`, nullable.
+- [x] Forms with files go as multipart. PHP doesn't parse multipart `PATCH`, so send updates as `post` with `_method: "patch"`.
+- [x] Shared `FileUpload` and `FileList` components, plus `formatFileSize` and a `TFile` type.
