@@ -61,8 +61,8 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 
 ## 7. Tags and attachments
 
-- **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports.
-- **Attachments**: receipt photos or PDFs on a transaction, kept on the configured disk with a size and type limit. Show thumbnails on `transactions/show`.
+- [ ] **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports.
+- [x] **Attachments**: receipt photos or PDFs on a transaction, kept on the configured disk with a size and type limit. Show thumbnails on `transactions/show`.
 
 ## 8. API for the desktop app
 
