@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { formatDateInput } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiAddLine, RiArrowLeftRightLine } from "@remixicon/react";
+import { RiAddLine, RiArrowLeftRightLine, RiAttachment2 } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionRow } from "@/components/screens/transactions/row";
@@ -60,22 +60,34 @@ const Transactions = ({
                 count={transactions.total}
                 description="Income, expenses and transfers between your accounts"
                 actions={
-                    <Button
-                        className="cursor-pointer"
-                        nativeButton={false}
-                        aria-label="New transaction"
-                        render={
-                            <Link
-                                href={route(
-                                    "transactions.create",
-                                    filters.account_id ? { account: filters.account_id } : {},
-                                )}
-                            />
-                        }
-                    >
-                        <RiAddLine className="size-4" />
-                        <span className="hidden sm:inline">New transaction</span>
-                    </Button>
+                    <>
+                        <Button
+                            className="cursor-pointer"
+                            variant="outline"
+                            nativeButton={false}
+                            aria-label="Attachments"
+                            render={<Link href={route("attachments.index")} />}
+                        >
+                            <RiAttachment2 className="size-4" />
+                            <span className="hidden sm:inline">Attachments</span>
+                        </Button>
+                        <Button
+                            className="cursor-pointer"
+                            nativeButton={false}
+                            aria-label="New transaction"
+                            render={
+                                <Link
+                                    href={route(
+                                        "transactions.create",
+                                        filters.account_id ? { account: filters.account_id } : {},
+                                    )}
+                                />
+                            }
+                        >
+                            <RiAddLine className="size-4" />
+                            <span className="hidden sm:inline">New transaction</span>
+                        </Button>
+                    </>
                 }
             />
 

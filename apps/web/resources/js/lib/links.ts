@@ -1,5 +1,6 @@
 import {
     RiArrowLeftRightLine,
+    RiAttachment2,
     RiGitRepositoryLine,
     RiLayoutGridLine,
     RiPriceTag3Line,
@@ -20,6 +21,14 @@ export const mainLinks = [
         shortTitle: "Transactions",
         href: route("transactions.index"),
         icon: RiArrowLeftRightLine,
+    },
+];
+
+export const moreLinks = [
+    {
+        title: "Attachments",
+        href: route("attachments.index"),
+        icon: RiAttachment2,
     },
 ];
 

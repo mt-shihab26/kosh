@@ -12,7 +12,7 @@ import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
-import { externalLinks, settingsLinks } from "@/lib/links";
+import { externalLinks, moreLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
@@ -40,6 +40,22 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
+                {moreLinks.map((item) => (
+                    <DropdownMenuItem
+                        key={item.title}
+                        render={
+                            <Link
+                                className="block w-full cursor-pointer"
+                                href={item.href}
+                                prefetch
+                                onClick={cleanup}
+                            />
+                        }
+                    >
+                        <item.icon className="mr-2 size-4" />
+                        {item.title}
+                    </DropdownMenuItem>
+                ))}
                 <DropdownMenuSub>
                     <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
                         <RiSettings3Line className="mr-2 size-4" />

@@ -2,7 +2,7 @@ import type { RemixiconComponentType } from "@remixicon/react";
 
 import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
-import { mainLinks, settingsLinks } from "@/lib/links";
+import { mainLinks, moreLinks, settingsLinks } from "@/lib/links";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { RiAddLine, RiSearchLine } from "@remixicon/react";
@@ -32,7 +32,7 @@ const createCommands: TCommand[] = [
     { title: "New category", href: route("categories.create"), icon: RiAddLine },
 ];
 
-const goToCommands: TCommand[] = mainLinks;
+const goToCommands: TCommand[] = [...mainLinks, ...moreLinks];
 
 const settingsCommands: TCommand[] = settingsLinks;
 

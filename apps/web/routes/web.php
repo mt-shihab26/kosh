@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AccountController;
+use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FileController;
@@ -45,6 +46,10 @@ Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function
     Route::get('{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
     Route::patch('{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
     Route::delete('{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+});
+
+Route::prefix('/attachments')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [AttachmentController::class, 'index'])->name('attachments.index');
 });
 
 Route::prefix('/notifications')->middleware(['auth', 'verified'])->group(function () {
