@@ -6,6 +6,7 @@ use App\Enums\Color;
 use App\Enums\FileCollection;
 use App\Enums\Icon;
 use App\Enums\TransactionType;
+use App\Support\Decimal;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -221,26 +222,32 @@ class Category extends Model
     }
 
     /**
-     * Get the income and expense totals of the category, including every category nested under it.
+     * Get the income and expense totals of the category, including every category nested under it,
+     * for each currency. For example:
+     *
+     *     // ["BDT" => ["income" => "5000.00", "expense" => "2000.00"], "USD" => [...]]
      *
      * Transactions on archived accounts are left out, as if the accounts were deleted.
      *
-     * @return array{income: float, expense: float}
+     * @return array<string, array{income: numeric-string, expense: numeric-string}>
      */
     public function totals(): array
     {
-        $totals = Transaction::query()
-            ->whereIn('category_id', [$this->id, ...$this->descendantIds()])
-            ->whereHas('account', fn ($query) => $query->whereNull('archived_at'))
-            ->selectRaw('sum(case when type = ? then amount else 0 end) as income', [TransactionType::Income->value])
-            ->selectRaw('sum(case when type = ? then amount else 0 end) as expense', [TransactionType::Expense->value])
+        $rows = Transaction::query()
+            ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.archived_at')
+            ->whereIn('transactions.category_id', [$this->id, ...$this->descendantIds()])
+            ->selectRaw('accounts.currency as currency')
+            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
+            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
+            ->groupBy('accounts.currency')
+            ->orderBy('accounts.currency')
             ->toBase()
-            ->first();
+            ->get();
 
-        return [
-            'income' => round((float) $totals?->income, 2),
-            'expense' => round((float) $totals?->expense, 2),
-        ];
+        return $rows
+            ->mapWithKeys(fn (object $row): array => [$row->currency => ['income' => Decimal::from($row->income), 'expense' => Decimal::from($row->expense)]])
+            ->all();
     }
 
     /**

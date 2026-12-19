@@ -19,7 +19,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 - **Trigger**: transfer 100 from a USD account to a BDT account. The USD account loses 100 USD and the BDT account gains 100 BDT. Balances, net worth and the header cash balance are all wrong after that.
 - **Fix**: either check in validation that both accounts have the same currency (simplest), or add a `to_amount` field that is only shown when the currencies differ, and save it on the incoming side.
 
-### [ ] 3. Category and tag totals add different currencies together
+### [x] 3. Category and tag totals add different currencies together
 
 - **Where**: `Category::totals()`, `Tag::totals()`, `resources/js/components/screens/categories/totals.tsx`.
 - **Trigger**: put a 100 USD expense and a 100 BDT expense in one category. Its card shows "200" with no currency. Every other total in the app (dashboard, reports, budgets) is already grouped by `accounts.currency`.

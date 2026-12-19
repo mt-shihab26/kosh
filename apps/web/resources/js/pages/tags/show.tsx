@@ -5,13 +5,12 @@ import { formatCount } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
-import { Money } from "@/components/elements/money";
 import { Link } from "@inertiajs/react";
 import { RiArrowLeftRightLine, RiEditLine, RiHashtag } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
-import { CategoryTotals } from "@/components/screens/categories/totals";
+import { CategoryTotals, TotalAmounts } from "@/components/screens/categories/totals";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
@@ -90,10 +89,10 @@ const ShowTag = ({
 
             <DetailList>
                 <DetailRow label="Income" valueClassName="font-medium text-income tabular-nums">
-                    <Money amount={tag.totals.income} isPositive />
+                    <TotalAmounts totals={tag.totals} type="income" />
                 </DetailRow>
                 <DetailRow label="Expense" valueClassName="font-medium text-expense tabular-nums">
-                    <Money amount={tag.totals.expense} isPositive={false} />
+                    <TotalAmounts totals={tag.totals} type="expense" />
                 </DetailRow>
                 <DetailRow label="Transactions">
                     <Link

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\Color;
 use App\Enums\TransactionType;
+use App\Support\Decimal;
 use Database\Factories\TagFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -78,26 +79,29 @@ class Tag extends Model
     }
 
     /**
-     * Get the income and expense totals of the tagged transactions.
+     * Get the income and expense totals of the tagged transactions, for each currency.
      *
      * Transfers are left out, since both sides carry the tag and no money comes in or goes out.
      * Transactions on archived accounts are left out too, as if the accounts were deleted.
      *
-     * @return array{income: float, expense: float}
+     * @return array<string, array{income: numeric-string, expense: numeric-string}>
      */
     public function totals(): array
     {
-        $totals = $this->transactions()
+        $rows = $this->transactions()
+            ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')
-            ->whereHas('account', fn ($query) => $query->whereNull('archived_at'))
+            ->selectRaw('accounts.currency as currency')
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
+            ->groupBy('accounts.currency')
+            ->orderBy('accounts.currency')
             ->toBase()
-            ->first();
+            ->get();
 
-        return [
-            'income' => round((float) $totals?->income, 2),
-            'expense' => round((float) $totals?->expense, 2),
-        ];
+        return $rows
+            ->mapWithKeys(fn (object $row): array => [$row->currency => ['income' => Decimal::from($row->income), 'expense' => Decimal::from($row->expense)]])
+            ->all();
     }
 }
