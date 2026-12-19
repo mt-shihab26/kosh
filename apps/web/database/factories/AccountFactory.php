@@ -62,6 +62,24 @@ class AccountFactory extends Factory
     }
 
     /**
+     * Indicate that the account is a credit card, whose balance goes below zero for what is owed.
+     */
+    public function creditCard(): static
+    {
+        return $this->ofType(AccountType::CreditCard);
+    }
+
+    /**
+     * Indicate that the account holds money in the given currency.
+     */
+    public function inCurrency(Currency $currency): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'currency' => $currency,
+        ]);
+    }
+
+    /**
      * Indicate that the account has been archived.
      */
     public function archived(): static

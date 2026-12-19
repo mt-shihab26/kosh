@@ -156,7 +156,7 @@ Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3. N
 - Most of all: a USD → BDT transfer, a credit card payment and a balance adjustment leave every balance, the net worth report and the header pill right. The net worth report hasn't been checked against transfers between currencies yet.
 - Fix whatever it finds, one commit per fix.
 
-## [ ] N2. Tests for the new logic
+## [x] N2. Tests for the new logic
 
 Feature tests (Pest) for what L3–L9 added, the parts that are easy to break:
 

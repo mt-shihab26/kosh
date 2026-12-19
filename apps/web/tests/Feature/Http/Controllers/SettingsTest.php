@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\Currency;
 use App\Models\User;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Testing\AssertableInertia as Assert;
@@ -122,6 +123,32 @@ describe('settings.profile.edit', function () {
 });
 
 describe('settings.profile.update', function () {
+    it('saves the default currency', function () {
+        $user = User::factory()->create();
+
+        $response = actingAs($user)->patch(route('settings.profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'currency' => 'USD',
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        expect($user->refresh()->currency)->toBe(Currency::Usd);
+    });
+
+    it('rejects a currency the app does not support', function () {
+        $user = User::factory()->create();
+
+        $response = actingAs($user)->patch(route('settings.profile.update'), [
+            'name' => $user->name,
+            'email' => $user->email,
+            'currency' => 'XYZ',
+        ]);
+
+        $response->assertSessionHasErrors('currency');
+        expect($user->refresh()->currency)->toBe(Currency::Bdt);
+    });
+
     it('updates the profile information', function () {
         $user = User::factory()->create();
 
