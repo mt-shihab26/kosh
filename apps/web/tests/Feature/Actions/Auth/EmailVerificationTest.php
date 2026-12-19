@@ -24,7 +24,7 @@ describe('verification.notice', function () {
     it('redirects unverified users to the email verification prompt', function () {
         $user = User::factory()->unverified()->create();
 
-        $response = actingAs($user)->get(route('settings.appearance.edit'));
+        $response = actingAs($user)->get(route('dashboard.index'));
 
         $response->assertRedirect(route('verification.notice'));
     });

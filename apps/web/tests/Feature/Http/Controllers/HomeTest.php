@@ -3,9 +3,9 @@
 use function Pest\Laravel\get;
 
 describe('home', function () {
-    it('returns a successful response', function () {
+    it('redirects to the dashboard', function () {
         $response = get(route('home'));
 
-        $response->assertOk();
+        $response->assertRedirect(route('dashboard.index'));
     });
 });
