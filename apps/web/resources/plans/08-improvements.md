@@ -100,7 +100,7 @@ Today the tab bar has two tabs and "+" (Dashboard, Transactions). Everything els
 - **Desktop**: the same groups as one sidebar or a top nav, built from the same link arrays in `lib/links.ts`, so the More page and the desktop nav never drift apart.
 - The command palette stays as the power-user way in.
 
-## [ ] U2. A shorter dashboard
+## [x] U2. A shorter dashboard
 
 Today the dashboard stacks seven blocks: welcome guide, due recurring, total balance with account balances, four period cards, cash flow chart, top categories, budgets and recent transactions. On a phone the recent transactions are several screens down.
 

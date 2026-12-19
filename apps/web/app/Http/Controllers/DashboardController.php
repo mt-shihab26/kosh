@@ -45,11 +45,10 @@ class DashboardController extends Controller
             'balances' => $user->balances(),
             'accounts' => $user->accounts()->with('logo')->whereNull('archived_at')->orderBy('name')->get(['id', 'name', 'type', 'color', 'icon', 'currency']),
             'accountBalances' => $user->accountBalances(),
-            'summaries' => $this->summaries($user, $today),
+            'month' => $this->monthSummary($user, $today),
             'recentTransactions' => $recentTransactions,
             'dueRecurringTransactions' => $dueRecurringTransactions,
             'setup' => $this->setup($user),
-            'cashFlow' => Inertia::defer(fn (): array => $this->cashFlow($user, $today, 12)),
             'topCategories' => Inertia::defer(fn (): array => $this->topExpenseCategories($user, $today->copy()->startOfMonth(), $today, 5)),
             'budgets' => Inertia::defer(fn (): array => $this->budgets($user, $today, 5)),
         ]);
@@ -70,33 +69,22 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get the summary of today, this week, this month and this year, each next to the same stretch of the period before.
+     * Get the summary of this month next to the same stretch of last month.
      *
-     * The period before is cut at the same point, so on December 15 this month (Dec 1–15) sits next to November 1–15.
+     * Last month is cut at the same point, so on December 15 this month (Dec 1–15) sits next to November 1–15.
      *
-     * @return array<string, array{from: string, to: string, current: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, previous: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>}>
+     * @return array{from: string, to: string, current: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, previous: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>}
      */
-    private function summaries(User $user, CarbonInterface $today): array
+    private function monthSummary(User $user, CarbonInterface $today): array
     {
-        $periods = [
-            'today' => [$today->copy(), fn (CarbonInterface $date): CarbonInterface => $date->subDay()],
-            'week' => [$today->copy()->startOfWeek(), fn (CarbonInterface $date): CarbonInterface => $date->subWeek()],
-            'month' => [$today->copy()->startOfMonth(), fn (CarbonInterface $date): CarbonInterface => $date->subMonthNoOverflow()],
-            'year' => [$today->copy()->startOfYear(), fn (CarbonInterface $date): CarbonInterface => $date->subYearNoOverflow()],
+        $start = $today->copy()->startOfMonth();
+
+        return [
+            'from' => $start->toDateString(),
+            'to' => $today->toDateString(),
+            'current' => $this->summary($user, $start, $today),
+            'previous' => $this->summary($user, $start->copy()->subMonthNoOverflow(), $today->copy()->subMonthNoOverflow()),
         ];
-
-        $summaries = [];
-
-        foreach ($periods as $name => [$start, $previous]) {
-            $summaries[$name] = [
-                'from' => $start->toDateString(),
-                'to' => $today->toDateString(),
-                'current' => $this->summary($user, $start, $today),
-                'previous' => $this->summary($user, $previous($start->copy()), $previous($today->copy())),
-            ];
-        }
-
-        return $summaries;
     }
 
     /**
@@ -131,51 +119,6 @@ class DashboardController extends Controller
         }
 
         return $summary;
-    }
-
-    /**
-     * Get the income and expense of each of the last months, the current month included, per currency.
-     *
-     * Months come oldest first, and a month with no transactions counts as zero. For example:
-     *
-     *     $this->cashFlow($user, Carbon::parse('2026-12-15'), 3);
-     *     // ["BDT" => [
-     *     //     ["month" => "2026-10", "income" => "0.00", "expense" => "0.00"],
-     *     //     ["month" => "2026-11", "income" => "4000.00", "expense" => "1500.00"],
-     *     //     ["month" => "2026-12", "income" => "5000.00", "expense" => "2000.00"],
-     *     // ]]
-     *
-     * @return array<string, list<array{month: string, income: numeric-string, expense: numeric-string}>>
-     */
-    private function cashFlow(User $user, CarbonInterface $today, int $months): array
-    {
-        $start = $today->copy()->startOfMonth()->subMonthsNoOverflow($months - 1);
-
-        $summaries = [];
-
-        for ($i = 0; $i < $months; $i++) {
-            $month = $start->copy()->addMonthsNoOverflow($i);
-            $summaries[$month->format('Y-m')] = $this->summary($user, $month, $month->copy()->endOfMonth());
-        }
-
-        $currencies = array_unique(array_merge(...array_values(array_map(array_keys(...), $summaries))));
-        sort($currencies);
-
-        $cashFlow = [];
-
-        foreach ($currencies as $currency) {
-            $cashFlow[$currency] = [];
-
-            foreach ($summaries as $month => $summary) {
-                $cashFlow[$currency][] = [
-                    'month' => $month,
-                    'income' => $summary[$currency]['income'] ?? '0.00',
-                    'expense' => $summary[$currency]['expense'] ?? '0.00',
-                ];
-            }
-        }
-
-        return $cashFlow;
     }
 
     /**
