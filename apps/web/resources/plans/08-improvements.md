@@ -146,6 +146,42 @@ Plan 05 #12 left this as a separate decision. With L7 and L8 adding actions, it'
 
 ---
 
+## Next: check, test, one currency
+
+Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3. N4 waits for decisions.
+
+## [ ] N1. Run "How to check" end to end
+
+- Every check in "How to check" below, in Chrome, on the local test user.
+- Most of all: a USD → BDT transfer, a credit card payment and a balance adjustment leave every balance, the net worth report and the header pill right. The net worth report hasn't been checked against transfers between currencies yet.
+- Fix whatever it finds, one commit per fix.
+
+## [ ] N2. Tests for the new logic
+
+Feature tests (Pest) for what L3–L9 added, the parts that are easy to break:
+
+- Transfers between currencies: `to_amount` is required only when the currencies differ, and each side gets its own amount.
+- Budget alerts: one at 80%, one at 100%, never twice in one period, again in the next.
+- Balance adjustment: the right type and amount for a cash account and a credit card, nothing when it's already right, no category.
+- Repeat and Make recurring: `template` is filled from the user's own transaction, a transfer is read from its outgoing side, someone else's transaction gives null.
+- Search by amount: "1,500" and "1500.00" match 1500.00, "12.345" doesn't.
+- The user's default currency: saved from Profile and used for new budgets.
+
+## [ ] N3. Totals in one currency (plan 01 #6, option B)
+
+- **Why**: with a USD account, net worth and the dashboard show ৳ and $ side by side, with no single figure.
+- **Fix**: the user's default currency (L4) is the base. An `exchange_rates` table (user, currency, rate to the base, entered by hand) and a small page under Settings to set them. Totals that add across accounts (net worth, the dashboard balance card and This month, the net worth report) convert into the base and show one figure, with the per-currency figures still shown under it. A currency with no rate stays separate and says it's missing a rate.
+- No fetching of rates from outside services.
+
+## [ ] N4. Decide first
+
+These need a decision from the user before any work:
+
+- **Split a transaction across categories**: changes how every total, budget and report adds up.
+- **Desktop API** (plan 01 #8): `apps/desktop` is still a hello world, and it needs Sanctum, a new dependency.
+- **Undo on delete** (U7): needs soft deletes on `transactions`. Only if the confirm dialogs feel slow.
+
+
 ## Not now
 
 - Multi-currency totals (plan 01 #6 option B), the desktop API (plan 01 #8) and bank syncing are bigger than everything here and don't block any of it. L4 prepares for the first.
