@@ -1,7 +1,8 @@
 import {
     RiArrowLeftRightLine,
     RiAttachment2,
-    RiFileTransferLine,
+    RiFileDownloadLine,
+    RiFileUploadLine,
     RiGitRepositoryLine,
     RiHashtag,
     RiLayoutGridLine,
@@ -39,9 +40,14 @@ export const moreLinks = [
         icon: RiAttachment2,
     },
     {
-        title: "Import & export",
-        href: route("import-export.index"),
-        icon: RiFileTransferLine,
+        title: "Import",
+        href: route("imports.index"),
+        icon: RiFileUploadLine,
+    },
+    {
+        title: "Export",
+        href: route("exports.index"),
+        icon: RiFileDownloadLine,
     },
 ];
 

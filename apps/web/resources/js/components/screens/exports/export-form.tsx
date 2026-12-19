@@ -41,7 +41,7 @@ export const ExportForm = ({
         setFilters((current) => ({ ...current, [key]: value }));
 
     const href = route(
-        "import-export.export",
+        "exports.download",
         Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== "")),
     );
 

@@ -41,7 +41,7 @@ class ImportFinishedNotification extends Notification
             return [
                 'title' => __('Import failed'),
                 'body' => __('Nothing was imported into :account. Try again, or check the file.', ['account' => $this->account->name]),
-                'url' => route('import-export.index'),
+                'url' => route('imports.index'),
             ];
         }
 

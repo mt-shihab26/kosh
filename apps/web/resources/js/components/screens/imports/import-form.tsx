@@ -141,7 +141,7 @@ export const ImportForm = ({
         columnsHttp.transform(() => ({ file }));
 
         try {
-            const result = await columnsHttp.post(route("import-export.columns"));
+            const result = await columnsHttp.post(route("imports.columns"));
 
             setColumns(result);
             form.setData((data) => ({
@@ -164,7 +164,7 @@ export const ImportForm = ({
 
     const showPreview = async (): Promise<void> => {
         try {
-            const result = await previewHttp.post(route("import-export.preview"));
+            const result = await previewHttp.post(route("imports.preview"));
 
             setPreview(result);
             setIncluded([]);
@@ -181,7 +181,7 @@ export const ImportForm = ({
 
     const runImport = (): void => {
         form.transform((data) => ({ ...data, skip }));
-        form.post(route("import-export.import"));
+        form.post(route("imports.store"));
     };
 
     if (step === "file" || columns === null) {

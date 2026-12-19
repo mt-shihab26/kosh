@@ -13,7 +13,8 @@ import {
     RiAddLine,
     RiArrowLeftRightLine,
     RiAttachment2,
-    RiFileTransferLine,
+    RiFileDownloadLine,
+    RiFileUploadLine,
     RiMore2Line,
     RiRepeatLine,
 } from "@remixicon/react";
@@ -115,12 +116,23 @@ const Transactions = ({
                                     render={
                                         <Link
                                             className="cursor-pointer"
-                                            href={route("import-export.index")}
+                                            href={route("imports.index")}
                                         />
                                     }
                                 >
-                                    <RiFileTransferLine className="size-4" />
-                                    Import &amp; export
+                                    <RiFileUploadLine className="size-4" />
+                                    Import
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                    render={
+                                        <Link
+                                            className="cursor-pointer"
+                                            href={route("exports.index")}
+                                        />
+                                    }
+                                >
+                                    <RiFileDownloadLine className="size-4" />
+                                    Export
                                 </DropdownMenuItem>
                             </DropdownMenuContent>
                         </DropdownMenu>
