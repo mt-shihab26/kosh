@@ -7,6 +7,7 @@ use App\Models\Account;
 use App\Models\Category;
 use App\Models\Tag;
 use App\Models\Transaction;
+use App\Models\TransactionSplit;
 use App\Support\Timezone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -47,11 +48,11 @@ class ExportController extends Controller
             : [];
 
         $query = $user->transactions()
-            ->with(["account:id,name,currency", "tags:id,name", "transaction:id,account_id", "transaction.account:id,name"])
+            ->with(["account:id,name,currency", "tags:id,name", "splits:id,transaction_id,category_id,amount", "transaction:id,account_id", "transaction.account:id,name"])
             ->when(($validated["type"] ?? null) === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($validated["type"] ?? null, ["income", "expense"], true), fn (Builder $q) => $q->where("type", $validated["type"])->whereNull("transaction_id"))
             ->when($validated["account_id"] ?? null, fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
-            ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->whereIn("category_id", $categoryIds))
+            ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->inCategories($categoryIds))
             ->when($validated["tag_id"] ?? null, fn (Builder $q, string $tagId) => $q->whereHas("tags", fn (Builder $q) => $q->whereKey($tagId)))
             ->when($validated["from"] ?? null, fn (Builder $q, string $from) => $q->where("occurred_at", ">=", Carbon::parse($from, $timezone)->startOfDay()->utc()))
             ->when($validated["to"] ?? null, fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()))
@@ -75,7 +76,7 @@ class ExportController extends Controller
                 $transaction->amount,
                 $transaction->account->currency->value,
                 $this->text($transaction->account->name),
-                $this->text($transaction->category_id ? ($categoryPaths[$transaction->category_id] ?? "") : ""),
+                $this->text($this->category($transaction, $categoryPaths)),
                 $this->text($transaction->description ?? ""),
                 $this->text($transaction->tags->pluck("name")->implode(", ")),
                 $this->text($transaction->transaction?->account->name ?? ""),
@@ -83,6 +84,25 @@ class ExportController extends Controller
 
             fclose($output);
         }, "transactions-".Carbon::now($timezone)->format("Y-m-d").".csv", ["Content-Type" => "text/csv; charset=UTF-8"]);
+    }
+
+    /**
+     * Get the category cell: the category's path, or for a split transaction each part's category
+     * path and amount. For example:
+     *
+     *     $this->category($transaction, $categoryPaths); // "Living / Food: 2000.00; Household: 700.00"
+     *
+     * @param  array<string, string>  $categoryPaths
+     */
+    private function category(Transaction $transaction, array $categoryPaths): string
+    {
+        if ($transaction->splits->isEmpty()) {
+            return $transaction->category_id ? ($categoryPaths[$transaction->category_id] ?? "") : "";
+        }
+
+        return $transaction->splits
+            ->map(fn (TransactionSplit $split): string => ($split->category_id ? ($categoryPaths[$split->category_id] ?? "") : "").": {$split->amount}")
+            ->implode("; ");
     }
 
     /**

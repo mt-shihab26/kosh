@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Enums\TransactionType;
 use Database\Factories\TransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -12,8 +14,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
@@ -36,12 +40,23 @@ use Illuminate\Support\Carbon;
  * @property-read RecurringTransaction|null $recurringTransaction
  * @property-read Collection<int, File> $files
  * @property-read Collection<int, Tag> $tags
+ * @property-read Collection<int, TransactionSplit> $splits
  */
 #[Fillable(['account_id', 'category_id', 'transaction_id', 'recurring_transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
     use HasFactory, HasUuids, SoftDeletes;
+
+    /**
+     * The category of a line, for queries made with withCategoryLines().
+     */
+    public const string LINE_CATEGORY = 'coalesce(transaction_splits.category_id, transactions.category_id)';
+
+    /**
+     * The amount of a line, for queries made with withCategoryLines().
+     */
+    public const string LINE_AMOUNT = 'coalesce(transaction_splits.amount, transactions.amount)';
 
     /**
      * Get the attributes that should be cast.
@@ -154,6 +169,60 @@ class Transaction extends Model
     public function tags(): BelongsToMany
     {
         return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * Get the parts of a transaction split across categories, largest first.
+     *
+     * @return HasMany<TransactionSplit, $this>
+     */
+    public function splits(): HasMany
+    {
+        return $this->hasMany(TransactionSplit::class)->orderByDesc('amount');
+    }
+
+    /**
+     * Turn each transaction into the lines it adds up as by category: one for a transaction with a
+     * category or none, and one per part for a split one. Read the line's category and amount with
+     * LINE_CATEGORY and LINE_AMOUNT. For example:
+     *
+     *     $user->transactions()->withCategoryLines()
+     *         ->selectRaw(Transaction::LINE_CATEGORY.' as category_id, sum('.Transaction::LINE_AMOUNT.') as total')
+     *         ->groupByRaw(Transaction::LINE_CATEGORY);
+     *
+     * @param  Builder<Transaction>  $query
+     */
+    #[Scope]
+    protected function withCategoryLines(Builder $query): void
+    {
+        $query->leftJoin('transaction_splits', 'transaction_splits.transaction_id', '=', 'transactions.id');
+    }
+
+    /**
+     * Only the lines in one of these categories, for queries made with withCategoryLines().
+     *
+     * @param  Builder<Transaction>  $query
+     * @param  array<int, string>  $categoryIds
+     */
+    #[Scope]
+    protected function lineInCategories(Builder $query, array $categoryIds): void
+    {
+        $query->whereIn(DB::raw(self::LINE_CATEGORY), $categoryIds);
+    }
+
+    /**
+     * Only the transactions with a line in one of these categories, whether their own category or
+     * a part's.
+     *
+     * @param  Builder<Transaction>  $query
+     * @param  array<int, string>  $categoryIds
+     */
+    #[Scope]
+    protected function inCategories(Builder $query, array $categoryIds): void
+    {
+        $query->where(fn (Builder $query) => $query
+            ->whereIn('transactions.category_id', $categoryIds)
+            ->orWhereHas('splits', fn (Builder $query) => $query->whereIn('category_id', $categoryIds)));
     }
 
     /**

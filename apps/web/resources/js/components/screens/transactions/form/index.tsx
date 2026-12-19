@@ -21,7 +21,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { cn } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { RiAddLine, RiCalendarLine } from "@remixicon/react";
+import { RiAddLine, RiCalendarLine, RiGitForkLine } from "@remixicon/react";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { Form } from "@/components/forms/form";
 import { FormField } from "@/components/forms/form-field";
@@ -33,6 +33,7 @@ import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
+import { SplitInput, type TSplitPart } from "@/components/screens/transactions/form/split-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
@@ -53,6 +54,7 @@ export const TransactionForm = ({
         transaction:
             | (Pick<TTransaction, "id" | "account_id" | "type" | "amount"> & { files: TFile[] })
             | null;
+        splits: { category_id: string | null; amount: string }[];
     };
     types: TTransactionTypeOption[];
     accounts: TAccountOption[];
@@ -70,6 +72,7 @@ export const TransactionForm = ({
         to_amount: string | null;
         description: string | null;
         tags: string[];
+        splits: { category_id: string | null; amount: string }[];
     } | null;
 }) => {
     const isMobile = useIsMobile();
@@ -115,6 +118,10 @@ export const TransactionForm = ({
         tags: transaction?.tags.map((tag) => tag.name) ?? template?.tags ?? [],
         attachments: [] as File[],
         remove_attachments: [] as string[],
+        splits: (transaction?.splits ?? template?.splits ?? []).map((split) => ({
+            category_id: split.category_id ?? "",
+            amount: split.amount,
+        })) as TSplitPart[],
     });
 
     const [suggestedCategoryId, setSuggestedCategoryId] = useState("");
@@ -123,7 +130,8 @@ export const TransactionForm = ({
 
     transform((data) => ({
         ...data,
-        category_id: data.category_id || null,
+        category_id: isSplit ? null : data.category_id || null,
+        splits: isSplit ? data.splits : [],
         to_amount: isBetweenCurrencies ? data.to_amount : "",
         occurred_at: formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
         ...(transaction && { _method: "patch" }),
@@ -131,6 +139,10 @@ export const TransactionForm = ({
     }));
 
     const isTransfer = data.type === "transfer";
+    const isSplit = !isTransfer && data.splits.length > 0;
+    const splitErrors = Object.fromEntries(
+        Object.entries(errors).filter(([key]) => key === "splits" || key.startsWith("splits.")),
+    );
     const currency =
         accounts.find((account) => account.value === data.account_id)?.currency ?? defaultCurrency;
     const toCurrency =
@@ -212,7 +224,25 @@ export const TransactionForm = ({
                 placeholder="e.g. 1,500.00"
             />
 
-            {!isTransfer && (
+            {isSplit && (
+                <SplitInput
+                    parts={data.splits}
+                    amount={data.amount}
+                    currency={currency}
+                    categories={categories}
+                    errors={splitErrors}
+                    onChange={(parts) => setData("splits", parts)}
+                    onCancel={() =>
+                        setData((previous) => ({
+                            ...previous,
+                            category_id: previous.splits[0]?.category_id ?? "",
+                            splits: [],
+                        }))
+                    }
+                />
+            )}
+
+            {!isTransfer && !isSplit && (
                 <div className="flex flex-col gap-3">
                     {categoryChips.length > 0 && (
                         <FormField label="Category">
@@ -267,6 +297,25 @@ export const TransactionForm = ({
                     {suggestedCategoryId !== "" && data.category_id === suggestedCategoryId && (
                         <p className="-mt-1 text-sm text-muted-foreground">Suggested from earlier</p>
                     )}
+
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        className="cursor-pointer self-start"
+                        onClick={() =>
+                            setData((previous) => ({
+                                ...previous,
+                                splits: [
+                                    { category_id: previous.category_id, amount: previous.amount },
+                                    { category_id: "", amount: "" },
+                                ],
+                            }))
+                        }
+                    >
+                        <RiGitForkLine className="size-4" />
+                        Split across categories
+                    </Button>
                 </div>
             )}
 

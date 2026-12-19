@@ -6,6 +6,7 @@ use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\ComparisonReportRequest;
 use App\Models\Category;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Decimal;
 use App\Support\Timezone;
@@ -93,9 +94,10 @@ class ComparisonReportController extends Controller
                 ->where('transactions.type', $type)
                 ->where('transactions.occurred_at', '>=', $month->copy()->startOfDay()->utc())
                 ->where('transactions.occurred_at', '<', $month->copy()->addMonthNoOverflow()->startOfDay()->utc())
-                ->when($categoryIds, fn ($q, array $categoryIds) => $q->whereIn('transactions.category_id', $categoryIds))
-                ->selectRaw('accounts.currency as currency, transactions.category_id as category_id, sum(transactions.amount) as total')
-                ->groupBy('accounts.currency', 'transactions.category_id')
+                ->withCategoryLines()
+                ->when($categoryIds, fn ($q, array $categoryIds) => $q->lineInCategories($categoryIds))
+                ->selectRaw('accounts.currency as currency, '.Transaction::LINE_CATEGORY.' as category_id, sum('.Transaction::LINE_AMOUNT.') as total')
+                ->groupByRaw('accounts.currency, '.Transaction::LINE_CATEGORY)
                 ->toBase()
                 ->get();
 

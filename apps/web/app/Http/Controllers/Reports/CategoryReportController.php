@@ -6,6 +6,7 @@ use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Reports\CategoryReportRequest;
 use App\Models\Category;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Decimal;
 use App\Support\Timezone;
@@ -84,9 +85,10 @@ class CategoryReportController extends Controller
             ->where('transactions.type', $type)
             ->when($from, fn ($q, CarbonInterface $from) => $q->where('transactions.occurred_at', '>=', $from->copy()->startOfDay()->utc()))
             ->when($to, fn ($q, CarbonInterface $to) => $q->where('transactions.occurred_at', '<', $to->copy()->addDay()->startOfDay()->utc()))
-            ->when($parent, fn ($q, Category $parent) => $q->whereIn('transactions.category_id', [$parent->id, ...$parent->descendantIds()]))
-            ->selectRaw('accounts.currency as currency, transactions.category_id as category_id, sum(transactions.amount) as total')
-            ->groupBy('accounts.currency', 'transactions.category_id')
+            ->withCategoryLines()
+            ->when($parent, fn ($q, Category $parent) => $q->lineInCategories([$parent->id, ...$parent->descendantIds()]))
+            ->selectRaw('accounts.currency as currency, '.Transaction::LINE_CATEGORY.' as category_id, sum('.Transaction::LINE_AMOUNT.') as total')
+            ->groupByRaw('accounts.currency, '.Transaction::LINE_CATEGORY)
             ->toBase()
             ->get();
 

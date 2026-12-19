@@ -87,6 +87,7 @@ class TagController extends Controller
             ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
             ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->withCount("splits")
             ->orderByDesc("occurred_at")
             ->orderByDesc("created_at")
             ->limit(10)

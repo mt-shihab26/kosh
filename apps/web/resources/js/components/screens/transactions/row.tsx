@@ -23,6 +23,7 @@ export const TransactionRow = ({
                   account: Pick<TAccount, "id" | "name">;
               })
             | null;
+        splits_count?: number;
     };
     isTimeOnly?: boolean;
 }) => {
@@ -38,7 +39,16 @@ export const TransactionRow = ({
     const accounts = other
         ? `${transaction.account.name} ${transaction.type === "income" ? "←" : "→"} ${other.account.name}`
         : transaction.account.name;
-    const label = other ? "Transfer" : category && category.name !== title ? category.name : null;
+    const splitsCount = transaction.splits_count ?? 0;
+    const label = other
+        ? "Transfer"
+        : splitsCount > 0
+          ? transaction.description
+              ? "Split"
+              : null
+          : category && category.name !== title
+            ? category.name
+            : null;
 
     return (
         <Link
@@ -96,6 +106,8 @@ export const TransactionRow = ({
                     >
                         Transfer
                     </Badge>
+                ) : splitsCount > 0 ? (
+                    <Badge variant="outline">Split</Badge>
                 ) : (
                     category && (
                         <Badge

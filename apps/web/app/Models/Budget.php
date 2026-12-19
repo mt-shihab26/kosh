@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
@@ -97,10 +98,11 @@ class Budget extends Model
             ->where('accounts.currency', $this->currency)
             ->whereNull('transactions.transaction_id')
             ->where('transactions.type', TransactionType::Expense)
-            ->whereIn('transactions.category_id', [$this->category_id, ...$this->category->descendantIds()])
+            ->withCategoryLines()
+            ->lineInCategories([$this->category_id, ...$this->category->descendantIds()])
             ->where('transactions.occurred_at', '>=', $from->copy()->startOfDay()->utc())
             ->where('transactions.occurred_at', '<', $to->copy()->addDay()->startOfDay()->utc())
-            ->sum('transactions.amount');
+            ->sum(DB::raw(Transaction::LINE_AMOUNT));
 
         return Decimal::from($total);
     }

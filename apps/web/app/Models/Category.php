@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
@@ -256,11 +257,12 @@ class Category extends Model
             ->when($from, fn ($query, Carbon $from) => $query->where('transactions.occurred_at', '>=', $from))
             ->when($to, fn ($query, Carbon $to) => $query->where('transactions.occurred_at', '<', $to))
             ->whereNull('accounts.archived_at')
-            ->whereNotNull('transactions.category_id')
-            ->selectRaw('transactions.category_id as category_id, accounts.currency as currency')
-            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
-            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
-            ->groupBy('transactions.category_id', 'accounts.currency')
+            ->withCategoryLines()
+            ->whereNotNull(DB::raw(Transaction::LINE_CATEGORY))
+            ->selectRaw(Transaction::LINE_CATEGORY.' as category_id, accounts.currency as currency')
+            ->selectRaw('sum(case when transactions.type = ? then '.Transaction::LINE_AMOUNT.' else 0 end) as income', [TransactionType::Income->value])
+            ->selectRaw('sum(case when transactions.type = ? then '.Transaction::LINE_AMOUNT.' else 0 end) as expense', [TransactionType::Expense->value])
+            ->groupByRaw(Transaction::LINE_CATEGORY.', accounts.currency')
             ->toBase()
             ->get();
 

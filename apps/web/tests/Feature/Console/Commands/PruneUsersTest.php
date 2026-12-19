@@ -8,6 +8,7 @@ use App\Models\File;
 use App\Models\RecurringTransaction;
 use App\Models\Tag;
 use App\Models\Transaction;
+use App\Models\TransactionSplit;
 use App\Models\User;
 use App\Notifications\BudgetExceededNotification;
 use Illuminate\Support\Facades\DB;
@@ -31,6 +32,7 @@ function giveUserData(User $user): void
 
     $transaction = Transaction::factory()->for($user)->forAccount($account)->create(['category_id' => $category->id]);
     $transaction->tags()->attach($tag);
+    TransactionSplit::factory()->for($transaction)->create(['category_id' => $category->id]);
     $outgoing = Transaction::factory()->for($user)->forAccount($account)->transfer()->create();
     Transaction::factory()->for($user)->forAccount($otherAccount)->transfer($outgoing)->create();
     Transaction::factory()->for($user)->forAccount($account)->create(['category_id' => $category->id])->delete();
@@ -62,7 +64,7 @@ describe('users:prune', function () {
 
         expect(User::withTrashed()->find($user->id))->toBeNull();
 
-        foreach (['accounts', 'categories', 'tags', 'transactions', 'tag_transaction', 'recurring_transactions', 'budgets', 'exchange_rates', 'files', 'passkeys', 'notifications', 'sessions', 'password_reset_tokens'] as $table) {
+        foreach (['accounts', 'categories', 'tags', 'transactions', 'tag_transaction', 'transaction_splits', 'recurring_transactions', 'budgets', 'exchange_rates', 'files', 'passkeys', 'notifications', 'sessions', 'password_reset_tokens'] as $table) {
             assertDatabaseCount($table, 0);
         }
 

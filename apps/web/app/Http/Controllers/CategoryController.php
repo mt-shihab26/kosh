@@ -111,16 +111,17 @@ class CategoryController extends Controller
         [$from, $to] = $request->bounds();
 
         $category->load(["logo", "category", "categories" => fn ($q) => $q->with("logo")->withCount("categories")->orderBy("name")]);
-        $category->loadCount("transactions");
+        $category->setAttribute("transactions_count", $request->user()->transactions()->inCategories([$category->id])->count());
         $totals = Category::totalsFor($request->user(), $from, $to);
         $category->setAttribute("totals", $totals[$category->id] ?? []);
         $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $totals[$subcategory->id] ?? []));
 
         $recentTransactions = $request->user()->transactions()
-            ->whereIn("category_id", [$category->id, ...$category->descendantIds()])
+            ->inCategories([$category->id, ...$category->descendantIds()])
             ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
             ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->withCount("splits")
             ->orderByDesc("occurred_at")
             ->orderByDesc("created_at")
             ->limit(10)
@@ -200,7 +201,7 @@ class CategoryController extends Controller
             return back()->with("error", __("Delete or move its subcategories first."));
         }
 
-        if ($category->transactions()->exists()) {
+        if ($request->user()->transactions()->inCategories([$category->id])->exists()) {
             return back()->with("error", __("Move its transactions to another category first."));
         }
 

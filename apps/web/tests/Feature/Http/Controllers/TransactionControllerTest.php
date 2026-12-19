@@ -6,6 +6,7 @@ use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Models\TransactionSplit;
 use App\Models\User;
 use App\Notifications\BudgetExceededNotification;
 use Illuminate\Support\Facades\Notification;
@@ -115,6 +116,64 @@ describe('transactions.store', function () {
         ])->assertSessionHasNoErrors();
 
         Notification::assertSentTo($category->user, BudgetExceededNotification::class, fn (BudgetExceededNotification $notification) => $notification->budget->is($budget) && $notification->progress['percent'] === 85);
+    });
+
+    it('splits an expense across categories, leaving the transaction without one', function () {
+        $account = Account::factory()->cash()->create();
+        [$food, $household] = Category::factory()->for($account->user)->count(2)->create();
+
+        actingAs($account->user)->post(route('transactions.store'), [
+            'type' => 'expense',
+            'account_id' => $account->id,
+            'category_id' => $food->id,
+            'amount' => '3000',
+            'occurred_at' => '2026-12-15 10:00:00',
+            'splits' => [
+                ['category_id' => $food->id, 'amount' => '2000'],
+                ['category_id' => $household->id, 'amount' => '1000'],
+            ],
+        ])->assertSessionHasNoErrors();
+
+        $transaction = Transaction::sole();
+        expect($transaction->category_id)->toBeNull()
+            ->and($transaction->splits->pluck('amount', 'category_id')->all())->toBe([$food->id => '2000.00', $household->id => '1000.00']);
+    });
+
+    it('rejects a split whose parts do not add up to the amount', function (array $amounts, string $message) {
+        $account = Account::factory()->cash()->create();
+        $categories = Category::factory()->for($account->user)->count(count($amounts))->create();
+
+        actingAs($account->user)->post(route('transactions.store'), [
+            'type' => 'expense',
+            'account_id' => $account->id,
+            'amount' => '3000',
+            'occurred_at' => '2026-12-15 10:00:00',
+            'splits' => $categories->values()->map(fn (Category $category, int $i): array => ['category_id' => $category->id, 'amount' => $amounts[$i]])->all(),
+        ])->assertSessionHasErrors(['splits' => $message]);
+
+        assertDatabaseCount('transactions', 0);
+    })->with([
+        'short' => [['2000', '999.99'], 'The parts add up to 2999.99, but the amount is 3000.00.'],
+        'one part' => [['3000'], 'Split it into at least two categories, or pick one category instead.'],
+    ]);
+});
+
+describe('transactions.update', function () {
+    it('goes back to one category when the split is removed', function () {
+        $transaction = Transaction::factory()->expense()->create(['category_id' => null, 'amount' => '3000.00']);
+        $category = Category::factory()->for($transaction->user)->create();
+        TransactionSplit::factory()->for($transaction)->count(2)->create(['amount' => '1500.00']);
+
+        actingAs($transaction->user)->patch(route('transactions.update', $transaction), [
+            'type' => 'expense',
+            'account_id' => $transaction->account_id,
+            'category_id' => $category->id,
+            'amount' => '3000',
+            'occurred_at' => '2026-12-15 10:00:00',
+        ])->assertSessionHasNoErrors();
+
+        expect($transaction->refresh()->category_id)->toBe($category->id)
+            ->and($transaction->splits)->toBeEmpty();
     });
 });
 

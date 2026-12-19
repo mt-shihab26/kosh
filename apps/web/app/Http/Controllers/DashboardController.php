@@ -30,6 +30,7 @@ class DashboardController extends Controller
 
         $recentTransactions = $user->transactions()
             ->with(['account:id,name,currency', 'category:id,name,color,icon', 'category.logo', 'transaction:id,account_id', 'transaction.account:id,name'])
+            ->withCount('splits')
             ->orderByDesc('occurred_at')
             ->orderByDesc('created_at')
             ->limit(5)
@@ -211,8 +212,9 @@ class DashboardController extends Controller
     {
         $rows = $this->transactionsBetween($user, $from, $to)
             ->where('transactions.type', TransactionType::Expense)
-            ->selectRaw('accounts.currency as currency, transactions.category_id as category_id, sum(transactions.amount) as total')
-            ->groupBy('accounts.currency', 'transactions.category_id')
+            ->withCategoryLines()
+            ->selectRaw('accounts.currency as currency, '.Transaction::LINE_CATEGORY.' as category_id, sum('.Transaction::LINE_AMOUNT.') as total')
+            ->groupByRaw('accounts.currency, '.Transaction::LINE_CATEGORY)
             ->toBase()
             ->get();
 

@@ -7,7 +7,6 @@ import type {
     TTransaction,
 } from "@/types/models";
 
-
 import { formatNumber, formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link, router } from "@inertiajs/react";
@@ -33,6 +32,7 @@ const ShowTransaction = ({
         category: (TCategory & { logo: TFile | null }) | null;
         files: TFile[];
         tags: Pick<TTag, "id" | "name" | "color">[];
+        splits: { id: string; amount: string; category: Pick<TCategory, "id" | "name"> | null }[];
         transaction: (TTransaction & { account: TAccount; files: TFile[] }) | null;
         recurring_transaction: Pick<TRecurringTransaction, "id" | "description"> | null;
     };
@@ -49,6 +49,7 @@ const ShowTransaction = ({
         ...transaction,
         description: null,
         otherAccountName: other?.account.name ?? null,
+        splits_count: transaction.splits.length,
     });
 
     return (
@@ -198,23 +199,50 @@ const ShowTransaction = ({
                                 {transaction.account.name}
                             </Link>
                         </DetailRow>
-                        <DetailRow label="Category">
-                            {transaction.category ? (
-                                <Link
-                                    href={route("categories.show", transaction.category.id)}
-                                    className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
-                                >
-                                    {formatPath([
-                                        ...categoryAncestors
-                                            .toReversed()
-                                            .map((ancestor) => ancestor.name),
-                                        transaction.category.name,
-                                    ])}
-                                </Link>
-                            ) : (
-                                "—"
-                            )}
-                        </DetailRow>
+                        {transaction.splits.length > 0 ? (
+                            <DetailRow label="Split">
+                                <ul className="flex flex-col items-end gap-1">
+                                    {transaction.splits.map((split) => (
+                                        <li key={split.id} className="flex items-baseline gap-2">
+                                            {split.category ? (
+                                                <Link
+                                                    href={route("categories.show", split.category.id)}
+                                                    className="underline-offset-4 hover:underline"
+                                                >
+                                                    {split.category.name}
+                                                </Link>
+                                            ) : (
+                                                <span className="text-muted-foreground">No category</span>
+                                            )}
+                                            <span className="font-medium tabular-nums">
+                                                <Money
+                                                    amount={Number(split.amount)}
+                                                    currency={transaction.account.currency}
+                                                />
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </DetailRow>
+                        ) : (
+                            <DetailRow label="Category">
+                                {transaction.category ? (
+                                    <Link
+                                        href={route("categories.show", transaction.category.id)}
+                                        className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                                    >
+                                        {formatPath([
+                                            ...categoryAncestors
+                                                .toReversed()
+                                                .map((ancestor) => ancestor.name),
+                                            transaction.category.name,
+                                        ])}
+                                    </Link>
+                                ) : (
+                                    "—"
+                                )}
+                            </DetailRow>
+                        )}
                     </>
                 )}
                 <DetailRow label="Description">{transaction.description ?? "—"}</DetailRow>

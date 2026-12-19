@@ -148,7 +148,7 @@ Plan 05 #12 left this as a separate decision. With L7 and L8 adding actions, it'
 
 ## Next: check, test, one currency
 
-Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3 → N5. N4 waits for decisions.
+Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3 → N5 → N6.
 
 ## [x] N1. Run the checks end to end
 
@@ -186,9 +186,20 @@ Decided on 2026-12-20: every table with a model gets soft deletes, users include
 - **Users**: Delete account only hides the user and their data. They can't log in, with a password or a passkey, and the email stays taken. The `users:prune` command runs daily and, 90 days after, deletes the user for good with every row they own in every table, deleted ones included, and their stored files.
 - Tests for each of these.
 
-## [ ] N4. Decide first
+## [x] N6. Split a transaction across categories
+
+Decided on 2026-12-20: one income or expense can be split into parts, each with its own category and amount.
+
+- **Schema**: a `transaction_splits` table (transaction, category, amount). A split transaction has no category of its own; its parts add up to its amount. Parts go to the trash and come back with their transaction, and editing replaces them.
+- **Totals**: every total by category reads "lines": a left join to the parts, with the category and amount taken from the part when there is one (`Transaction::LINE_CATEGORY`, `LINE_AMOUNT`). So category totals, budgets and their alerts, top spending on the dashboard, the categories report and the monthly comparison count each part in its own category.
+- **Filters**: filtering by a category finds a split transaction when any part is in it, on Transactions, Export and the category page; a category with a part in a live transaction can't be deleted.
+- **Form**: "Split across categories" under the category turns the field into parts, each a category and an amount, with what's left to split; "Use one category" goes back. The server checks there are at least two parts, each in a different category, adding up to the amount.
+- **Showing it**: lists show a "Split" badge, and "Split across 2 categories" when there's no description; the transaction page lists the parts; Repeat copies them; the export lists them in the Category column as "Food: 2000.00; Household: 700.00".
+- Tests for saving, the checks, the totals, budgets, filters and deleting.
+
+## [x] N4. Decide first
 
 These need a decision from the user before any work:
 
-- **Split a transaction across categories**: changes how every total, budget and report adds up.
+- ~~**Split a transaction across categories**~~: now N6.
 - ~~**Undo on delete** (U7)~~: now N5.

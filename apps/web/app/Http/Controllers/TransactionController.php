@@ -14,6 +14,7 @@ use App\Models\Category;
 use App\Models\File;
 use App\Models\Tag;
 use App\Models\Transaction;
+use App\Models\TransactionSplit;
 use App\Models\User;
 use App\Support\Decimal;
 use App\Support\Timezone;
@@ -68,13 +69,14 @@ class TransactionController extends Controller
             ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
             ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
-            ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->whereIn("category_id", $categoryIds))
+            ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->inCategories($categoryIds))
             ->when($filters["tag_id"], fn (Builder $q, string $tagId) => $q->whereHas("tags", fn (Builder $q) => $q->whereKey($tagId)))
             ->when($filters["from"], fn (Builder $q, string $from) => $q->where("occurred_at", ">=", Carbon::parse($from, $timezone)->startOfDay()->utc()))
             ->when($filters["to"], fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()));
 
         $transactions = (clone $query)
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->withCount("splits")
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
             ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount")->orderByDesc("occurred_at")->orderBy("id"))
@@ -145,12 +147,16 @@ class TransactionController extends Controller
                 return $this->saveTransfer($request->user(), $validated);
             }
 
-            return $request->user()->transactions()->create([
+            $transaction = $request->user()->transactions()->create([
                 ...$this->sharedAttributes($validated),
                 "type" => $validated["type"],
                 "account_id" => $validated["account_id"],
-                "category_id" => $validated["category_id"] ?? null,
+                "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
             ]);
+
+            $this->saveSplits($transaction, $validated["splits"] ?? []);
+
+            return $transaction;
         });
 
         $this->saveAttachments($request, $transaction, []);
@@ -171,9 +177,9 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["account", "category.logo", "files", "tags:id,name,color", "transaction.account", "transaction.files", "recurringTransaction:id,description"]);
+        $transaction->load(["account", "category.logo", "splits.category.logo", "files", "tags:id,name,color", "transaction.account", "transaction.files", "recurringTransaction:id,description"]);
 
-        Category::inheritColors($request->user(), [$transaction->category]);
+        Category::inheritColors($request->user(), [$transaction->category, ...$transaction->splits->pluck("category")]);
 
         return inertia("transactions/show", [
             "transaction" => $transaction,
@@ -188,7 +194,7 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["files", "tags:id,name,color", "transaction:id,account_id,type,amount", "transaction.files"]);
+        $transaction->load(["files", "tags:id,name,color", "splits:id,transaction_id,category_id,amount", "transaction:id,account_id,type,amount", "transaction.files"]);
 
         return inertia("transactions/edit", [
             "transaction" => $transaction,
@@ -225,6 +231,8 @@ class TransactionController extends Controller
                     $isIncomingSide ? $transaction : $other,
                 );
 
+                $this->saveSplits($transaction, []);
+
                 return;
             }
 
@@ -232,9 +240,11 @@ class TransactionController extends Controller
                 ...$this->sharedAttributes($validated),
                 "type" => $validated["type"],
                 "account_id" => $validated["account_id"],
-                "category_id" => $validated["category_id"] ?? null,
+                "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
                 "transaction_id" => null,
             ])->save();
+
+            $this->saveSplits($transaction, $validated["splits"] ?? []);
 
             if ($other !== null) {
                 $other->files()->update(["fileable_id" => $transaction->id]);
@@ -404,6 +414,20 @@ class TransactionController extends Controller
     }
 
     /**
+     * Replace the transaction's parts with these. No parts leaves it with its own category, or none.
+     *
+     * @param  array<int, array{category_id: string, amount: numeric-string}>  $splits
+     */
+    private function saveSplits(Transaction $transaction, array $splits): void
+    {
+        $transaction->splits()->delete();
+        $transaction->splits()->createMany(array_map(fn (array $split): array => [
+            "category_id" => $split["category_id"],
+            "amount" => $split["amount"],
+        ], $splits));
+    }
+
+    /**
      * Give the transaction, and the other side of its transfer, the tags from the request, making
      * the ones the user doesn't have yet.
      */
@@ -530,7 +554,7 @@ class TransactionController extends Controller
      * page opens the form filled in with them. A transfer is read from the side money leaves, and
      * attachments and the date are left out. Null when there is no such transaction of the user's.
      *
-     * @return array{type: string, account_id: string, to_account_id: string|null, category_id: string|null, amount: numeric-string, to_amount: numeric-string|null, description: string|null, tags: array<int, string>}|null
+     * @return array{type: string, account_id: string, to_account_id: string|null, category_id: string|null, amount: numeric-string, to_amount: numeric-string|null, description: string|null, tags: array<int, string>, splits: array<int, array{category_id: string|null, amount: numeric-string}>}|null
      */
     private function template(Request $request): ?array
     {
@@ -540,7 +564,7 @@ class TransactionController extends Controller
             return null;
         }
 
-        $transaction = $request->user()->transactions()->with(["tags:id,name", "transaction:id,account_id,type,amount"])->find($id);
+        $transaction = $request->user()->transactions()->with(["tags:id,name", "splits:id,transaction_id,category_id,amount", "transaction:id,account_id,type,amount"])->find($id);
 
         if ($transaction === null) {
             return null;
@@ -560,6 +584,7 @@ class TransactionController extends Controller
             "to_amount" => $incoming?->amount,
             "description" => $transaction->description,
             "tags" => $transaction->tags->pluck("name")->all(),
+            "splits" => array_map(fn (TransactionSplit $split): array => ["category_id" => $split->category_id, "amount" => $split->amount], $transaction->splits->all()),
         ];
     }
 

@@ -237,13 +237,14 @@ export const formatArchivedLabel = (label: string, archived: boolean): string =>
 
 /**
  * Format a transaction's title: its description, "Transfer to bKash" / "Transfer from bKash"
- * for a transfer, or else its category name or type.
+ * for a transfer, "Split across 3 categories" for a split one, or else its category name or type.
  */
 export const formatTransactionTitle = (transaction: {
     type: TTransactionType;
     description: string | null;
     category: { name: string } | null;
     otherAccountName: string | null;
+    splits_count?: number;
 }): string => {
     if (transaction.description) {
         return transaction.description;
@@ -253,6 +254,10 @@ export const formatTransactionTitle = (transaction: {
         return transaction.type === "income"
             ? `Transfer from ${transaction.otherAccountName}`
             : `Transfer to ${transaction.otherAccountName}`;
+    }
+
+    if (transaction.splits_count) {
+        return `Split across ${transaction.splits_count} categories`;
     }
 
     return transaction.category?.name ?? (transaction.type === "income" ? "Income" : "Expense");

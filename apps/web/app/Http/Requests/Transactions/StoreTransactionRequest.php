@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Transactions;
 
+use App\Rules\SplitsAddUp;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -54,6 +55,16 @@ class StoreTransactionRequest extends FormRequest
                     ->where('user_id', $this->user()->id)
                     ->whereNull('archived_at')),
             ],
+            'splits' => ['exclude_if:type,transfer', 'array', 'list', 'max:20', new SplitsAddUp],
+            'splits.*.category_id' => [
+                'required',
+                'uuid',
+                'distinct',
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
+                    ->where('user_id', $this->user()->id)
+                    ->whereNull('archived_at')),
+            ],
+            'splits.*.amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'to_amount' => [
                 'exclude_unless:type,transfer',
@@ -85,6 +96,8 @@ class StoreTransactionRequest extends FormRequest
             'to_account_id.required' => __('Choose the account the money goes to.'),
             'to_account_id.different' => __('A transfer needs two different accounts.'),
             'to_amount.required' => __('Enter the amount that arrives in the other currency.'),
+            'splits.*.category_id.required' => __('Pick a category for each part.'),
+            'splits.*.category_id.distinct' => __('Each part needs a different category.'),
         ];
     }
 
