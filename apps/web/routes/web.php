@@ -9,6 +9,7 @@ use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\MoreController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\Reports\CategoryReportController;
@@ -25,6 +26,8 @@ Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys']
 Route::prefix("/dashboard")->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
 });
+
+Route::get('/more', [MoreController::class, 'index'])->middleware(['auth', 'verified'])->name('more.index');
 
 Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [TransactionController::class, 'index'])->name('transactions.index');

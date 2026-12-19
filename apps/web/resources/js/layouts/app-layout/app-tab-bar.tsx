@@ -3,7 +3,7 @@ import type { RemixiconComponentType } from "@remixicon/react";
 import { Link } from "@inertiajs/react";
 import { RiAddLine } from "@remixicon/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import { mainLinks } from "@/lib/links";
+import { navSections, tabLinks } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -43,7 +43,15 @@ export const AppTabBar = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const accountId = route().current("accounts.show") ? route().params.account : undefined;
 
-    const tabs = mainLinks.map((link) => ({ ...link, isActive: isCurrentOrParentUrl(link.href) }));
+    const [home, transactions, budgets, more] = tabLinks;
+    const isInMore = navSections
+        .flatMap((section) => section.links)
+        .some((link) => link.href !== budgets.href && isCurrentOrParentUrl(link.href));
+    const tabs = [home, transactions, budgets].map((link) => ({
+        ...link,
+        isActive: isCurrentOrParentUrl(link.href),
+    }));
+    const moreTab = { ...more, isActive: isInMore || isCurrentOrParentUrl(more.href) };
 
     return (
         <>
@@ -52,8 +60,8 @@ export const AppTabBar = () => {
                 aria-label="Main"
                 className="fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border/80 bg-background pb-[env(safe-area-inset-bottom)]"
             >
-                <div className="mx-auto grid h-16 max-w-xl grid-cols-3">
-                    {tabs.slice(0, 1).map((tab) => (
+                <div className="mx-auto grid h-16 max-w-xl grid-cols-5">
+                    {tabs.slice(0, 2).map((tab) => (
                         <Tab key={tab.title} {...tab} />
                     ))}
                     <div className="flex items-center justify-center">
@@ -75,9 +83,8 @@ export const AppTabBar = () => {
                             <TooltipContent>New transaction</TooltipContent>
                         </Tooltip>
                     </div>
-                    {tabs.slice(1).map((tab) => (
-                        <Tab key={tab.title} {...tab} />
-                    ))}
+                    <Tab {...tabs[2]} />
+                    <Tab {...moreTab} />
                 </div>
             </nav>
         </>

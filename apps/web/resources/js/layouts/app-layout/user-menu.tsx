@@ -1,16 +1,16 @@
-import type { RemixiconComponentType } from "@remixicon/react";
 import type { TUser } from "@/types/models";
 
 import { useState } from "react";
 import { router } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { externalLinks, fileLinks, planningLinks, reportLinks, settingsLinks } from "@/lib/links";
+import { externalLinks, personalLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
 import { RiArrowRightSLine, RiExternalLinkLine, RiLogoutBoxRLine } from "@remixicon/react";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
+import { LinkSection } from "@/components/elements/link-section";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,37 +21,6 @@ import {
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserMenuContent } from "./user-menu-content";
-
-const SheetSection = ({
-    title,
-    items,
-    onNavigate,
-}: {
-    title: string;
-    items: { title: string; href: string; icon: RemixiconComponentType }[];
-    onNavigate: () => void;
-}) => (
-    <section className="flex flex-col gap-1.5">
-        <h3 className="px-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
-            {title}
-        </h3>
-        <div className="flex flex-col divide-y bg-muted/50">
-            {items.map((item) => (
-                <Link
-                    key={item.title}
-                    href={item.href}
-                    prefetch
-                    onClick={onNavigate}
-                    className="flex h-12 cursor-pointer items-center gap-3 px-3 text-sm transition-colors active:bg-muted"
-                >
-                    <item.icon className="size-5 shrink-0 text-muted-foreground" />
-                    <span className="flex-1">{item.title}</span>
-                    <RiArrowRightSLine className="size-5 text-muted-foreground" />
-                </Link>
-            ))}
-        </div>
-    </section>
-);
 
 export const UserMenu = ({ user }: { user: TUser }) => {
     const isMobile = useIsMobile();
@@ -118,10 +87,7 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                     <RiArrowRightSLine className="size-5 text-muted-foreground" />
                 </Link>
 
-                <SheetSection title="Planning" items={planningLinks} onNavigate={close} />
-                <SheetSection title="Reports" items={reportLinks} onNavigate={close} />
-                <SheetSection title="Files" items={fileLinks} onNavigate={close} />
-                <SheetSection title="Settings" items={settingsLinks} onNavigate={close} />
+                <LinkSection title="Settings" links={personalLinks} onNavigate={close} />
 
                 <section className="flex flex-col gap-1.5">
                     <h3 className="px-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">

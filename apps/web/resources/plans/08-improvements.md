@@ -85,7 +85,7 @@ Plan 04 #4 already lists this as "Next".
 
 ## UX: simpler
 
-## [ ] U1. Navigation without nested menus
+## [x] U1. Navigation without nested menus
 
 Today the tab bar has two tabs and "+" (Dashboard, Transactions). Everything else (14 pages) sits in the avatar menu under four submenus: Planning, Reports, Files and Settings. Plan 04 #3 already says submenus are awkward on touch screens, and Accounts and Categories, which people open often, are three levels down under Settings → Finance.
 

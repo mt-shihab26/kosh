@@ -9,6 +9,7 @@ import {
     RiHashtag,
     RiLayoutGridLine,
     RiLineChartLine,
+    RiMenuLine,
     RiPieChartLine,
     RiPriceTag3Line,
     RiRepeatLine,
@@ -89,35 +90,62 @@ export const externalLinks = [
     },
 ];
 
-export const settingsLinks = [
-    {
-        title: "Profile",
-        group: "Personal",
-        href: route("settings.profile.edit"),
-        icon: RiUserLine,
-    },
-    {
-        title: "Security",
-        group: "Personal",
-        href: route("settings.security.edit"),
-        icon: RiShieldCheckLine,
-    },
+export const moneyLinks = [
     {
         title: "Accounts",
-        group: "Finance",
         href: route("accounts.index"),
         icon: RiWallet3Line,
     },
     {
         title: "Categories",
-        group: "Finance",
         href: route("categories.index"),
         icon: RiPriceTag3Line,
     },
     {
         title: "Tags",
-        group: "Finance",
         href: route("tags.index"),
         icon: RiHashtag,
+    },
+];
+
+export const personalLinks = [
+    {
+        title: "Profile",
+        href: route("settings.profile.edit"),
+        icon: RiUserLine,
+    },
+    {
+        title: "Security",
+        href: route("settings.security.edit"),
+        icon: RiShieldCheckLine,
+    },
+];
+
+export const settingsLinks = [
+    ...personalLinks.map((link) => ({ ...link, group: "Personal" })),
+    ...moneyLinks.map((link) => ({ ...link, group: "Finance" })),
+];
+
+export const navSections = [
+    { title: "Money", links: moneyLinks },
+    { title: "Planning", links: planningLinks },
+    { title: "Reports", links: reportLinks },
+    { title: "Files", links: fileLinks },
+    { title: "Settings", links: personalLinks },
+];
+
+export const tabLinks = [
+    ...mainLinks,
+    {
+        title: "Budgets",
+        shortTitle: "Budgets",
+        href: route("budgets.index"),
+        icon: RiFundsLine,
+    },
+    {
+        title: "More",
+        shortTitle: "More",
+        href: route("more.index"),
+        icon: RiMenuLine,
     },
 ];
