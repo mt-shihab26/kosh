@@ -8,6 +8,7 @@ use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImportExportController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransactionController;
@@ -28,6 +29,17 @@ Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function
     Route::get('{transaction}/edit', [TransactionController::class, 'edit'])->name('transactions.edit');
     Route::patch('{transaction}', [TransactionController::class, 'update'])->name('transactions.update');
     Route::delete('{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
+});
+
+Route::prefix('/recurring-transactions')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [RecurringTransactionController::class, 'index'])->name('recurring-transactions.index');
+    Route::get('create', [RecurringTransactionController::class, 'create'])->name('recurring-transactions.create');
+    Route::post('/', [RecurringTransactionController::class, 'store'])->name('recurring-transactions.store');
+    Route::get('{recurringTransaction}/edit', [RecurringTransactionController::class, 'edit'])->name('recurring-transactions.edit');
+    Route::patch('{recurringTransaction}', [RecurringTransactionController::class, 'update'])->name('recurring-transactions.update');
+    Route::delete('{recurringTransaction}', [RecurringTransactionController::class, 'destroy'])->name('recurring-transactions.destroy');
+    Route::post('{recurringTransaction}/confirm', [RecurringTransactionController::class, 'confirm'])->name('recurring-transactions.confirm');
+    Route::post('{recurringTransaction}/skip', [RecurringTransactionController::class, 'skip'])->name('recurring-transactions.skip');
 });
 
 Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(function () {

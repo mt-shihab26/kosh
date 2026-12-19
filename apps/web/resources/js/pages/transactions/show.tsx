@@ -1,4 +1,11 @@
-import type { TAccount, TCategory, TFile, TTag, TTransaction } from "@/types/models";
+import type {
+    TAccount,
+    TCategory,
+    TFile,
+    TRecurringTransaction,
+    TTag,
+    TTransaction,
+} from "@/types/models";
 
 import { formatPath, formatTransactionTitle } from "@/lib/formats";
 
@@ -25,6 +32,7 @@ const ShowTransaction = ({
         files: TFile[];
         tags: Pick<TTag, "id" | "name" | "color">[];
         transaction: (TTransaction & { account: TAccount; files: TFile[] }) | null;
+        recurring_transaction: Pick<TRecurringTransaction, "id" | "description"> | null;
     };
     categoryAncestors: Pick<TCategory, "id" | "name">[];
 }) => {
@@ -181,6 +189,19 @@ const ShowTransaction = ({
                         </span>
                     )}
                 </DetailRow>
+                {transaction.recurring_transaction && (
+                    <DetailRow label="Recurring">
+                        <Link
+                            href={route(
+                                "recurring-transactions.edit",
+                                transaction.recurring_transaction.id,
+                            )}
+                            className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                        >
+                            {transaction.recurring_transaction.description ?? "View schedule"}
+                        </Link>
+                    </DetailRow>
+                )}
                 <DetailRow label="Recorded">
                     <DateTime value={transaction.created_at} />
                 </DetailRow>

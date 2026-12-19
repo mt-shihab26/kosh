@@ -32,7 +32,14 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        Category::inheritColors($user, $recentTransactions->pluck('category'));
+        $dueRecurringTransactions = $user->recurringTransactions()
+            ->with(['account:id,name,currency', 'category:id,name,color,icon', 'category.logo'])
+            ->whereNotNull('due_at')
+            ->whereNull('archived_at')
+            ->orderBy('next_on')
+            ->get();
+
+        Category::inheritColors($user, $recentTransactions->pluck('category')->merge($dueRecurringTransactions->pluck('category')));
 
         return inertia('dashboard', [
             'balances' => $user->balances(),
@@ -40,6 +47,7 @@ class DashboardController extends Controller
             'accountBalances' => $user->accountBalances(),
             'summaries' => $this->summaries($user, $today),
             'recentTransactions' => $recentTransactions,
+            'dueRecurringTransactions' => $dueRecurringTransactions,
             'setup' => $this->setup($user),
             'cashFlow' => Inertia::defer(fn (): array => $this->cashFlow($user, $today, 12)),
             'topCategories' => Inertia::defer(fn (): array => $this->topExpenseCategories($user, $today->copy()->startOfMonth(), $today, 5)),

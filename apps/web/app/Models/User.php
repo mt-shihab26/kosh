@@ -40,6 +40,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, Account> $accounts
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
+ * @property-read Collection<int, RecurringTransaction> $recurringTransactions
  * @property-read Collection<int, File> $files
  * @property-read Collection<int, Tag> $tags
  */
@@ -113,6 +114,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get the recurring transactions owned by the user.
+     *
+     * @return HasMany<RecurringTransaction, $this>
+     */
+    public function recurringTransactions(): HasMany
+    {
+        return $this->hasMany(RecurringTransaction::class);
     }
 
     /**

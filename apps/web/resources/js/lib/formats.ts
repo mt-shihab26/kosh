@@ -1,4 +1,4 @@
-import type { TTransactionType } from "@/types/enums";
+import type { TFrequency, TTransactionType } from "@/types/enums";
 
 type TDateInput = string | number | Date;
 
@@ -308,4 +308,13 @@ export const formatFileSize = (bytes: number): string => {
     }
 
     return `${formatNumber(size, unit === 0 ? 0 : 1)} ${units[unit]}`;
+};
+
+/**
+ * Format how often something repeats, as "Every month" or "Every 2 weeks".
+ */
+export const formatSchedule = (frequency: TFrequency, interval: number): string => {
+    const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[frequency];
+
+    return interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
 };

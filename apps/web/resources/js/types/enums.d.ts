@@ -4,6 +4,8 @@ export type TCurrency = "BDT" | "USD" | "EUR" | "GBP" | "INR" | "SAR" | "AED";
 
 export type TTransactionType = "income" | "expense";
 
+export type TFrequency = "daily" | "weekly" | "monthly" | "yearly";
+
 export type TColor =
     | "slate"
     | "red"

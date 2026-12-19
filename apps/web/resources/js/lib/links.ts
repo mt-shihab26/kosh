@@ -6,6 +6,7 @@ import {
     RiHashtag,
     RiLayoutGridLine,
     RiPriceTag3Line,
+    RiRepeatLine,
     RiShieldCheckLine,
     RiUserLine,
     RiWallet3Line,
@@ -27,6 +28,11 @@ export const mainLinks = [
 ];
 
 export const moreLinks = [
+    {
+        title: "Recurring",
+        href: route("recurring-transactions.index"),
+        icon: RiRepeatLine,
+    },
     {
         title: "Attachments",
         href: route("attachments.index"),

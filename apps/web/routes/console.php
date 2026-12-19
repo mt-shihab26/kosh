@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('files:prune')->daily();
 Schedule::command('notifications:prune')->daily();
+Schedule::command('recurring-transactions:process')->daily();

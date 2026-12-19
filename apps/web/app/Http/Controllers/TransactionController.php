@@ -158,7 +158,7 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["account", "category.logo", "files", "tags:id,name,color", "transaction.account", "transaction.files"]);
+        $transaction->load(["account", "category.logo", "files", "tags:id,name,color", "transaction.account", "transaction.files", "recurringTransaction:id,description"]);
 
         Category::inheritColors($request->user(), [$transaction->category]);
 

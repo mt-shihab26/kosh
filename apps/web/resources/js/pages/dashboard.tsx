@@ -8,6 +8,7 @@ import { PeriodSummaries } from "@/components/screens/dashboard/period-summaries
 import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { TopCategories } from "@/components/screens/dashboard/top-categories";
 import { WelcomeGuide } from "@/components/screens/dashboard/welcome-guide";
+import { DueRecurringTransactions } from "@/components/screens/dashboard/due-recurring-transactions";
 
 const Dashboard = ({
     balances,
@@ -15,6 +16,7 @@ const Dashboard = ({
     accountBalances,
     summaries,
     recentTransactions,
+    dueRecurringTransactions,
     setup,
     cashFlow,
     topCategories,
@@ -24,6 +26,7 @@ const Dashboard = ({
     accountBalances: Record<string, string>;
     summaries: ComponentProps<typeof PeriodSummaries>["summaries"];
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    dueRecurringTransactions: ComponentProps<typeof DueRecurringTransactions>["recurringTransactions"];
     setup: ComponentProps<typeof WelcomeGuide>["setup"];
     cashFlow?: ComponentProps<typeof CashFlowChart>["cashFlow"];
     topCategories?: ComponentProps<typeof TopCategories>["topCategories"];
@@ -39,6 +42,8 @@ const Dashboard = ({
             ]}
         >
             <WelcomeGuide setup={setup} />
+
+            <DueRecurringTransactions recurringTransactions={dueRecurringTransactions} />
 
             <div className="flex flex-col gap-3 border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10">
                 <TotalBalance balances={balances} />

@@ -124,7 +124,7 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                     <RiArrowRightSLine className="size-5 text-muted-foreground" />
                 </Link>
 
-                <SheetSection title="Files" items={moreLinks} onNavigate={close} />
+                <SheetSection title="Tools" items={moreLinks} onNavigate={close} />
                 <SheetSection title="Settings" items={settingsLinks} onNavigate={close} />
 
                 <section className="flex flex-col gap-1.5">

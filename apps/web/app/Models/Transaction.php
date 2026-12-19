@@ -20,6 +20,7 @@ use Illuminate\Support\Carbon;
  * @property string $account_id
  * @property string|null $category_id
  * @property string|null $transaction_id
+ * @property string|null $recurring_transaction_id
  * @property TransactionType $type
  * @property string $amount
  * @property Carbon $occurred_at
@@ -30,10 +31,11 @@ use Illuminate\Support\Carbon;
  * @property-read Account $account
  * @property-read Category|null $category
  * @property-read Transaction|null $transaction
+ * @property-read RecurringTransaction|null $recurringTransaction
  * @property-read Collection<int, File> $files
  * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['account_id', 'category_id', 'transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
+#[Fillable(['account_id', 'category_id', 'transaction_id', 'recurring_transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
@@ -106,6 +108,16 @@ class Transaction extends Model
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(Transaction::class, 'transaction_id');
+    }
+
+    /**
+     * Get the recurring transaction the transaction was created from.
+     *
+     * @return BelongsTo<RecurringTransaction, $this>
+     */
+    public function recurringTransaction(): BelongsTo
+    {
+        return $this->belongsTo(RecurringTransaction::class);
     }
 
     /**

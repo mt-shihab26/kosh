@@ -2,6 +2,7 @@ import type {
     TAccountType,
     TColor,
     TCurrency,
+    TFrequency,
     TFileCollection,
     TIcon,
     TTransactionType,
@@ -53,10 +54,32 @@ export type TTransaction = {
     account_id: string;
     category_id: string | null;
     transaction_id: string | null;
+    recurring_transaction_id: string | null;
     type: TTransactionType;
     amount: string;
     occurred_at: string;
     description: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type TRecurringTransaction = {
+    id: string;
+    user_id: string;
+    account_id: string;
+    category_id: string | null;
+    type: TTransactionType;
+    amount: string;
+    description: string | null;
+    frequency: TFrequency;
+    interval: number;
+    starts_on: string;
+    next_on: string;
+    ends_on: string | null;
+    timezone: string;
+    auto_create: boolean;
+    due_at: string | null;
+    archived_at: string | null;
     created_at: string;
     updated_at: string;
 };

@@ -1,4 +1,11 @@
-import type { TAccountType, TColor, TCurrency, TIcon, TTransactionType } from "./enums";
+import type {
+    TAccountType,
+    TColor,
+    TCurrency,
+    TFrequency,
+    TIcon,
+    TTransactionType,
+} from "./enums";
 
 export type TAccountTypeOption = {
     value: TAccountType;
@@ -40,4 +47,9 @@ export type TTagOption = {
     value: string;
     label: string;
     color: TColor | null;
+};
+
+export type TFrequencyOption = {
+    value: TFrequency;
+    label: string;
 };

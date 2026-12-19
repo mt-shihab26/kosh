@@ -16,7 +16,7 @@ import { externalLinks, moreLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { RiFolderLine, RiLogoutBoxRLine, RiSettings3Line } from "@remixicon/react";
+import { RiLogoutBoxRLine, RiSettings3Line, RiToolsLine } from "@remixicon/react";
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserInfo } from "./user-info";
@@ -42,8 +42,8 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
             <DropdownMenuGroup>
                 <DropdownMenuSub>
                     <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
-                        <RiFolderLine className="mr-2 size-4" />
-                        Files
+                        <RiToolsLine className="mr-2 size-4" />
+                        Tools
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
                         {moreLinks.map((item) => (
