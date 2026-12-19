@@ -178,13 +178,12 @@ Feature tests (Pest) for what L3–L9 added, the parts that are easy to break:
 These need a decision from the user before any work:
 
 - **Split a transaction across categories**: changes how every total, budget and report adds up.
-- **Desktop API** (plan 01 #8): `apps/desktop` is still a hello world, and it needs Sanctum, a new dependency.
 - **Undo on delete** (U7): needs soft deletes on `transactions`. Only if the confirm dialogs feel slow.
 
 
 ## Not now
 
-- Multi-currency totals (plan 01 #6 option B), the desktop API (plan 01 #8) and bank syncing are bigger than everything here and don't block any of it. L4 prepares for the first.
+- Bank syncing is bigger than everything here and doesn't block any of it.
 - Splitting one transaction across several categories is useful, but it changes how every total, budget and report adds things up. Decide it on its own.
 
 ## How to check
