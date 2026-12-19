@@ -24,7 +24,7 @@ class FileFactory extends Factory
         return [
             'id' => fake()->uuid(),
             'fileable_type' => Account::class,
-            'fileable_id' => Account::factory(),
+            'fileable_id' => Account::inRandomOrder()->first()->id ?? Account::factory(),
             'user_id' => fn (array $attributes) => $attributes['fileable_type']::find($attributes['fileable_id'])->user_id,
             'collection' => FileCollection::Attachments,
             'disk' => File::DISK,

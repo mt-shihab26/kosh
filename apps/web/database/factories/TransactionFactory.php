@@ -21,12 +21,10 @@ class TransactionFactory extends Factory
      */
     public function definition(): array
     {
-        $user = User::inRandomOrder()->first() ?? User::factory()->create();
-
         return [
-            'user_id' => $user->id,
-            'account_id' => $user->accounts()->inRandomOrder()->first()->id ?? Account::factory()->for($user),
-            'category_id' => $user->categories()->inRandomOrder()->first()->id ?? Category::factory()->for($user),
+            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'account_id' => fn (array $attributes) => Account::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Account::factory()->state(['user_id' => $attributes['user_id']]),
+            'category_id' => fn (array $attributes) => Category::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Category::factory()->state(['user_id' => $attributes['user_id']]),
             'transaction_id' => null,
             'type' => TransactionType::Expense,
             'amount' => $this->amountFor(TransactionType::Expense),
@@ -59,7 +57,7 @@ class TransactionFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'user_id' => $account->user_id,
             'account_id' => $account->id,
-            'category_id' => $account->user->categories()->inRandomOrder()->first()?->id,
+            'category_id' => $account->user->categories()->inRandomOrder()->first()->id ?? Category::factory()->for($account->user),
         ]);
     }
 
@@ -70,7 +68,7 @@ class TransactionFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'user_id' => $category->user_id,
-            'account_id' => $category->user->accounts()->inRandomOrder()->first()?->id,
+            'account_id' => $category->user->accounts()->inRandomOrder()->first()->id ?? Account::factory()->for($category->user),
             'category_id' => $category->id,
         ]);
     }
