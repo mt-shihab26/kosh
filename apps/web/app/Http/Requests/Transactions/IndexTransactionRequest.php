@@ -30,19 +30,19 @@ class IndexTransactionRequest extends FormRequest
             'account_id' => [
                 'nullable',
                 'uuid',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)),
             ],
             'category_id' => [
                 'nullable',
                 'uuid',
-                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)),
             ],
             'tag_id' => [
                 'nullable',
                 'uuid',
-                Rule::exists('tags', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('tags', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)),
             ],
             'from' => ['nullable', 'date_format:Y-m-d'],

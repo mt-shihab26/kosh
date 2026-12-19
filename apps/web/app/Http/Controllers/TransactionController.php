@@ -238,7 +238,7 @@ class TransactionController extends Controller
 
             if ($other !== null) {
                 $other->files()->update(["fileable_id" => $transaction->id]);
-                $other->delete();
+                $other->forceDelete();
             }
         });
 
@@ -258,9 +258,15 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->delete();
+        $entered = $transaction->transaction_id === null
+            ? $transaction
+            : Transaction::findOrFail($transaction->transaction_id);
 
-        return to_route("transactions.index")->with("success", __("Transaction deleted."));
+        $entered->delete();
+
+        return to_route("transactions.index")
+            ->with("success", __("Transaction deleted."))
+            ->with("undo", route("trash.restore", ["transactions", $entered->id]));
     }
 
     /**
@@ -390,7 +396,7 @@ class TransactionController extends Controller
             ->whereIn("id", $removeIds)
             ->where("user_id", $transaction->user_id)
             ->get()
-            ->each->delete();
+            ->each->forceDelete();
 
         foreach ($request->file("attachments", []) as $upload) {
             File::saveUpload($transaction, $upload, FileCollection::Attachments);
@@ -486,6 +492,7 @@ class TransactionController extends Controller
     {
         $rows = $user->transactions()
             ->join("categories", "categories.id", "=", "transactions.category_id")
+            ->whereNull("categories.deleted_at")
             ->whereNull("categories.archived_at")
             ->whereNull("transactions.transaction_id")
             ->selectRaw("transactions.type as type, transactions.category_id as category_id, count(*) as uses")
@@ -569,6 +576,7 @@ class TransactionController extends Controller
     {
         return $user->transactions()
             ->join("categories", "categories.id", "=", "transactions.category_id")
+            ->whereNull("categories.deleted_at")
             ->whereNull("categories.archived_at")
             ->whereNull("transactions.transaction_id")
             ->whereNotNull("transactions.description")

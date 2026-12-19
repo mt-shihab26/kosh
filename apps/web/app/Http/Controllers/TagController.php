@@ -136,6 +136,8 @@ class TagController extends Controller
 
         $tag->delete();
 
-        return to_route("tags.index")->with("success", __("Tag deleted."));
+        return to_route("tags.index")
+            ->with("success", __("Tag deleted."))
+            ->with("undo", route("trash.restore", ["tags", $tag->id]));
     }
 }

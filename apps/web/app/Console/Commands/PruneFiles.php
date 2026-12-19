@@ -30,7 +30,8 @@ class PruneFiles extends Command
     }
 
     /**
-     * Delete the rows, and their stored files, whose model no longer exists.
+     * Delete the rows, and their stored files, whose model no longer exists. A soft-deleted model
+     * still exists, so the files of something in the trash stay.
      *
      * A type that is not a model class, such as a renamed model, is skipped with a warning, since
      * there is no way to tell which of its rows are orphans.
@@ -39,7 +40,7 @@ class PruneFiles extends Command
     {
         $count = 0;
 
-        foreach (File::query()->distinct()->pluck('fileable_type') as $type) {
+        foreach (File::withTrashed()->distinct()->pluck('fileable_type') as $type) {
             if (! is_subclass_of($type, Model::class)) {
                 $this->components->warn("Skipped files of {$type}, which is not a model.");
 
@@ -47,12 +48,12 @@ class PruneFiles extends Command
             }
 
             $model = new $type;
-            $orphans = File::query()
+            $orphans = File::withTrashed()
                 ->where('fileable_type', $type)
-                ->whereNotIn('fileable_id', $model->newQuery()->select($model->getKeyName()));
+                ->whereNotIn('fileable_id', $model->newQueryWithoutScopes()->select($model->getKeyName()));
 
             $orphans->each(function (File $file) use (&$count): void {
-                $file->delete();
+                $file->forceDelete();
                 $count++;
             });
         }
@@ -73,7 +74,7 @@ class PruneFiles extends Command
         $orphans = collect($disk->allFiles('files'))
             ->filter(fn (string $path): bool => $disk->lastModified($path) < $cutoff)
             ->groupBy(fn (string $path): string => Str::substr(basename($path), 0, 36))
-            ->filter(fn ($paths, string $id): bool => ! Str::isUuid($id) || ! File::query()->whereKey($id)->exists())
+            ->filter(fn ($paths, string $id): bool => ! Str::isUuid($id) || ! File::withTrashed()->whereKey($id)->exists())
             ->flatten();
 
         $disk->delete($orphans->all());

@@ -35,7 +35,7 @@ class UpdateTransactionRequest extends FormRequest
         $currentAccountIds = array_values(array_filter([$transaction->account_id, $transaction->transaction?->account_id]));
         $currentCategoryIds = array_filter([$transaction->category_id]);
 
-        $activeAccount = Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+        $activeAccount = Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
             ->where('user_id', $this->user()->id)
             ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhereIn('id', $currentAccountIds)));
 
@@ -53,7 +53,7 @@ class UpdateTransactionRequest extends FormRequest
                 'exclude_if:type,transfer',
                 'nullable',
                 'uuid',
-                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhereIn('id', $currentCategoryIds))),
             ],
@@ -76,7 +76,7 @@ class UpdateTransactionRequest extends FormRequest
             'remove_attachments' => ['array'],
             'remove_attachments.*' => [
                 'uuid',
-                Rule::exists('files', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('files', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('fileable_type', Transaction::class)
                     ->whereIn('fileable_id', array_filter([$transaction->id, $transaction->transaction_id]))),
             ],

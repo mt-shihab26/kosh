@@ -137,7 +137,9 @@ class RecurringTransactionController extends Controller
 
         $recurringTransaction->delete();
 
-        return to_route("recurring-transactions.index")->with("success", __("Recurring transaction deleted."));
+        return to_route("recurring-transactions.index")
+            ->with("success", __("Recurring transaction deleted."))
+            ->with("undo", route("trash.restore", ["recurring-transactions", $recurringTransaction->id]));
     }
 
     /**

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -27,6 +28,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $description
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read User $user
  * @property-read Account $account
  * @property-read Category|null $category
@@ -39,7 +41,7 @@ use Illuminate\Support\Carbon;
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -56,17 +58,31 @@ class Transaction extends Model
     }
 
     /**
-     * Delete the transaction's files along with it, and the files of the other side of
-     * its transfer, which the database deletes with it.
+     * Take the other side of a transfer along when a transaction is deleted or restored, matched by
+     * the same deleted_at. Files stay until the transaction is deleted for good; then the files of
+     * both sides go, and the database deletes the other side.
      */
     protected static function booted(): void
     {
-        static::deleting(function (Transaction $transaction): void {
-            File::query()
+        static::softDeleted(function (Transaction $transaction): void {
+            static::query()
+                ->where('transaction_id', $transaction->id)
+                ->update(['deleted_at' => $transaction->deleted_at]);
+        });
+
+        static::restoring(function (Transaction $transaction): void {
+            static::onlyTrashed()
+                ->where('transaction_id', $transaction->id)
+                ->where('deleted_at', $transaction->deleted_at)
+                ->update(['deleted_at' => null]);
+        });
+
+        static::forceDeleting(function (Transaction $transaction): void {
+            File::withTrashed()
                 ->where('fileable_type', Transaction::class)
-                ->whereIn('fileable_id', static::where('transaction_id', $transaction->id)->pluck('id')->push($transaction->id))
+                ->whereIn('fileable_id', static::withTrashed()->where('transaction_id', $transaction->id)->pluck('id')->push($transaction->id))
                 ->get()
-                ->each->delete();
+                ->each->forceDelete();
         });
     }
 

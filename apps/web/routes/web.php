@@ -19,6 +19,7 @@ use App\Http\Controllers\Reports\NetWorthReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -144,4 +145,10 @@ Route::prefix('/settings')->middleware('auth')->group(function () {
     Route::prefix('/appearance')->middleware('verified')->group(function () {
         Route::patch('/', [SettingsController::class, 'updateAppearance'])->name('settings.appearance.update');
     });
+});
+
+Route::prefix('/settings/trash')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [TrashController::class, 'index'])->name('trash.index');
+    Route::post('{kind}/{id}/restore', [TrashController::class, 'restore'])->name('trash.restore');
+    Route::delete('{kind}/{id}', [TrashController::class, 'destroy'])->name('trash.destroy');
 });

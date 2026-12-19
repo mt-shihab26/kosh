@@ -7,7 +7,7 @@ use App\Models\User;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertDatabaseCount;
 use function Pest\Laravel\assertDatabaseHas;
-use function Pest\Laravel\assertModelMissing;
+use function Pest\Laravel\assertSoftDeleted;
 
 describe('exchange-rates.update', function () {
     it('saves rates against the user\'s default currency', function () {
@@ -26,7 +26,7 @@ describe('exchange-rates.update', function () {
 
         actingAs($user)->put(route('exchange-rates.update'), ['rates' => ['USD' => '']]);
 
-        assertModelMissing($rate);
+        assertSoftDeleted($rate);
     });
 
     it('rejects a currency the app does not support', function () {

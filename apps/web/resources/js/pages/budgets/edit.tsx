@@ -3,7 +3,7 @@ import type { TCategory } from "@/types/models";
 
 import { AppLayout } from "@/layouts/app-layout";
 import { BudgetForm } from "@/components/screens/budgets/form";
-import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { DeleteButton } from "@/components/elements/delete-button";
 
 type TFormProps = ComponentProps<typeof BudgetForm>;
 
@@ -34,12 +34,7 @@ const EditBudget = ({
                             Changing the period starts the budget again from the current one.
                         </p>
                     </div>
-                    <DeleteDialog
-                        title="Delete budget?"
-                        description={`The budget for "${budget.category.name}" will be deleted. The category and its transactions stay.`}
-                        action="Delete"
-                        url={route("budgets.destroy", budget.id)}
-                    />
+                    <DeleteButton url={route("budgets.destroy", budget.id)} />
                 </div>
 
                 <BudgetForm

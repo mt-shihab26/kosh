@@ -35,7 +35,7 @@ class UpdateCategoryRequest extends FormRequest
                 'nullable',
                 'uuid',
                 Rule::notIn([$category->id, ...$category->descendantIds()]),
-                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)),
             ],
             'name' => ['required', 'string', 'max:255'],

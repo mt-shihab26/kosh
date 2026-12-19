@@ -142,7 +142,10 @@ const ShowAccount = ({
                                 label: "Delete",
                                 icon: RiDeleteBinLine,
                                 isDestructive: true,
-                                onClick: () => setIsDeleting(true),
+                                onClick: () =>
+                                    account.transactions_count > 0
+                                        ? setIsDeleting(true)
+                                        : router.delete(route("accounts.destroy", account.id)),
                             },
                         ]}
                     />
@@ -156,16 +159,12 @@ const ShowAccount = ({
 
                     <DeleteDialog
                         title="Delete account"
-                        description={
-                            account.transactions_count > 0
-                                ? `"${account.name}" has transactions. Delete or move them first.`
-                                : `Are you sure you want to delete "${account.name}"? This cannot be undone.`
-                        }
+                        description={`"${account.name}" has transactions. Delete or move them first.`}
                         action="Delete account"
                         url={route("accounts.destroy", account.id)}
                         open={isDeleting}
                         onOpenChange={setIsDeleting}
-                        blocked={account.transactions_count > 0}
+                        blocked
                     />
                 </div>
             </div>

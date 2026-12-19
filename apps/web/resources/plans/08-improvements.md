@@ -173,7 +173,7 @@ Feature tests (Pest) for what L3–L9 added, the parts that are easy to break:
 - **Fix**: the user's default currency (L4) is the base. An `exchange_rates` table (user, currency, rate to the base, entered by hand) and a small page under Settings to set them. Totals that add across accounts (net worth, the dashboard balance card and This month, the net worth report) convert into the base and show one figure, with the per-currency figures still shown under it. A currency with no rate stays separate and says it's missing a rate.
 - No fetching of rates from outside services.
 
-## [ ] N5. Soft deletes, with Undo and a Trash page
+## [x] N5. Soft deletes, with Undo and a Trash page
 
 Decided on 2026-12-20: every table with a model gets soft deletes, users included, and deleted things come back through an Undo toast or a Trash page.
 
@@ -183,7 +183,7 @@ Decided on 2026-12-20: every table with a model gets soft deletes, users include
 - **Files**: deleting no longer removes anything from storage. Only "Delete forever" does, so a restored transaction, account or category gets its attachments and logo back.
 - **Undo**: deleting a transaction, account, category, tag, budget or recurring transaction happens at once, with no confirm dialog. The toast says "… deleted" with an Undo button for a few seconds. Delete account in Profile keeps its password check.
 - **Trash page** under Settings: everything deleted, newest first, grouped by kind, with Restore and Delete forever (that one asks first). Restoring something whose account or category is still deleted says so instead of bringing back a broken row.
-- **Users**: Delete account only hides the user and their data. They can't log in, and the email stays taken, so signing up again with it says so.
+- **Users**: Delete account only hides the user and their data. They can't log in, with a password or a passkey, and the email stays taken. The `users:prune` command runs daily and, 90 days after, deletes the user for good with every row they own in every table, deleted ones included, and their stored files.
 - Tests for each of these.
 
 ## [ ] N4. Decide first

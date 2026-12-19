@@ -31,6 +31,7 @@ return new class extends Migration
             $table->string('thumbnail_path')->nullable();
 
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index(['user_id', 'collection']);
             $table->index(['fileable_type', 'fileable_id', 'collection']);

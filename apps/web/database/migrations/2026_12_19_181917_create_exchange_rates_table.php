@@ -21,8 +21,9 @@ return new class extends Migration
             $table->decimal('rate', 18, 6);
 
             $table->timestamps();
+            $table->softDeletes();
 
-            $table->unique(['user_id', 'currency', 'base_currency']);
+            $table->index(['user_id', 'currency', 'base_currency']);
         });
     }
 

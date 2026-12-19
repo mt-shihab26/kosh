@@ -28,8 +28,9 @@ return new class extends Migration
             $table->date("alerted_from")->nullable();
 
             $table->timestamps();
+            $table->softDeletes();
 
-            $table->unique(["user_id", "category_id", "period"]);
+            $table->index(["user_id", "category_id", "period"]);
         });
     }
 

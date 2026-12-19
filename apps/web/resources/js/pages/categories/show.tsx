@@ -134,7 +134,10 @@ const ShowCategory = ({
                                 label: "Delete",
                                 icon: RiDeleteBinLine,
                                 isDestructive: true,
-                                onClick: () => setIsDeleting(true),
+                                onClick: () =>
+                                    subcategories.length > 0 || category.transactions_count > 0
+                                        ? setIsDeleting(true)
+                                        : router.delete(route("categories.destroy", category.id)),
                             },
                         ]}
                     />
@@ -144,15 +147,13 @@ const ShowCategory = ({
                         description={
                             subcategories.length > 0
                                 ? `"${category.name}" has subcategories. Delete or move them first.`
-                                : category.transactions_count > 0
-                                  ? `"${category.name}" has transactions. Move them to another category first.`
-                                  : `Are you sure you want to delete "${category.name}"? This cannot be undone.`
+                                : `"${category.name}" has transactions. Move them to another category first.`
                         }
                         action="Delete category"
                         url={route("categories.destroy", category.id)}
                         open={isDeleting}
                         onOpenChange={setIsDeleting}
-                        blocked={subcategories.length > 0 || category.transactions_count > 0}
+                        blocked
                     />
                 </div>
             </div>

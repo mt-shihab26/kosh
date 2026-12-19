@@ -311,6 +311,7 @@ class DashboardController extends Controller
     {
         return $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
             ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')
             ->where('transactions.occurred_at', '>=', $from->copy()->startOfDay()->utc())

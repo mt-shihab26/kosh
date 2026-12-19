@@ -1,6 +1,7 @@
 import {
     RiArrowLeftRightLine,
     RiBarChartGroupedLine,
+    RiDeleteBinLine,
     RiAttachment2,
     RiFileDownloadLine,
     RiFileUploadLine,
@@ -111,6 +112,11 @@ export const moneyLinks = [
         title: "Exchange rates",
         href: route("exchange-rates.index"),
         icon: RiExchangeDollarLine,
+    },
+    {
+        title: "Trash",
+        href: route("trash.index"),
+        icon: RiDeleteBinLine,
     },
 ];
 

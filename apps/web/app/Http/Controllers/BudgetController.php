@@ -133,7 +133,9 @@ class BudgetController extends Controller
 
         $budget->delete();
 
-        return to_route("budgets.index")->with("success", __("Budget deleted."));
+        return to_route("budgets.index")
+            ->with("success", __("Budget deleted."))
+            ->with("undo", route("trash.restore", ["budgets", $budget->id]));
     }
 
     /**

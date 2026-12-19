@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
@@ -24,6 +25,7 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $description
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read User $user
  * @property-read Collection<int, Transaction> $transactions
  */
@@ -31,7 +33,7 @@ use Illuminate\Support\Facades\DB;
 class Tag extends Model
 {
     /** @use HasFactory<TagFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -105,8 +107,11 @@ class Tag extends Model
     {
         $rows = DB::table('tag_transaction')
             ->join('tags', 'tags.id', '=', 'tag_transaction.tag_id')
+            ->whereNull('tags.deleted_at')
             ->join('transactions', 'transactions.id', '=', 'tag_transaction.transaction_id')
+            ->whereNull('transactions.deleted_at')
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
             ->where('tags.user_id', $user->id)
             ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')

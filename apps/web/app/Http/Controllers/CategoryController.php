@@ -206,7 +206,9 @@ class CategoryController extends Controller
 
         $category->delete();
 
-        return to_route("categories.index")->with("success", __("Category deleted."));
+        return to_route("categories.index")
+            ->with("success", __("Category deleted."))
+            ->with("undo", route("trash.restore", ["categories", $category->id]));
     }
 
     /**
@@ -218,7 +220,7 @@ class CategoryController extends Controller
     private function saveLogo(Request $request, Category $category): void
     {
         if ($request->hasFile("logo")) {
-            $category->logo?->delete();
+            $category->logo?->forceDelete();
 
             File::saveUpload($category, $request->file("logo"), FileCollection::CategoryLogos);
 
@@ -228,7 +230,7 @@ class CategoryController extends Controller
         }
 
         if ($request->boolean("remove_logo") || $category->icon !== null) {
-            $category->logo?->delete();
+            $category->logo?->forceDelete();
         }
     }
 

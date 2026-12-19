@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Arr;
@@ -42,6 +43,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read Collection<int, Account> $accounts
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
@@ -55,7 +57,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasUuids, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, HasUuids, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * The default values of the user's attributes, matching the database defaults so a user that was
@@ -85,20 +87,51 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Delete the user's stored files along with them. The database deletes the rows.
-     *
-     * Subcategories are detached from their parents first, since the database refuses
-     * to delete a category that still has subcategories, even in the same cascade.
+     * Delete all the user's data and stored files when they are deleted for good. A soft-deleted user
+     * keeps everything, hidden, since they can no longer log in, until the users:prune command
+     * deletes them for good 90 days later.
      */
     protected static function booted(): void
     {
-        static::deleting(function (User $user): void {
-            $user->categories()->whereNotNull('category_id')->update(['category_id' => null]);
+        static::forceDeleting(function (User $user): void {
+            $user->deleteAllData();
         });
 
-        static::deleted(function (User $user): void {
+        static::forceDeleted(function (User $user): void {
             Storage::disk(File::DISK)->deleteDirectory("files/{$user->id}");
         });
+    }
+
+    /**
+     * Delete every row the user owns in every table, deleted ones included, without waiting on
+     * the database's cascades: notifications and sessions have none.
+     *
+     * Rows that others point to go after them: tag links before tags and transactions, transactions
+     * before accounts, categories and recurring transactions, and subcategories are detached from
+     * their parents first, since the database refuses to delete a category that still has some.
+     */
+    public function deleteAllData(): void
+    {
+        $transactionIds = Transaction::withTrashed()->where('user_id', $this->id)->select('id');
+
+        DB::table('tag_transaction')->whereIn('transaction_id', $transactionIds)->delete();
+        Transaction::withTrashed()->where('user_id', $this->id)->whereNotNull('transaction_id')->forceDelete();
+        Transaction::withTrashed()->where('user_id', $this->id)->forceDelete();
+        RecurringTransaction::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Budget::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Category::withTrashed()->where('user_id', $this->id)->update(['category_id' => null]);
+        Category::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Tag::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Account::withTrashed()->where('user_id', $this->id)->forceDelete();
+        File::withTrashed()->where('user_id', $this->id)->forceDelete();
+        ExchangeRate::withTrashed()->where('user_id', $this->id)->forceDelete();
+        $this->passkeys()->delete();
+        $this->notifications()->delete();
+        DB::table('password_reset_tokens')->where('email', $this->email)->delete();
+        DB::connection(config('session.connection'))
+            ->table(config('session.table', 'sessions'))
+            ->where('user_id', $this->id)
+            ->delete();
     }
 
     /**

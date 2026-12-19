@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Illuminate\Http\UploadedFile;
@@ -37,6 +38,7 @@ use Illuminate\Support\Facades\Storage;
  * @property string|null $thumbnail_path
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read string $url
  * @property-read string $thumbnail_url
  * @property-read User $user
@@ -48,7 +50,7 @@ use Illuminate\Support\Facades\Storage;
 class File extends Model
 {
     /** @use HasFactory<FileFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * The disk every file is stored on.
@@ -84,11 +86,12 @@ class File extends Model
     }
 
     /**
-     * Delete the stored file and its thumbnail along with the row.
+     * Delete the stored file and its thumbnail when the row is deleted for good. A soft-deleted file
+     * keeps them, so it can be restored.
      */
     protected static function booted(): void
     {
-        static::deleted(function (File $file): void {
+        static::forceDeleted(function (File $file): void {
             Storage::disk($file->disk)->delete(array_filter([$file->path, $file->thumbnail_path]));
         });
     }

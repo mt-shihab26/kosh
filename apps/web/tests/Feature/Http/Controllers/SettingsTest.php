@@ -9,6 +9,7 @@ use Laravel\Fortify\Features;
 use function Pest\Laravel\actingAs;
 use function Pest\Laravel\assertAuthenticatedAs;
 use function Pest\Laravel\assertGuest;
+use function Pest\Laravel\assertSoftDeleted;
 use function Pest\Laravel\post;
 
 describe('settings.security.edit', function () {
@@ -228,7 +229,7 @@ describe('settings.profile.update', function () {
 });
 
 describe('settings.profile.destroy', function () {
-    it('deletes the user account', function () {
+    it('soft deletes the user account, so they can no longer log in', function () {
         $user = User::factory()->create();
 
         $response = actingAs($user)
@@ -241,7 +242,16 @@ describe('settings.profile.destroy', function () {
             ->assertRedirect(route('home'));
 
         assertGuest();
-        expect($user->fresh())->toBeNull();
+        assertSoftDeleted($user);
+    });
+
+    it('refuses to log in a deleted user', function () {
+        $user = User::factory()->create();
+        $user->delete();
+
+        $this->post(route('login.store'), ['email' => $user->email, 'password' => 'password']);
+
+        assertGuest();
     });
 
     it('requires the correct password to delete the account', function () {

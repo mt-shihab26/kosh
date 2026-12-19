@@ -33,7 +33,7 @@ class StoreTransactionRequest extends FormRequest
             'account_id' => [
                 'required',
                 'uuid',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->whereNull('archived_at')),
             ],
@@ -42,7 +42,7 @@ class StoreTransactionRequest extends FormRequest
                 'required',
                 'uuid',
                 'different:account_id',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->whereNull('archived_at')),
             ],
@@ -50,7 +50,7 @@ class StoreTransactionRequest extends FormRequest
                 'exclude_if:type,transfer',
                 'nullable',
                 'uuid',
-                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->whereNull('archived_at')),
             ],

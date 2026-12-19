@@ -7,11 +7,10 @@ import type {
     TTransaction,
 } from "@/types/models";
 
-import { useState } from "react";
 
 import { formatNumber, formatPath, formatTransactionTitle } from "@/lib/formats";
 
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { RiDeleteBinLine, RiEditLine, RiRepeatLine, RiRepeat2Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
@@ -23,7 +22,6 @@ import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { ActionsMenu } from "@/components/elements/actions-menu";
 
 const ShowTransaction = ({
@@ -40,7 +38,6 @@ const ShowTransaction = ({
     };
     categoryAncestors: Pick<TCategory, "id" | "name">[];
 }) => {
-    const [isDeleting, setIsDeleting] = useState(false);
     const other = transaction.transaction;
     const attachments = [...transaction.files, ...(other?.files ?? [])];
     const isIncome = transaction.type === "income";
@@ -135,22 +132,9 @@ const ShowTransaction = ({
                                 label: "Delete",
                                 icon: RiDeleteBinLine,
                                 isDestructive: true,
-                                onClick: () => setIsDeleting(true),
+                                onClick: () => router.delete(route("transactions.destroy", transaction.id)),
                             },
                         ]}
-                    />
-
-                    <DeleteDialog
-                        title="Delete transaction"
-                        description={
-                            other
-                                ? "This deletes both sides of the transfer. This cannot be undone."
-                                : "Are you sure you want to delete this transaction? This cannot be undone."
-                        }
-                        action="Delete transaction"
-                        url={route("transactions.destroy", transaction.id)}
-                        open={isDeleting}
-                        onOpenChange={setIsDeleting}
                     />
                 </div>
             </div>

@@ -106,6 +106,7 @@ class NetWorthReportController extends Controller
 
         $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
             ->whereNull('accounts.archived_at')
             ->where('transactions.occurred_at', '<', $start)
             ->selectRaw("accounts.currency as currency, sum({$signed}) as total", [TransactionType::Income->value])
@@ -120,6 +121,7 @@ class NetWorthReportController extends Controller
 
         $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
             ->whereNull('accounts.archived_at')
             ->where('transactions.occurred_at', '>=', $start)
             ->where('transactions.occurred_at', '<', $end)

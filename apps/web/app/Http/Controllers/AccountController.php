@@ -205,7 +205,9 @@ class AccountController extends Controller
 
         $account->delete();
 
-        return to_route("accounts.index")->with("success", __("Account deleted."));
+        return to_route("accounts.index")
+            ->with("success", __("Account deleted."))
+            ->with("undo", route("trash.restore", ["accounts", $account->id]));
     }
 
     /**
@@ -217,7 +219,7 @@ class AccountController extends Controller
     private function saveLogo(Request $request, Account $account): void
     {
         if ($request->hasFile("logo")) {
-            $account->logo?->delete();
+            $account->logo?->forceDelete();
 
             File::saveUpload($account, $request->file("logo"), FileCollection::AccountLogos);
 
@@ -227,7 +229,7 @@ class AccountController extends Controller
         }
 
         if ($request->boolean("remove_logo") || $account->icon !== null) {
-            $account->logo?->delete();
+            $account->logo?->forceDelete();
         }
     }
 

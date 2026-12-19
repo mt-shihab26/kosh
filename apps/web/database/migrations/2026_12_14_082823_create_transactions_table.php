@@ -27,6 +27,7 @@ return new class extends Migration
             $table->string("description")->nullable();
 
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index(["user_id", "occurred_at"]);
             $table->index(["user_id", "type", "occurred_at"]);
