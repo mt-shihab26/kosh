@@ -97,7 +97,7 @@ Today the tab bar has two tabs and "+" (Dashboard, Transactions). Everything els
     - Files: Attachments, Import, Export
     - Settings: Profile, Security, theme switch, Log out
 - **Avatar menu**: flat. Name and email, Profile, Settings, Theme, Log out. No submenus.
-- **Desktop**: the same groups as one sidebar or a top nav, built from the same link arrays in `lib/links.ts`, so the More page and the desktop nav never drift apart.
+- **Wide screens**: the same groups as one sidebar or a top nav, built from the same link arrays in `lib/links.ts`, so the More page and the top nav never drift apart.
 - The command palette stays as the power-user way in.
 
 ## [x] U2. A shorter dashboard
