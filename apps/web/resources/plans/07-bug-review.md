@@ -97,13 +97,13 @@ Found while testing #5.
 - **Trigger**: someone who stole a session or a remember-me cookie stays logged in after the password changes.
 - **Fix**: call `Auth::logoutOtherDevices($request->password)` after updating, or add the `AuthenticateSession` middleware to the `web` group. Reset the `remember_token` in `ResetUserPassword`.
 
-### [ ] 14. Import files are left behind when the job is dropped
+### [x] 14. Import files are left behind when the job is dropped
 
 - **Where**: `ImportTransactions` (`$deleteWhenMissingModels = true`), `PruneFiles` (only looks in `files/`).
 - **Trigger**: delete the account or user while an import is waiting in the queue. The job is dropped without running `failed()`, so `imports/{uuid}.csv` stays on disk forever.
 - **Fix**: also prune `imports/*.csv` older than a day in `files:prune`.
 
-### [ ] 15. `files:prune` deletes every row of a type that isn't a class
+### [x] 15. `files:prune` deletes every row of a type that isn't a class
 
 - **Where**: `PruneFiles::pruneOrphanRows()`.
 - **Trigger**: if `fileable_type` ever holds something other than a model class name (a morph map alias added later, or a model that was renamed), `is_subclass_of` is false and the query has no `whereNotIn`, so every file of that type is deleted.
