@@ -25,6 +25,7 @@ Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys']
 
 Route::prefix("/dashboard")->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::post('dismiss-guide', [DashboardController::class, 'dismissGuide'])->name('dashboard.dismiss-guide');
 });
 
 Route::get('/more', [MoreController::class, 'index'])->middleware(['auth', 'verified'])->name('more.index');

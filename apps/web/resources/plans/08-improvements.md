@@ -75,7 +75,7 @@ Plan 04 #4 already lists this as "Next".
 - **Where**: the search in `TransactionController::index()` (and the other lists that use `whereContains`).
 - **Fix**: when the search is a number ("1500", "1,500"), also match `amount` exactly. Escape `%` and `_` before `whereContains` (07 "Not bugs" already notes this).
 
-## [ ] L10. Smaller logic cleanups
+## [x] L10. Smaller logic cleanups
 
 - `Account::balance()` adds floats while `User::balances()` uses `Decimal`; switch to `Decimal::from` so the account page and the list can never differ by a cent (07, "Not bugs").
 - The header pill ("Tap for balance") only adds up `AccountType::Cash` accounts (`HandleInertiaRequests`, `cashBalances`). That's a fine choice, but the pill should say "Cash" in its tooltip or label, so nobody reads it as their total.

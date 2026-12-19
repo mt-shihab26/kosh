@@ -14,8 +14,6 @@ import { RecurringTransactionRow } from "@/components/screens/recurring-transact
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-const DISMISSED_KEY = "welcome-guide-dismissed";
-
 type TDashboardBudget = {
     id: string;
     amount: string;
@@ -56,39 +54,36 @@ export const NeedsAttention = ({
     recurringTransactions,
     budgets,
 }: {
-    setup: { account: boolean; category: boolean; transaction: boolean };
+    setup: { balances: boolean; transaction: boolean; plan: boolean } | null;
     recurringTransactions: ComponentProps<typeof RecurringTransactionRow>["recurringTransaction"][];
     budgets?: TDashboardBudget[];
 }) => {
-    const [isGuideDismissed, setIsGuideDismissed] = useState(
-        () => typeof localStorage !== "undefined" && localStorage.getItem(DISMISSED_KEY) === "1",
-    );
     const [processing, setProcessing] = useState<{ id: string; action: "confirm" | "skip" } | null>(
         null,
     );
 
     const steps = [
         {
-            title: "Add an account",
-            href: route("accounts.create"),
-            action: "Add account",
-            isDone: setup.account,
-        },
-        {
-            title: "Set up categories",
-            href: route("categories.create"),
-            action: "Add category",
-            isDone: setup.category,
+            title: "Check your account balances",
+            href: route("accounts.index"),
+            action: "Open accounts",
+            isDone: setup?.balances ?? true,
         },
         {
             title: "Record a transaction",
             href: route("transactions.create"),
             action: "Add transaction",
-            isDone: setup.transaction,
+            isDone: setup?.transaction ?? true,
+        },
+        {
+            title: "Set a budget or import a CSV",
+            href: route("budgets.create"),
+            action: "Add budget",
+            isDone: setup?.plan ?? true,
         },
     ];
 
-    const openSteps = isGuideDismissed ? [] : steps.filter((step) => !step.isDone);
+    const openSteps = steps.filter((step) => !step.isDone);
     const closeBudgets = (budgets ?? []).filter((budget) => budget.progress.percent >= 80);
 
     if (openSteps.length === 0 && recurringTransactions.length === 0 && closeBudgets.length === 0) {
@@ -96,8 +91,7 @@ export const NeedsAttention = ({
     }
 
     const dismissGuide = (): void => {
-        localStorage.setItem(DISMISSED_KEY, "1");
-        setIsGuideDismissed(true);
+        router.post(route("dashboard.dismiss-guide"), {}, { preserveScroll: true });
     };
 
     const submit = (id: string, action: "confirm" | "skip"): void => {

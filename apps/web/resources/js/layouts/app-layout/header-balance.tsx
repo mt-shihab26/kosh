@@ -30,13 +30,14 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
             <button
                 type="button"
                 aria-label={isRevealed ? "Hide cash balance" : "Show cash balance"}
-                title={isRevealed ? "Hide cash balance" : "Show cash balance"}
+                title={isRevealed ? "Hide cash balance" : "Show cash balance (cash accounts only)"}
                 className={className}
                 onClick={() => setIsRevealed((revealed) => !revealed)}
             >
                 <RiCoinsLine className="size-4 shrink-0" />
                 {isRevealed ? (
                     <span className="animate-in truncate font-medium tabular-nums duration-300 fade-in slide-in-from-left-2">
+                        <span className="sr-only">Cash: </span>
                         {entries.length === 0 ? (
                             <Money amount={0} />
                         ) : (
@@ -50,8 +51,8 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                     </span>
                 ) : (
                     <>
-                        <span className="truncate max-[359px]:sr-only sm:hidden">Balance</span>
-                        <span className="hidden truncate sm:inline">Tap for balance</span>
+                        <span className="truncate max-[359px]:sr-only sm:hidden">Cash</span>
+                        <span className="hidden truncate sm:inline">Tap for cash</span>
                     </>
                 )}
             </button>

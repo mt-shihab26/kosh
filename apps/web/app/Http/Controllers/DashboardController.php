@@ -7,10 +7,12 @@ use App\Enums\TransactionType;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Notifications\ImportFinishedNotification;
 use App\Support\Decimal;
 use App\Support\Timezone;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -57,16 +59,37 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get which of the first steps the user has taken, for the welcome guide.
-     *
-     * @return array{account: bool, category: bool, transaction: bool}
+     * Hide the getting started steps on the dashboard for good, on every device.
      */
-    private function setup(User $user): array
+    public function dismissGuide(Request $request): RedirectResponse
     {
+        $request->user()->forceFill(['guide_dismissed_at' => Carbon::now()])->save();
+
+        return back();
+    }
+
+    /**
+     * Get which of the first steps the user has taken, for the getting started guide, or null once
+     * they have dismissed it.
+     *
+     * Registration already creates the default accounts and categories, so the steps are the ones
+     * that still need doing: checking the balances (any account edited, or any transaction, counts),
+     * recording a transaction, and setting a budget or importing a CSV.
+     *
+     * @return array{balances: bool, transaction: bool, plan: bool}|null
+     */
+    private function setup(User $user): ?array
+    {
+        if ($user->guide_dismissed_at !== null) {
+            return null;
+        }
+
+        $hasTransactions = $user->transactions()->exists();
+
         return [
-            'account' => $user->accounts()->exists(),
-            'category' => $user->categories()->exists(),
-            'transaction' => $user->transactions()->exists(),
+            'balances' => $hasTransactions || $user->accounts()->whereColumn('updated_at', '>', 'created_at')->exists(),
+            'transaction' => $hasTransactions,
+            'plan' => $user->budgets()->exists() || $user->notifications()->where('type', ImportFinishedNotification::class)->exists(),
         ];
     }
 
