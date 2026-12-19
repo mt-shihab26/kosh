@@ -6,7 +6,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 
 ## High
 
-### [ ] 1. Deleting your account fails for every real user
+### [x] 1. Deleting your account fails for every real user
 
 - **Where**: `database/migrations/2026_12_14_070548_create_categories_table.php` (`category_id ... ->restrictOnDelete()`), `SettingsController::destroyProfile()`.
 - **Trigger**: register (which creates nested default categories), then delete the account from settings. Deleting the user cascades to `categories`, and SQLite checks `RESTRICT` on the self-reference straight away, before the children are gone, so the delete fails with `FOREIGN KEY constraint failed`. I reproduced this in plain SQLite: with `RESTRICT` the cascade fails, and with `NO ACTION` it works. The test in `SettingsTest` passes only because its user has no categories.
@@ -91,7 +91,7 @@ Found while testing #5.
 - **Trigger**: `?interval=daily&from=0001-01-01` builds about 740,000 points for each currency in memory and sends them all back.
 - **Fix**: add `after_or_equal:1970-01-01` (or similar) to `from`, and limit the daily interval to a range such as 2 years, switching to monthly when it's longer.
 
-### [ ] 13. Changing your password leaves other sessions logged in
+### [x] 13. Changing your password leaves other sessions logged in
 
 - **Where**: `SettingsController::updatePassword()`, `ResetUserPassword`.
 - **Trigger**: someone who stole a session or a remember-me cookie stays logged in after the password changes.

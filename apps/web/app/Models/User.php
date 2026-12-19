@@ -19,7 +19,9 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -69,9 +71,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 
     /**
      * Delete the user's stored files along with them. The database deletes the rows.
+     *
+     * Subcategories are detached from their parents first, since the database refuses
+     * to delete a category that still has subcategories, even in the same cascade.
      */
     protected static function booted(): void
     {
+        static::deleting(function (User $user): void {
+            $user->categories()->whereNotNull('category_id')->update(['category_id' => null]);
+        });
+
         static::deleted(function (User $user): void {
             Storage::disk(File::DISK)->deleteDirectory("files/{$user->id}");
         });
@@ -231,6 +240,26 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             ->pluck('total', 'id')
             ->map(fn ($total): string => Decimal::from($total))
             ->all();
+    }
+
+    /**
+     * Log the user out everywhere except the given session, such as after their password changes.
+     *
+     * Their other database sessions are deleted and their remember-me token is replaced, so no
+     * other browser stays logged in. Pass null to log them out of every session.
+     */
+    public function logoutOtherSessions(?string $currentSessionId): void
+    {
+        if (config('session.driver') === 'database') {
+            DB::connection(config('session.connection'))
+                ->table(config('session.table', 'sessions'))
+                ->where('user_id', $this->id)
+                ->when($currentSessionId, fn ($query, string $id) => $query->where('id', '!=', $id))
+                ->delete();
+        }
+
+        $this->setRememberToken(Str::random(60));
+        $this->save();
     }
 
     /**
