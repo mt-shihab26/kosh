@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('tags', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
-            $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
+            $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
 
             $table->string("name", 50);
             $table->string("color")->nullable();
@@ -26,8 +26,8 @@ return new class extends Migration
         });
 
         Schema::create('tag_transaction', function (Blueprint $table) {
-            $table->foreignUuid("tag_id")->constrained()->cascadeOnDelete();
-            $table->foreignUuid("transaction_id")->constrained()->cascadeOnDelete();
+            $table->foreignUuid("tag_id")->constrained("tags")->cascadeOnDelete();
+            $table->foreignUuid("transaction_id")->constrained("transactions")->cascadeOnDelete();
 
             $table->primary(["tag_id", "transaction_id"]);
             $table->index("transaction_id");

@@ -16,14 +16,13 @@ return new class extends Migration
         Schema::create('recurring_transactions', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
-            $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
-            $table->foreignUuid("account_id")->constrained()->cascadeOnDelete();
-            $table->foreignUuid("category_id")->nullable()->constrained()->nullOnDelete();
+            $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
+            $table->foreignUuid("account_id")->constrained("accounts")->cascadeOnDelete();
+            $table->foreignUuid("category_id")->nullable()->constrained("categories")->nullOnDelete();
 
             $table->string("type")->default(TransactionType::Expense);
             $table->decimal("amount", 15, 2);
             $table->string("description")->nullable();
-
             $table->string("frequency")->default(Frequency::Monthly);
             $table->unsignedSmallInteger("interval")->default(1);
             $table->date("starts_on");
