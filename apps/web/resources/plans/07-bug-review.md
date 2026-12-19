@@ -85,7 +85,7 @@ Found while testing #5.
 - **Trigger**: a user in UTC−5 with `next_on` = today. At 00:00 UTC it is still yesterday for them, so `isDue()` is false. It only runs at the next midnight UTC, 19:00 their time.
 - **Fix**: run it `->hourly()`. `isDue()` already uses each row's own timezone, so running it more often is safe.
 
-### [ ] 12. The daily net worth report has no limit on its date range
+### [x] 12. The daily net worth report has no limit on its date range
 
 - **Where**: `NetWorthReportRequest`, `NetWorthReportController::netWorth()`.
 - **Trigger**: `?interval=daily&from=0001-01-01` builds about 740,000 points for each currency in memory and sends them all back.

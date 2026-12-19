@@ -15,9 +15,16 @@ use Inertia\Response;
 class NetWorthReportController extends Controller
 {
     /**
+     * The longest range, in days, that is shown day by day. Longer ranges are shown by month, so the
+     * report never has to build hundreds of thousands of points.
+     */
+    private const int MAX_DAILY_DAYS = 731;
+
+    /**
      * Show the total balance of the user's accounts at the end of each day or month over a date range.
      *
-     * With no start date the range starts on the day of the first transaction.
+     * With no start date the range starts on the day of the first transaction. A daily range longer
+     * than two years is shown by month instead.
      */
     public function index(NetWorthReportRequest $request): Response
     {
@@ -46,9 +53,14 @@ class NetWorthReportController extends Controller
         };
 
         $to = $filters['to'] !== '' ? Carbon::parse($filters['to'], $timezone) : $today->copy();
+        $to = $to->max($from);
+
+        if ($filters['interval'] === 'daily' && $from->diffInDays($to) > self::MAX_DAILY_DAYS) {
+            $filters['interval'] = 'monthly';
+        }
 
         return inertia('reports/net-worth/index', [
-            'netWorth' => $this->netWorth($request->user(), $from, $to->max($from), $filters['interval'] === 'daily'),
+            'netWorth' => $this->netWorth($request->user(), $from, $to, $filters['interval'] === 'daily'),
             'defaults' => $defaults,
             'filters' => $filters,
         ]);
