@@ -14,6 +14,7 @@ export const NumberInput = ({
     label,
     error,
     hideLabel,
+    action,
     className,
     value,
     onChange,
@@ -32,6 +33,7 @@ export const NumberInput = ({
     label?: string;
     error?: string;
     hideLabel?: boolean;
+    action?: ReactNode;
     className?: string;
     value: string;
     onChange?: (value: string) => void;
@@ -86,6 +88,7 @@ export const NumberInput = ({
             label={label}
             error={error}
             hideLabel={hideLabel}
+            action={action}
             className={className}
         >
             {prefix === undefined ? (

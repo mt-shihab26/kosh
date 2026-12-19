@@ -56,7 +56,7 @@ export const TagForm = ({ tag }: { tag?: TTag }) => {
                 value={data.description}
                 onChange={(value) => setData("description", value)}
                 error={errors.description}
-                placeholder="Optional"
+                placeholder="e.g. Spending on the December trip to Sylhet"
             />
 
             <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center gap-3 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0">

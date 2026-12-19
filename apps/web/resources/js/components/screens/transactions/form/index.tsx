@@ -130,7 +130,7 @@ export const TransactionForm = ({
                     error={errors.amount}
                     required
                     autoFocus={!isMobile}
-                    placeholder="0.00"
+                    placeholder="e.g. 1,500.00"
                 />
 
                 <TextInput
@@ -192,7 +192,7 @@ export const TransactionForm = ({
                 value={data.description}
                 onChange={(value) => setData("description", value)}
                 error={errors.description}
-                placeholder="Optional"
+                placeholder="e.g. Lunch with friends, groceries for the week"
             />
 
             <TagsInput

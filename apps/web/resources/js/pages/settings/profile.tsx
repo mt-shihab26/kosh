@@ -60,7 +60,7 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             name="name"
                             required
                             autoComplete="name"
-                            placeholder="Full name"
+                            placeholder="e.g. Rahim Ahmed"
                         />
 
                         <TextInput
@@ -72,7 +72,7 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             name="email"
                             required
                             autoComplete="username"
-                            placeholder="Email address"
+                            placeholder="e.g. you@example.com"
                         />
 
                         {isChangingEmail && (

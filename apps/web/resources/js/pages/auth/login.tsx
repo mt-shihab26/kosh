@@ -44,7 +44,7 @@ const Login = ({ status, canResetPassword }: { status?: string; canResetPassword
                         autoFocus
                         tabIndex={1}
                         autoComplete="email"
-                        placeholder="email@example.com"
+                        placeholder="e.g. you@example.com"
                     />
 
                     <PasswordInput

@@ -99,7 +99,7 @@ export const CategoryForm = ({
                 value={data.description}
                 onChange={(value) => setData("description", value)}
                 error={errors.description}
-                placeholder="Optional"
+                placeholder="e.g. Weekly bazar and supermarket runs"
             />
 
             {category && (

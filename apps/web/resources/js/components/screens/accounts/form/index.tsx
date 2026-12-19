@@ -83,7 +83,7 @@ export const AccountForm = ({
                     onChange={(value) => setData("opening_balance", value)}
                     error={errors.opening_balance}
                     required
-                    placeholder="0.00"
+                    placeholder="e.g. 5,000.00"
                 />
 
                 <SelectInput<TCurrency>
@@ -116,7 +116,7 @@ export const AccountForm = ({
                 value={data.description}
                 onChange={(value) => setData("description", value)}
                 error={errors.description}
-                placeholder="Optional"
+                placeholder="e.g. Salary account for daily spending"
             />
 
             {account && (

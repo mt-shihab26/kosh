@@ -37,7 +37,7 @@ const ForgotPassword = ({ status }: { status?: string }) => {
                         error={errors.email}
                         autoComplete="off"
                         autoFocus
-                        placeholder="email@example.com"
+                        placeholder="e.g. you@example.com"
                     />
 
                     <div className="my-6 flex items-center justify-start">

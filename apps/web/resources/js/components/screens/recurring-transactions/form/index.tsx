@@ -7,12 +7,13 @@ import type {
     TTransactionTypeOption,
 } from "@/types/options";
 
-import { formatDateInput } from "@/lib/formats";
+import { formatDateInput, formatSchedule } from "@/lib/formats";
 
 import { useForm } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
+import { RiInformationLine } from "@remixicon/react";
 import { Form } from "@/components/forms/form";
 import { TransactionTypeInput } from "@/components/forms/transaction-type-input";
 import { CategoryInput } from "@/components/forms/category-input";
@@ -21,9 +22,11 @@ import { AmountInput } from "@/components/forms/amount-input";
 import { NumberInput } from "@/components/forms/number-input";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
+import { TextareaInput } from "@/components/forms/textarea-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 export const RecurringTransactionForm = ({
     recurringTransaction,
@@ -68,9 +71,8 @@ export const RecurringTransactionForm = ({
 
     const currency =
         accounts.find((account) => account.value === data.account_id)?.currency ?? "BDT";
-    const unit = { daily: "days", weekly: "weeks", monthly: "months", yearly: "years" }[
-        data.frequency
-    ];
+    const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[data.frequency];
+    const units = `${unit}s`;
     const isMonthEnd = ["monthly", "yearly"].includes(data.frequency) && Number(data.next_on.slice(8)) > 28;
 
     const submit = (): void => {
@@ -103,10 +105,10 @@ export const RecurringTransactionForm = ({
                 error={errors.amount}
                 required
                 autoFocus={!isMobile}
-                placeholder="0.00"
+                placeholder="e.g. 25,000.00"
             />
 
-            <TextInput
+            <TextareaInput
                 label="Description"
                 name="description"
                 value={data.description}
@@ -147,15 +149,39 @@ export const RecurringTransactionForm = ({
                     error={errors.frequency}
                 />
 
-                <NumberInput
-                    label={`Every how many ${unit}`}
-                    name="interval"
-                    value={data.interval}
-                    onChange={(value) => setData("interval", value)}
-                    error={errors.interval}
-                    max={365}
-                    required
-                />
+                <div className="flex flex-col gap-2">
+                    <NumberInput
+                        label="Repeat every"
+                        name="interval"
+                        value={data.interval}
+                        onChange={(value) => setData("interval", value)}
+                        error={errors.interval}
+                        max={365}
+                        required
+                        action={
+                            <Tooltip>
+                                <TooltipTrigger
+                                    render={
+                                        <button
+                                            type="button"
+                                            className="flex cursor-pointer text-muted-foreground hover:text-foreground"
+                                            aria-label="What repeat every means"
+                                        />
+                                    }
+                                >
+                                    <RiInformationLine className="size-4" />
+                                </TooltipTrigger>
+                                <TooltipContent className="max-w-64">
+                                    How many {units} between each transaction. 1 is every{" "}
+                                    {unit}, 2 is every other {unit}, 3 is every third {unit}.
+                                </TooltipContent>
+                            </Tooltip>
+                        }
+                    />
+                    <p className="text-xs text-muted-foreground">
+                        {formatSchedule(data.frequency, Number(data.interval) || 1)}
+                    </p>
+                </div>
             </div>
 
             <div className="grid gap-6 sm:grid-cols-2">
