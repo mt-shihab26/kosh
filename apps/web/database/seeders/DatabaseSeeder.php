@@ -18,9 +18,9 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             AccountSeeder::class,
             CategorySeeder::class,
+            RecurringTransactionSeeder::class,
             TransactionSeeder::class,
             TagSeeder::class,
-            RecurringTransactionSeeder::class,
         ]);
     }
 }

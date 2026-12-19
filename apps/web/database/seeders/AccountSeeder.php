@@ -34,8 +34,8 @@ class AccountSeeder extends Seeder
                 'icon' => Icon::Mobile,
                 'description' => 'Mobile wallet for everyday payments',
             ]);
-        });
 
-        Account::factory(2)->archived()->create();
+            Account::factory(2)->for($user)->archived()->create();
+        });
     }
 }

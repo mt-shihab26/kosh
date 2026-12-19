@@ -39,10 +39,27 @@ class RecurringTransactionSeeder extends Seeder
                 'next_on' => Carbon::today()->endOfMonth(),
             ]);
 
-            $this->recurring($account)->autoCreate()->create(['description' => 'Internet', 'amount' => '1200.00']);
-            $this->recurring($account)->autoCreate()->create(['description' => 'Netflix', 'amount' => '799.00']);
-            $this->recurring($account)->due()->create(['description' => 'Electricity bill', 'amount' => '2350.00']);
-            $this->recurring($account)->due()->create(['description' => 'Gym', 'amount' => '500.00', 'frequency' => Frequency::Weekly]);
+            $this->recurring($account)->autoCreate()->create([
+                'description' => 'Internet',
+                'amount' => '1200.00',
+            ]);
+
+            $this->recurring($account)->autoCreate()->create([
+                'description' => 'Netflix',
+                'amount' => '799.00',
+            ]);
+
+            $this->recurring($account)->due()->create([
+                'description' => 'Electricity bill',
+                'amount' => '2350.00',
+            ]);
+
+            $this->recurring($account)->due()->create([
+                'description' => 'Gym',
+                'amount' => '500.00',
+                'frequency' => Frequency::Weekly,
+            ]);
+
             $this->recurring($account)->create([
                 'description' => 'Domain renewal',
                 'amount' => '1500.00',
@@ -50,7 +67,11 @@ class RecurringTransactionSeeder extends Seeder
                 'starts_on' => Carbon::today()->addMonths(4),
                 'next_on' => Carbon::today()->addMonths(4),
             ]);
-            $this->recurring($account)->archived()->create(['description' => 'Old phone plan', 'amount' => '399.00']);
+
+            $this->recurring($account)->archived()->create([
+                'description' => 'Old phone plan',
+                'amount' => '399.00',
+            ]);
         });
     }
 

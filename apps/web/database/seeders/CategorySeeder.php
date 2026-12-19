@@ -16,8 +16,10 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        User::all()->each(fn (User $user) => $user->createDefaultCategories());
+        User::all()->each(function (User $user): void {
+            $user->createDefaultCategories();
 
-        Category::factory(2)->archived()->create();
+            Category::factory(2)->for($user)->archived()->create();
+        });
     }
 }
