@@ -50,7 +50,7 @@ Both live on one page, `/import-export` (`ImportExportController`), linked from 
 - [x] Spending and income by category for any date range, as a bar or pie chart that you click to see subcategories.
 - [x] Net worth over time: daily or monthly running balance across accounts, built from the opening balances and transactions.
 - [x] A month-by-month comparison table for categories.
-- [x] Each report has its own controller (`Reports\CategoryReportController`, `NetWorthReportController`, `ComparisonReportController`), page folder (`pages/reports/categories`, `net-worth`, `comparison`) and components folder, and is linked from a "Reports" submenu in the profile menu and the command palette. The queries are on `User` (`categoryTotals()`, `monthlyCategoryTotals()`, `netWorth()`); the date-range filters stay in the controllers.
+- [x] Each report has its own controller (`Reports\CategoryReportController`, `NetWorthReportController`, `ComparisonReportController`), page folder (`pages/reports/categories`, `net-worth`, `comparison`) and components folder, and is linked from a "Reports" submenu in the profile menu and the command palette. Each controller keeps its own queries as private methods (`categoryTotals()`, `monthlyCategoryTotals()`, `netWorth()`), along with its date-range filters.
 
 ## 6. Multi-currency totals
 
