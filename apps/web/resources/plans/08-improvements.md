@@ -65,7 +65,7 @@ Plan 04 #4 already lists this as "Next".
     - "Make recurring": links to `recurring-transactions.create?from={id}` and pre-fills the same fields, monthly, starting a month after this one.
     - Both go in a "⋯" menu on the transaction page (see U6).
 
-## [ ] L8. Fix a balance without doing the maths
+## [x] L8. Fix a balance without doing the maths
 
 - **Why**: cash and bKash balances drift, because small spending goes unrecorded. Today the user has to work out the difference and add a transaction for it by hand.
 - **Fix**: "Adjust balance" on an account's page opens a small dialog with the actual balance. Saving creates one income or expense for the difference, described as "Balance adjustment", with no category, so it stays out of category reports but the balance is right. A `BalanceAdjustmentRequest` and one action on `AccountController`.

@@ -6,6 +6,7 @@ use App\Enums\AccountType;
 use App\Enums\Currency;
 use App\Enums\FileCollection;
 use App\Enums\TransactionType;
+use App\Http\Requests\Accounts\BalanceAdjustmentRequest;
 use App\Http\Requests\Accounts\IndexAccountRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
@@ -155,6 +156,37 @@ class AccountController extends Controller
         $this->saveLogo($request, $account);
 
         return to_route("accounts.show", $account)->with("success", __("Account updated."));
+    }
+
+    /**
+     * Bring the account to its actual balance with one income or expense for the difference.
+     *
+     * The transaction has no category, so it stays out of category reports and budgets, and it's
+     * described as a balance adjustment. Nothing is created when the balance is already right.
+     */
+    public function adjustBalance(BalanceAdjustmentRequest $request, Account $account): RedirectResponse
+    {
+        abort_unless($account->user_id === $request->user()->id, 404);
+
+        if ($account->archived_at !== null) {
+            return back()->with("error", __("Unarchive the account to adjust its balance."));
+        }
+
+        $difference = bcsub(Decimal::from($request->validated("balance")), $account->balance(), 2);
+
+        if (bccomp($difference, "0", 2) === 0) {
+            return back()->with("success", __("The balance is already right."));
+        }
+
+        $request->user()->transactions()->create([
+            "account_id" => $account->id,
+            "type" => bccomp($difference, "0", 2) > 0 ? TransactionType::Income : TransactionType::Expense,
+            "amount" => ltrim($difference, "-"),
+            "occurred_at" => Carbon::now(),
+            "description" => __("Balance adjustment"),
+        ]);
+
+        return back()->with("success", __("Balance adjusted."));
     }
 
     /**

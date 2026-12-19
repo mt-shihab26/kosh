@@ -17,6 +17,7 @@ import {
     RiDeleteBinLine,
     RiEditLine,
     RiInboxUnarchiveLine,
+    RiScales3Line,
 } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
@@ -26,6 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { ActionsMenu } from "@/components/elements/actions-menu";
+import { AdjustBalanceDialog } from "@/components/screens/accounts/adjust-balance-dialog";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { MonthSwitcher } from "@/components/filters/month-switcher";
 import { TotalAmounts } from "@/components/screens/categories/totals";
@@ -44,6 +46,7 @@ const ShowAccount = ({
     period: ComponentProps<typeof MonthSwitcher>["value"];
 }) => {
     const [isDeleting, setIsDeleting] = useState(false);
+    const [isAdjusting, setIsAdjusting] = useState(false);
 
     const toggleArchived = (): void => {
         router.patch(
@@ -121,6 +124,15 @@ const ShowAccount = ({
 
                     <ActionsMenu
                         actions={[
+                            ...(account.archived_at
+                                ? []
+                                : [
+                                      {
+                                          label: "Adjust balance",
+                                          icon: RiScales3Line,
+                                          onClick: () => setIsAdjusting(true),
+                                      },
+                                  ]),
                             {
                                 label: account.archived_at ? "Unarchive" : "Archive",
                                 icon: account.archived_at ? RiInboxUnarchiveLine : RiArchiveLine,
@@ -133,6 +145,13 @@ const ShowAccount = ({
                                 onClick: () => setIsDeleting(true),
                             },
                         ]}
+                    />
+
+                    <AdjustBalanceDialog
+                        account={account}
+                        balance={balance}
+                        open={isAdjusting}
+                        onOpenChange={setIsAdjusting}
                     />
 
                     <DeleteDialog

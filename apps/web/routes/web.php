@@ -66,6 +66,7 @@ Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(fun
     Route::get('{account}', [AccountController::class, 'show'])->name('accounts.show');
     Route::get('{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit');
     Route::patch('{account}', [AccountController::class, 'update'])->name('accounts.update');
+    Route::post('{account}/adjust-balance', [AccountController::class, 'adjustBalance'])->name('accounts.adjust-balance');
     Route::delete('{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
 });
 

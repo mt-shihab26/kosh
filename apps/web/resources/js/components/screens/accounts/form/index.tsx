@@ -6,7 +6,7 @@ import { useForm, usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
-import { isLiability } from "@/components/elements/account-balance";
+import { isLiability, negate } from "@/components/elements/account-balance";
 import { Form } from "@/components/forms/form";
 import { AppearanceInput } from "@/components/forms/appearance-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
@@ -17,9 +17,6 @@ import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-
-const negate = (value: string): string =>
-    value.startsWith("-") ? value.slice(1) : Number(value) === 0 ? value : `-${value}`;
 
 export const AccountForm = ({
     account,
