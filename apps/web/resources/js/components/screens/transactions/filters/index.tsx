@@ -7,19 +7,20 @@ import type {
 
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
+import { activeFilterClassName } from "@/components/forms/form-field";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { countActiveFilters } from "@/components/filters/mobile-filters";
 
 import { CategoryFilter } from "./category-filter";
-import { DateRangeFilter } from "../../../filters/date-range-filter";
+import { DateRangeFilter } from "@/components/filters/date-range-filter";
 import { MonthSwitcher } from "@/components/filters/month-switcher";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { SelectInput } from "@/components/forms/select-input";
-import { activeFilterClassName } from "@/components/forms/form-field";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { TransactionTypeFilter } from "@/components/filters/transaction-type-filter";
 import { ClearFilter } from "@/components/filters/clear-filter";
-import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileFilters } from "@/components/filters/mobile-filters";
 
 type TSort = "latest" | "oldest" | "amount_desc" | "amount_asc";
 
