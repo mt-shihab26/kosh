@@ -62,7 +62,7 @@ class TransactionController extends Controller
             : [];
 
         $query = $request->user()->transactions()
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("description", "%{$search}%")->orWhereHas("category", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))->orWhereHas("tags", fn (Builder $q) => $q->whereLike("name", "%{$search}%"))))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("description", $search)->orWhereHas("category", fn (Builder $q) => $q->whereContains("name", $search))->orWhereHas("tags", fn (Builder $q) => $q->whereContains("name", $search))))
             ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
             ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))

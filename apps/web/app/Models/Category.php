@@ -222,32 +222,58 @@ class Category extends Model
     }
 
     /**
-     * Get the income and expense totals of the category, including every category nested under it,
-     * for each currency. For example:
+     * Get the income and expense totals of every one of the user's categories, each including the
+     * categories nested under it, for each currency, in a single query. For example:
      *
-     *     // ["BDT" => ["income" => "5000.00", "expense" => "2000.00"], "USD" => [...]]
+     *     // ["<category id>" => ["BDT" => ["income" => "5000.00", "expense" => "2000.00"]]]
      *
-     * Transactions on archived accounts are left out, as if the accounts were deleted.
+     * A category with no transactions is left out. Transactions on archived accounts are left out,
+     * as if the accounts were deleted.
      *
-     * @return array<string, array{income: numeric-string, expense: numeric-string}>
+     * @return array<string, array<string, array{income: numeric-string, expense: numeric-string}>>
      */
-    public function totals(): array
+    public static function totalsFor(User $user): array
     {
-        $rows = Transaction::query()
+        $rows = $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
             ->whereNull('accounts.archived_at')
-            ->whereIn('transactions.category_id', [$this->id, ...$this->descendantIds()])
-            ->selectRaw('accounts.currency as currency')
+            ->whereNotNull('transactions.category_id')
+            ->selectRaw('transactions.category_id as category_id, accounts.currency as currency')
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
-            ->groupBy('accounts.currency')
-            ->orderBy('accounts.currency')
+            ->groupBy('transactions.category_id', 'accounts.currency')
             ->toBase()
             ->get();
 
-        return $rows
-            ->mapWithKeys(fn (object $row): array => [$row->currency => ['income' => Decimal::from($row->income), 'expense' => Decimal::from($row->expense)]])
-            ->all();
+        $parentIds = $user->categories()->toBase()->pluck('category_id', 'id');
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $income = Decimal::from($row->income);
+            $expense = Decimal::from($row->expense);
+            $categoryId = $row->category_id;
+            $seen = [];
+
+            while ($categoryId !== null && ! isset($seen[$categoryId])) {
+                $seen[$categoryId] = true;
+                $current = $totals[$categoryId][$row->currency] ?? ['income' => '0.00', 'expense' => '0.00'];
+
+                $totals[$categoryId][$row->currency] = [
+                    'income' => bcadd($current['income'], $income, 2),
+                    'expense' => bcadd($current['expense'], $expense, 2),
+                ];
+
+                $categoryId = $parentIds[$categoryId] ?? null;
+            }
+        }
+
+        foreach ($totals as &$currencies) {
+            ksort($currencies);
+        }
+
+        unset($currencies);
+
+        return $totals;
     }
 
     /**

@@ -45,7 +45,7 @@ class CategoryController extends Controller
             ->when(! $filters["search"], fn (Builder $q) => $q->whereNull("category_id"))
             ->with("logo")
             ->withCount("categories")
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("name", $search)->orWhereContains("description", $search)))
             ->when($filters["status"] === "active", fn (Builder $q) => $q->whereNull("archived_at"))
             ->when($filters["status"] === "archived", fn (Builder $q) => $q->whereNotNull("archived_at"))
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->latest())
@@ -61,7 +61,8 @@ class CategoryController extends Controller
 
         Category::inheritColors($request->user(), $categories);
 
-        $categories->each(fn (Category $category) => $category->setAttribute("totals", $category->totals()));
+        $totals = Category::totalsFor($request->user());
+        $categories->each(fn (Category $category) => $category->setAttribute("totals", $totals[$category->id] ?? []));
 
         return inertia("categories/index", [
             "categories" => $categories,
@@ -108,8 +109,9 @@ class CategoryController extends Controller
 
         $category->load(["logo", "category", "categories" => fn ($q) => $q->with("logo")->withCount("categories")->orderBy("name")]);
         $category->loadCount("transactions");
-        $category->setAttribute("totals", $category->totals());
-        $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $subcategory->totals()));
+        $totals = Category::totalsFor($request->user());
+        $category->setAttribute("totals", $totals[$category->id] ?? []);
+        $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $totals[$subcategory->id] ?? []));
 
         $recentTransactions = $request->user()->transactions()
             ->whereIn("category_id", [$category->id, ...$category->descendantIds()])

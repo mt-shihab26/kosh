@@ -123,8 +123,8 @@ Found while testing #5.
 
 ## Not bugs, but worth knowing
 
-- Searches pass `%` and `_` straight into `whereLike`, so searching for `%` matches everything. This is harmless but surprising.
-- `Account::balance()` adds up floats, while `User::balances()` uses `Decimal`. Use `Decimal::from` so the account page and the accounts list always show the same balance.
-- `CategoryController::index` and `TagController::index` call `totals()` (and `descendantIds()`, one query per level) for every row, which is up to 100 × N queries. Totals grouped in a single query would fix this and #3 together.
-- A budget is unique per `(category, period)`, as the budgets plan says, so a category can't have both a BDT and a USD monthly budget.
-- Archiving an account removes its history from every total and report. That is consistent, but users may not expect it.
+- [x] Searches passed `%` and `_` straight into `whereLike`, so searching for `%` matched everything. Searches now use the `whereContains` / `orWhereContains` macros from `AppServiceProvider`, which escape `%`, `_` and `!` and ignore case on every database.
+- [x] `Account::balance()` added up floats, while `User::balances()` uses `Decimal`. It now adds decimals too, so the account page and the accounts list always show the same balance.
+- [x] `CategoryController` and `TagController` called `totals()` (and `descendantIds()`, one query per level) for every row, up to 100 × N queries. `Category::totalsFor()` and `Tag::totalsFor()` now get every total in one grouped query, and categories roll up to their parents in PHP.
+- A budget is unique per `(category, period)`, as the budgets plan says, so a category can't have both a BDT and a USD monthly budget. Left as it is: changing it is a product decision and needs a migration.
+- Archiving an account removes its history from every total and report. Left as it is: it is consistent, but users may not expect it.

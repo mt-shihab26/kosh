@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
@@ -87,29 +88,39 @@ class Tag extends Model
     }
 
     /**
-     * Get the income and expense totals of the tagged transactions, for each currency.
+     * Get the income and expense totals of every one of the user's tags, for each currency, in a
+     * single query. For example:
      *
-     * Transfers are left out, since both sides carry the tag and no money comes in or goes out.
-     * Transactions on archived accounts are left out too, as if the accounts were deleted.
+     *     // ["<tag id>" => ["BDT" => ["income" => "5000.00", "expense" => "2000.00"]]]
      *
-     * @return array<string, array{income: numeric-string, expense: numeric-string}>
+     * A tag with no transactions is left out. Transfers are left out, since both sides carry the tag
+     * and no money comes in or goes out. Transactions on archived accounts are left out too, as if
+     * the accounts were deleted.
+     *
+     * @return array<string, array<string, array{income: numeric-string, expense: numeric-string}>>
      */
-    public function totals(): array
+    public static function totalsFor(User $user): array
     {
-        $rows = $this->transactions()
+        $rows = DB::table('tag_transaction')
+            ->join('tags', 'tags.id', '=', 'tag_transaction.tag_id')
+            ->join('transactions', 'transactions.id', '=', 'tag_transaction.transaction_id')
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->where('tags.user_id', $user->id)
             ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')
-            ->selectRaw('accounts.currency as currency')
+            ->selectRaw('tag_transaction.tag_id as tag_id, accounts.currency as currency')
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
-            ->groupBy('accounts.currency')
+            ->groupBy('tag_transaction.tag_id', 'accounts.currency')
             ->orderBy('accounts.currency')
-            ->toBase()
             ->get();
 
-        return $rows
-            ->mapWithKeys(fn (object $row): array => [$row->currency => ['income' => Decimal::from($row->income), 'expense' => Decimal::from($row->expense)]])
-            ->all();
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $totals[$row->tag_id][$row->currency] = ['income' => Decimal::from($row->income), 'expense' => Decimal::from($row->expense)];
+        }
+
+        return $totals;
     }
 }

@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Foundation\Console\ServeCommand;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureSearch();
     }
 
     /**
@@ -58,5 +60,27 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Add whereContains and orWhereContains, which match a column that contains the search text.
+     *
+     * Unlike whereLike with "%{$search}%", a % or _ in the search matches itself rather than any
+     * text, and the match ignores case on every database. The escape character is ! rather than a
+     * backslash, which MySQL would read as an escape inside the string literal.
+     */
+    protected function configureSearch(): void
+    {
+        QueryBuilder::macro('whereContains', function (string $column, string $search, string $boolean = 'and'): QueryBuilder {
+            /** @var QueryBuilder $this */
+            $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($search));
+
+            return $this->whereRaw('lower('.$this->getGrammar()->wrap($column).") like ? escape '!'", ["%{$escaped}%"], $boolean);
+        });
+
+        QueryBuilder::macro('orWhereContains', function (string $column, string $search): QueryBuilder {
+            /** @var QueryBuilder $this */
+            return $this->whereContains($column, $search, 'or');
+        });
     }
 }
