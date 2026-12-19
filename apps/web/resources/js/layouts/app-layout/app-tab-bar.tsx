@@ -4,6 +4,7 @@ import { Link } from "@inertiajs/react";
 import { RiAddLine } from "@remixicon/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { navSections, tabLinks } from "@/lib/links";
+import { withRememberedQuery } from "@/lib/remembered-query";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
@@ -22,7 +23,7 @@ const Tab = ({
 }) => {
     return (
         <Link
-            href={href}
+            href={withRememberedQuery(href)}
             prefetch
             aria-label={title}
             aria-current={isActive ? "page" : undefined}

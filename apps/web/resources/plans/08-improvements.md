@@ -138,9 +138,9 @@ Plan 05 #12 left this as a separate decision. With L7 and L8 adding actions, it'
 - Account, category, tag and transaction pages: one "Edit" button plus a "⋯" menu (Repeat, Make recurring, Adjust balance, Archive, Delete, whichever apply). Delete stays behind `DeleteDialog`.
 - Budget rows link to their category's transactions for the budget's period (what you want to see when a budget is close), with Edit in the row's "⋯".
 
-## [ ] U7. Smaller things
+## [x] U7. Smaller things
 
-- **Undo instead of confirm** for deleting a transaction: delete right away and show a toast with "Undo" for a few seconds. Needs soft deletes on `transactions` (a migration, and every total already filters by its own query, so check they leave trashed rows out). Do this last, and only if confirm dialogs feel slow in use.
+- **Undo instead of confirm** (not done: left for when the confirm dialogs feel slow in use) for deleting a transaction: delete right away and show a toast with "Undo" for a few seconds. Needs soft deletes on `transactions` (a migration, and every total already filters by its own query, so check they leave trashed rows out). Do this last, and only if confirm dialogs feel slow in use.
 - **Names**: "Recurring" in menus, "Recurring transactions" as the page title, "Transactions" in the tab bar; pick one word per thing and use it everywhere (menus, palette, breadcrumbs, empty states).
 - **Remember filters per page**: when you leave Transactions and come back with the back arrow, the last filters should still be there. Inertia's `remember` or keeping the query string on the tab link does it.
 

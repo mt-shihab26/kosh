@@ -1,5 +1,8 @@
 import type { ComponentProps } from "react";
 
+import { useEffect } from "react";
+import { rememberQuery } from "@/lib/remembered-query";
+
 import { formatDateInput } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
@@ -65,6 +68,10 @@ const Transactions = ({
     const isFiltered = (Object.keys(defaults) as (keyof typeof defaults)[]).some(
         (key) => key !== "sort" && filters[key] !== defaults[key],
     );
+
+    useEffect(() => {
+        rememberQuery();
+    }, [filters]);
 
     return (
         <AppLayout

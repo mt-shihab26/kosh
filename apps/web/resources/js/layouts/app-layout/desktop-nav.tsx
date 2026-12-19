@@ -3,6 +3,7 @@ import { navSections, tabLinks } from "@/lib/links";
 import { cn } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
+import { withRememberedQuery } from "@/lib/remembered-query";
 import { RiArrowDownSLine } from "@remixicon/react";
 import {
     DropdownMenu,
@@ -27,7 +28,7 @@ export const DesktopNav = () => {
                     return (
                         <Link
                             key={link.href}
-                            href={link.href}
+                            href={withRememberedQuery(link.href)}
                             prefetch
                             aria-current={isActive ? "page" : undefined}
                             className={cn(

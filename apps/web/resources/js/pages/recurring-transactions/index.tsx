@@ -15,14 +15,14 @@ const RecurringTransactions = ({
 }) => {
     return (
         <AppLayout
-            title="Recurring"
+            title="Recurring transactions"
             breadcrumbs={[
                 { title: "Transactions", href: route("transactions.index") },
                 { title: "Recurring", href: route("recurring-transactions.index") },
             ]}
         >
             <PageHeader
-                title="Recurring"
+                title="Recurring transactions"
                 count={recurringTransactions.length}
                 description="Rent, salary and subscriptions that come around on a schedule"
                 actions={
@@ -33,7 +33,7 @@ const RecurringTransactions = ({
                         render={<Link href={route("recurring-transactions.create")} />}
                     >
                         <RiAddLine className="size-4" />
-                        <span className="hidden sm:inline">New recurring</span>
+                        <span className="hidden sm:inline">New recurring transaction</span>
                     </Button>
                 }
             />

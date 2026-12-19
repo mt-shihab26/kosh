@@ -2,6 +2,7 @@ import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
+import { withRememberedQuery } from "@/lib/remembered-query";
 
 import { RiArrowLeftLine } from "@remixicon/react";
 
@@ -34,7 +35,7 @@ export const HeaderStart = ({
     return (
         <div className="flex min-w-0 shrink-0 items-center gap-2">
             <Link
-                href={parent?.href ?? route("dashboard.index")}
+                href={withRememberedQuery(parent?.href ?? route("dashboard.index"))}
                 prefetch
                 aria-label={`Back to ${parent?.title ?? "Dashboard"}`}
                 title={`Back to ${parent?.title ?? "Dashboard"}`}
