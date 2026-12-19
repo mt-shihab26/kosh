@@ -6,9 +6,11 @@ use App\Enums\FileCollection;
 use App\Http\Requests\Categories\IndexCategoryRequest;
 use App\Http\Requests\Categories\StoreCategoryRequest;
 use App\Http\Requests\Categories\UpdateCategoryRequest;
+use App\Models\Budget;
 use App\Models\Category;
 use App\Models\File;
 use App\Models\User;
+use App\Support\Timezone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
@@ -119,8 +121,13 @@ class CategoryController extends Controller
 
         Category::inheritColors($request->user(), [$category, ...$category->categories, ...$recentTransactions->pluck("category")]);
 
+        $today = Carbon::today(Timezone::of($request));
+        $budgets = $category->budgets()->whereNull("archived_at")->orderBy("period")->get();
+        $budgets->each(fn (Budget $budget) => $budget->setAttribute("progress", $budget->progress($today)));
+
         return inertia("categories/show", [
             "category" => $category,
+            "budgets" => $budgets->makeHidden("category"),
             "recentTransactions" => $recentTransactions,
             "ancestors" => $this->ancestors($category),
         ]);

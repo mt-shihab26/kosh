@@ -6,6 +6,8 @@ export type TTransactionType = "income" | "expense";
 
 export type TFrequency = "daily" | "weekly" | "monthly" | "yearly";
 
+export type TBudgetPeriod = "weekly" | "monthly" | "yearly";
+
 export type TColor =
     | "slate"
     | "red"

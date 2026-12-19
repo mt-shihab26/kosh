@@ -4,6 +4,7 @@ import {
     RiAttachment2,
     RiFileDownloadLine,
     RiFileUploadLine,
+    RiFundsLine,
     RiGitRepositoryLine,
     RiHashtag,
     RiLayoutGridLine,
@@ -32,6 +33,11 @@ export const mainLinks = [
 ];
 
 export const moreLinks = [
+    {
+        title: "Budgets",
+        href: route("budgets.index"),
+        icon: RiFundsLine,
+    },
     {
         title: "Recurring",
         href: route("recurring-transactions.index"),

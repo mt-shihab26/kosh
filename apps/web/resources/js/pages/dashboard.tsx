@@ -9,6 +9,7 @@ import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { TopCategories } from "@/components/screens/dashboard/top-categories";
 import { WelcomeGuide } from "@/components/screens/dashboard/welcome-guide";
 import { DueRecurringTransactions } from "@/components/screens/dashboard/due-recurring-transactions";
+import { Budgets } from "@/components/screens/dashboard/budgets";
 
 const Dashboard = ({
     balances,
@@ -20,6 +21,7 @@ const Dashboard = ({
     setup,
     cashFlow,
     topCategories,
+    budgets,
 }: {
     balances: ComponentProps<typeof TotalBalance>["balances"];
     accounts: ComponentProps<typeof AccountBalances>["accounts"];
@@ -32,6 +34,7 @@ const Dashboard = ({
     setup: ComponentProps<typeof WelcomeGuide>["setup"];
     cashFlow?: ComponentProps<typeof CashFlowChart>["cashFlow"];
     topCategories?: ComponentProps<typeof TopCategories>["topCategories"];
+    budgets?: ComponentProps<typeof Budgets>["budgets"];
 }) => {
     return (
         <AppLayout
@@ -60,6 +63,8 @@ const Dashboard = ({
                 </div>
                 <TopCategories topCategories={topCategories} totals={summaries.month.current} />
             </div>
+
+            <Budgets budgets={budgets} />
 
             <RecentTransactions
                 transactions={recentTransactions}

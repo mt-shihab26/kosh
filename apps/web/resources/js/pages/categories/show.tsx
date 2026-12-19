@@ -1,7 +1,7 @@
-import type { TCategory, TFile } from "@/types/models";
+import type { TBudget, TBudgetProgress, TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
-import { formatCount } from "@/lib/formats";
+import { formatCount, formatCurrentPeriod } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
@@ -17,10 +17,12 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
+import { BudgetProgress } from "@/components/screens/budgets/progress";
 
 const ShowCategory = ({
     category,
     ancestors,
+    budgets,
     recentTransactions,
 }: {
     category: TCategory & {
@@ -35,6 +37,7 @@ const ShowCategory = ({
         })[];
     };
     ancestors: Pick<TCategory, "id" | "name">[];
+    budgets: (TBudget & { progress: TBudgetProgress })[];
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
 }) => {
     const subcategories = category.categories;
@@ -138,6 +141,48 @@ const ShowCategory = ({
                     </DetailRow>
                 )}
             </DetailList>
+
+            <div className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-4">
+                    <h2 className="font-medium">
+                        Budgets <span className="text-muted-foreground">({budgets.length})</span>
+                    </h2>
+                    <Button
+                        className="cursor-pointer"
+                        variant="outline"
+                        nativeButton={false}
+                        aria-label="Add budget"
+                        render={<Link href={route("budgets.create", { category: category.id })} />}
+                    >
+                        <RiAddLine className="size-4" />
+                        <span className="hidden sm:inline">Add budget</span>
+                    </Button>
+                </div>
+                {budgets.length === 0 ? (
+                    <p className="border border-dashed p-6 text-center text-sm text-muted-foreground">
+                        No budget yet
+                    </p>
+                ) : (
+                    <div className="flex flex-col divide-y border">
+                        {budgets.map((budget) => (
+                            <Link
+                                key={budget.id}
+                                href={route("budgets.edit", budget.id)}
+                                className="flex flex-col gap-2 p-4 transition-colors hover:bg-muted/50"
+                            >
+                                <span className="text-sm font-medium">
+                                    {formatCurrentPeriod(budget.period)}
+                                </span>
+                                <BudgetProgress
+                                    amount={budget.amount}
+                                    currency={budget.currency}
+                                    progress={budget.progress}
+                                />
+                            </Link>
+                        ))}
+                    </div>
+                )}
+            </div>
 
             <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-4">

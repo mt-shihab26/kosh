@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AttachmentController;
+use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
@@ -44,6 +45,15 @@ Route::prefix('/recurring-transactions')->middleware(['auth', 'verified'])->grou
     Route::delete('{recurringTransaction}', [RecurringTransactionController::class, 'destroy'])->name('recurring-transactions.destroy');
     Route::post('{recurringTransaction}/confirm', [RecurringTransactionController::class, 'confirm'])->name('recurring-transactions.confirm');
     Route::post('{recurringTransaction}/skip', [RecurringTransactionController::class, 'skip'])->name('recurring-transactions.skip');
+});
+
+Route::prefix('/budgets')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [BudgetController::class, 'index'])->name('budgets.index');
+    Route::get('create', [BudgetController::class, 'create'])->name('budgets.create');
+    Route::post('/', [BudgetController::class, 'store'])->name('budgets.store');
+    Route::get('{budget}/edit', [BudgetController::class, 'edit'])->name('budgets.edit');
+    Route::patch('{budget}', [BudgetController::class, 'update'])->name('budgets.update');
+    Route::delete('{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
 });
 
 Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(function () {
