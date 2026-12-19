@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 const Accounts = ({
     accounts,
     balances,
+    combined,
     accountBalances,
     types,
     defaults,
@@ -30,6 +31,7 @@ const Accounts = ({
 }: {
     accounts: (TAccount & { logo: TFile | null })[];
     balances: ComponentProps<typeof TotalBalance>["balances"];
+    combined: ComponentProps<typeof TotalBalance>["combined"];
     accountBalances: Record<string, string>;
     types: TAccountTypeOption[];
     defaults: ComponentProps<typeof Filters>["defaults"];
@@ -68,6 +70,7 @@ const Accounts = ({
 
                     <TotalBalance
                         balances={balances}
+                        combined={combined}
                         className="border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10"
                     />
 

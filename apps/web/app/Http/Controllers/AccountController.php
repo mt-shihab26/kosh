@@ -57,9 +57,12 @@ class AccountController extends Controller
             ->limit(100)
             ->get();
 
+        $balances = $request->user()->balances();
+
         return inertia("accounts/index", [
             "accounts" => $accounts,
-            "balances" => $request->user()->balances(),
+            "balances" => $balances,
+            "combined" => $request->user()->combinedBalance($balances, $request->user()->balances(...AccountType::liabilities())),
             "accountBalances" => $request->user()->accountBalances(),
             "types" => $this->types(),
             "defaults" => $defaults,

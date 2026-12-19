@@ -12,6 +12,7 @@ import { NeedsAttention } from "@/components/screens/dashboard/needs-attention";
 const Dashboard = ({
     balances,
     owed,
+    combined,
     accounts,
     accountBalances,
     month,
@@ -23,6 +24,7 @@ const Dashboard = ({
 }: {
     balances: ComponentProps<typeof TotalBalance>["balances"];
     owed: ComponentProps<typeof TotalBalance>["owed"];
+    combined: ComponentProps<typeof TotalBalance>["combined"];
     accounts: ComponentProps<typeof AccountBalances>["accounts"];
     accountBalances: Record<string, string>;
     month: ComponentProps<typeof PeriodSummary>["summary"];
@@ -43,7 +45,7 @@ const Dashboard = ({
             ]}
         >
             <div className="flex flex-col gap-3 border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10">
-                <TotalBalance balances={balances} owed={owed} />
+                <TotalBalance balances={balances} owed={owed} combined={combined} />
                 <AccountBalances accounts={accounts} balances={accountBalances} />
             </div>
 

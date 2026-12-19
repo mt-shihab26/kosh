@@ -44,9 +44,13 @@ class DashboardController extends Controller
 
         Category::inheritColors($user, $recentTransactions->pluck('category')->merge($dueRecurringTransactions->pluck('category')));
 
+        $balances = $user->balances();
+        $owed = $user->balances(...AccountType::liabilities());
+
         return inertia('dashboard', [
-            'balances' => $user->balances(),
-            'owed' => $user->balances(...AccountType::liabilities()),
+            'balances' => $balances,
+            'owed' => $owed,
+            'combined' => $user->combinedBalance($balances, $owed),
             'accounts' => $user->accounts()->with('logo')->whereNull('archived_at')->orderBy('name')->get(['id', 'name', 'type', 'color', 'icon', 'currency']),
             'accountBalances' => $user->accountBalances(),
             'month' => $this->monthSummary($user, $today),
@@ -97,18 +101,61 @@ class DashboardController extends Controller
      * Get the summary of this month next to the same stretch of last month.
      *
      * Last month is cut at the same point, so on December 15 this month (Dec 1–15) sits next to November 1–15.
+     * When the two months hold more than one currency, `combined` adds them up in the user's default
+     * currency as well, leaving out currencies with no rate; otherwise it is null.
      *
-     * @return array{from: string, to: string, current: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, previous: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>}
+     * @return array{from: string, to: string, current: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, previous: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, combined: array{currency: string, current: array{income: numeric-string, expense: numeric-string, net: numeric-string}, previous: array{income: numeric-string, expense: numeric-string, net: numeric-string}, missing: list<string>}|null}
      */
     private function monthSummary(User $user, CarbonInterface $today): array
     {
         $start = $today->copy()->startOfMonth();
+        $current = $this->summary($user, $start, $today);
+        $previous = $this->summary($user, $start->copy()->subMonthNoOverflow(), $today->copy()->subMonthNoOverflow());
 
         return [
             'from' => $start->toDateString(),
             'to' => $today->toDateString(),
-            'current' => $this->summary($user, $start, $today),
-            'previous' => $this->summary($user, $start->copy()->subMonthNoOverflow(), $today->copy()->subMonthNoOverflow()),
+            'current' => $current,
+            'previous' => $previous,
+            'combined' => count($current + $previous) > 1 ? $this->combinedSummary($user, $current, $previous) : null,
+        ];
+    }
+
+    /**
+     * Add up two months' per-currency totals in the user's default currency.
+     *
+     * @param  array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>  $current
+     * @param  array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>  $previous
+     * @return array{currency: string, current: array{income: numeric-string, expense: numeric-string, net: numeric-string}, previous: array{income: numeric-string, expense: numeric-string, net: numeric-string}, missing: list<string>}
+     */
+    private function combinedSummary(User $user, array $current, array $previous): array
+    {
+        $currentInBase = $this->summaryInBase($user, $current);
+        $previousInBase = $this->summaryInBase($user, $previous);
+
+        return [
+            'currency' => $currentInBase['currency'],
+            'current' => $currentInBase['totals'],
+            'previous' => $previousInBase['totals'],
+            'missing' => array_values(array_unique([...$currentInBase['missing'], ...$previousInBase['missing']])),
+        ];
+    }
+
+    /**
+     * Add up one month's per-currency income and expense in the user's default currency.
+     *
+     * @param  array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>  $totals
+     * @return array{currency: string, totals: array{income: numeric-string, expense: numeric-string, net: numeric-string}, missing: list<string>}
+     */
+    private function summaryInBase(User $user, array $totals): array
+    {
+        $income = $user->toBaseCurrency(array_map(fn (array $row): string => $row['income'], $totals));
+        $expense = $user->toBaseCurrency(array_map(fn (array $row): string => $row['expense'], $totals));
+
+        return [
+            'currency' => $income['currency'],
+            'totals' => ['income' => $income['amount'], 'expense' => $expense['amount'], 'net' => bcsub($income['amount'], $expense['amount'], 2)],
+            'missing' => $income['missing'],
         ];
     }
 

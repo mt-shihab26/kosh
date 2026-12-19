@@ -58,6 +58,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, HasUuids, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
 
     /**
+     * The default values of the user's attributes, matching the database defaults so a user that was
+     * just created has them too.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'currency' => Currency::Bdt->value,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -142,6 +152,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get the exchange rates the user has entered.
+     *
+     * @return HasMany<ExchangeRate, $this>
+     */
+    public function exchangeRates(): HasMany
+    {
+        return $this->hasMany(ExchangeRate::class);
+    }
+
+    /**
      * Get the budgets owned by the user.
      *
      * @return HasMany<Budget, $this>
@@ -203,7 +223,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      * Credit cards and loans count with their balance, which is negative while money is owed, so the
      * total of all accounts is the user's net worth.
      *
-     * @return array<string, string>
+     * @return array<string, numeric-string>
      */
     public function balances(AccountType ...$types): array
     {
@@ -226,13 +246,93 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get how much one unit of each currency is worth in the user's default currency, keyed by
+     * currency code, for the currencies they entered a rate for. For example:
+     *
+     *     $user->exchangeRatesToBase(); // ["USD" => "121.500000"]
+     *
+     * @return array<string, numeric-string>
+     */
+    public function exchangeRatesToBase(): array
+    {
+        return $this->exchangeRates()
+            ->where('base_currency', $this->currency)
+            ->toBase()
+            ->pluck('rate', 'currency')
+            ->all();
+    }
+
+    /**
+     * Add up amounts in several currencies as one amount in the user's default currency, using the
+     * rates they entered for it. A currency with no rate is left out of the total and listed as
+     * missing, so the caller can show it separately. For example, with 1 USD = 121.50 BDT:
+     *
+     *     $user->toBaseCurrency(["BDT" => "1000.00", "USD" => "10.00", "EUR" => "5.00"]);
+     *     // ["currency" => "BDT", "amount" => "2215.00", "missing" => ["EUR"]]
+     *
+     * Pass the rates from exchangeRatesToBase() when converting many amounts, to read them only once.
+     *
+     * @param  array<string, numeric-string>  $amounts
+     * @param  array<string, numeric-string>|null  $rates
+     * @return array{currency: string, amount: numeric-string, missing: list<string>}
+     */
+    public function toBaseCurrency(array $amounts, ?array $rates = null): array
+    {
+        $base = $this->currency->value;
+        $rates ??= $this->exchangeRatesToBase();
+
+        $total = '0.00';
+        $missing = [];
+
+        foreach ($amounts as $currency => $amount) {
+            if ($currency === $base) {
+                $total = bcadd($total, $amount, 2);
+            } elseif (isset($rates[$currency])) {
+                $total = bcadd($total, Decimal::multiply($amount, $rates[$currency]), 2);
+            } else {
+                $missing[] = $currency;
+            }
+        }
+
+        return ['currency' => $base, 'amount' => $total, 'missing' => $missing];
+    }
+
+    /**
+     * Get the user's balances, and what they owe, as one figure in their default currency, for when
+     * their accounts hold more than one currency. Null with one currency or none, since the balances
+     * already are one figure then. Currencies with no rate are listed as missing. For example:
+     *
+     *     $user->combinedBalance(["BDT" => "5000.00", "USD" => "10.00"], ["BDT" => "-1000.00"]);
+     *     // ["currency" => "BDT", "balance" => "6215.00", "owed" => "-1000.00", "missing" => []]
+     *
+     * @param  array<string, numeric-string>  $balances
+     * @param  array<string, numeric-string>  $owed
+     * @return array{currency: string, balance: numeric-string, owed: numeric-string, missing: list<string>}|null
+     */
+    public function combinedBalance(array $balances, array $owed = []): ?array
+    {
+        if (count($balances) < 2) {
+            return null;
+        }
+
+        $balance = $this->toBaseCurrency($balances);
+
+        return [
+            'currency' => $balance['currency'],
+            'balance' => $balance['amount'],
+            'owed' => $this->toBaseCurrency(array_diff_key($owed, array_flip($balance['missing'])))['amount'],
+            'missing' => $balance['missing'],
+        ];
+    }
+
+    /**
      * Get the current balance of each of the user's accounts, archived ones included, keyed by account id.
      *
      * Each balance is the account's opening balance plus its income minus its expenses. For example:
      *
      *     $user->accountBalances(); // ["9f1c…" => "4000.00", "9f1d…" => "1000.00"]
      *
-     * @return array<string, string>
+     * @return array<string, numeric-string>
      */
     public function accountBalances(): array
     {

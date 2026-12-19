@@ -6,6 +6,7 @@ import {
     RiFileUploadLine,
     RiFundsLine,
     RiGitRepositoryLine,
+    RiExchangeDollarLine,
     RiHashtag,
     RiLayoutGridLine,
     RiLineChartLine,
@@ -105,6 +106,11 @@ export const moneyLinks = [
         title: "Tags",
         href: route("tags.index"),
         icon: RiHashtag,
+    },
+    {
+        title: "Exchange rates",
+        href: route("exchange-rates.index"),
+        icon: RiExchangeDollarLine,
     },
 ];
 

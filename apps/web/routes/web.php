@@ -5,6 +5,7 @@ use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
@@ -58,6 +59,11 @@ Route::prefix('/budgets')->middleware(['auth', 'verified'])->group(function () {
     Route::get('{budget}/edit', [BudgetController::class, 'edit'])->name('budgets.edit');
     Route::patch('{budget}', [BudgetController::class, 'update'])->name('budgets.update');
     Route::delete('{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
+});
+
+Route::prefix('/settings/exchange-rates')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [ExchangeRateController::class, 'index'])->name('exchange-rates.index');
+    Route::put('/', [ExchangeRateController::class, 'update'])->name('exchange-rates.update');
 });
 
 Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(function () {

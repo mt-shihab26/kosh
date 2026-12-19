@@ -167,7 +167,7 @@ Feature tests (Pest) for what L3–L9 added, the parts that are easy to break:
 - Search by amount: "1,500" and "1500.00" match 1500.00, "12.345" doesn't.
 - The user's default currency: saved from Profile and used for new budgets.
 
-## [ ] N3. Totals in one currency (plan 01 #6, option B)
+## [x] N3. Totals in one currency (plan 01 #6, option B)
 
 - **Why**: with a USD account, net worth and the dashboard show ৳ and $ side by side, with no single figure.
 - **Fix**: the user's default currency (L4) is the base. An `exchange_rates` table (user, currency, rate to the base, entered by hand) and a small page under Settings to set them. Totals that add across accounts (net worth, the dashboard balance card and This month, the net worth report) convert into the base and show one figure, with the per-currency figures still shown under it. A currency with no rate stays separate and says it's missing a rate.

@@ -36,4 +36,22 @@ class Decimal
 
         return $sum;
     }
+
+    /**
+     * Multiply an amount by a rate and round to two places, halves away from zero, so 10.005 USD at
+     * a rate of 1 is 10.01. For example:
+     *
+     *     Decimal::multiply('100.00', '121.500000'); // "12150.00"
+     *
+     * @param  numeric-string  $amount
+     * @param  numeric-string  $rate
+     * @return numeric-string
+     */
+    public static function multiply(string $amount, string $rate): string
+    {
+        $product = bcmul($amount, $rate, 6);
+        $half = str_starts_with($product, '-') ? '-0.005' : '0.005';
+
+        return bcadd(bcadd($product, $half, 6), '0', 2);
+    }
 }
