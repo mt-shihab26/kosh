@@ -76,8 +76,8 @@ export const BudgetForm = ({
                     placeholder="e.g. 10,000.00"
                 />
                 <p className="text-xs text-muted-foreground">
-                    The most to spend in this category and its subcategories each {unit}. It
-                    starts again every {unit}, and what's left doesn't carry over.
+                    The most to spend in this category and its subcategories each {unit}. It starts
+                    again every {unit}, and what's left doesn't carry over.
                 </p>
             </div>
 

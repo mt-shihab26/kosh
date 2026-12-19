@@ -5,13 +5,7 @@ import { useState } from "react";
 import { router } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
 import { useIsMobile } from "@/hooks/use-mobile";
-import {
-    externalLinks,
-    fileLinks,
-    planningLinks,
-    reportLinks,
-    settingsLinks,
-} from "@/lib/links";
+import { externalLinks, fileLinks, planningLinks, reportLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";

@@ -13,13 +13,7 @@ import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
-import {
-    externalLinks,
-    fileLinks,
-    planningLinks,
-    reportLinks,
-    settingsLinks,
-} from "@/lib/links";
+import { externalLinks, fileLinks, planningLinks, reportLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";

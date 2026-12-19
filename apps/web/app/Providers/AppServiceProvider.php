@@ -3,9 +3,9 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
-use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
