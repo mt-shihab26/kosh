@@ -18,7 +18,7 @@ const CreateCategory = ({
             title="New category"
             breadcrumbs={[
                 { title: "Categories", href: route("categories.index") },
-                ...ancestors.map((ancestor) => ({
+                ...ancestors.toReversed().map((ancestor) => ({
                     title: ancestor.name,
                     href: route("categories.show", ancestor.id),
                 })),
@@ -28,16 +28,14 @@ const CreateCategory = ({
                 },
             ]}
         >
-            <div className="flex max-w-xl flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold tracking-tight">New category</h1>
-                    <p className="text-sm text-muted-foreground">
-                        Add a category or a subcategory under an existing one
-                    </p>
-                </div>
-
-                <CategoryForm parents={parents} parentId={parentId} />
+            <div>
+                <h1 className="sr-only">New category</h1>
+                <p className="text-sm text-muted-foreground">
+                    Add a category or a subcategory under an existing one
+                </p>
             </div>
+
+            <CategoryForm parents={parents} parentId={parentId} />
         </AppLayout>
     );
 };

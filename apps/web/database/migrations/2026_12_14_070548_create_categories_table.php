@@ -14,16 +14,17 @@ return new class extends Migration
         Schema::create('categories', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
-            $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
-            $table->foreignUuid('category_id')->nullable()->constrained('categories')->restrictOnDelete();
+            $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
+            $table->foreignUuid('category_id')->nullable()->index()->constrained('categories')->restrictOnDelete();
 
             $table->string("name");
+            $table->string("color")->nullable();
+            $table->string("icon")->nullable();
             $table->string("description")->nullable();
             $table->timestamp("archived_at")->nullable();
 
             $table->timestamps();
 
-            $table->index("category_id");
             $table->index(["user_id", "archived_at"]);
         });
     }

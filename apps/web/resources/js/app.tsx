@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { createInertiaApp } from "@inertiajs/react";
 import { env } from "./lib/env";
 import { initializeTheme } from "@/hooks/use-appearance";
+import { initializeTimezone } from "@/lib/timezone";
 import { useFlashToast } from "@/hooks/use-flash-toast";
 
 import { Toaster } from "@/components/elements/sonner";
@@ -28,7 +29,7 @@ void createInertiaApp({
     progress: { color: "var(--primary)" },
 });
 
-if (env.DEV) {
+if (env.DEV && env.IS_BROWSER) {
     const observer = new MutationObserver(() => {
         const iframe = document.querySelector(
             "#inertia-error-dialog iframe",
@@ -43,3 +44,4 @@ if (env.DEV) {
 }
 
 initializeTheme();
+initializeTimezone();

@@ -1,10 +1,38 @@
 import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
-import { PlaceholderPattern } from "@/components/ui/placeholder-pattern";
 import { TotalBalance } from "@/components/elements/total-balance";
+import { CashFlowChart } from "@/components/screens/dashboard/cash-flow-chart";
+import { AccountBalances } from "@/components/screens/dashboard/account-balances";
+import { PeriodSummaries } from "@/components/screens/dashboard/period-summaries";
+import { RecentTransactions } from "@/components/screens/transactions/recent";
+import { TopCategories } from "@/components/screens/dashboard/top-categories";
+import { WelcomeGuide } from "@/components/screens/dashboard/welcome-guide";
+import { DueRecurringTransactions } from "@/components/screens/dashboard/due-recurring-transactions";
 
-const Dashboard = ({ balances }: { balances: ComponentProps<typeof TotalBalance>["balances"] }) => {
+const Dashboard = ({
+    balances,
+    accounts,
+    accountBalances,
+    summaries,
+    recentTransactions,
+    dueRecurringTransactions,
+    setup,
+    cashFlow,
+    topCategories,
+}: {
+    balances: ComponentProps<typeof TotalBalance>["balances"];
+    accounts: ComponentProps<typeof AccountBalances>["accounts"];
+    accountBalances: Record<string, string>;
+    summaries: ComponentProps<typeof PeriodSummaries>["summaries"];
+    recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    dueRecurringTransactions: ComponentProps<
+        typeof DueRecurringTransactions
+    >["recurringTransactions"];
+    setup: ComponentProps<typeof WelcomeGuide>["setup"];
+    cashFlow?: ComponentProps<typeof CashFlowChart>["cashFlow"];
+    topCategories?: ComponentProps<typeof TopCategories>["topCategories"];
+}) => {
     return (
         <AppLayout
             title="Dashboard"
@@ -15,22 +43,28 @@ const Dashboard = ({ balances }: { balances: ComponentProps<typeof TotalBalance>
                 },
             ]}
         >
-            <div className="flex h-full flex-1 flex-col gap-4 overflow-x-auto p-4">
-                <div className="grid auto-rows-min gap-4 md:grid-cols-3">
-                    <div className="relative flex aspect-video flex-col justify-end overflow-hidden border border-sidebar-border/70 p-4 dark:border-sidebar-border">
-                        <TotalBalance balances={balances} />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                    <div className="relative aspect-video overflow-hidden border border-sidebar-border/70 dark:border-sidebar-border">
-                        <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                    </div>
-                </div>
-                <div className="relative min-h-screen flex-1 overflow-hidden border border-sidebar-border/70 md:min-h-min dark:border-sidebar-border">
-                    <PlaceholderPattern className="absolute inset-0 size-full stroke-neutral-900/20 dark:stroke-neutral-100/20" />
-                </div>
+            <WelcomeGuide setup={setup} />
+
+            <DueRecurringTransactions recurringTransactions={dueRecurringTransactions} />
+
+            <div className="flex flex-col gap-3 border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10">
+                <TotalBalance balances={balances} />
+                <AccountBalances accounts={accounts} balances={accountBalances} />
             </div>
+
+            <PeriodSummaries summaries={summaries} />
+
+            <div className="grid gap-4 *:min-w-0 lg:grid-cols-3">
+                <div className="lg:col-span-2">
+                    <CashFlowChart cashFlow={cashFlow} />
+                </div>
+                <TopCategories topCategories={topCategories} totals={summaries.month.current} />
+            </div>
+
+            <RecentTransactions
+                transactions={recentTransactions}
+                viewAllHref={route("transactions.index", { from: "", to: "" })}
+            />
         </AppLayout>
     );
 };

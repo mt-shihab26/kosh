@@ -1,29 +1,36 @@
 import { cn } from "@/lib/utils";
-import { formatSignedCurrency } from "@/lib/formats";
 
-export const CategoryTotals = ({
-    totals,
-    className,
-}: {
-    totals: { income: string; expense: string };
-    className?: string;
-}) => {
-    const income = Number(totals.income);
-    const expense = Number(totals.expense);
+import { Money } from "@/components/elements/money";
 
-    if (income === 0 && expense === 0) {
+type TTotals = { income: number; expense: number };
+
+export const hasTotals = (totals: TTotals): boolean => {
+    return totals.income !== 0 || totals.expense !== 0;
+};
+
+export const CategoryTotals = ({ totals, className }: { totals: TTotals; className?: string }) => {
+    const { income, expense } = totals;
+
+    if (!hasTotals(totals)) {
         return null;
     }
 
     return (
-        <div className={cn("flex items-center gap-3 text-sm font-medium tabular-nums", className)}>
+        <div
+            className={cn(
+                "flex items-center gap-3 text-sm font-medium whitespace-nowrap tabular-nums",
+                className,
+            )}
+        >
             {income > 0 && (
-                <span className="text-emerald-600 dark:text-emerald-400">
-                    {formatSignedCurrency(income, true)}
+                <span className="text-income">
+                    <Money amount={income} isPositive />
                 </span>
             )}
             {expense > 0 && (
-                <span className="text-destructive">{formatSignedCurrency(expense, false)}</span>
+                <span className="text-expense">
+                    <Money amount={expense} isPositive={false} />
+                </span>
             )}
         </div>
     );

@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\Color;
+use App\Enums\Icon;
 use App\Enums\TransactionType;
 use App\Support\Decimal;
 use Database\Factories\UserFactory;
@@ -15,7 +17,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
@@ -25,6 +29,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $name
  * @property string $email
  * @property Carbon|null $email_verified_at
+ * @property bool $hide_amounts
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -35,8 +40,11 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, Account> $accounts
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
+ * @property-read Collection<int, RecurringTransaction> $recurringTransactions
+ * @property-read Collection<int, File> $files
+ * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['name', 'email', 'password'])]
+#[Fillable(['name', 'email', 'password', 'hide_amounts'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -52,9 +60,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         return [
             'email_verified_at' => 'datetime',
+            'hide_amounts' => 'boolean',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Delete the user's stored files along with them. The database deletes the rows.
+     */
+    protected static function booted(): void
+    {
+        static::deleted(function (User $user): void {
+            Storage::disk(File::DISK)->deleteDirectory("files/{$user->id}");
+        });
     }
 
     /**
@@ -65,6 +84,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function accounts(): HasMany
     {
         return $this->hasMany(Account::class);
+    }
+
+    /**
+     * Get the tags the user made.
+     *
+     * @return HasMany<Tag, $this>
+     */
+    public function tags(): HasMany
+    {
+        return $this->hasMany(Tag::class);
     }
 
     /**
@@ -88,35 +117,108 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get the recurring transactions owned by the user.
+     *
+     * @return HasMany<RecurringTransaction, $this>
+     */
+    public function recurringTransactions(): HasMany
+    {
+        return $this->hasMany(RecurringTransaction::class);
+    }
+
+    /**
+     * Get the files the user uploaded.
+     *
+     * @return HasMany<File, $this>
+     */
+    public function files(): HasMany
+    {
+        return $this->hasMany(File::class);
+    }
+
+    /**
+     * Get the user's latest notifications and how many are unread, for the bell in the header.
+     *
+     * @return array{unread: int, latest: list<array{id: string, title: string, body: string, url: string|null, read_at: string|null, created_at: string|null}>}
+     */
+    public function notificationFeed(int $limit = 10): array
+    {
+        $latest = [];
+
+        foreach ($this->notifications()->limit($limit)->get() as $notification) {
+            $latest[] = [
+                'id' => $notification->id,
+                'title' => Arr::string($notification->data, 'title', ''),
+                'body' => Arr::string($notification->data, 'body', ''),
+                'url' => isset($notification->data['url']) ? Arr::string($notification->data, 'url') : null,
+                'read_at' => $notification->read_at?->toJSON(),
+                'created_at' => $notification->created_at?->toJSON(),
+            ];
+        }
+
+        return [
+            'unread' => $this->unreadNotifications()->count(),
+            'latest' => $latest,
+        ];
+    }
+
+    /**
      * Get the total balance of the user's accounts, per currency, optionally only of one account type.
      *
      * Each total is the accounts' opening balances plus their income minus their expenses.
-     * Archived accounts are left out, as if they were deleted.
+     * Archived accounts are left out, as if they were deleted. For example:
+     *
+     *     Wallet (cash, BDT, opening 1,000.00)  income 5,000.00  expense 2,000.00  →  4,000.00
+     *     bKash  (mfs,  BDT, opening 0.00)      income 1,500.00  expense 500.00    →  1,000.00
+     *     City   (bank, USD, opening 200.00)    income 0.00      expense 50.00     →    150.00
+     *
+     *     $user->balances();                  // ["BDT" => "5000.00", "USD" => "150.00"]
+     *     $user->balances(AccountType::Cash); // ["BDT" => "4000.00"]
      *
      * @return array<string, string>
      */
     public function balances(?AccountType $type = null): array
     {
-        $openingBalances = $this->accounts()
-            ->whereNull('archived_at')
-            ->when($type, fn ($q, AccountType $type) => $q->where('type', $type))
-            ->selectRaw('currency, sum(opening_balance) as total')
-            ->groupBy('currency')
-            ->toBase()
-            ->pluck('total', 'currency');
-
         $movements = $this->transactions()
-            ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
+            ->groupBy('account_id')
+            ->toBase();
+
+        return $this->accounts()
+            ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')
             ->whereNull('accounts.archived_at')
             ->when($type, fn ($q, AccountType $type) => $q->where('accounts.type', $type))
-            ->selectRaw('accounts.currency as currency, sum(case when transactions.type = ? then transactions.amount else -transactions.amount end) as total', [TransactionType::Income->value])
+            ->selectRaw('accounts.currency as currency, sum(accounts.opening_balance + coalesce(movements.total, 0)) as total')
             ->groupBy('accounts.currency')
+            ->orderBy('accounts.currency')
             ->toBase()
-            ->pluck('total', 'currency');
+            ->pluck('total', 'currency')
+            ->map(fn ($total): string => Decimal::from($total))
+            ->all();
+    }
 
-        return $openingBalances
-            ->map(fn ($total, string $currency): string => bcadd(Decimal::from($total), Decimal::from($movements[$currency] ?? null), 2))
-            ->sortKeys()
+    /**
+     * Get the current balance of each of the user's accounts, archived ones included, keyed by account id.
+     *
+     * Each balance is the account's opening balance plus its income minus its expenses. For example:
+     *
+     *     $user->accountBalances(); // ["9f1c…" => "4000.00", "9f1d…" => "1000.00"]
+     *
+     * @return array<string, string>
+     */
+    public function accountBalances(): array
+    {
+        $movements = $this->transactions()
+            ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
+            ->groupBy('account_id')
+            ->toBase();
+
+        return $this->accounts()
+            ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')
+            ->selectRaw('accounts.id as id, accounts.opening_balance + coalesce(movements.total, 0) as total')
+            ->toBase()
+            ->pluck('total', 'id')
+            ->map(fn ($total): string => Decimal::from($total))
             ->all();
     }
 
@@ -125,13 +227,15 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function createDefaultAccounts(): void
     {
-        /** @var array<string, array{type: AccountType, description: string}> $accounts */
+        /** @var array<string, array{type: AccountType, color: Color, icon: Icon, description: string}> $accounts */
         $accounts = config('defaults.accounts');
 
         foreach ($accounts as $name => $account) {
             $this->accounts()->create([
                 'name' => $name,
                 'type' => $account['type'],
+                'color' => $account['color'],
+                'icon' => $account['icon'],
                 'description' => $account['description'],
             ]);
         }
@@ -148,7 +252,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     /**
      * Create the given categories, and their nested subcategories, under a parent.
      *
-     * @param  array<string, array{description: string, categories?: array<string, mixed>}>  $categories
+     * @param  array<string, array{color?: Color, icon?: Icon, description: string, categories?: array<string, mixed>}>  $categories
      */
     private function createCategories(array $categories, ?string $parentId = null): void
     {
@@ -156,6 +260,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             $created = $this->categories()->create([
                 'category_id' => $parentId,
                 'name' => $name,
+                'color' => $category['color'] ?? null,
+                'icon' => $category['icon'] ?? null,
                 'description' => $category['description'],
             ]);
 

@@ -1,4 +1,3 @@
-import type { TAccount } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/layouts/app-layout";
@@ -9,7 +8,7 @@ const EditAccount = ({
     types,
     currencies,
 }: {
-    account: TAccount;
+    account: NonNullable<ComponentProps<typeof AccountForm>["account"]>;
     types: ComponentProps<typeof AccountForm>["types"];
     currencies: ComponentProps<typeof AccountForm>["currencies"];
 }) => {
@@ -19,17 +18,15 @@ const EditAccount = ({
             breadcrumbs={[
                 { title: "Accounts", href: route("accounts.index") },
                 { title: account.name, href: route("accounts.show", account.id) },
-                { title: "Edit", href: route("accounts.edit", account.id) },
+                { title: `Edit ${account.name}`, href: route("accounts.edit", account.id) },
             ]}
         >
-            <div className="flex max-w-xl flex-col gap-6 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold tracking-tight">Edit account</h1>
-                    <p className="text-sm text-muted-foreground">Update {account.name}</p>
-                </div>
-
-                <AccountForm account={account} types={types} currencies={currencies} />
+            <div>
+                <h1 className="sr-only">Edit account</h1>
+                <p className="text-sm text-muted-foreground">Update {account.name}</p>
             </div>
+
+            <AccountForm account={account} types={types} currencies={currencies} />
         </AppLayout>
     );
 };

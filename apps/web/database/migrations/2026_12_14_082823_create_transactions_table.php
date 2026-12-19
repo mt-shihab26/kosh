@@ -15,14 +15,15 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
-            $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
-            $table->foreignUuid("account_id")->constrained();
-            $table->foreignUuid("category_id")->nullable()->constrained();
+            $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
+            $table->foreignUuid("account_id")->constrained("accounts");
+            $table->foreignUuid("category_id")->nullable()->index()->constrained("categories");
             $table->foreignUuid("transaction_id")->nullable()->index()->constrained("transactions")->cascadeOnDelete();
+            $table->foreignUuid("recurring_transaction_id")->nullable()->index()->constrained("recurring_transactions")->nullOnDelete();
 
             $table->string("type")->default(TransactionType::Expense);
             $table->decimal("amount", 15, 2);
-            $table->date("occurred_at");
+            $table->dateTime("occurred_at");
             $table->string("description")->nullable();
 
             $table->timestamps();
@@ -30,7 +31,6 @@ return new class extends Migration
             $table->index(["user_id", "occurred_at"]);
             $table->index(["user_id", "type", "occurred_at"]);
             $table->index(["account_id", "occurred_at"]);
-            $table->index("category_id");
         });
     }
 

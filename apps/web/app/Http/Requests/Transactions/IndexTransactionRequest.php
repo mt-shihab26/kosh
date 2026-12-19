@@ -39,6 +39,12 @@ class IndexTransactionRequest extends FormRequest
                 Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)),
             ],
+            'tag_id' => [
+                'nullable',
+                'uuid',
+                Rule::exists('tags', 'id')->where(fn (Builder $query) => $query
+                    ->where('user_id', $this->user()->id)),
+            ],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'sort' => ['nullable', Rule::in(['latest', 'oldest', 'amount_desc', 'amount_asc'])],

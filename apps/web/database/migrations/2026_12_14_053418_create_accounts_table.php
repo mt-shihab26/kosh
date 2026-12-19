@@ -15,9 +15,12 @@ return new class extends Migration
     {
         Schema::create('accounts', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->foreignUuid("user_id")->constrained()->cascadeOnDelete();
+
+            $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
 
             $table->string("name");
+            $table->string("color")->nullable();
+            $table->string("icon")->nullable();
             $table->string("type")->default(AccountType::Cash);
             $table->decimal("opening_balance", 15, 2)->default(0);
             $table->string("currency", 3)->default(Currency::Bdt);

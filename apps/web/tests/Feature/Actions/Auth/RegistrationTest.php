@@ -66,7 +66,7 @@ describe('register.store', function () {
 
         expect($user->categories()->count())->toBe(6)
             ->and($vegetables->description)->toBe('Greens')
-            ->and(array_map(fn ($category) => $category->name, $vegetables->ancestors()))->toBe(['Food', 'Groceries', 'Fresh Produce'])
+            ->and(array_map(fn ($category) => $category->name, $vegetables->ancestors()))->toBe(['Fresh Produce', 'Groceries', 'Food'])
             ->and($user->categories()->whereNull('category_id')->orderBy('name')->pluck('description', 'name')->all())->toBe(['Food' => 'Everything you eat', 'Travel' => 'Trips']);
     });
 });

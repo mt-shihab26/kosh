@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\FileCollection;
 use App\Http\Requests\Categories\IndexCategoryRequest;
 use App\Http\Requests\Categories\StoreCategoryRequest;
 use App\Http\Requests\Categories\UpdateCategoryRequest;
 use App\Models\Category;
+use App\Models\File;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -39,6 +41,7 @@ class CategoryController extends Controller
 
         $categories = $request->user()->categories()
             ->when(! $filters["search"], fn (Builder $q) => $q->whereNull("category_id"))
+            ->with("logo")
             ->withCount("categories")
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
             ->when($filters["status"] === "active", fn (Builder $q) => $q->whereNull("archived_at"))
@@ -53,6 +56,8 @@ class CategoryController extends Controller
         if ($filters["search"]) {
             $this->attachAncestors($categories, $request->user());
         }
+
+        Category::inheritColors($request->user(), $categories);
 
         $categories->each(fn (Category $category) => $category->setAttribute("totals", $category->totals()));
 
@@ -76,7 +81,7 @@ class CategoryController extends Controller
         return inertia("categories/create", [
             "parents" => $this->parentCategories($request->user()),
             "parentId" => $parent?->id,
-            "ancestors" => $parent ? [...$this->ancestors($parent), ["id" => $parent->id, "name" => $parent->name]] : [],
+            "ancestors" => $parent ? [["id" => $parent->id, "name" => $parent->name], ...$this->ancestors($parent)] : [],
         ]);
     }
 
@@ -85,7 +90,9 @@ class CategoryController extends Controller
      */
     public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        $category = $request->user()->categories()->create($request->validated());
+        $category = $request->user()->categories()->create($request->safe()->except(["logo", "remove_logo"]));
+
+        $this->saveLogo($request, $category);
 
         return to_route("categories.show", $category)->with("success", __("Category created."));
     }
@@ -97,13 +104,24 @@ class CategoryController extends Controller
     {
         abort_unless($category->user_id === $request->user()->id, 404);
 
-        $category->load(["category", "categories" => fn ($q) => $q->withCount("categories")->orderBy("name")]);
+        $category->load(["logo", "category", "categories" => fn ($q) => $q->with("logo")->withCount("categories")->orderBy("name")]);
         $category->loadCount("transactions");
         $category->setAttribute("totals", $category->totals());
         $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $subcategory->totals()));
 
+        $recentTransactions = $request->user()->transactions()
+            ->whereIn("category_id", [$category->id, ...$category->descendantIds()])
+            ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->orderByDesc("occurred_at")
+            ->orderByDesc("created_at")
+            ->limit(10)
+            ->get();
+
+        Category::inheritColors($request->user(), [$category, ...$category->categories, ...$recentTransactions->pluck("category")]);
+
         return inertia("categories/show", [
             "category" => $category,
+            "recentTransactions" => $recentTransactions,
             "ancestors" => $this->ancestors($category),
         ]);
     }
@@ -114,6 +132,8 @@ class CategoryController extends Controller
     public function edit(Request $request, Category $category): Response
     {
         abort_unless($category->user_id === $request->user()->id, 404);
+
+        $category->load("logo");
 
         return inertia("categories/edit", [
             "category" => $category,
@@ -129,7 +149,7 @@ class CategoryController extends Controller
     {
         abort_unless($category->user_id === $request->user()->id, 404);
 
-        $category->fill($request->safe()->except("archived"));
+        $category->fill($request->safe()->except(["archived", "logo", "remove_logo"]));
 
         if ($request->has("archived")) {
             $category->archived_at = $request->boolean("archived") ? ($category->archived_at ?? Carbon::now()) : null;
@@ -148,6 +168,8 @@ class CategoryController extends Controller
                 $category->unarchiveDescendants();
             }
         });
+
+        $this->saveLogo($request, $category);
 
         return to_route("categories.show", $category)->with("success", __("Category updated."));
     }
@@ -173,7 +195,30 @@ class CategoryController extends Controller
     }
 
     /**
-     * Attach each category's ancestors, from the top-level category down, as an "ancestors" attribute.
+     * Save the uploaded logo in place of the old one, or delete the logo when asked to.
+     *
+     * The category shows either a logo or an icon, never both: uploading a logo clears the
+     * icon, and choosing an icon deletes the logo.
+     */
+    private function saveLogo(Request $request, Category $category): void
+    {
+        if ($request->hasFile("logo")) {
+            $category->logo?->delete();
+
+            File::saveUpload($category, $request->file("logo"), FileCollection::CategoryLogos);
+
+            $category->update(["icon" => null]);
+
+            return;
+        }
+
+        if ($request->boolean("remove_logo") || $category->icon !== null) {
+            $category->logo?->delete();
+        }
+    }
+
+    /**
+     * Attach each category's ancestors, from its parent up to the top-level category, as an "ancestors" attribute.
      *
      * Loads all of the user's categories once and walks up from there, so it
      * runs a single query however deep the results are nested.
@@ -189,7 +234,7 @@ class CategoryController extends Controller
             $parentId = $category->category_id;
 
             while ($parentId !== null && $all->has($parentId)) {
-                array_unshift($ancestors, ["id" => $parentId, "name" => $all[$parentId]->name]);
+                $ancestors[] = ["id" => $parentId, "name" => $all[$parentId]->name];
                 $parentId = $all[$parentId]->category_id;
             }
 
@@ -198,7 +243,7 @@ class CategoryController extends Controller
     }
 
     /**
-     * Get the categories above the given one, from the top-level category down, for breadcrumbs.
+     * Get the categories above the given one, from its parent up to the top-level category.
      *
      * @return array<int, array{id: string, name: string}>
      */
@@ -222,9 +267,14 @@ class CategoryController extends Controller
     {
         $excludedIds = $except ? [$except->id, ...$except->descendantIds()] : [];
 
-        return $user->categories()
+        $parents = $user->categories()
             ->whereNotIn("id", $excludedIds)
             ->orderBy("name")
-            ->get(["id", "name", "category_id"]);
+            ->with("logo")
+            ->get(["id", "user_id", "name", "category_id", "color", "icon"]);
+
+        Category::inheritColors($user, $parents);
+
+        return $parents;
     }
 }

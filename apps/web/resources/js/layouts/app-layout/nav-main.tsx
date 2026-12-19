@@ -14,7 +14,7 @@ import { NavIcon } from "./nav-icon";
 import { Link } from "@inertiajs/react";
 
 export const NavMain = ({ items }: { items: TLink[] }) => {
-    const { isCurrentUrl } = useCurrentUrl();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
         <SidebarGroup className="px-2 py-0">
@@ -23,14 +23,14 @@ export const NavMain = ({ items }: { items: TLink[] }) => {
                 {items.map((item) => (
                     <SidebarMenuItem key={item.title}>
                         <SidebarMenuButton
-                            isActive={isCurrentUrl(item.href)}
+                            isActive={isCurrentOrParentUrl(item.href)}
                             tooltip={{ children: item.title }}
                             render={<Link href={item.href} prefetch />}
                         >
                             {item.icon && (
                                 <NavIcon
                                     icon={item.icon}
-                                    className="size-6 group-data-[collapsible=icon]:-m-1"
+                                    className="size-6 group-data-[collapsible=icon]:-m-1 group-data-active/menu-button:bg-primary group-data-active/menu-button:text-primary-foreground"
                                 />
                             )}
                             <span>{item.title}</span>

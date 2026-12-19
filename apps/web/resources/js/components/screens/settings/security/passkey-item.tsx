@@ -38,8 +38,8 @@ export const PasskeyItem = ({
     return (
         <div className="flex items-center justify-between border-b p-4 last:border-b-0">
             <div className="flex items-center gap-4">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-muted">
-                    <RiKey2Line className="size-5.5 text-muted-foreground" />
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-primary/10 text-primary">
+                    <RiKey2Line className="size-5.5" />
                 </div>
                 <div className="space-y-1">
                     <div className="flex items-center gap-2.5">

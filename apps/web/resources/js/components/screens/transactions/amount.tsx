@@ -2,7 +2,8 @@ import type { TCurrency } from "@/types/enums";
 import type { TTransaction } from "@/types/models";
 
 import { cn } from "@/lib/utils";
-import { formatSignedCurrency } from "@/lib/formats";
+
+import { Money } from "@/components/elements/money";
 
 export const TransactionAmount = ({
     transaction,
@@ -20,12 +21,12 @@ export const TransactionAmount = ({
         <span
             className={cn(
                 "font-medium tabular-nums",
-                !isTransfer && isIncome && "text-emerald-600 dark:text-emerald-400",
-                !isTransfer && !isIncome && "text-destructive",
+                !isTransfer && isIncome && "text-income",
+                !isTransfer && !isIncome && "text-expense",
                 className,
             )}
         >
-            {formatSignedCurrency(Number(transaction.amount), isIncome, currency)}
+            <Money amount={Number(transaction.amount)} currency={currency} isPositive={isIncome} />
         </span>
     );
 };

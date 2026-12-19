@@ -5,10 +5,13 @@ namespace App\Models;
 use App\Enums\TransactionType;
 use Database\Factories\TransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Support\Carbon;
 
 /**
@@ -17,8 +20,9 @@ use Illuminate\Support\Carbon;
  * @property string $account_id
  * @property string|null $category_id
  * @property string|null $transaction_id
+ * @property string|null $recurring_transaction_id
  * @property TransactionType $type
- * @property string $amount
+ * @property numeric-string $amount
  * @property Carbon $occurred_at
  * @property string|null $description
  * @property Carbon|null $created_at
@@ -27,8 +31,11 @@ use Illuminate\Support\Carbon;
  * @property-read Account $account
  * @property-read Category|null $category
  * @property-read Transaction|null $transaction
+ * @property-read RecurringTransaction|null $recurringTransaction
+ * @property-read Collection<int, File> $files
+ * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['account_id', 'category_id', 'transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
+#[Fillable(['account_id', 'category_id', 'transaction_id', 'recurring_transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
@@ -44,8 +51,23 @@ class Transaction extends Model
         return [
             'type' => TransactionType::class,
             'amount' => 'decimal:2',
-            'occurred_at' => 'date:Y-m-d',
+            'occurred_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Delete the transaction's files along with it, and the files of the other side of
+     * its transfer, which the database deletes with it.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Transaction $transaction): void {
+            File::query()
+                ->where('fileable_type', Transaction::class)
+                ->whereIn('fileable_id', static::where('transaction_id', $transaction->id)->pluck('id')->push($transaction->id))
+                ->get()
+                ->each->delete();
+        });
     }
 
     /**
@@ -86,6 +108,71 @@ class Transaction extends Model
     public function transaction(): BelongsTo
     {
         return $this->belongsTo(Transaction::class, 'transaction_id');
+    }
+
+    /**
+     * Get the recurring transaction the transaction was created from.
+     *
+     * @return BelongsTo<RecurringTransaction, $this>
+     */
+    public function recurringTransaction(): BelongsTo
+    {
+        return $this->belongsTo(RecurringTransaction::class);
+    }
+
+    /**
+     * Get every file attached to the transaction.
+     *
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
+    /**
+     * Get the tags on the transaction.
+     *
+     * @return BelongsToMany<Tag, $this>
+     */
+    public function tags(): BelongsToMany
+    {
+        return $this->belongsToMany(Tag::class);
+    }
+
+    /**
+     * Replace the transaction's tags with the given names, making the ones the user doesn't have yet.
+     *
+     * Names are trimmed, and match the user's existing tags whatever their case. For example:
+     *
+     *     $transaction->syncTagNames(["trip-2026", "Eid"]);
+     *
+     * @param  array<int, string>  $names
+     */
+    public function syncTagNames(array $names): void
+    {
+        $existing = Tag::query()
+            ->where('user_id', $this->user_id)
+            ->get()
+            ->keyBy(fn (Tag $tag): string => mb_strtolower($tag->name));
+
+        $tagIds = collect($names)
+            ->map(fn (string $name): string => trim(preg_replace('/\s+/', ' ', $name)))
+            ->filter()
+            ->unique(fn (string $name): string => mb_strtolower($name))
+            ->map(function (string $name) use ($existing): string {
+                $tag = $existing->get(mb_strtolower($name));
+
+                if ($tag === null) {
+                    $tag = new Tag(['name' => $name]);
+                    $tag->user_id = $this->user_id;
+                    $tag->save();
+                }
+
+                return $tag->id;
+            });
+
+        $this->tags()->sync($tagIds->values()->all());
     }
 
     /**

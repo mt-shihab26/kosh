@@ -21,8 +21,11 @@ class TransactionSeeder extends Seeder
             $accounts = $user->accounts()->whereNull('archived_at')->get();
 
             $accounts->each(function (Account $account): void {
-                Transaction::factory(15)->forAccount($account)->expense()->create();
-                Transaction::factory(2)->forAccount($account)->income()->create();
+                Transaction::factory(700)->forAccount($account)->expense()->create();
+                Transaction::factory(20)->forAccount($account)->income()->create();
+                Transaction::factory(fake()->numberBetween(60, 80))->forAccount($account)->expense()->create([
+                    'occurred_at' => fn (): string => fake()->dateTimeBetween('today', 'now')->format('Y-m-d H:i:00'),
+                ]);
             });
 
             if ($accounts->count() < 2) {
@@ -42,11 +45,11 @@ class TransactionSeeder extends Seeder
      */
     private function createTransfer(Account $from, Account $to, float $amount): void
     {
-        $occurredAt = fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d');
+        $occurredAt = fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d H:i:00');
         $description = "Transfer from {$from->name} to {$to->name}";
 
         $outgoing = Transaction::factory()->forAccount($from)->expense()->transfer()->create([
-            'amount' => -$amount,
+            'amount' => $amount,
             'occurred_at' => $occurredAt,
             'description' => $description,
         ]);

@@ -1,26 +1,26 @@
-import {
-    Dialog,
-    DialogClose,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogTitle,
-    DialogTrigger,
-} from "@/components/ui/dialog";
+import type {
+    TAccount,
+    TCategory,
+    TFile,
+    TRecurringTransaction,
+    TTag,
+    TTransaction,
+} from "@/types/models";
 
-import type { TAccount, TCategory, TTransaction } from "@/types/models";
-
-import { useForm } from "@inertiajs/react";
-import { formatDate, formatPath, formatTransactionTitle } from "@/lib/formats";
+import { formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
+import { RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
+import { FileList } from "@/components/elements/file-list";
+import { TagBadge } from "@/components/elements/tag-badge";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
+import { DetailList, DetailRow } from "@/components/elements/detail-list";
+import { DateTime } from "@/components/elements/date-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
+import { DeleteDialog } from "@/components/elements/delete-dialog";
 
 const ShowTransaction = ({
     transaction,
@@ -28,18 +28,16 @@ const ShowTransaction = ({
 }: {
     transaction: TTransaction & {
         account: TAccount;
-        category: TCategory | null;
-        transaction: (TTransaction & { account: TAccount }) | null;
+        category: (TCategory & { logo: TFile | null }) | null;
+        files: TFile[];
+        tags: Pick<TTag, "id" | "name" | "color">[];
+        transaction: (TTransaction & { account: TAccount; files: TFile[] }) | null;
+        recurring_transaction: Pick<TRecurringTransaction, "id" | "description"> | null;
     };
     categoryAncestors: Pick<TCategory, "id" | "name">[];
 }) => {
-    const { delete: destroy, processing } = useForm({});
-
-    const deleteTransaction = (): void => {
-        destroy(route("transactions.destroy", transaction.id));
-    };
-
     const other = transaction.transaction;
+    const attachments = [...transaction.files, ...(other?.files ?? [])];
     const isIncome = transaction.type === "income";
     const fromAccount = other && isIncome ? other.account : transaction.account;
     const toAccount = other && isIncome ? transaction.account : other?.account;
@@ -57,154 +55,169 @@ const ShowTransaction = ({
                 { title, href: route("transactions.show", transaction.id) },
             ]}
         >
-            <div className="flex flex-col gap-6 p-4">
-                <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                        <TransactionIcon transaction={transaction} className="size-12" />
-                        <div className="flex flex-col gap-1">
-                            <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-                            <div className="flex items-center gap-3">
-                                {other ? (
-                                    <Badge variant="secondary">Transfer</Badge>
-                                ) : (
-                                    <Badge>{isIncome ? "Income" : "Expense"}</Badge>
-                                )}
-                                <TransactionAmount
-                                    transaction={transaction}
-                                    currency={transaction.account.currency}
-                                />
-                            </div>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="flex min-w-0 items-center gap-4">
+                    <TransactionIcon
+                        transaction={transaction}
+                        category={transaction.category}
+                        className="size-12"
+                    />
+                    <div className="flex min-w-0 flex-col gap-1">
+                        <h1 className="text-xl font-semibold tracking-tight break-words">
+                            {title}
+                        </h1>
+                        <div className="flex items-center gap-3">
+                            {other ? (
+                                <Badge
+                                    variant="outline"
+                                    className="border-transfer/20 bg-transfer/10 text-transfer"
+                                >
+                                    Transfer
+                                </Badge>
+                            ) : (
+                                <Badge
+                                    variant="outline"
+                                    className={
+                                        isIncome
+                                            ? "border-income/20 bg-income/10 text-income"
+                                            : "border-expense/20 bg-expense/10 text-expense"
+                                    }
+                                >
+                                    {isIncome ? "Income" : "Expense"}
+                                </Badge>
+                            )}
+                            <TransactionAmount
+                                transaction={transaction}
+                                currency={transaction.account.currency}
+                            />
                         </div>
-                    </div>
-
-                    <div className="flex items-center gap-2">
-                        <Button
-                            className="cursor-pointer"
-                            variant="outline"
-                            nativeButton={false}
-                            render={<Link href={route("transactions.edit", transaction.id)} />}
-                        >
-                            <RiEditLine className="size-4" />
-                            Edit
-                        </Button>
-
-                        <Dialog>
-                            <DialogTrigger
-                                render={<Button className="cursor-pointer" variant="destructive" />}
-                            >
-                                <RiDeleteBinLine className="size-4" />
-                                Delete
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogTitle>Delete transaction</DialogTitle>
-                                <DialogDescription>
-                                    {other
-                                        ? "This deletes both sides of the transfer. This cannot be undone."
-                                        : "Are you sure you want to delete this transaction? This cannot be undone."}
-                                </DialogDescription>
-                                <DialogFooter className="gap-2">
-                                    <DialogClose
-                                        render={
-                                            <Button
-                                                className="cursor-pointer"
-                                                variant="secondary"
-                                            />
-                                        }
-                                    >
-                                        Cancel
-                                    </DialogClose>
-                                    <Button
-                                        className="cursor-pointer"
-                                        variant="destructive"
-                                        onClick={deleteTransaction}
-                                        disabled={processing}
-                                    >
-                                        {processing && <Spinner />}
-                                        Delete transaction
-                                    </Button>
-                                </DialogFooter>
-                            </DialogContent>
-                        </Dialog>
                     </div>
                 </div>
 
-                <dl className="grid gap-4 border p-4 sm:grid-cols-2">
-                    <div className="flex flex-col gap-1">
-                        <dt className="text-sm text-muted-foreground">Date</dt>
-                        <dd>{formatDate(transaction.occurred_at)}</dd>
-                    </div>
-                    {other ? (
-                        <>
-                            <div className="flex flex-col gap-1">
-                                <dt className="text-sm text-muted-foreground">From account</dt>
-                                <dd>
-                                    <Link
-                                        href={route("accounts.show", fromAccount.id)}
-                                        className="underline-offset-4 hover:underline"
-                                    >
-                                        {fromAccount.name}
-                                    </Link>
-                                </dd>
-                            </div>
-                            {toAccount && (
-                                <div className="flex flex-col gap-1">
-                                    <dt className="text-sm text-muted-foreground">To account</dt>
-                                    <dd>
-                                        <Link
-                                            href={route("accounts.show", toAccount.id)}
-                                            className="underline-offset-4 hover:underline"
-                                        >
-                                            {toAccount.name}
-                                        </Link>
-                                    </dd>
-                                </div>
-                            )}
-                        </>
-                    ) : (
-                        <>
-                            <div className="flex flex-col gap-1">
-                                <dt className="text-sm text-muted-foreground">Account</dt>
-                                <dd>
-                                    <Link
-                                        href={route("accounts.show", transaction.account.id)}
-                                        className="underline-offset-4 hover:underline"
-                                    >
-                                        {transaction.account.name}
-                                    </Link>
-                                </dd>
-                            </div>
-                            <div className="flex flex-col gap-1">
-                                <dt className="text-sm text-muted-foreground">Category</dt>
-                                <dd>
-                                    {transaction.category ? (
-                                        <Link
-                                            href={route("categories.show", transaction.category.id)}
-                                            className="underline-offset-4 hover:underline"
-                                        >
-                                            {formatPath([
-                                                ...categoryAncestors.map(
-                                                    (ancestor) => ancestor.name,
-                                                ),
-                                                transaction.category.name,
-                                            ])}
-                                        </Link>
-                                    ) : (
-                                        "—"
-                                    )}
-                                </dd>
-                            </div>
-                        </>
-                    )}
-                    <div className="flex flex-col gap-1">
-                        <dt className="text-sm text-muted-foreground">Description</dt>
-                        <dd>{transaction.description ?? "—"}</dd>
-                    </div>
-                    <div className="flex flex-col gap-1">
-                        <dt className="text-sm text-muted-foreground">Recorded</dt>
-                        <dd>{formatDate(transaction.created_at)}</dd>
-                    </div>
-                </dl>
+                <div className="flex items-center gap-2">
+                    <Button
+                        className="cursor-pointer"
+                        variant="outline"
+                        nativeButton={false}
+                        aria-label="Edit"
+                        render={<Link href={route("transactions.edit", transaction.id)} />}
+                    >
+                        <RiEditLine className="size-4" />
+                        <span className="hidden sm:inline">Edit</span>
+                    </Button>
+
+                    <DeleteDialog
+                        title="Delete transaction"
+                        description={
+                            other
+                                ? "This deletes both sides of the transfer. This cannot be undone."
+                                : "Are you sure you want to delete this transaction? This cannot be undone."
+                        }
+                        action="Delete transaction"
+                        url={route("transactions.destroy", transaction.id)}
+                    />
+                </div>
             </div>
+
+            <DetailList>
+                <DetailRow label="Date & time">
+                    <DateTime value={transaction.occurred_at} />
+                </DetailRow>
+                {other ? (
+                    <>
+                        <DetailRow label="From account">
+                            <Link
+                                href={route("accounts.show", fromAccount.id)}
+                                className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                            >
+                                {fromAccount.name}
+                            </Link>
+                        </DetailRow>
+                        {toAccount && (
+                            <DetailRow label="To account">
+                                <Link
+                                    href={route("accounts.show", toAccount.id)}
+                                    className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                                >
+                                    {toAccount.name}
+                                </Link>
+                            </DetailRow>
+                        )}
+                    </>
+                ) : (
+                    <>
+                        <DetailRow label="Account">
+                            <Link
+                                href={route("accounts.show", transaction.account.id)}
+                                className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                            >
+                                {transaction.account.name}
+                            </Link>
+                        </DetailRow>
+                        <DetailRow label="Category">
+                            {transaction.category ? (
+                                <Link
+                                    href={route("categories.show", transaction.category.id)}
+                                    className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                                >
+                                    {formatPath([
+                                        ...categoryAncestors
+                                            .toReversed()
+                                            .map((ancestor) => ancestor.name),
+                                        transaction.category.name,
+                                    ])}
+                                </Link>
+                            ) : (
+                                "—"
+                            )}
+                        </DetailRow>
+                    </>
+                )}
+                <DetailRow label="Description">{transaction.description ?? "—"}</DetailRow>
+                <DetailRow label="Tags">
+                    {transaction.tags.length === 0 ? (
+                        "—"
+                    ) : (
+                        <span className="flex flex-wrap justify-end gap-1.5">
+                            {transaction.tags.map((tag) => (
+                                <Link
+                                    key={tag.id}
+                                    href={route("tags.show", tag.id)}
+                                    className="transition-opacity hover:opacity-80"
+                                >
+                                    <TagBadge name={tag.name} color={tag.color} />
+                                </Link>
+                            ))}
+                        </span>
+                    )}
+                </DetailRow>
+                {transaction.recurring_transaction && (
+                    <DetailRow label="Recurring">
+                        <Link
+                            href={route(
+                                "recurring-transactions.edit",
+                                transaction.recurring_transaction.id,
+                            )}
+                            className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                        >
+                            {transaction.recurring_transaction.description ?? "View schedule"}
+                        </Link>
+                    </DetailRow>
+                )}
+                <DetailRow label="Recorded">
+                    <DateTime value={transaction.created_at} />
+                </DetailRow>
+            </DetailList>
+
+            {attachments.length > 0 && (
+                <div className="flex flex-col gap-3">
+                    <h2 className="font-medium">
+                        Attachments{" "}
+                        <span className="text-muted-foreground">({attachments.length})</span>
+                    </h2>
+                    <FileList files={attachments} />
+                </div>
+            )}
         </AppLayout>
     );
 };

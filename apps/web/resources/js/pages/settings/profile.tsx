@@ -8,6 +8,8 @@ import { PasswordInput } from "@/components/forms/password-input";
 import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
 
+import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
+import { HideAmountsInput } from "@/components/screens/settings/appearance/hide-amounts-input";
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
@@ -58,7 +60,7 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             name="name"
                             required
                             autoComplete="name"
-                            placeholder="Full name"
+                            placeholder="e.g. Rahim Ahmed"
                         />
 
                         <TextInput
@@ -70,7 +72,7 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             name="email"
                             required
                             autoComplete="username"
-                            placeholder="Email address"
+                            placeholder="e.g. you@example.com"
                         />
 
                         {isChangingEmail && (
@@ -94,14 +96,14 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                                         href={route("verification.send")}
                                         method="post"
                                         as="button"
-                                        className="text-foreground underline decoration-neutral-300 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current! dark:decoration-neutral-500"
+                                        className="text-primary underline decoration-primary/40 underline-offset-4 transition-colors duration-300 ease-out hover:decoration-current!"
                                     >
                                         Click here to re-send the verification email.
                                     </Link>
                                 </p>
 
                                 {status === "verification-link-sent" && (
-                                    <div className="mt-2 text-sm font-medium text-green-600">
+                                    <div className="mt-2 text-sm font-medium text-success">
                                         A new verification link has been sent to your email address.
                                     </div>
                                 )}
@@ -119,6 +121,16 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             </Button>
                         </div>
                     </Form>
+                </div>
+
+                <div className="space-y-6">
+                    <Heading
+                        variant="small"
+                        title="Appearance"
+                        description="Choose a theme and whether amounts are shown"
+                    />
+                    <AppearanceTabs />
+                    <HideAmountsInput />
                 </div>
 
                 <DeleteUser />

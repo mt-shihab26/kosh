@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Transactions;
 
+use App\Models\Transaction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,11 +22,15 @@ class UpdateTransactionRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * A transfer moves money from account_id to to_account_id and has no category.
+     * Attachments to remove can be on either side of a transfer.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
+        /** @var Transaction $transaction */
+        $transaction = $this->route('transaction');
+
         return [
             'type' => ['required', Rule::in(['income', 'expense', 'transfer'])],
             'account_id' => [
@@ -50,8 +55,19 @@ class UpdateTransactionRequest extends FormRequest
                     ->where('user_id', $this->user()->id)),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
-            'occurred_at' => ['required', 'date_format:Y-m-d'],
+            'occurred_at' => ['required', 'date'],
             'description' => ['nullable', 'string', 'max:255'],
+            'tags' => ['array', 'max:10'],
+            'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
+            'attachments' => ['array'],
+            'attachments.*' => ['file', 'max:20480'],
+            'remove_attachments' => ['array'],
+            'remove_attachments.*' => [
+                'uuid',
+                Rule::exists('files', 'id')->where(fn (Builder $query) => $query
+                    ->where('fileable_type', Transaction::class)
+                    ->whereIn('fileable_id', array_filter([$transaction->id, $transaction->transaction_id]))),
+            ],
         ];
     }
 

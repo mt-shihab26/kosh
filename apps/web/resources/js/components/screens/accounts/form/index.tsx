@@ -1,15 +1,18 @@
-import type { TAccountType, TCurrency } from "@/types/enums";
-import type { TAccount } from "@/types/models";
+import type { TAccountType, TColor, TCurrency, TIcon } from "@/types/enums";
+import type { TAccount, TFile } from "@/types/models";
 import type { TAccountTypeOption, TCurrencyOption } from "@/types/options";
 
 import { useForm } from "@inertiajs/react";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
 import { Form } from "@/components/forms/form";
+import { AppearanceInput } from "@/components/forms/appearance-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
-import { RadioInput } from "@/components/forms/radio-input";
+import { TabsInput } from "@/components/forms/tabs-input";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
+import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -19,12 +22,17 @@ export const AccountForm = ({
     types,
     currencies,
 }: {
-    account?: TAccount;
+    account?: TAccount & { logo: TFile | null };
     types: TAccountTypeOption[];
     currencies: TCurrencyOption[];
 }) => {
-    const { data, setData, post, patch, processing, errors } = useForm({
+    const isMobile = useIsMobile();
+    const { data, setData, transform, post, processing, errors } = useForm({
         name: account?.name ?? "",
+        color: account?.color ?? (null as TColor | null),
+        icon: account?.icon ?? (null as TIcon | null),
+        logo: null as File | null,
+        remove_logo: false,
         type: account?.type ?? types[0]?.value ?? "cash",
         opening_balance: account?.opening_balance ?? "0",
         currency: account?.currency ?? ("BDT" as TCurrency),
@@ -32,14 +40,15 @@ export const AccountForm = ({
         archived: account ? account.archived_at !== null : false,
     });
 
+    transform((data) => ({
+        ...data,
+        ...(account && { _method: "patch" }),
+    }));
+
     const submit = (): void => {
-        if (account) {
-            patch(route("accounts.update", account.id));
-
-            return;
-        }
-
-        post(route("accounts.store"));
+        post(account ? route("accounts.update", account.id) : route("accounts.store"), {
+            forceFormData: true,
+        });
     };
 
     return (
@@ -51,11 +60,11 @@ export const AccountForm = ({
                 onChange={(value) => setData("name", value)}
                 error={errors.name}
                 required
-                autoFocus
+                autoFocus={!isMobile}
                 placeholder="e.g. bKash, DBBL Savings"
             />
 
-            <RadioInput<TAccountType>
+            <TabsInput<TAccountType>
                 label="Type"
                 name="type"
                 options={types}
@@ -65,17 +74,16 @@ export const AccountForm = ({
             />
 
             <div className="grid gap-6 sm:grid-cols-2">
-                <TextInput
+                <AmountInput
                     label="Opening balance"
                     name="opening_balance"
-                    type="number"
-                    step="0.01"
-                    inputMode="decimal"
+                    allowNegative
+                    currency={data.currency}
                     value={data.opening_balance}
                     onChange={(value) => setData("opening_balance", value)}
                     error={errors.opening_balance}
                     required
-                    placeholder="0.00"
+                    placeholder="e.g. 5,000.00"
                 />
 
                 <SelectInput<TCurrency>
@@ -88,13 +96,27 @@ export const AccountForm = ({
                 />
             </div>
 
+            <AppearanceInput
+                label="Appearance"
+                fallback="wallet"
+                storedLogo={account?.logo?.url ?? null}
+                value={{
+                    color: data.color,
+                    icon: data.icon,
+                    logo: data.logo,
+                    remove_logo: data.remove_logo,
+                }}
+                onChange={(value) => setData({ ...data, ...value })}
+                error={errors.color ?? errors.icon ?? errors.logo}
+            />
+
             <TextareaInput
                 label="Description"
                 name="description"
                 value={data.description}
                 onChange={(value) => setData("description", value)}
                 error={errors.description}
-                placeholder="Optional"
+                placeholder="e.g. Salary account for daily spending"
             />
 
             {account && (
@@ -107,13 +129,17 @@ export const AccountForm = ({
                 />
             )}
 
-            <div className="flex items-center gap-3">
-                <Button className="cursor-pointer" type="submit" disabled={processing}>
+            <div className="sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 flex items-center gap-3 border-t bg-background px-4 py-3 sm:static sm:mx-0 sm:border-t-0 sm:bg-transparent sm:p-0">
+                <Button
+                    className="flex-1 cursor-pointer sm:flex-none"
+                    type="submit"
+                    disabled={processing}
+                >
                     {processing && <Spinner />}
                     {account ? "Save changes" : "Create account"}
                 </Button>
                 <Button
-                    className="cursor-pointer"
+                    className="hidden cursor-pointer sm:inline-flex"
                     variant="ghost"
                     nativeButton={false}
                     render={

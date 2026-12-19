@@ -1,0 +1,248 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\Frequency;
+use App\Enums\TransactionType;
+use App\Notifications\RecurringTransactionDueNotification;
+use Database\Factories\RecurringTransactionFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * @property string $id
+ * @property string $user_id
+ * @property string $account_id
+ * @property string|null $category_id
+ * @property TransactionType $type
+ * @property string $amount
+ * @property string|null $description
+ * @property Frequency $frequency
+ * @property int $interval
+ * @property Carbon $starts_on
+ * @property Carbon $next_on
+ * @property Carbon|null $ends_on
+ * @property string $timezone
+ * @property bool $auto_create
+ * @property Carbon|null $due_at
+ * @property Carbon|null $archived_at
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User $user
+ * @property-read Account $account
+ * @property-read Category|null $category
+ * @property-read Collection<int, Transaction> $transactions
+ */
+#[Fillable(['account_id', 'category_id', 'type', 'amount', 'description', 'frequency', 'interval', 'starts_on', 'next_on', 'ends_on', 'timezone', 'auto_create', 'archived_at'])]
+class RecurringTransaction extends Model
+{
+    /** @use HasFactory<RecurringTransactionFactory> */
+    use HasFactory, HasUuids;
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'type' => TransactionType::class,
+            'amount' => 'decimal:2',
+            'frequency' => Frequency::class,
+            'interval' => 'integer',
+            'starts_on' => 'date:Y-m-d',
+            'next_on' => 'date:Y-m-d',
+            'ends_on' => 'date:Y-m-d',
+            'auto_create' => 'boolean',
+            'due_at' => 'datetime',
+            'archived_at' => 'datetime',
+        ];
+    }
+
+    /**
+     * Get the user that owns the recurring transaction.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    /**
+     * Get the account each transaction moves money in or out of.
+     *
+     * @return BelongsTo<Account, $this>
+     */
+    public function account(): BelongsTo
+    {
+        return $this->belongsTo(Account::class);
+    }
+
+    /**
+     * Get the category each transaction is filed under.
+     *
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Get the transactions created from the recurring transaction.
+     *
+     * @return HasMany<Transaction, $this>
+     */
+    public function transactions(): HasMany
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    /**
+     * Get the title the recurring transaction goes by: its description, or else its category name or type.
+     */
+    public function title(): string
+    {
+        return $this->description ?? $this->category->name ?? $this->type->label();
+    }
+
+    /**
+     * Determine if the next occurrence has come, in the timezone the recurring transaction was saved in.
+     *
+     * Archived ones and ones past their end date are never due.
+     */
+    public function isDue(): bool
+    {
+        return $this->archived_at === null
+            && ! $this->hasEnded()
+            && $this->next_on->toDateString() <= Carbon::today($this->timezone)->toDateString();
+    }
+
+    /**
+     * Determine if the next occurrence falls after the end date, so no more transactions come from it.
+     */
+    public function hasEnded(): bool
+    {
+        return $this->ends_on !== null && $this->next_on->toDateString() > $this->ends_on->toDateString();
+    }
+
+    /**
+     * Create the transactions of every occurrence that has come, or mark the next one as due.
+     *
+     * With auto_create, a transaction is created for each occurrence up to today, so days the
+     * scheduler missed are caught up. Without it, the next occurrence is marked as due, and the
+     * user is told once when shouldNotify is set, as the scheduled command does, until they confirm
+     * or skip it. Returns how many transactions were created.
+     */
+    public function process(bool $shouldNotify = false): int
+    {
+        $created = 0;
+
+        while ($this->isDue()) {
+            if (! $this->auto_create) {
+                if ($this->due_at === null) {
+                    $this->due_at = Carbon::now();
+                    $this->save();
+
+                    if ($shouldNotify) {
+                        $this->user->notify(new RecurringTransactionDueNotification($this));
+                    }
+                }
+
+                break;
+            }
+
+            $this->createTransactionAndAdvance();
+            $created++;
+        }
+
+        return $created;
+    }
+
+    /**
+     * Create the transaction of the due occurrence, move on to the next one, and process that.
+     */
+    public function confirm(): Transaction
+    {
+        $transaction = $this->createTransactionAndAdvance();
+
+        $this->process();
+
+        return $transaction;
+    }
+
+    /**
+     * Move past the due occurrence without creating its transaction, and process the next one.
+     */
+    public function skip(): void
+    {
+        $this->advance();
+
+        $this->process();
+    }
+
+    /**
+     * Get the occurrence after the next one.
+     *
+     * Months and years count from starts_on, so a schedule that starts on the 31st falls on the last
+     * day of shorter months and goes back to the 31st after them. For example, starting on Jan 31:
+     *
+     *     Jan 31 → Feb 28 → Mar 31 → Apr 30
+     */
+    public function occurrenceAfterNext(): Carbon
+    {
+        $start = $this->starts_on->copy();
+        $next = $this->next_on->copy();
+
+        return match ($this->frequency) {
+            Frequency::Daily => $next->addDays($this->interval),
+            Frequency::Weekly => $next->addWeeks($this->interval),
+            Frequency::Monthly => $start->addMonthsNoOverflow(($next->year - $start->year) * 12 + $next->month - $start->month + $this->interval),
+            Frequency::Yearly => $start->addYearsNoOverflow($next->year - $start->year + $this->interval),
+        };
+    }
+
+    /**
+     * Create the transaction of the next occurrence and move on to the one after it, together.
+     *
+     * The transaction happens at midday on the occurrence's date, in the recurring transaction's
+     * timezone, so it shows on that date wherever the user is.
+     */
+    private function createTransactionAndAdvance(): Transaction
+    {
+        return DB::transaction(function (): Transaction {
+            $transaction = $this->user->transactions()->create([
+                'recurring_transaction_id' => $this->id,
+                'account_id' => $this->account_id,
+                'category_id' => $this->category_id,
+                'type' => $this->type,
+                'amount' => $this->amount,
+                'occurred_at' => Carbon::parse($this->next_on->toDateString().' 12:00', $this->timezone)->utc(),
+                'description' => $this->description,
+            ]);
+
+            $this->advance();
+
+            return $transaction;
+        });
+    }
+
+    /**
+     * Move on to the occurrence after the next one, clearing the due mark.
+     */
+    private function advance(): void
+    {
+        $this->next_on = $this->occurrenceAfterNext();
+        $this->due_at = null;
+        $this->save();
+    }
+}

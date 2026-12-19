@@ -1,9 +1,16 @@
 import {
     RiArrowLeftRightLine,
+    RiBarChartGroupedLine,
+    RiAttachment2,
+    RiFileDownloadLine,
+    RiFileUploadLine,
     RiGitRepositoryLine,
+    RiHashtag,
     RiLayoutGridLine,
-    RiPaletteLine,
+    RiLineChartLine,
+    RiPieChartLine,
     RiPriceTag3Line,
+    RiRepeatLine,
     RiShieldCheckLine,
     RiUserLine,
     RiWallet3Line,
@@ -12,23 +19,56 @@ import {
 export const mainLinks = [
     {
         title: "Dashboard",
+        shortTitle: "Home",
         href: route("dashboard.index"),
         icon: RiLayoutGridLine,
     },
     {
-        title: "Accounts",
-        href: route("accounts.index"),
-        icon: RiWallet3Line,
-    },
-    {
-        title: "Categories",
-        href: route("categories.index"),
-        icon: RiPriceTag3Line,
-    },
-    {
         title: "Transactions",
+        shortTitle: "Transactions",
         href: route("transactions.index"),
         icon: RiArrowLeftRightLine,
+    },
+];
+
+export const moreLinks = [
+    {
+        title: "Recurring",
+        href: route("recurring-transactions.index"),
+        icon: RiRepeatLine,
+    },
+    {
+        title: "Attachments",
+        href: route("attachments.index"),
+        icon: RiAttachment2,
+    },
+    {
+        title: "Import",
+        href: route("imports.index"),
+        icon: RiFileUploadLine,
+    },
+    {
+        title: "Export",
+        href: route("exports.index"),
+        icon: RiFileDownloadLine,
+    },
+];
+
+export const reportLinks = [
+    {
+        title: "Categories",
+        href: route("reports.categories.index"),
+        icon: RiPieChartLine,
+    },
+    {
+        title: "Net worth",
+        href: route("reports.net-worth.index"),
+        icon: RiLineChartLine,
+    },
+    {
+        title: "Monthly comparison",
+        href: route("reports.comparison.index"),
+        icon: RiBarChartGroupedLine,
     },
 ];
 
@@ -43,17 +83,32 @@ export const externalLinks = [
 export const settingsLinks = [
     {
         title: "Profile",
+        group: "Personal",
         href: route("settings.profile.edit"),
         icon: RiUserLine,
     },
     {
         title: "Security",
+        group: "Personal",
         href: route("settings.security.edit"),
         icon: RiShieldCheckLine,
     },
     {
-        title: "Appearance",
-        href: route("settings.appearance.edit"),
-        icon: RiPaletteLine,
+        title: "Accounts",
+        group: "Finance",
+        href: route("accounts.index"),
+        icon: RiWallet3Line,
+    },
+    {
+        title: "Categories",
+        group: "Finance",
+        href: route("categories.index"),
+        icon: RiPriceTag3Line,
+    },
+    {
+        title: "Tags",
+        group: "Finance",
+        href: route("tags.index"),
+        icon: RiHashtag,
     },
 ];

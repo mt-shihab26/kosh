@@ -40,7 +40,7 @@ const Register = ({ passwordRules }: { passwordRules: string }) => {
                         value={data.name}
                         onChange={(value) => setData("name", value)}
                         error={errors.name}
-                        placeholder="Full name"
+                        placeholder="e.g. Rahim Ahmed"
                     />
 
                     <TextInput
@@ -53,7 +53,7 @@ const Register = ({ passwordRules }: { passwordRules: string }) => {
                         value={data.email}
                         onChange={(value) => setData("email", value)}
                         error={errors.email}
-                        placeholder="email@example.com"
+                        placeholder="e.g. you@example.com"
                     />
 
                     <PasswordInput

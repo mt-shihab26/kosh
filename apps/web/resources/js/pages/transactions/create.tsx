@@ -7,11 +7,13 @@ const CreateTransaction = ({
     types,
     accounts,
     categories,
+    tags,
     accountId,
 }: {
     types: ComponentProps<typeof TransactionForm>["types"];
     accounts: ComponentProps<typeof TransactionForm>["accounts"];
     categories: ComponentProps<typeof TransactionForm>["categories"];
+    tags: ComponentProps<typeof TransactionForm>["tags"];
     accountId: ComponentProps<typeof TransactionForm>["accountId"];
 }) => {
     return (
@@ -22,10 +24,10 @@ const CreateTransaction = ({
                 { title: "New transaction", href: route("transactions.create") },
             ]}
         >
-            <div className="flex max-w-xl flex-col gap-6 p-4">
+            <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
                 <div>
-                    <h1 className="text-xl font-semibold tracking-tight">New transaction</h1>
-                    <p className="text-sm text-muted-foreground">
+                    <h1 className="sr-only">New transaction</h1>
+                    <p className="hidden text-sm text-muted-foreground sm:block">
                         Record income, an expense or a transfer between accounts
                     </p>
                 </div>
@@ -39,6 +41,7 @@ const CreateTransaction = ({
                         types={types}
                         accounts={accounts}
                         categories={categories}
+                        tags={tags}
                         accountId={accountId}
                     />
                 )}

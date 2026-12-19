@@ -2,8 +2,10 @@
 
 namespace App\Models;
 
+use App\Enums\Color;
+use App\Enums\FileCollection;
+use App\Enums\Icon;
 use App\Enums\TransactionType;
-use App\Support\Decimal;
 use Database\Factories\CategoryFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -12,6 +14,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -19,6 +23,8 @@ use Illuminate\Support\Carbon;
  * @property string $user_id
  * @property string|null $category_id
  * @property string $name
+ * @property Color|null $color
+ * @property Icon|null $icon
  * @property string|null $description
  * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
@@ -27,8 +33,10 @@ use Illuminate\Support\Carbon;
  * @property-read Category|null $category
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
+ * @property-read Collection<int, File> $files
+ * @property-read File|null $logo
  */
-#[Fillable(['category_id', 'name', 'description', 'archived_at'])]
+#[Fillable(['category_id', 'name', 'color', 'icon', 'description', 'archived_at'])]
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
@@ -42,8 +50,20 @@ class Category extends Model
     protected function casts(): array
     {
         return [
+            'color' => Color::class,
+            'icon' => Icon::class,
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Delete the category's files along with it.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Category $category): void {
+            $category->files->each->delete();
+        });
     }
 
     /**
@@ -87,44 +107,129 @@ class Category extends Model
     }
 
     /**
+     * Get every file attached to the category.
+     *
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
+    /**
+     * Get the category's logo.
+     *
+     * @return MorphOne<File, $this>
+     */
+    public function logo(): MorphOne
+    {
+        return $this->morphOne(File::class, 'fileable')->where('collection', FileCollection::CategoryLogos);
+    }
+
+    /**
+     * Give each category with no color of its own the color of its nearest ancestor that has one.
+     *
+     * Loads all of the user's categories once and walks up from there. The categories only need
+     * their id loaded. For example:
+     *
+     *     Living (green)
+     *     └── Food
+     *         └── Groceries
+     *
+     *     Category::inheritColors($user, [$groceries]);
+     *     $groceries->color; // Color::Green
+     *
+     * @param  iterable<int, Category|null>  $categories
+     */
+    public static function inheritColors(User $user, iterable $categories): void
+    {
+        $uncolored = collect($categories)->filter(fn (?Category $category): bool => $category !== null && $category->color === null);
+
+        if ($uncolored->isEmpty()) {
+            return;
+        }
+
+        $all = $user->categories()->toBase()->get(['id', 'category_id', 'color'])->keyBy('id');
+
+        foreach ($uncolored as $category) {
+            $parentId = $all->get($category->id)?->category_id;
+
+            while ($parentId !== null && $all->has($parentId)) {
+                if ($all[$parentId]->color !== null) {
+                    $category->color = Color::from($all[$parentId]->color);
+
+                    break;
+                }
+
+                $parentId = $all[$parentId]->category_id;
+            }
+        }
+    }
+
+    /**
+     * Get the user's categories as options for forms and filters, labelled with their full path
+     * such as "Lifestyle › Eating Out", sorted by that path.
+     *
+     * A category with no color of its own gets the color of its nearest ancestor that has one.
+     *
+     * @return array<int, array{value: string, label: string, name: string, parent: string|null, color: string|null, icon: string|null, logo: string|null, archived: bool}>
+     */
+    public static function optionsFor(User $user): array
+    {
+        $all = $user->categories()
+            ->with('logo')
+            ->get(['id', 'name', 'category_id', 'color', 'icon', 'archived_at'])
+            ->keyBy('id');
+
+        return $all
+            ->map(function (Category $category) use ($all): array {
+                $names = [$category->name];
+                $color = $category->color;
+                $parentId = $category->category_id;
+
+                while ($parentId !== null && $all->has($parentId)) {
+                    array_unshift($names, $all[$parentId]->name);
+                    $color ??= $all[$parentId]->color;
+                    $parentId = $all[$parentId]->category_id;
+                }
+
+                return [
+                    'value' => $category->id,
+                    'label' => implode(' › ', $names),
+                    'name' => $category->name,
+                    'parent' => $category->category_id,
+                    'color' => $color?->value,
+                    'icon' => $category->icon?->value,
+                    'logo' => $category->logo?->url,
+                    'archived' => $category->archived_at !== null,
+                ];
+            })
+            ->sortBy('label', SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+    }
+
+    /**
      * Get the income and expense totals of the category, including every category nested under it.
      *
      * Transactions on archived accounts are left out, as if the accounts were deleted.
      *
-     * @return array{income: string, expense: string}
+     * @return array{income: float, expense: float}
      */
     public function totals(): array
     {
         $totals = Transaction::query()
             ->whereIn('category_id', [$this->id, ...$this->descendantIds()])
-            ->whereHas('account', fn ($q) => $q->whereNull('archived_at'))
+            ->whereHas('account', fn ($query) => $query->whereNull('archived_at'))
             ->selectRaw('sum(case when type = ? then amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when type = ? then amount else 0 end) as expense', [TransactionType::Expense->value])
             ->toBase()
             ->first();
 
         return [
-            'income' => Decimal::from($totals->income ?? null),
-            'expense' => Decimal::from($totals->expense ?? null),
+            'income' => round((float) $totals?->income, 2),
+            'expense' => round((float) $totals?->expense, 2),
         ];
-    }
-
-    /**
-     * Get the ids of every category nested under this one, at any depth.
-     *
-     * @return array<int, string>
-     */
-    public function descendantIds(): array
-    {
-        $descendantIds = [];
-        $parentIds = [$this->id];
-
-        while ($parentIds !== []) {
-            $parentIds = static::whereIn('category_id', $parentIds)->pluck('id')->all();
-            $descendantIds = [...$descendantIds, ...$parentIds];
-        }
-
-        return $descendantIds;
     }
 
     /**
@@ -148,7 +253,21 @@ class Category extends Model
     }
 
     /**
-     * Get the categories above this one, from the top-level category down.
+     * Get the categories above this one, from its parent up to the top-level category.
+     *
+     * The category itself is not included. For example:
+     *
+     *     Income
+     *     └── Salary
+     *         └── Bonus
+     *             └── Festival Bonus
+     *                 └── Eid
+     *
+     *     $eid->ancestors();           // [Festival Bonus, Bonus, Salary, Income] models
+     *     $festivalBonus->ancestors(); // [Bonus, Salary, Income] models
+     *     $bonus->ancestors();         // [Salary, Income] models
+     *     $salary->ancestors();        // [Income] models
+     *     $income->ancestors();        // []
      *
      * @return array<int, Category>
      */
@@ -158,10 +277,38 @@ class Category extends Model
         $parent = $this->category;
 
         while ($parent !== null) {
-            array_unshift($ancestors, $parent);
+            $ancestors[] = $parent;
             $parent = $parent->category;
         }
 
         return $ancestors;
+    }
+
+    /**
+     * Get the ids of every category nested under this one, at any depth.
+     *
+     * The ids come level by level, and the category's own id is not included. For example:
+     *
+     *     Income
+     *     ├── Salary
+     *     │   ├── Basic Pay
+     *     │   └── Bonus
+     *     └── Business
+     *
+     *     $income->descendantIds(); // [Salary, Business, Basic Pay, Bonus] ids
+     *
+     * @return array<int, string>
+     */
+    public function descendantIds(): array
+    {
+        $descendantIds = [];
+        $parentIds = [$this->id];
+
+        while ($parentIds !== []) {
+            $parentIds = static::whereIn('category_id', $parentIds)->pluck('id')->all();
+            $descendantIds = [...$descendantIds, ...$parentIds];
+        }
+
+        return $descendantIds;
     }
 }

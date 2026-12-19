@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\Settings\AppearanceUpdateRequest;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
@@ -122,10 +123,12 @@ class SettingsController extends Controller
     }
 
     /**
-     * Show the appearance settings page.
+     * Update the user's appearance settings, such as whether amounts are hidden.
      */
-    public function appearance(): Response
+    public function updateAppearance(AppearanceUpdateRequest $request): RedirectResponse
     {
-        return inertia('settings/appearance');
+        $request->user()->update($request->validated());
+
+        return back();
     }
 }

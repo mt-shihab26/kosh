@@ -11,7 +11,7 @@ export const UserInfo = ({ user, showEmail = false }: { user: TUser; showEmail?:
         <>
             <Avatar className="h-8 w-8 overflow-hidden rounded-none after:rounded-none">
                 <AvatarImage className="rounded-none" src={user.avatar} alt={user.name} />
-                <AvatarFallback className="rounded-none bg-neutral-200 text-black dark:bg-neutral-700 dark:text-white">
+                <AvatarFallback className="rounded-none bg-primary/10 text-primary dark:bg-primary/15">
                     {getInitials(user.name)}
                 </AvatarFallback>
             </Avatar>

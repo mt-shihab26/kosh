@@ -3,9 +3,11 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\Color;
 use App\Enums\Currency;
+use App\Enums\FileCollection;
+use App\Enums\Icon;
 use App\Enums\TransactionType;
-use App\Support\Decimal;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,12 +16,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
  * @property string $user_id
  * @property string $name
+ * @property Color|null $color
+ * @property Icon|null $icon
  * @property AccountType $type
  * @property numeric-string $opening_balance
  * @property Currency $currency
@@ -29,8 +36,10 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $updated_at
  * @property-read User $user
  * @property-read Collection<int, Transaction> $transactions
+ * @property-read Collection<int, File> $files
+ * @property-read File|null $logo
  */
-#[Fillable(['name', 'type', 'opening_balance', 'currency', 'description', 'archived_at'])]
+#[Fillable(['name', 'color', 'icon', 'type', 'opening_balance', 'currency', 'description', 'archived_at'])]
 class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */
@@ -44,11 +53,46 @@ class Account extends Model
     protected function casts(): array
     {
         return [
+            'color' => Color::class,
+            'icon' => Icon::class,
             'type' => AccountType::class,
             'opening_balance' => 'decimal:2',
             'currency' => Currency::class,
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Delete the account's files along with it.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (Account $account): void {
+            $account->files->each->delete();
+        });
+    }
+
+    /**
+     * Get the user's accounts as options for forms and filters, sorted by name.
+     *
+     * @return array<int, array{value: string, label: string, currency: string, color: string|null, icon: string|null, logo: string|null, archived: bool}>
+     */
+    public static function optionsFor(User $user): array
+    {
+        return $user->accounts()
+            ->with('logo')
+            ->orderBy('name')
+            ->get(['id', 'name', 'color', 'icon', 'currency', 'archived_at'])
+            ->map(fn (Account $account): array => [
+                'value' => $account->id,
+                'label' => $account->name,
+                'currency' => $account->currency->value,
+                'color' => $account->color?->value,
+                'icon' => $account->icon?->value,
+                'logo' => $account->logo?->url,
+                'archived' => $account->archived_at !== null,
+            ])
+            ->all();
     }
 
     /**
@@ -72,13 +116,34 @@ class Account extends Model
     }
 
     /**
+     * Get every file attached to the account.
+     *
+     * @return MorphMany<File, $this>
+     */
+    public function files(): MorphMany
+    {
+        return $this->morphMany(File::class, 'fileable');
+    }
+
+    /**
+     * Get the account's logo.
+     *
+     * @return MorphOne<File, $this>
+     */
+    public function logo(): MorphOne
+    {
+        return $this->morphOne(File::class, 'fileable')->where('collection', FileCollection::AccountLogos);
+    }
+
+    /**
      * Get the current balance: the opening balance plus income minus expenses.
      */
-    public function balance(): string
+    public function balance(): float
     {
-        $income = Decimal::from($this->transactions()->where('type', TransactionType::Income)->sum('amount'));
-        $expense = Decimal::from($this->transactions()->where('type', TransactionType::Expense)->sum('amount'));
+        $movement = $this->transactions()->sum(
+            DB::raw("CASE WHEN type = '".TransactionType::Income->value."' THEN amount ELSE -amount END"),
+        );
 
-        return bcsub(bcadd($this->opening_balance, $income, 2), $expense, 2);
+        return round((float) $this->opening_balance + (float) $movement, 2);
     }
 }

@@ -3,17 +3,25 @@ import type { ComponentProps } from "react";
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
 
-import { SearchFilter } from "./search-filter";
-import { RiCloseLine } from "@remixicon/react";
-import { SortFilter } from "./sort-filter";
-import { StatusFilter } from "./status-filter";
-import { Button } from "@/components/ui/button";
+import { SearchFilter } from "@/components/filters/search-filter";
+import { SortFilter } from "@/components/filters/sort-filter";
+import { StatusFilter } from "@/components/filters/status-filter";
+import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";
+
+type TSort = "latest" | "oldest" | "name_asc" | "name_desc";
 
 type TFilters = {
     search: string;
     status: ComponentProps<typeof StatusFilter>["value"];
-    sort: ComponentProps<typeof SortFilter>["value"];
+    sort: TSort;
 };
+
+const sortOptions: { value: TSort; label: string }[] = [
+    { value: "latest", label: "Newest first" },
+    { value: "oldest", label: "Oldest first" },
+    { value: "name_asc", label: "Name A–Z" },
+    { value: "name_desc", label: "Name Z–A" },
+];
 
 const applyFilters = (filters: TFilters, defaults: TFilters): void => {
     const query = Object.fromEntries(
@@ -34,36 +42,40 @@ export const Filters = ({ filters, defaults }: { filters: TFilters; defaults: TF
         [filters, defaults],
     );
 
-    const hasFilters = (Object.keys(defaults) as (keyof TFilters)[]).some(
-        (key) => filters[key] !== defaults[key],
+    const search = (
+        <SearchFilter
+            label="Search categories"
+            placeholder="Search by name or description"
+            value={filters.search}
+            onChange={changeSearch}
+        />
+    );
+
+    const status = (
+        <StatusFilter
+            value={filters.status}
+            isActive={filters.status !== defaults.status}
+            onChange={(status) => applyFilters({ ...filters, status }, defaults)}
+        />
+    );
+
+    const sort = (
+        <SortFilter
+            options={sortOptions}
+            value={filters.sort}
+            isActive={filters.sort !== defaults.sort}
+            onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
+        />
     );
 
     return (
-        <div className="flex flex-col gap-3 border p-4">
-            <div className="flex flex-col gap-3 md:flex-row md:items-center">
-                <SearchFilter value={filters.search} onChange={changeSearch} />
-
-                <StatusFilter
-                    value={filters.status}
-                    onChange={(status) => applyFilters({ ...filters, status }, defaults)}
-                />
-
-                <SortFilter
-                    value={filters.sort}
-                    onChange={(sort) => applyFilters({ ...filters, sort }, defaults)}
-                />
-
-                {hasFilters && (
-                    <Button
-                        className="cursor-pointer"
-                        variant="ghost"
-                        onClick={() => applyFilters(defaults, defaults)}
-                    >
-                        <RiCloseLine className="size-4" />
-                        Clear
-                    </Button>
-                )}
-            </div>
-        </div>
+        <MobileFilters
+            search={search}
+            activeCount={countActiveFilters(filters, defaults, ["search"])}
+            onClear={() => applyFilters(defaults, defaults)}
+        >
+            {status}
+            {sort}
+        </MobileFilters>
     );
 };

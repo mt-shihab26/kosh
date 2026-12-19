@@ -2,6 +2,8 @@
 
 namespace App\Http\Requests\Categories;
 
+use App\Enums\Color;
+use App\Enums\Icon;
 use App\Models\Category;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -37,7 +39,11 @@ class UpdateCategoryRequest extends FormRequest
                     ->where('user_id', $this->user()->id)),
             ],
             'name' => ['required', 'string', 'max:255'],
+            'color' => ['nullable', Rule::enum(Color::class)],
+            'icon' => ['nullable', Rule::enum(Icon::class)],
             'description' => ['nullable', 'string', 'max:255'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'remove_logo' => ['boolean'],
             'archived' => ['boolean'],
         ];
     }

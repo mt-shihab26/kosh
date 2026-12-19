@@ -80,7 +80,7 @@ export const PasskeyRegister = ({ onSuccess }: { onSuccess: () => void }) => {
                     value={name}
                     onChange={setName}
                     error={error ?? undefined}
-                    placeholder="e.g., MacBook Pro, iPhone"
+                    placeholder="e.g. MacBook Pro, iPhone"
                     autoFocus
                 />
                 <p className="text-xs text-muted-foreground">

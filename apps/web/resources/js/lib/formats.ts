@@ -1,4 +1,4 @@
-import type { TTransactionType } from "@/types/enums";
+import type { TFrequency, TTransactionType } from "@/types/enums";
 
 type TDateInput = string | number | Date;
 
@@ -20,16 +20,35 @@ export const formatDate = (value: TDateInput | null | undefined, fallback = EMPT
 };
 
 /**
- * Format a date and time in the medium and short styles, such as "Dec 14, 2026, 2:30 PM".
+ * Format the UTC offset of the local timezone on a date, in the ISO 8601 style, such as "+06:00" or "-03:30".
  */
-export const formatDateTime = (value: TDateInput | null | undefined, fallback = EMPTY): string => {
+export const formatUtcOffset = (value: TDateInput = new Date()): string => {
+    const offset = -toDate(value).getTimezoneOffset();
+    const hours = String(Math.floor(Math.abs(offset) / 60)).padStart(2, "0");
+    const minutes = String(Math.abs(offset) % 60).padStart(2, "0");
+
+    return `${offset < 0 ? "-" : "+"}${hours}:${minutes}`;
+};
+
+/**
+ * Format a date and time in local time, in the medium and short styles, with the UTC offset unless left out, such as "Dec 14, 2026, 2:30 PM (+06:00)".
+ */
+export const formatDateTime = (
+    value: TDateInput | null | undefined,
+    fallback = EMPTY,
+    withOffset = true,
+): string => {
     if (value === null || value === undefined) {
         return fallback;
     }
 
-    return new Intl.DateTimeFormat(LOCALE, { dateStyle: "medium", timeStyle: "short" }).format(
-        toDate(value),
-    );
+    const date = toDate(value);
+    const formatted = new Intl.DateTimeFormat(LOCALE, {
+        dateStyle: "medium",
+        timeStyle: "short",
+    }).format(date);
+
+    return withOffset ? `${formatted} (${formatUtcOffset(date)})` : formatted;
 };
 
 /**
@@ -41,6 +60,27 @@ export const formatTime = (value: TDateInput | null | undefined, fallback = EMPT
     }
 
     return new Intl.DateTimeFormat(LOCALE, { timeStyle: "short" }).format(toDate(value));
+};
+
+/**
+ * Format a date and time briefly for list rows, as "Dec 18 · 4:08 PM", adding the year only when it isn't this year.
+ */
+export const formatShortDateTime = (
+    value: TDateInput | null | undefined,
+    fallback = EMPTY,
+): string => {
+    if (value === null || value === undefined) {
+        return fallback;
+    }
+
+    const date = toDate(value);
+    const day = new Intl.DateTimeFormat(LOCALE, {
+        month: "short",
+        day: "numeric",
+        year: date.getFullYear() === new Date().getFullYear() ? undefined : "numeric",
+    }).format(date);
+
+    return `${day} · ${formatTime(date)}`;
 };
 
 /**
@@ -75,6 +115,18 @@ export const formatRelativeTime = (
 };
 
 /**
+ * Format a "YYYY-MM" month as its short name, such as "Dec", or with the year, such as "Dec 2026".
+ */
+export const formatMonth = (value: string, withYear = false): string => {
+    const [year, month] = value.split("-").map(Number);
+
+    return new Intl.DateTimeFormat(LOCALE, {
+        month: "short",
+        ...(withYear && { year: "numeric" }),
+    }).format(new Date(year, month - 1, 1));
+};
+
+/**
  * Format a number with digit grouping, such as "123,456.5".
  */
 export const formatNumber = (value: number, maximumFractionDigits = 2): string => {
@@ -82,10 +134,36 @@ export const formatNumber = (value: number, maximumFractionDigits = 2): string =
 };
 
 /**
- * Format an amount of money in the given currency, such as "BDT 123,456.50".
+ * Format a number in the short compact style, such as "1.5K" or "2.5M".
+ */
+export const formatCompactNumber = (value: number): string => {
+    return new Intl.NumberFormat(LOCALE, { notation: "compact" }).format(value);
+};
+
+/**
+ * Format an amount of money in the given currency, such as "৳123,456.50".
  */
 export const formatCurrency = (value: number, currency = CURRENCY): string => {
-    return new Intl.NumberFormat(LOCALE, { style: "currency", currency }).format(value);
+    return new Intl.NumberFormat(LOCALE, {
+        style: "currency",
+        currency,
+        currencyDisplay: "narrowSymbol",
+    }).format(value);
+};
+
+/**
+ * Format the sign of a currency, such as "৳" for BDT or "$" for USD.
+ */
+export const formatCurrencySymbol = (currency = CURRENCY): string => {
+    return (
+        new Intl.NumberFormat(LOCALE, {
+            style: "currency",
+            currency,
+            currencyDisplay: "narrowSymbol",
+        })
+            .formatToParts(0)
+            .find((part) => part.type === "currency")?.value ?? currency
+    );
 };
 
 /**
@@ -103,7 +181,7 @@ export const formatPath = (names: string[]): string => {
 };
 
 /**
- * Format an amount of money with a leading sign, as "+BDT 500.00" or "−BDT 500.00".
+ * Format an amount of money with a leading sign, as "+৳500.00" or "−৳500.00".
  */
 export const formatSignedCurrency = (
     value: number,
@@ -122,6 +200,25 @@ export const formatDateInput = (value: TDateInput = new Date()): string => {
     const day = String(date.getDate()).padStart(2, "0");
 
     return `${date.getFullYear()}-${month}-${day}`;
+};
+
+/**
+ * Format a date as the "YYYY-MM-DDTHH:mm" value a datetime-local input expects, in local time.
+ */
+export const formatDateTimeInput = (value: TDateInput = new Date()): string => {
+    const date = toDate(value);
+    const hours = String(date.getHours()).padStart(2, "0");
+    const minutes = String(date.getMinutes()).padStart(2, "0");
+
+    return `${formatDateInput(date)}T${hours}:${minutes}`;
+};
+
+/**
+ * Format a local "YYYY-MM-DDTHH:mm" datetime-local value as a UTC ISO 8601 string for the server,
+ * such as "2026-12-15T03:52:00.000Z". An empty value stays empty.
+ */
+export const formatUtcDateTime = (value: string): string => {
+    return value && new Date(value).toISOString();
 };
 
 /**
@@ -170,4 +267,54 @@ export const formatDateRange = (from: string, to: string): string => {
     }
 
     return `${from ? formatDate(toLocalDate(from)) : "…"} – ${to ? formatDate(toLocalDate(to)) : "…"}`;
+};
+
+/**
+ * Format a "YYYY-MM-DD" day as "Today", "Yesterday", or with its weekday, such as "Mon, Dec 14, 2026".
+ */
+export const formatDay = (value: string): string => {
+    const [year, month, day] = value.split("-").map(Number);
+    const date = new Date(year, month - 1, day);
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+
+    if (value === formatDateInput()) {
+        return "Today";
+    }
+
+    if (value === formatDateInput(yesterday)) {
+        return "Yesterday";
+    }
+
+    return new Intl.DateTimeFormat(LOCALE, {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+    }).format(date);
+};
+
+/**
+ * Format a size in bytes with the largest fitting unit, as "512 B", "1.5 KB" or "20 MB".
+ */
+export const formatFileSize = (bytes: number): string => {
+    const units = ["B", "KB", "MB", "GB"];
+    let size = bytes;
+    let unit = 0;
+
+    while (size >= 1024 && unit < units.length - 1) {
+        size /= 1024;
+        unit++;
+    }
+
+    return `${formatNumber(size, unit === 0 ? 0 : 1)} ${units[unit]}`;
+};
+
+/**
+ * Format how often something repeats, as "Every month" or "Every 2 weeks".
+ */
+export const formatSchedule = (frequency: TFrequency, interval: number): string => {
+    const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[frequency];
+
+    return interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
 };

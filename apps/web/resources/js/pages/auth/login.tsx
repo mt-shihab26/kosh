@@ -44,7 +44,7 @@ const Login = ({ status, canResetPassword }: { status?: string; canResetPassword
                         autoFocus
                         tabIndex={1}
                         autoComplete="email"
-                        placeholder="email@example.com"
+                        placeholder="e.g. you@example.com"
                     />
 
                     <PasswordInput
@@ -100,7 +100,7 @@ const Login = ({ status, canResetPassword }: { status?: string; canResetPassword
             </Form>
 
             {status && (
-                <div className="mb-4 text-center text-sm font-medium text-green-600">{status}</div>
+                <div className="mb-4 text-center text-sm font-medium text-success">{status}</div>
             )}
         </AuthLayout>
     );
