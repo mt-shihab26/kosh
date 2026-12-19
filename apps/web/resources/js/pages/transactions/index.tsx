@@ -169,12 +169,12 @@ const Transactions = ({
                 <EmptyState
                     icon={RiArrowLeftRightLine}
                     title={
-                        isFiltered ? "No transactions match your filters" : "No transactions today"
+                        isFiltered ? "No transactions match your filters" : "No transactions this month"
                     }
                     description={
                         isFiltered
                             ? "Try a different search or clear the filters"
-                            : "Record today's income, expenses and transfers, or pick another date range"
+                            : "Record this month's income, expenses and transfers, or pick another date range"
                     }
                 />
             ) : days ? (

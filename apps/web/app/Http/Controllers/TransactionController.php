@@ -41,7 +41,7 @@ class TransactionController extends Controller
             "account_id" => "",
             "category_id" => "",
             "tag_id" => "",
-            "from" => Carbon::today($timezone)->toDateString(),
+            "from" => Carbon::today($timezone)->startOfMonth()->toDateString(),
             "to" => Carbon::today($timezone)->toDateString(),
             "sort" => "latest",
         ];

@@ -10,7 +10,7 @@ The order to build them in: quick wins (L1, U4, U6) → navigation (U1) → tran
 
 ## Logic
 
-## [ ] L1. Transactions open on "today", so the list is usually empty
+## [x] L1. Transactions open on "today", so the list is usually empty
 
 - **Where**: `TransactionController::index()`, `$defaults["from"]` and `$defaults["to"]` are both `Carbon::today()`.
 - **Why it hurts**: tapping the Transactions tab most days shows "No transactions today". You have to open the date range to see anything, which is the main thing this page is for.
