@@ -45,6 +45,14 @@ class Tag extends Model
     }
 
     /**
+     * Trim a tag name and collapse the spaces inside it, such as " Eid   2026 " into "Eid 2026".
+     */
+    public static function normalizeName(string $name): string
+    {
+        return trim(preg_replace('/\s+/u', ' ', $name) ?? $name);
+    }
+
+    /**
      * Get the user's tags as options for forms and filters, sorted by name.
      *
      * @return array<int, array{value: string, label: string, color: string|null}>

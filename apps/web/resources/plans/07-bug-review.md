@@ -51,7 +51,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 - **Trigger**: a small PNG that says it is 30000×30000 pixels passes `image|max:1024` but needs gigabytes of memory to decode. That kills the request or the queue worker.
 - **Fix**: add `dimensions:max_width=4000,max_height=4000` to the logo rules, and in `saveUpload` / `generateThumbnail` skip images whose `getimagesize()` width × height is over a limit.
 
-### [ ] 8. Tag names are matched without case in one place and with case in another
+### [x] 8. Tag names are matched without case in one place and with case in another
 
 - **Where**: `StoreTagRequest` / `UpdateTagRequest` (`Rule::unique` checks case), `Transaction::syncTagNames()` (matches with `mb_strtolower`), and the `tags (user_id, name)` unique index.
 - **Trigger**: create the tag "Eid" from the tags page, then "eid". Both are allowed. After that, typing "eid" on a transaction gives whichever one comes last in `keyBy`. The tag form also doesn't trim or collapse spaces, but `syncTagNames` does, so " Eid" and "Eid" can both exist.
