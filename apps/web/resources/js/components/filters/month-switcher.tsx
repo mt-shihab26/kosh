@@ -28,8 +28,9 @@ const monthOf = (range: TRange): Date | null => {
     }
 
     const whole = monthRange(year, month - 1);
+    const lastDay = formatDateInput(new Date(year, month, 0));
 
-    return whole.to === range.to && range.from === whole.from ? new Date(year, month - 1, 1) : null;
+    return range.to === whole.to || range.to === lastDay ? new Date(year, month - 1, 1) : null;
 };
 
 export const MonthSwitcher = ({

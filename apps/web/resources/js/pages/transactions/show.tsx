@@ -7,10 +7,12 @@ import type {
     TTransaction,
 } from "@/types/models";
 
+import { useState } from "react";
+
 import { formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiEditLine } from "@remixicon/react";
+import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
 import { TagBadge } from "@/components/elements/tag-badge";
@@ -21,6 +23,7 @@ import { DateTime } from "@/components/elements/date-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { ActionsMenu } from "@/components/elements/actions-menu";
 
 const ShowTransaction = ({
     transaction,
@@ -36,6 +39,7 @@ const ShowTransaction = ({
     };
     categoryAncestors: Pick<TCategory, "id" | "name">[];
 }) => {
+    const [isDeleting, setIsDeleting] = useState(false);
     const other = transaction.transaction;
     const attachments = [...transaction.files, ...(other?.files ?? [])];
     const isIncome = transaction.type === "income";
@@ -106,6 +110,17 @@ const ShowTransaction = ({
                         <span className="hidden sm:inline">Edit</span>
                     </Button>
 
+                    <ActionsMenu
+                        actions={[
+                            {
+                                label: "Delete",
+                                icon: RiDeleteBinLine,
+                                isDestructive: true,
+                                onClick: () => setIsDeleting(true),
+                            },
+                        ]}
+                    />
+
                     <DeleteDialog
                         title="Delete transaction"
                         description={
@@ -115,6 +130,8 @@ const ShowTransaction = ({
                         }
                         action="Delete transaction"
                         url={route("transactions.destroy", transaction.id)}
+                        open={isDeleting}
+                        onOpenChange={setIsDeleting}
                     />
                 </div>
             </div>

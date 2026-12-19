@@ -131,7 +131,7 @@ The form is one long page today: type, amount, date & time, account, category, d
 
 - `EmptyState` takes only an icon, title and description. Add an optional `action` (a button or link) and use it where there's an obvious next step: "New budget", "New recurring transaction", "Import a CSV" on an empty Transactions page, "Clear filters" when filters hide everything.
 
-## [ ] U6. Edit and delete in a "⋯" menu
+## [x] U6. Edit and delete in a "⋯" menu
 
 Plan 05 #12 left this as a separate decision. With L7 and L8 adding actions, it's time.
 

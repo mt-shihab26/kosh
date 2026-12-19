@@ -1,18 +1,21 @@
 import type { TTag } from "@/types/models";
 import type { ComponentProps } from "react";
 
+import { useState } from "react";
+
 import { formatCount } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
 import { Link, router } from "@inertiajs/react";
-import { RiArrowLeftRightLine, RiEditLine, RiHashtag } from "@remixicon/react";
+import { RiArrowLeftRightLine, RiDeleteBinLine, RiEditLine, RiHashtag } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
 import { CategoryTotals, TotalAmounts } from "@/components/screens/categories/totals";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { ActionsMenu } from "@/components/elements/actions-menu";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { MonthSwitcher } from "@/components/filters/month-switcher";
 
@@ -28,6 +31,7 @@ const ShowTag = ({
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
     period: ComponentProps<typeof MonthSwitcher>["value"];
 }) => {
+    const [isDeleting, setIsDeleting] = useState(false);
     const transactionsHref = route("transactions.index", { tag_id: tag.id, ...period });
 
     return (
@@ -77,6 +81,17 @@ const ShowTag = ({
                         <span className="hidden sm:inline">Edit</span>
                     </Button>
 
+                    <ActionsMenu
+                        actions={[
+                            {
+                                label: "Delete",
+                                icon: RiDeleteBinLine,
+                                isDestructive: true,
+                                onClick: () => setIsDeleting(true),
+                            },
+                        ]}
+                    />
+
                     <DeleteDialog
                         title="Delete tag"
                         description={
@@ -86,6 +101,8 @@ const ShowTag = ({
                         }
                         action="Delete tag"
                         url={route("tags.destroy", tag.id)}
+                        open={isDeleting}
+                        onOpenChange={setIsDeleting}
                     />
                 </div>
             </div>
