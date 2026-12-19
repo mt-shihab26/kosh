@@ -152,7 +152,7 @@ Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3. N
 
 ## [x] N1. Run "How to check" end to end
 
-- Every check in "How to check" below, in Chrome, on the local test user.
+- Every check in "How to check" (now in plan 01), in Chrome, on the local test user.
 - Most of all: a USD → BDT transfer, a credit card payment and a balance adjustment leave every balance, the net worth report and the header pill right. The net worth report hasn't been checked against transfers between currencies yet.
 - Fix whatever it finds, one commit per fix.
 
@@ -179,16 +179,3 @@ These need a decision from the user before any work:
 
 - **Split a transaction across categories**: changes how every total, budget and report adds up.
 - **Undo on delete** (U7): needs soft deletes on `transactions`. Only if the confirm dialogs feel slow.
-
-
-## Not now
-
-- Bank syncing is bigger than everything here and doesn't block any of it.
-- Splitting one transaction across several categories is useful, but it changes how every total, budget and report adds things up. Decide it on its own.
-
-## How to check
-
-- Record five transactions on a 390px phone width (iframe on `/robots.txt`) and count the taps: a plain expense should be "+", type the amount, a category chip, Save.
-- Every page in the More list opens in one tap from it, and no menu in the app has a submenu.
-- The dashboard's recent transactions are visible within two screens on a phone.
-- A USD → BDT transfer, a credit card payment and a balance adjustment each leave every balance, the net worth report and the header pill correct.
