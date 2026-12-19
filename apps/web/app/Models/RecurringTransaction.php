@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Frequency;
 use App\Enums\TransactionType;
 use App\Notifications\RecurringTransactionDueNotification;
+use Carbon\CarbonInterface;
 use Database\Factories\RecurringTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -171,24 +172,60 @@ class RecurringTransaction extends Model
 
     /**
      * Create the transaction of the due occurrence, move on to the next one, and process that.
+     *
+     * Returns null, and does nothing, when the occurrence was already confirmed or skipped, such as
+     * by a second click on Confirm.
      */
-    public function confirm(): Transaction
+    public function confirm(): ?Transaction
     {
-        $transaction = $this->createTransactionAndAdvance();
+        $transaction = DB::transaction(fn (): ?Transaction => $this->claimDueOccurrence() ? $this->createTransactionAndAdvance() : null);
 
-        $this->process();
+        if ($transaction !== null) {
+            $this->process();
+        }
 
         return $transaction;
     }
 
     /**
      * Move past the due occurrence without creating its transaction, and process the next one.
+     *
+     * Returns false, and does nothing, when the occurrence was already confirmed or skipped.
      */
-    public function skip(): void
+    public function skip(): bool
     {
-        $this->advance();
+        $isSkipped = DB::transaction(function (): bool {
+            if (! $this->claimDueOccurrence()) {
+                return false;
+            }
 
-        $this->process();
+            $this->advance();
+
+            return true;
+        });
+
+        if ($isSkipped) {
+            $this->process();
+        }
+
+        return $isSkipped;
+    }
+
+    /**
+     * Mark the due occurrence as handled in the database, if it is still the one this model has.
+     *
+     * The update only changes a row that is still due on the same date, so when two requests
+     * confirm the same occurrence at once, only one of them gets it.
+     */
+    private function claimDueOccurrence(): bool
+    {
+        $claimed = static::query()
+            ->whereKey($this->id)
+            ->whereNotNull('due_at')
+            ->whereDate('next_on', $this->next_on->toDateString())
+            ->update(['due_at' => null]);
+
+        return $claimed === 1;
     }
 
     /**
@@ -199,7 +236,7 @@ class RecurringTransaction extends Model
      *
      *     Jan 31 → Feb 28 → Mar 31 → Apr 30
      */
-    public function occurrenceAfterNext(): Carbon
+    public function occurrenceAfterNext(): CarbonInterface
     {
         $start = $this->starts_on->copy();
         $next = $this->next_on->copy();

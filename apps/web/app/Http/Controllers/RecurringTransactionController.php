@@ -149,7 +149,9 @@ class RecurringTransactionController extends Controller
             return back()->with("error", __("This recurring transaction isn't due."));
         }
 
-        $recurringTransaction->confirm();
+        if ($recurringTransaction->confirm() === null) {
+            return back()->with("error", __("This occurrence was already confirmed or skipped."));
+        }
 
         return back()->with("success", __("Transaction created."));
     }
@@ -165,7 +167,9 @@ class RecurringTransactionController extends Controller
             return back()->with("error", __("This recurring transaction isn't due."));
         }
 
-        $recurringTransaction->skip();
+        if (! $recurringTransaction->skip()) {
+            return back()->with("error", __("This occurrence was already confirmed or skipped."));
+        }
 
         return back()->with("success", __("Skipped."));
     }

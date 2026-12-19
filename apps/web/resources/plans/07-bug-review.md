@@ -1,6 +1,6 @@
 # Bug review
 
-Logic and security bugs found in a full review of `apps/web` on 2026-12-19, ordered by severity. Each item says where the bug is, how to trigger it, and the fix. Nothing here is fixed yet.
+Logic and security bugs found in a full review of `apps/web` on 2026-12-19, ordered by severity. Each item says where the bug is, how to trigger it, and the fix. Ticked items are fixed and were checked in the browser.
 
 No cross-user data leak was found: every route model binding checks `user_id`, and every `exists` rule is scoped to the current user. The problems are data correctness, a broken account delete, and a few hardening gaps.
 
@@ -25,6 +25,14 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 - **Trigger**: put a 100 USD expense and a 100 BDT expense in one category. Its card shows "200" with no currency. Every other total in the app (dashboard, reports, budgets) is already grouped by `accounts.currency`.
 - **Fix**: group by `accounts.currency`, return `array<currency, {income, expense}>` as decimal strings (not `round((float))`), and show one line per currency in `CategoryTotals`.
 
+### [x] 18. Confirming, skipping or auto-creating a recurring transaction always fails
+
+Found while testing #5.
+
+- **Where**: `RecurringTransaction::occurrenceAfterNext()`, which declared `Illuminate\Support\Carbon` as its return type.
+- **Trigger**: click Confirm or Skip on a due recurring transaction, or let `recurring-transactions:process` auto-create one. The model's dates are `CarbonImmutable` (`Date::use()` in `AppServiceProvider`), so the method throws a `TypeError` and the request fails with a 500.
+- **Fix**: return `CarbonInterface`.
+
 ## Medium
 
 ### [x] 4. Creating a transaction can delete any of your other files
@@ -33,7 +41,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 - **Trigger**: `StoreTransactionRequest` does not validate `remove_attachments`, but `saveAttachments()` reads `$request->array("remove_attachments")` and deletes every file with those ids that the user owns. A crafted POST to `transactions.store` can delete another transaction's attachments or an account or category logo. Other users' files are safe, because of the `user_id` filter.
 - **Fix**: only remove attachments in `update()` (pass the validated list in), or limit the delete to the transaction's own files and the other side of its transfer, as `UpdateTransactionRequest` already does.
 
-### [ ] 5. Confirming a due recurring transaction twice creates two transactions
+### [x] 5. Confirming a due recurring transaction twice creates two transactions
 
 - **Where**: `RecurringTransactionController::confirm()` / `skip()`, `RecurringTransaction::confirm()`, and `ProcessRecurringTransactions` running at the same moment.
 - **Trigger**: double-click "Confirm", or open two tabs. Both requests see `due_at !== null` and both call `createTransactionAndAdvance()`. The schedule moves forward twice and two transactions are saved.
