@@ -25,15 +25,15 @@ A spending limit per category for each period, showing spent and remaining.
 - Pages: `budgets/index` (progress bars: warning above 80%, red above 100%), `create`, `edit`. Also show the budget on `categories/show` and on the dashboard.
 - Open questions: should unspent money roll over to the next period? What happens when a parent and its child both have a budget?
 
-## 3. Recurring transactions
+## [x] 3. Recurring transactions
 
 Templates for rent, salary and subscriptions, so they don't have to be entered by hand.
 
-- `recurring_transactions` table: the same fields as a transaction (`account_id`, `category_id`, `type`, `amount`, `description`), plus `frequency` (enum: daily/weekly/monthly/yearly), `interval`, `next_on`, `ends_on`, `auto_create` (bool), `archived_at`.
-- A daily scheduled command (`make:command`) that, for each due template, either creates the transaction (`auto_create`) or marks it as due.
-- A "Due" list on the dashboard with buttons to confirm or skip.
-- Add `recurring_transaction_id` (nullable) to `transactions` so every created transaction links back to its template.
-- Handle month-end dates (31st → last day of the month).
+- [x] `recurring_transactions` table: the same fields as a transaction (`account_id`, `category_id`, `type`, `amount`, `description`), plus `frequency` (enum: daily/weekly/monthly/yearly), `interval`, `next_on`, `ends_on`, `auto_create` (bool), `archived_at`.
+- [x] A daily scheduled command (`make:command`) that, for each due template, either creates the transaction (`auto_create`) or marks it as due.
+- [x] A "Due" list on the dashboard with buttons to confirm or skip.
+- [x] Add `recurring_transaction_id` (nullable) to `transactions` so every created transaction links back to its template.
+- [x] Handle month-end dates (31st → last day of the month).
 
 ## [x] 4. CSV import and export
 
