@@ -122,6 +122,7 @@ class AccountController extends Controller
 
         return inertia("accounts/edit", [
             "account" => $account,
+            "currencyLocked" => $account->hasHistory(),
             "types" => $this->types(),
             "currencies" => $this->currencies(),
         ]);

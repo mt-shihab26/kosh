@@ -59,7 +59,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 
 ## Low
 
-### [ ] 9. Changing an account's currency changes the meaning of its history
+### [x] 9. Changing an account's currency changes the meaning of its history
 
 - **Where**: `UpdateAccountRequest` (`currency` can always be changed).
 - **Trigger**: an account with transactions switches from BDT to USD. Every past amount now counts as USD in balances, reports and budgets.

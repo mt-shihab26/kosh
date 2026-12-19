@@ -21,10 +21,12 @@ export const AccountForm = ({
     account,
     types,
     currencies,
+    currencyLocked = false,
 }: {
     account?: TAccount & { logo: TFile | null };
     types: TAccountTypeOption[];
     currencies: TCurrencyOption[];
+    currencyLocked?: boolean;
 }) => {
     const isMobile = useIsMobile();
     const { data, setData, transform, post, processing, errors } = useForm({
@@ -89,7 +91,11 @@ export const AccountForm = ({
                 <SelectInput<TCurrency>
                     label="Currency"
                     name="currency"
-                    options={currencies}
+                    options={
+                        currencyLocked
+                            ? currencies.filter((currency) => currency.value === account?.currency)
+                            : currencies
+                    }
                     value={data.currency}
                     onChange={(value) => setData("currency", value)}
                     error={errors.currency}

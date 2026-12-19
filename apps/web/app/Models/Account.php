@@ -136,6 +136,16 @@ class Account extends Model
     }
 
     /**
+     * Determine if the account has transactions or recurring transactions, whose amounts are
+     * counted in its currency, so changing the currency would change what they mean.
+     */
+    public function hasHistory(): bool
+    {
+        return $this->transactions()->exists()
+            || RecurringTransaction::query()->where('account_id', $this->id)->exists();
+    }
+
+    /**
      * Get the current balance: the opening balance plus income minus expenses.
      */
     public function balance(): float
