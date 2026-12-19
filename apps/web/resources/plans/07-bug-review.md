@@ -79,7 +79,7 @@ Found while testing #5.
 - **Trigger**: post an archived account's id, or let a recurring transaction keep running on one. The transaction is saved, but every total, budget and report leaves out archived accounts, so it quietly goes missing.
 - **Fix**: add `->whereNull('archived_at')` to the `exists` rules when creating. When editing, allow the value the transaction already has. Skip or pause recurring transactions whose account is archived.
 
-### [ ] 11. Recurring transactions in timezones behind UTC are up to a day late
+### [x] 11. Recurring transactions in timezones behind UTC are up to a day late
 
 - **Where**: `routes/console.php` (`recurring-transactions:process` runs `->daily()`, at 00:00 UTC).
 - **Trigger**: a user in UTC−5 with `next_on` = today. At 00:00 UTC it is still yesterday for them, so `isDue()` is false. It only runs at the next midnight UTC, 19:00 their time.
