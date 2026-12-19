@@ -109,10 +109,10 @@ Found while testing #5.
 - **Trigger**: if `fileable_type` ever holds something other than a model class name (a morph map alias added later, or a model that was renamed), `is_subclass_of` is false and the query has no `whereNotIn`, so every file of that type is deleted.
 - **Fix**: skip types that aren't classes and log a warning, instead of treating every row as an orphan.
 
-### [ ] 16. Smaller problems with CSV import amounts
+### [x] 16. Smaller problems with CSV import amounts
 
 - **Where**: `TransactionImport::parseAmount()`.
-- `str_contains($value, '-')` makes any value with a hyphen negative, such as `"USD-12.00"` or a range. Only treat a leading or trailing `-` as the sign.
+- `str_contains($value, '-')` makes any value with a hyphen negative, such as a range like `12-15`. Only treat a `-` before the first digit or after the last one as the sign.
 - A single separator followed by exactly 3 digits is always read as a thousands separator, so `0.125` becomes `125.00`. Only do that when the whole part isn't `0`.
 
 ### [x] 17. Pages sorted by amount can repeat or skip rows

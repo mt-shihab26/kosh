@@ -320,14 +320,16 @@ class TransactionImport
     /**
      * Read an amount such as "1,234.50", "1.234,50", "-৳ 500", "(500.00)" or "500-".
      *
-     * A comma or dot followed by exactly three digits and nothing else is a thousands separator.
+     * A comma or dot followed by exactly three digits and nothing else is a thousands separator,
+     * unless only zeros come before it, so "0.125" is a decimal. A minus sign only counts before
+     * the first digit or after the last one, so a hyphen inside the value doesn't make it negative.
      *
      * @return numeric-string|null The amount with two decimals, negative for money out.
      */
     private function parseAmount(string $value): ?string
     {
         $value = trim($value);
-        $isNegative = str_contains($value, '-') || (str_starts_with($value, '(') && str_ends_with($value, ')'));
+        $isNegative = preg_match('/^\D*-|-\D*$/u', $value) === 1 || (str_starts_with($value, '(') && str_ends_with($value, ')'));
         $number = preg_replace('/[^0-9.,]/', '', $value) ?? '';
 
         if (preg_match('/\d/', $number) !== 1) {
@@ -339,7 +341,7 @@ class TransactionImport
         $last = max($lastDot === false ? -1 : $lastDot, $lastComma === false ? -1 : $lastComma);
         $hasDecimals = $last >= 0
             && ($lastDot !== false && $lastComma !== false
-                || substr_count($number, $number[$last]) === 1 && strlen($number) - $last - 1 !== 3);
+                || substr_count($number, $number[$last]) === 1 && (strlen($number) - $last - 1 !== 3 || ltrim(substr($number, 0, $last), '0') === ''));
 
         $whole = preg_replace('/[.,]/', '', $hasDecimals ? substr($number, 0, $last) : $number) ?: '0';
         $decimals = $hasDecimals ? substr(preg_replace('/[.,]/', '', substr($number, $last + 1)).'00', 0, 2) : '00';
