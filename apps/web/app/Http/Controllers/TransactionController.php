@@ -15,6 +15,7 @@ use App\Models\File;
 use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Support\Decimal;
 use App\Support\Timezone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -63,7 +64,7 @@ class TransactionController extends Controller
             : [];
 
         $query = $request->user()->transactions()
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("description", $search)->orWhereHas("category", fn (Builder $q) => $q->whereContains("name", $search))->orWhereHas("tags", fn (Builder $q) => $q->whereContains("name", $search))))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("description", $search)->orWhereHas("category", fn (Builder $q) => $q->whereContains("name", $search))->orWhereHas("tags", fn (Builder $q) => $q->whereContains("name", $search))->when($this->searchedAmount($search), fn (Builder $q, string $amount) => $q->orWhere("amount", $amount))))
             ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
             ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
@@ -502,6 +503,19 @@ class TransactionController extends Controller
         }
 
         return $top;
+    }
+
+    /**
+     * Read a search as an amount when it is one, such as "1500", "1,500" or "1500.50", so the list
+     * also finds transactions of exactly that amount. Null for any other search.
+     *
+     * @return numeric-string|null
+     */
+    private function searchedAmount(string $search): ?string
+    {
+        $number = str_replace([",", " "], "", $search);
+
+        return preg_match('/^\d{1,13}(\.\d{1,2})?$/', $number) === 1 ? Decimal::from($number) : null;
     }
 
     /**

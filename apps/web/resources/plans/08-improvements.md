@@ -70,7 +70,7 @@ Plan 04 #4 already lists this as "Next".
 - **Why**: cash and bKash balances drift, because small spending goes unrecorded. Today the user has to work out the difference and add a transaction for it by hand.
 - **Fix**: "Adjust balance" on an account's page opens a small dialog with the actual balance. Saving creates one income or expense for the difference, described as "Balance adjustment", with no category, so it stays out of category reports but the balance is right. A `BalanceAdjustmentRequest` and one action on `AccountController`.
 
-## [ ] L9. Search by amount, and treat `%` and `_` as text
+## [x] L9. Search by amount, and treat `%` and `_` as text
 
 - **Where**: the search in `TransactionController::index()` (and the other lists that use `whereContains`).
 - **Fix**: when the search is a number ("1500", "1,500"), also match `amount` exactly. Escape `%` and `_` before `whereContains` (07 "Not bugs" already notes this).
