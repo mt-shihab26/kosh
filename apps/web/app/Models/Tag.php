@@ -97,9 +97,11 @@ class Tag extends Model
      * and no money comes in or goes out. Transactions on archived accounts are left out too, as if
      * the accounts were deleted.
      *
+     * Given $from and $to, only transactions from $from up to, not including, $to count.
+     *
      * @return array<string, array<string, array{income: numeric-string, expense: numeric-string}>>
      */
-    public static function totalsFor(User $user): array
+    public static function totalsFor(User $user, ?Carbon $from = null, ?Carbon $to = null): array
     {
         $rows = DB::table('tag_transaction')
             ->join('tags', 'tags.id', '=', 'tag_transaction.tag_id')
@@ -108,6 +110,8 @@ class Tag extends Model
             ->where('tags.user_id', $user->id)
             ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')
+            ->when($from, fn ($query, Carbon $from) => $query->where('transactions.occurred_at', '>=', $from))
+            ->when($to, fn ($query, Carbon $to) => $query->where('transactions.occurred_at', '<', $to))
             ->selectRaw('tag_transaction.tag_id as tag_id, accounts.currency as currency')
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])

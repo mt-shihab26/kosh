@@ -5,7 +5,7 @@ import { formatCount, formatCurrentPeriod } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { RiAddLine, RiArrowLeftRightLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
@@ -17,12 +17,14 @@ import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { BudgetProgress } from "@/components/screens/budgets/progress";
+import { MonthSwitcher } from "@/components/filters/month-switcher";
 
 const ShowCategory = ({
     category,
     ancestors,
     budgets,
     recentTransactions,
+    period,
 }: {
     category: TCategory & {
         transactions_count: number;
@@ -38,6 +40,7 @@ const ShowCategory = ({
     ancestors: Pick<TCategory, "id" | "name">[];
     budgets: (TBudget & { progress: TBudgetProgress })[];
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    period: ComponentProps<typeof MonthSwitcher>["value"];
 }) => {
     const subcategories = category.categories;
 
@@ -109,6 +112,21 @@ const ShowCategory = ({
                     />
                 </div>
             </div>
+
+            <MonthSwitcher
+                value={period}
+                className="sm:self-start"
+                onChange={(range) =>
+                    router.get(route("categories.show", category.id), range, {
+                        preserveScroll: true,
+                        preserveState: true,
+                        replace: true,
+                    })
+                }
+                onClear={() =>
+                    router.get(route("categories.show", category.id), {}, { preserveScroll: true, replace: true })
+                }
+            />
 
             <DetailList>
                 <DetailRow label="Income" valueClassName="font-medium text-income tabular-nums">
@@ -262,8 +280,7 @@ const ShowCategory = ({
                 transactions={recentTransactions}
                 viewAllHref={route("transactions.index", {
                     category_id: category.id,
-                    from: "",
-                    to: "",
+                    ...period,
                 })}
             />
         </AppLayout>

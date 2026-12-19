@@ -122,7 +122,7 @@ The form is one long page today: type, amount, date & time, account, category, d
 - **Account**: default to the account used last, not the newest cash account (`create()` already picks one; change the query to the latest transaction's account).
 - With L6, typing a description still fills the category, so both ways in work.
 
-## [ ] U4. Move between months in one tap
+## [x] U4. Move between months in one tap
 
 - On Transactions, a "‹ December 2026 ›" switcher above the list, next to the search. It sets `from` and `to` to that month. The date range filter stays for custom ranges and shows "Custom" in the switcher when the range isn't a whole month.
 - Use the same switcher on an account's, category's and tag's page, so their totals and recent lists can be read month by month.

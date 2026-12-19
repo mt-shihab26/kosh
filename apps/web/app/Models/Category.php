@@ -230,12 +230,16 @@ class Category extends Model
      * A category with no transactions is left out. Transactions on archived accounts are left out,
      * as if the accounts were deleted.
      *
+     * Given $from and $to, only transactions from $from up to, not including, $to count.
+     *
      * @return array<string, array<string, array{income: numeric-string, expense: numeric-string}>>
      */
-    public static function totalsFor(User $user): array
+    public static function totalsFor(User $user, ?Carbon $from = null, ?Carbon $to = null): array
     {
         $rows = $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->when($from, fn ($query, Carbon $from) => $query->where('transactions.occurred_at', '>=', $from))
+            ->when($to, fn ($query, Carbon $to) => $query->where('transactions.occurred_at', '<', $to))
             ->whereNull('accounts.archived_at')
             ->whereNotNull('transactions.category_id')
             ->selectRaw('transactions.category_id as category_id, accounts.currency as currency')

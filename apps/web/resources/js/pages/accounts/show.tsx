@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
 import { Money } from "@/components/elements/money";
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { RiAddLine, RiArrowLeftRightLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
@@ -16,15 +16,21 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
+import { MonthSwitcher } from "@/components/filters/month-switcher";
+import { TotalAmounts } from "@/components/screens/categories/totals";
 
 const ShowAccount = ({
     account,
     balance,
     recentTransactions,
+    totals,
+    period,
 }: {
     account: TAccount & { logo: TFile | null; transactions_count: number };
     balance: string;
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    totals: ComponentProps<typeof TotalAmounts>["totals"];
+    period: ComponentProps<typeof MonthSwitcher>["value"];
 }) => {
     return (
         <AppLayout
@@ -98,9 +104,30 @@ const ShowAccount = ({
                 </div>
             </div>
 
+            <MonthSwitcher
+                value={period}
+                className="sm:self-start"
+                onChange={(range) =>
+                    router.get(route("accounts.show", account.id), range, {
+                        preserveScroll: true,
+                        preserveState: true,
+                        replace: true,
+                    })
+                }
+                onClear={() =>
+                    router.get(route("accounts.show", account.id), {}, { preserveScroll: true, replace: true })
+                }
+            />
+
             <DetailList>
                 <DetailRow label="Current balance" valueClassName="font-medium tabular-nums">
                     <Money amount={Number(balance)} currency={account.currency} />
+                </DetailRow>
+                <DetailRow label="Money in" valueClassName="font-medium text-income tabular-nums">
+                    <TotalAmounts totals={totals} type="income" />
+                </DetailRow>
+                <DetailRow label="Money out" valueClassName="font-medium text-expense tabular-nums">
+                    <TotalAmounts totals={totals} type="expense" />
                 </DetailRow>
                 <DetailRow label="Transactions">
                     <Link
@@ -134,8 +161,7 @@ const ShowAccount = ({
                 transactions={recentTransactions}
                 viewAllHref={route("transactions.index", {
                     account_id: account.id,
-                    from: "",
-                    to: "",
+                    ...period,
                 })}
             />
         </AppLayout>

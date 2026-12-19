@@ -5,12 +5,15 @@ namespace App\Http\Controllers;
 use App\Enums\AccountType;
 use App\Enums\Currency;
 use App\Enums\FileCollection;
+use App\Enums\TransactionType;
 use App\Http\Requests\Accounts\IndexAccountRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
+use App\Http\Requests\PeriodRequest;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\File;
+use App\Support\Decimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -89,13 +92,17 @@ class AccountController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, Account $account): Response
+    public function show(PeriodRequest $request, Account $account): Response
     {
         abort_unless($account->user_id === $request->user()->id, 404);
+
+        [$from, $to] = $request->bounds();
 
         $account->load("logo")->loadCount("transactions");
 
         $recentTransactions = $account->transactions()
+            ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
+            ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
             ->orderByDesc("occurred_at")
             ->orderByDesc("created_at")
@@ -108,6 +115,8 @@ class AccountController extends Controller
             "account" => $account,
             "balance" => $account->balance(),
             "recentTransactions" => $recentTransactions,
+            "totals" => $this->totals($account, $from, $to),
+            "period" => $request->period(),
         ]);
     }
 
@@ -211,5 +220,30 @@ class AccountController extends Controller
             fn (Currency $currency): array => ["value" => $currency->value, "label" => $currency->label()],
             Currency::cases(),
         );
+    }
+
+    /**
+     * Get the account's income and expense between the given times, keyed by its currency like
+     * category totals, so the page can show them the same way. Transfers count, since they move
+     * money in or out of this account.
+     *
+     * @return array<string, array{income: numeric-string, expense: numeric-string}>
+     */
+    private function totals(Account $account, ?Carbon $from, ?Carbon $to): array
+    {
+        $row = $account->transactions()
+            ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
+            ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
+            ->selectRaw("sum(case when type = ? then amount else 0 end) as income", [TransactionType::Income->value])
+            ->selectRaw("sum(case when type = ? then amount else 0 end) as expense", [TransactionType::Expense->value])
+            ->toBase()
+            ->first();
+
+        return [
+            $account->currency->value => [
+                "income" => Decimal::from($row?->income),
+                "expense" => Decimal::from($row?->expense),
+            ],
+        ];
     }
 }

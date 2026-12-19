@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\PeriodRequest;
 use App\Http\Requests\Tags\IndexTagRequest;
 use App\Http\Requests\Tags\StoreTagRequest;
 use App\Http\Requests\Tags\UpdateTagRequest;
@@ -10,6 +11,7 @@ use App\Models\Tag;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Inertia\Response;
 
 class TagController extends Controller
@@ -72,14 +74,18 @@ class TagController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, Tag $tag): Response
+    public function show(PeriodRequest $request, Tag $tag): Response
     {
         abort_unless($tag->user_id === $request->user()->id, 404);
 
+        [$from, $to] = $request->bounds();
+
         $tag->loadCount("transactions");
-        $tag->setAttribute("totals", Tag::totalsFor($request->user())[$tag->id] ?? []);
+        $tag->setAttribute("totals", Tag::totalsFor($request->user(), $from, $to)[$tag->id] ?? []);
 
         $recentTransactions = $tag->transactions()
+            ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
+            ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
             ->orderByDesc("occurred_at")
             ->orderByDesc("created_at")
@@ -91,6 +97,7 @@ class TagController extends Controller
         return inertia("tags/show", [
             "tag" => $tag,
             "recentTransactions" => $recentTransactions,
+            "period" => $request->period(),
         ]);
     }
 

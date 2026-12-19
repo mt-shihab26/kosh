@@ -5,7 +5,7 @@ import { formatCount } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
-import { Link } from "@inertiajs/react";
+import { Link, router } from "@inertiajs/react";
 import { RiArrowLeftRightLine, RiEditLine, RiHashtag } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
@@ -14,18 +14,21 @@ import { CategoryTotals, TotalAmounts } from "@/components/screens/categories/to
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
+import { MonthSwitcher } from "@/components/filters/month-switcher";
 
 const ShowTag = ({
     tag,
     recentTransactions,
+    period,
 }: {
     tag: TTag & {
         transactions_count: number;
         totals: ComponentProps<typeof CategoryTotals>["totals"];
     };
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    period: ComponentProps<typeof MonthSwitcher>["value"];
 }) => {
-    const transactionsHref = route("transactions.index", { tag_id: tag.id, from: "", to: "" });
+    const transactionsHref = route("transactions.index", { tag_id: tag.id, ...period });
 
     return (
         <AppLayout
@@ -86,6 +89,21 @@ const ShowTag = ({
                     />
                 </div>
             </div>
+
+            <MonthSwitcher
+                value={period}
+                className="sm:self-start"
+                onChange={(range) =>
+                    router.get(route("tags.show", tag.id), range, {
+                        preserveScroll: true,
+                        preserveState: true,
+                        replace: true,
+                    })
+                }
+                onClear={() =>
+                    router.get(route("tags.show", tag.id), {}, { preserveScroll: true, replace: true })
+                }
+            />
 
             <DetailList>
                 <DetailRow label="Income" valueClassName="font-medium text-income tabular-nums">

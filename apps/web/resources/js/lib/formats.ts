@@ -127,6 +127,13 @@ export const formatMonth = (value: string, withYear = false): string => {
 };
 
 /**
+ * Format a date's month in full with its year, such as "December 2026".
+ */
+export const formatMonthName = (value: TDateInput): string => {
+    return new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }).format(toDate(value));
+};
+
+/**
  * Format a number with digit grouping, such as "123,456.5".
  */
 export const formatNumber = (value: number, maximumFractionDigits = 2): string => {
