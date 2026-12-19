@@ -11,12 +11,14 @@ const CreateRecurringTransaction = ({
     accounts,
     categories,
     accountId,
+    template,
 }: {
     types: TFormProps["types"];
     frequencies: TFormProps["frequencies"];
     accounts: TFormProps["accounts"];
     categories: TFormProps["categories"];
     accountId: TFormProps["accountId"];
+    template: TFormProps["template"];
 }) => {
     return (
         <AppLayout
@@ -46,6 +48,7 @@ const CreateRecurringTransaction = ({
                         accounts={accounts}
                         categories={categories}
                         accountId={accountId}
+                        template={template}
                     />
                 )}
             </div>

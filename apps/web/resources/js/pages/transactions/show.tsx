@@ -12,7 +12,7 @@ import { useState } from "react";
 import { formatNumber, formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
+import { RiDeleteBinLine, RiEditLine, RiRepeatLine, RiRepeat2Line } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
 import { Money } from "@/components/elements/money";
@@ -115,6 +115,22 @@ const ShowTransaction = ({
 
                     <ActionsMenu
                         actions={[
+                            {
+                                label: "Repeat",
+                                icon: RiRepeatLine,
+                                href: route("transactions.create", { from: transaction.id }),
+                            },
+                            ...(other
+                                ? []
+                                : [
+                                      {
+                                          label: "Make recurring",
+                                          icon: RiRepeat2Line,
+                                          href: route("recurring-transactions.create", {
+                                              from: transaction.id,
+                                          }),
+                                      },
+                                  ]),
                             {
                                 label: "Delete",
                                 icon: RiDeleteBinLine,

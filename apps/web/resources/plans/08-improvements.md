@@ -57,7 +57,7 @@ Plan 04 #4 already lists this as "Next".
 - **Fix**: `transactions/create` gets a `suggestions` prop: the latest 300 distinct descriptions with their category (one grouped query). When the description matches one and no category is chosen yet, fill the category and show "Suggested from earlier" under it. Typing the description first then feels like a shortcut, not extra work.
 - No new endpoint, no new table.
 
-## [ ] L7. Repeat a transaction, or make it recurring
+## [x] L7. Repeat a transaction, or make it recurring
 
 - **Where**: `pages/transactions/show.tsx` only has edit and delete.
 - **Fix**:

@@ -128,6 +128,7 @@ class TransactionController extends Controller
             "tags" => Tag::optionsFor($request->user()),
             "topCategories" => $this->topCategories($request->user()),
             "suggestions" => $this->categorySuggestions($request->user()),
+            "template" => $this->template($request),
         ]);
     }
 
@@ -501,6 +502,44 @@ class TransactionController extends Controller
         }
 
         return $top;
+    }
+
+    /**
+     * Get the fields of the transaction named by the `from` query string, so Repeat on a transaction's
+     * page opens the form filled in with them. A transfer is read from the side money leaves, and
+     * attachments and the date are left out. Null when there is no such transaction of the user's.
+     *
+     * @return array{type: string, account_id: string, to_account_id: string|null, category_id: string|null, amount: numeric-string, to_amount: numeric-string|null, description: string|null, tags: array<int, string>}|null
+     */
+    private function template(Request $request): ?array
+    {
+        $id = $request->query("from");
+
+        if (! is_string($id) || ! Str::isUuid($id)) {
+            return null;
+        }
+
+        $transaction = $request->user()->transactions()->with(["tags:id,name", "transaction:id,account_id,type,amount"])->find($id);
+
+        if ($transaction === null) {
+            return null;
+        }
+
+        $other = $transaction->transaction;
+        [$outgoing, $incoming] = $other !== null && $transaction->type === TransactionType::Income
+            ? [$other, $transaction]
+            : [$transaction, $other];
+
+        return [
+            "type" => $other !== null ? "transfer" : $transaction->type->value,
+            "account_id" => $outgoing->account_id,
+            "to_account_id" => $incoming?->account_id,
+            "category_id" => $transaction->category_id,
+            "amount" => $outgoing->amount,
+            "to_amount" => $incoming?->amount,
+            "description" => $transaction->description,
+            "tags" => $transaction->tags->pluck("name")->all(),
+        ];
     }
 
     /**

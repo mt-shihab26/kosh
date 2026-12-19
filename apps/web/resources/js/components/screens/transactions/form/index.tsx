@@ -45,6 +45,7 @@ export const TransactionForm = ({
     accountId,
     topCategories,
     suggestions = [],
+    template,
 }: {
     transaction?: TTransaction & {
         files: TFile[];
@@ -60,12 +61,28 @@ export const TransactionForm = ({
     accountId?: string | null;
     topCategories?: { income: string[]; expense: string[] };
     suggestions?: { description: string; type: TTransactionType; category_id: string }[];
+    template?: {
+        type: TTransactionTypeOption["value"];
+        account_id: string;
+        to_account_id: string | null;
+        category_id: string | null;
+        amount: string;
+        to_amount: string | null;
+        description: string | null;
+        tags: string[];
+    } | null;
 }) => {
     const isMobile = useIsMobile();
     const defaultCurrency = usePage().props.shared.auth.user.currency;
     const [isDateOpen, setIsDateOpen] = useState(Boolean(transaction));
     const [isDetailsOpen, setIsDetailsOpen] = useState(
-        Boolean(transaction?.description || transaction?.tags.length || transaction?.files.length),
+        Boolean(
+            transaction?.description ||
+                transaction?.tags.length ||
+                transaction?.files.length ||
+                template?.description ||
+                template?.tags.length,
+        ),
     );
     const other = transaction?.transaction ?? null;
     const isIncomingSide = other !== null && transaction?.type === "income";
@@ -75,19 +92,27 @@ export const TransactionForm = ({
     const { data, setData, transform, post, processing, errors } = useForm({
         type: (other
             ? "transfer"
-            : (transaction?.type ?? "expense")) as TTransactionTypeOption["value"],
+            : (transaction?.type ?? template?.type ?? "expense")) as TTransactionTypeOption["value"],
         account_id: transaction
             ? isIncomingSide
                 ? other.account_id
                 : transaction.account_id
-            : defaultAccountId,
-        to_account_id: other ? (isIncomingSide ? transaction.account_id : other.account_id) : "",
-        category_id: transaction?.category_id ?? "",
-        amount: (isIncomingSide ? other.amount : transaction?.amount) ?? "",
-        to_amount: other ? (isIncomingSide ? transaction.amount : other.amount) : "",
+            : (template?.account_id ?? defaultAccountId),
+        to_account_id: other
+            ? isIncomingSide
+                ? transaction.account_id
+                : other.account_id
+            : (template?.to_account_id ?? ""),
+        category_id: transaction?.category_id ?? template?.category_id ?? "",
+        amount: (isIncomingSide ? other.amount : transaction?.amount) ?? template?.amount ?? "",
+        to_amount: other
+            ? isIncomingSide
+                ? transaction.amount
+                : other.amount
+            : (template?.to_amount ?? ""),
         occurred_at: formatDateTimeInput(transaction?.occurred_at),
-        description: transaction?.description ?? "",
-        tags: transaction?.tags.map((tag) => tag.name) ?? [],
+        description: transaction?.description ?? template?.description ?? "",
+        tags: transaction?.tags.map((tag) => tag.name) ?? template?.tags ?? [],
         attachments: [] as File[],
         remove_attachments: [] as string[],
     });

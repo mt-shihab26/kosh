@@ -14,6 +14,7 @@ use App\Support\Timezone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Date;
+use Illuminate\Support\Str;
 use Inertia\Response;
 
 class RecurringTransactionController extends Controller
@@ -54,6 +55,7 @@ class RecurringTransactionController extends Controller
         return inertia("recurring-transactions/create", [
             ...$this->formOptions($request),
             "accountId" => $account?->id,
+            "template" => $this->template($request),
         ]);
     }
 
@@ -172,6 +174,37 @@ class RecurringTransactionController extends Controller
         }
 
         return back()->with("success", __("Skipped."));
+    }
+
+    /**
+     * Get the fields of the transaction named by the `from` query string, so Make recurring on a
+     * transaction's page opens the form filled in with them: monthly, starting a month after it.
+     * Null when there is no such transaction of the user's, or it is a transfer.
+     *
+     * @return array{type: string, account_id: string, category_id: string|null, amount: numeric-string, description: string|null, next_on: string}|null
+     */
+    private function template(Request $request): ?array
+    {
+        $id = $request->query("from");
+
+        if (! is_string($id) || ! Str::isUuid($id)) {
+            return null;
+        }
+
+        $transaction = $request->user()->transactions()->whereNull("transaction_id")->find($id);
+
+        if ($transaction === null) {
+            return null;
+        }
+
+        return [
+            "type" => $transaction->type->value,
+            "account_id" => $transaction->account_id,
+            "category_id" => $transaction->category_id,
+            "amount" => $transaction->amount,
+            "description" => $transaction->description,
+            "next_on" => $transaction->occurred_at->setTimezone(Timezone::of($request))->addMonthNoOverflow()->toDateString(),
+        ];
     }
 
     /**
