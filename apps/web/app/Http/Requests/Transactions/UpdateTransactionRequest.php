@@ -3,7 +3,6 @@
 namespace App\Http\Requests\Transactions;
 
 use App\Models\Transaction;
-use App\Rules\SameCurrency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -22,7 +21,8 @@ class UpdateTransactionRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * A transfer moves money from account_id to to_account_id, in one currency, and has no category.
+     * A transfer moves money from account_id to to_account_id and has no category. Between accounts in
+     * different currencies it also needs to_amount, what arrives in the other currency.
      * Archived accounts and categories can't be chosen, except the ones the transaction already has.
      * Attachments to remove can be on either side of a transfer.
      *
@@ -48,7 +48,6 @@ class UpdateTransactionRequest extends FormRequest
                 'uuid',
                 'different:account_id',
                 $activeAccount,
-                new SameCurrency($this->user(), $this->input('account_id')),
             ],
             'category_id' => [
                 'exclude_if:type,transfer',
@@ -59,6 +58,15 @@ class UpdateTransactionRequest extends FormRequest
                     ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhereIn('id', $currentCategoryIds))),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
+            'to_amount' => [
+                'exclude_unless:type,transfer',
+                Rule::excludeIf(fn (): bool => ! $this->isBetweenCurrencies()),
+                'required',
+                'numeric',
+                'decimal:0,2',
+                'gt:0',
+                'max:9999999999999.99',
+            ],
             'occurred_at' => ['required', 'date'],
             'description' => ['nullable', 'string', 'max:255'],
             'tags' => ['array', 'max:10'],
@@ -85,6 +93,21 @@ class UpdateTransactionRequest extends FormRequest
         return [
             'to_account_id.required' => __('Choose the account the money goes to.'),
             'to_account_id.different' => __('A transfer needs two different accounts.'),
+            'to_amount.required' => __('Enter the amount that arrives in the other currency.'),
         ];
+    }
+
+    /**
+     * Determine if the transfer's two accounts count money in different currencies.
+     */
+    public function isBetweenCurrencies(): bool
+    {
+        $ids = [$this->input('account_id'), $this->input('to_account_id')];
+
+        if (! is_string($ids[0]) || ! is_string($ids[1])) {
+            return false;
+        }
+
+        return $this->user()->accounts()->whereKey($ids)->distinct()->count('currency') > 1;
     }
 }

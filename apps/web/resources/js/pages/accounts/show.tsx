@@ -175,10 +175,10 @@ const ShowAccount = ({
                     />
                 </DetailRow>
                 <DetailRow label="Money in" valueClassName="font-medium text-income tabular-nums">
-                    <TotalAmounts totals={totals} type="income" />
+                    <TotalAmounts totals={totals} type="income" currency={account.currency} />
                 </DetailRow>
                 <DetailRow label="Money out" valueClassName="font-medium text-expense tabular-nums">
-                    <TotalAmounts totals={totals} type="expense" />
+                    <TotalAmounts totals={totals} type="expense" currency={account.currency} />
                 </DetailRow>
                 <DetailRow label="Transactions">
                     <Link

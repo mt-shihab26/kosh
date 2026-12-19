@@ -183,7 +183,7 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["files", "tags:id,name,color", "transaction:id,account_id,type", "transaction.files"]);
+        $transaction->load(["files", "tags:id,name,color", "transaction:id,account_id,type,amount", "transaction.files"]);
 
         return inertia("transactions/edit", [
             "transaction" => $transaction,
@@ -262,6 +262,7 @@ class TransactionController extends Controller
      *
      * The outgoing side is an expense on the source account and the incoming
      * side is income on the destination account.
+     * Between currencies, the incoming side gets to_amount, what arrived in its currency.
      *
      * @param  array<string, mixed>  $validated
      */
@@ -275,7 +276,7 @@ class TransactionController extends Controller
         $outgoing->save();
 
         $incoming ??= new Transaction;
-        $incoming->fill([...$attributes, "type" => TransactionType::Income, "account_id" => $validated["to_account_id"], "transaction_id" => $outgoing->id]);
+        $incoming->fill([...$attributes, "amount" => $validated["to_amount"] ?? $validated["amount"], "type" => TransactionType::Income, "account_id" => $validated["to_account_id"], "transaction_id" => $outgoing->id]);
         $incoming->user()->associate($user);
         $incoming->save();
 

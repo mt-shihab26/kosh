@@ -9,12 +9,13 @@ import type {
 
 import { useState } from "react";
 
-import { formatPath, formatTransactionTitle } from "@/lib/formats";
+import { formatNumber, formatPath, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
 import { RiDeleteBinLine, RiEditLine } from "@remixicon/react";
 import { AppLayout } from "@/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
+import { Money } from "@/components/elements/money";
 import { TagBadge } from "@/components/elements/tag-badge";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
@@ -45,6 +46,8 @@ const ShowTransaction = ({
     const isIncome = transaction.type === "income";
     const fromAccount = other && isIncome ? other.account : transaction.account;
     const toAccount = other && isIncome ? transaction.account : other?.account;
+    const outgoing = other && isIncome ? other : transaction;
+    const incoming = other && isIncome ? transaction : (other ?? transaction);
     const title = formatTransactionTitle({
         ...transaction,
         description: null,
@@ -159,6 +162,30 @@ const ShowTransaction = ({
                                     {toAccount.name}
                                 </Link>
                             </DetailRow>
+                        )}
+                        {other && other.account.currency !== transaction.account.currency && (
+                            <>
+                                <DetailRow label="Sent" valueClassName="font-medium tabular-nums">
+                                    <Money
+                                        amount={Number(outgoing.amount)}
+                                        currency={outgoing.account.currency}
+                                    />
+                                </DetailRow>
+                                <DetailRow
+                                    label="Received"
+                                    valueClassName="font-medium tabular-nums"
+                                >
+                                    <Money
+                                        amount={Number(incoming.amount)}
+                                        currency={incoming.account.currency}
+                                    />
+                                </DetailRow>
+                                <DetailRow label="Rate" valueClassName="tabular-nums">
+                                    1 {outgoing.account.currency} ={" "}
+                                    {formatNumber(Number(incoming.amount) / Number(outgoing.amount), 4)}{" "}
+                                    {incoming.account.currency}
+                                </DetailRow>
+                            </>
                         )}
                     </>
                 ) : (

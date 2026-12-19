@@ -53,7 +53,7 @@ const Accounts = ({
                         <Heading
                             variant="small"
                             title={`Accounts (${accounts.length})`}
-                            description="Cash, bank and MFS accounts you track"
+                            description="Cash, bank, MFS, credit card and loan accounts you track"
                         />
                         <Button
                             className="shrink-0 cursor-pointer"

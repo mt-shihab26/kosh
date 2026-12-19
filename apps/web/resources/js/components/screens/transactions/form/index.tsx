@@ -1,4 +1,9 @@
-import { formatDateTimeInput, formatUtcDateTime, formatUtcOffset } from "@/lib/formats";
+import {
+    formatDateTimeInput,
+    formatNumber,
+    formatUtcDateTime,
+    formatUtcOffset,
+} from "@/lib/formats";
 
 import type { TFile, TTag, TTransaction } from "@/types/models";
 import type {
@@ -42,7 +47,9 @@ export const TransactionForm = ({
     transaction?: TTransaction & {
         files: TFile[];
         tags: Pick<TTag, "id" | "name" | "color">[];
-        transaction: (Pick<TTransaction, "id" | "account_id" | "type"> & { files: TFile[] }) | null;
+        transaction:
+            | (Pick<TTransaction, "id" | "account_id" | "type" | "amount"> & { files: TFile[] })
+            | null;
     };
     types: TTransactionTypeOption[];
     accounts: TAccountOption[];
@@ -72,7 +79,8 @@ export const TransactionForm = ({
             : defaultAccountId,
         to_account_id: other ? (isIncomingSide ? transaction.account_id : other.account_id) : "",
         category_id: transaction?.category_id ?? "",
-        amount: transaction?.amount ?? "",
+        amount: (isIncomingSide ? other.amount : transaction?.amount) ?? "",
+        to_amount: other ? (isIncomingSide ? transaction.amount : other.amount) : "",
         occurred_at: formatDateTimeInput(transaction?.occurred_at),
         description: transaction?.description ?? "",
         tags: transaction?.tags.map((tag) => tag.name) ?? [],
@@ -85,6 +93,7 @@ export const TransactionForm = ({
     transform((data) => ({
         ...data,
         category_id: data.category_id || null,
+        to_amount: isBetweenCurrencies ? data.to_amount : "",
         occurred_at: formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
         ...(transaction && { _method: "patch" }),
         ...(isAddingAnother.current && { add_another: true }),
@@ -93,6 +102,13 @@ export const TransactionForm = ({
     const isTransfer = data.type === "transfer";
     const currency =
         accounts.find((account) => account.value === data.account_id)?.currency ?? "BDT";
+    const toCurrency =
+        accounts.find((account) => account.value === data.to_account_id)?.currency ?? currency;
+    const isBetweenCurrencies = isTransfer && toCurrency !== currency;
+    const rate =
+        Number(data.amount) > 0 && Number(data.to_amount) > 0
+            ? Number(data.to_amount) / Number(data.amount)
+            : null;
 
     const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
         (file) => !data.remove_attachments.includes(file.id),
@@ -208,23 +224,12 @@ export const TransactionForm = ({
                     accounts={accounts}
                     value={data.account_id}
                     onChange={(value) =>
-                        setData((previous) => {
-                            const fromCurrency = accounts.find(
-                                (account) => account.value === value,
-                            )?.currency;
-                            const toCurrency = accounts.find(
-                                (account) => account.value === previous.to_account_id,
-                            )?.currency;
-
-                            return {
-                                ...previous,
-                                account_id: value,
-                                to_account_id:
-                                    previous.to_account_id === value || fromCurrency !== toCurrency
-                                        ? ""
-                                        : previous.to_account_id,
-                            };
-                        })
+                        setData((previous) => ({
+                            ...previous,
+                            account_id: value,
+                            to_account_id:
+                                previous.to_account_id === value ? "" : previous.to_account_id,
+                        }))
                     }
                     error={errors.account_id}
                 />
@@ -234,16 +239,33 @@ export const TransactionForm = ({
                         label="To account"
                         name="to_account_id"
                         emptyLabel="Choose an account"
-                        accounts={accounts.filter(
-                            (account) =>
-                                account.value !== data.account_id && account.currency === currency,
-                        )}
+                        accounts={accounts.filter((account) => account.value !== data.account_id)}
                         value={data.to_account_id}
                         onChange={(value) => setData("to_account_id", value)}
                         error={errors.to_account_id}
                     />
                 )}
             </div>
+
+            {isBetweenCurrencies && (
+                <div className="flex flex-col gap-2">
+                    <AmountInput
+                        label="They receive"
+                        name="to_amount"
+                        currency={toCurrency}
+                        value={data.to_amount}
+                        onChange={(value) => setData("to_amount", value)}
+                        error={errors.to_amount}
+                        required
+                        placeholder="e.g. 12,150.00"
+                    />
+                    {rate !== null && (
+                        <p className="text-sm text-muted-foreground tabular-nums">
+                            1 {currency} = {formatNumber(rate, 4)} {toCurrency}
+                        </p>
+                    )}
+                </div>
+            )}
 
             {isDateOpen && (
                 <TextInput

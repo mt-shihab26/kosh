@@ -28,7 +28,7 @@ The order to build them in: quick wins (L1, U4, U6) → navigation (U1) → tran
     - A payment to the card is a normal transfer (bank → card), which already works.
 - Optional later: a credit limit and a statement day on the account.
 
-## [ ] L3. Transfers between currencies
+## [x] L3. Transfers between currencies
 
 - **Where**: `StoreTransactionRequest` / `UpdateTransactionRequest`, `TransactionController::saveTransfer()`, the transaction form (which now hides accounts in another currency, per 07 #2).
 - **Why**: moving USD from a Payoneer account to a BDT bank account is common and can't be recorded today.
