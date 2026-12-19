@@ -47,8 +47,8 @@ class AttachmentController extends Controller
             ->when($filters["kind"] === "other", fn (Builder $q) => $q->whereNotIn("mime_type", [...File::IMAGE_TYPES, "application/pdf"]))
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->latest())
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->oldest())
-            ->when($filters["sort"] === "largest", fn (Builder $q) => $q->orderByDesc("size"))
-            ->when($filters["sort"] === "name_asc", fn (Builder $q) => $q->orderBy("name"))
+            ->when($filters["sort"] === "largest", fn (Builder $q) => $q->orderByDesc("size")->orderBy("id"))
+            ->when($filters["sort"] === "name_asc", fn (Builder $q) => $q->orderBy("name")->orderBy("id"))
             ->paginate(50)
             ->withQueryString();
 

@@ -75,8 +75,8 @@ class TransactionController extends Controller
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
-            ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount"))
-            ->when($filters["sort"] === "amount_asc", fn (Builder $q) => $q->orderBy("amount"))
+            ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount")->orderByDesc("occurred_at")->orderBy("id"))
+            ->when($filters["sort"] === "amount_asc", fn (Builder $q) => $q->orderBy("amount")->orderByDesc("occurred_at")->orderBy("id"))
             ->paginate(50)
             ->withQueryString();
 
@@ -97,13 +97,13 @@ class TransactionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * The account is the one in the "account" query, else the most recently created active cash account.
+     * The account is the active one in the "account" query, else the most recently created active cash account.
      */
     public function create(Request $request): Response
     {
         $accountId = $request->query("account");
         $account = is_string($accountId) && Str::isUuid($accountId)
-            ? $request->user()->accounts()->find($accountId)
+            ? $request->user()->accounts()->whereNull("archived_at")->find($accountId)
             : null;
 
         $account ??= $request->user()->accounts()
@@ -141,7 +141,7 @@ class TransactionController extends Controller
             ]);
         });
 
-        $this->saveAttachments($request, $transaction);
+        $this->saveAttachments($request, $transaction, []);
         $this->saveTags($request, $transaction);
 
         if ($request->boolean("add_another")) {
@@ -229,7 +229,7 @@ class TransactionController extends Controller
             }
         });
 
-        $this->saveAttachments($request, $transaction);
+        $this->saveAttachments($request, $transaction, $validated["remove_attachments"] ?? []);
         $this->saveTags($request, $transaction->refresh());
 
         return to_route("transactions.show", $transaction)->with("success", __("Transaction updated."));
@@ -364,12 +364,15 @@ class TransactionController extends Controller
     /**
      * Save the uploaded attachments on the transaction and delete the ones marked for removal.
      *
-     * The files to remove were validated to belong to the transaction or the other side of its transfer.
+     * The files to remove come from the validated request, which checked that they belong to the
+     * transaction or the other side of its transfer.
+     *
+     * @param  array<int, string>  $removeIds
      */
-    private function saveAttachments(Request $request, Transaction $transaction): void
+    private function saveAttachments(Request $request, Transaction $transaction, array $removeIds): void
     {
         File::query()
-            ->whereIn("id", $request->array("remove_attachments"))
+            ->whereIn("id", $removeIds)
             ->where("user_id", $transaction->user_id)
             ->get()
             ->each->delete();

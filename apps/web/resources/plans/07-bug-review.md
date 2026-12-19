@@ -27,7 +27,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 
 ## Medium
 
-### [ ] 4. Creating a transaction can delete any of your other files
+### [x] 4. Creating a transaction can delete any of your other files
 
 - **Where**: `TransactionController::store()` → `saveAttachments()`.
 - **Trigger**: `StoreTransactionRequest` does not validate `remove_attachments`, but `saveAttachments()` reads `$request->array("remove_attachments")` and deletes every file with those ids that the user owns. A crafted POST to `transactions.store` can delete another transaction's attachments or an account or category logo. Other users' files are safe, because of the `user_id` filter.
@@ -107,7 +107,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 - `str_contains($value, '-')` makes any value with a hyphen negative, such as `"USD-12.00"` or a range. Only treat a leading or trailing `-` as the sign.
 - A single separator followed by exactly 3 digits is always read as a thousands separator, so `0.125` becomes `125.00`. Only do that when the whole part isn't `0`.
 
-### [ ] 17. Pages sorted by amount can repeat or skip rows
+### [x] 17. Pages sorted by amount can repeat or skip rows
 
 - **Where**: `TransactionController::index()` (`amount_desc` / `amount_asc`), `AttachmentController::index()` (`largest`, `name_asc`).
 - **Trigger**: many rows with the same amount. Without a tie-breaker, SQL can order them differently on each page.
