@@ -97,7 +97,8 @@ class TransactionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * The account is the active one in the "account" query, else the most recently created active cash account.
+     * The account is the active one in the "account" query, else the active account of the last
+     * recorded transaction, else the most recently created active cash account.
      */
     public function create(Request $request): Response
     {
@@ -105,6 +106,12 @@ class TransactionController extends Controller
         $account = is_string($accountId) && Str::isUuid($accountId)
             ? $request->user()->accounts()->whereNull("archived_at")->find($accountId)
             : null;
+
+        $account ??= $request->user()->transactions()
+            ->whereHas("account", fn (Builder $q) => $q->whereNull("archived_at"))
+            ->latest()
+            ->first()
+            ?->account;
 
         $account ??= $request->user()->accounts()
             ->whereNull("archived_at")
@@ -118,6 +125,7 @@ class TransactionController extends Controller
             "categories" => $this->categoryOptions($request->user()),
             "accountId" => $account?->id,
             "tags" => Tag::optionsFor($request->user()),
+            "topCategories" => $this->topCategories($request->user()),
         ]);
     }
 
@@ -457,6 +465,37 @@ class TransactionController extends Controller
             ->sortBy("label", SORT_NATURAL | SORT_FLAG_CASE)
             ->values()
             ->all();
+    }
+
+    /**
+     * Get the ids of the user's 8 most used active categories for income and for expenses, most used
+     * first, in one grouped query. For example:
+     *
+     *     // ["income" => ["<category id>", ...], "expense" => ["<category id>", ...]]
+     *
+     * @return array{income: array<int, string>, expense: array<int, string>}
+     */
+    private function topCategories(User $user): array
+    {
+        $rows = $user->transactions()
+            ->join("categories", "categories.id", "=", "transactions.category_id")
+            ->whereNull("categories.archived_at")
+            ->whereNull("transactions.transaction_id")
+            ->selectRaw("transactions.type as type, transactions.category_id as category_id, count(*) as uses")
+            ->groupBy("transactions.type", "transactions.category_id")
+            ->orderByDesc("uses")
+            ->toBase()
+            ->get();
+
+        $top = ["income" => [], "expense" => []];
+
+        foreach ($rows as $row) {
+            if (isset($top[$row->type]) && count($top[$row->type]) < 8) {
+                $top[$row->type][] = $row->category_id;
+            }
+        }
+
+        return $top;
     }
 
     /**

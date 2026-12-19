@@ -111,7 +111,7 @@ Today the dashboard stacks seven blocks: welcome guide, due recurring, total bal
 - **5. Top spending** and the **cash flow chart** move below, or behind a "Insights" link to the reports. Keep one of them on the dashboard at most.
 - The `Inertia::defer()` props stay deferred, with skeletons.
 
-## [ ] U3. A faster transaction form
+## [x] U3. A faster transaction form
 
 The form is one long page today: type, amount, date & time, account, category, description, tags, attachments, then the buttons.
 
