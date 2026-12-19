@@ -13,7 +13,7 @@ use App\Models\RecurringTransaction;
 use App\Support\Timezone;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Inertia\Response;
 
 class RecurringTransactionController extends Controller
@@ -110,7 +110,7 @@ class RecurringTransactionController extends Controller
         }
 
         if ($request->has("archived")) {
-            $recurringTransaction->archived_at = $request->boolean("archived") ? ($recurringTransaction->archived_at ?? Carbon::now()) : null;
+            $recurringTransaction->archived_at = $request->boolean("archived") ? ($recurringTransaction->archived_at ?? Date::now()) : null;
         }
 
         if ($recurringTransaction->archived_at !== null) {

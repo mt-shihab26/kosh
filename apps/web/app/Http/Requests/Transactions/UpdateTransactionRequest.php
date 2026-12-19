@@ -33,7 +33,7 @@ class UpdateTransactionRequest extends FormRequest
         /** @var Transaction $transaction */
         $transaction = $this->route('transaction');
         $currentAccountIds = array_values(array_filter([$transaction->account_id, $transaction->transaction?->account_id]));
-        $currentCategoryIds = array_values(array_filter([$transaction->category_id]));
+        $currentCategoryIds = array_filter([$transaction->category_id]);
 
         $activeAccount = Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
             ->where('user_id', $this->user()->id)

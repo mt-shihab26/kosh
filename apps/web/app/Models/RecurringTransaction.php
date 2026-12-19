@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\Frequency;
 use App\Enums\TransactionType;
 use App\Notifications\RecurringTransactionDueNotification;
-use Carbon\CarbonInterface;
+use Carbon\CarbonImmutable;
 use Database\Factories\RecurringTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -27,15 +28,15 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $description
  * @property Frequency $frequency
  * @property int $interval
- * @property Carbon $starts_on
- * @property Carbon $next_on
- * @property Carbon|null $ends_on
+ * @property CarbonImmutable $starts_on
+ * @property CarbonImmutable $next_on
+ * @property CarbonImmutable|null $ends_on
  * @property string $timezone
  * @property bool $auto_create
- * @property Carbon|null $due_at
- * @property Carbon|null $archived_at
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $due_at
+ * @property CarbonImmutable|null $archived_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property-read User $user
  * @property-read Account $account
  * @property-read Category|null $category
@@ -152,7 +153,7 @@ class RecurringTransaction extends Model
         while ($this->isDue()) {
             if (! $this->auto_create) {
                 if ($this->due_at === null) {
-                    $this->due_at = Carbon::now();
+                    $this->due_at = Date::now();
                     $this->save();
 
                     if ($shouldNotify) {
@@ -236,7 +237,7 @@ class RecurringTransaction extends Model
      *
      *     Jan 31 → Feb 28 → Mar 31 → Apr 30
      */
-    public function occurrenceAfterNext(): CarbonInterface
+    public function occurrenceAfterNext(): CarbonImmutable
     {
         $start = $this->starts_on->copy();
         $next = $this->next_on->copy();
