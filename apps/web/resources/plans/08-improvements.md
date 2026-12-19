@@ -148,7 +148,7 @@ Plan 05 #12 left this as a separate decision. With L7 and L8 adding actions, it'
 
 ## Next: check, test, one currency
 
-Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3. N4 waits for decisions.
+Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3 → N5. N4 waits for decisions.
 
 ## [x] N1. Run the checks end to end
 
@@ -173,9 +173,22 @@ Feature tests (Pest) for what L3–L9 added, the parts that are easy to break:
 - **Fix**: the user's default currency (L4) is the base. An `exchange_rates` table (user, currency, rate to the base, entered by hand) and a small page under Settings to set them. Totals that add across accounts (net worth, the dashboard balance card and This month, the net worth report) convert into the base and show one figure, with the per-currency figures still shown under it. A currency with no rate stays separate and says it's missing a rate.
 - No fetching of rates from outside services.
 
+## [ ] N5. Soft deletes, with Undo and a Trash page
+
+Decided on 2026-12-20: every table with a model gets soft deletes, users included, and deleted things come back through an Undo toast or a Trash page.
+
+- **Schema**: `softDeletes()` on users, accounts, categories, tags, transactions, recurring_transactions, budgets, files and exchange_rates, in their create migrations. The unique indexes on tags (user, name), budgets (user, category, period) and exchange rates (user, currency, base) go, since a deleted row would block a new one; the form requests check uniqueness among rows that aren't deleted instead.
+- **Queries**: Eloquent hides deleted rows by itself, but hand-written joins and `exists` rules don't. Every join to accounts, categories, tags or transactions, and every `Rule::exists` and `Rule::unique` on those tables, leaves deleted rows out.
+- **What deletes together**: a transfer's two sides; an account and its recurring transactions; a category and its budgets. They are restored together too, matched by the same `deleted_at`.
+- **Files**: deleting no longer removes anything from storage. Only "Delete forever" does, so a restored transaction, account or category gets its attachments and logo back.
+- **Undo**: deleting a transaction, account, category, tag, budget or recurring transaction happens at once, with no confirm dialog. The toast says "… deleted" with an Undo button for a few seconds. Delete account in Profile keeps its password check.
+- **Trash page** under Settings: everything deleted, newest first, grouped by kind, with Restore and Delete forever (that one asks first). Restoring something whose account or category is still deleted says so instead of bringing back a broken row.
+- **Users**: Delete account only hides the user and their data. They can't log in, and the email stays taken, so signing up again with it says so.
+- Tests for each of these.
+
 ## [ ] N4. Decide first
 
 These need a decision from the user before any work:
 
 - **Split a transaction across categories**: changes how every total, budget and report adds up.
-- **Undo on delete** (U7): needs soft deletes on `transactions`. Only if the confirm dialogs feel slow.
+- ~~**Undo on delete** (U7)~~: now N5.
