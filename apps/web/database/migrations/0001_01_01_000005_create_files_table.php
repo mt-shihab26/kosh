@@ -15,7 +15,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
 
             $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
-            $table->uuidMorphs('fileable');
+            $table->string('fileable_type');
+            $table->uuid('fileable_id');
 
             $table->string('collection');
             $table->string('disk');
@@ -31,6 +32,7 @@ return new class extends Migration
 
             $table->timestamps();
 
+            $table->index(['user_id', 'collection']);
             $table->index(['fileable_type', 'fileable_id', 'collection']);
         });
     }

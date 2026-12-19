@@ -17,8 +17,8 @@ return new class extends Migration
             $table->uuid('id')->primary();
 
             $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
-            $table->foreignUuid("account_id")->constrained("accounts")->cascadeOnDelete();
-            $table->foreignUuid("category_id")->nullable()->constrained("categories")->nullOnDelete();
+            $table->foreignUuid("account_id")->index()->constrained("accounts")->cascadeOnDelete();
+            $table->foreignUuid("category_id")->nullable()->index()->constrained("categories")->nullOnDelete();
 
             $table->string("type")->default(TransactionType::Expense);
             $table->decimal("amount", 15, 2);
@@ -35,7 +35,7 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->index(["archived_at", "next_on"]);
+            $table->index(["archived_at", "due_at", "next_on"]);
             $table->index(["user_id", "due_at"]);
         });
     }

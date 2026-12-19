@@ -27,10 +27,9 @@ return new class extends Migration
 
         Schema::create('tag_transaction', function (Blueprint $table) {
             $table->foreignUuid("tag_id")->constrained("tags")->cascadeOnDelete();
-            $table->foreignUuid("transaction_id")->constrained("transactions")->cascadeOnDelete();
+            $table->foreignUuid("transaction_id")->index()->constrained("transactions")->cascadeOnDelete();
 
             $table->primary(["tag_id", "transaction_id"]);
-            $table->index("transaction_id");
         });
     }
 

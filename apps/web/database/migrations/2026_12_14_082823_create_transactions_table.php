@@ -17,7 +17,7 @@ return new class extends Migration
 
             $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
             $table->foreignUuid("account_id")->constrained("accounts");
-            $table->foreignUuid("category_id")->nullable()->constrained("categories");
+            $table->foreignUuid("category_id")->nullable()->index()->constrained("categories");
             $table->foreignUuid("transaction_id")->nullable()->index()->constrained("transactions")->cascadeOnDelete();
             $table->foreignUuid("recurring_transaction_id")->nullable()->index()->constrained("recurring_transactions")->nullOnDelete();
 
@@ -31,7 +31,6 @@ return new class extends Migration
             $table->index(["user_id", "occurred_at"]);
             $table->index(["user_id", "type", "occurred_at"]);
             $table->index(["account_id", "occurred_at"]);
-            $table->index("category_id");
         });
     }
 

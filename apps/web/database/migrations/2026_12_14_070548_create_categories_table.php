@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
 
             $table->foreignUuid("user_id")->constrained("users")->cascadeOnDelete();
-            $table->foreignUuid('category_id')->nullable()->constrained('categories')->restrictOnDelete();
+            $table->foreignUuid('category_id')->nullable()->index()->constrained('categories')->restrictOnDelete();
 
             $table->string("name");
             $table->string("color")->nullable();
@@ -25,7 +25,6 @@ return new class extends Migration
 
             $table->timestamps();
 
-            $table->index("category_id");
             $table->index(["user_id", "archived_at"]);
         });
     }
