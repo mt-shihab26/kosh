@@ -45,12 +45,12 @@ Both live on one page, `/import-export` (`ImportExportController`), linked from 
 - [x] The import runs in a queued job (`ImportTransactions`) and sends a notification when it finishes.
 - [x] **Export**: download transactions as CSV, filtered by account, type, category, tag and date range. The file can be imported again.
 
-## 5. Reports
+## [x] 5. Reports
 
-- Spending and income by category for any date range, as a bar or pie chart that you click to see subcategories.
-- Net worth over time: daily or monthly running balance across accounts, built from the opening balances and transactions.
-- A month-by-month comparison table for categories.
-- Put the queries on the models (`User`, `Category`, `Account`). Keep the date-range filters in `ReportController`.
+- [x] Spending and income by category for any date range, as a bar or pie chart that you click to see subcategories.
+- [x] Net worth over time: daily or monthly running balance across accounts, built from the opening balances and transactions.
+- [x] A month-by-month comparison table for categories.
+- [x] Each report has its own controller (`Reports\CategoryReportController`, `NetWorthReportController`, `ComparisonReportController`), page folder (`pages/reports/categories`, `net-worth`, `comparison`) and components folder, and is linked from a "Reports" submenu in the profile menu and the command palette. The queries are on `User` (`categoryTotals()`, `monthlyCategoryTotals()`, `netWorth()`); the date-range filters stay in the controllers.
 
 ## 6. Multi-currency totals
 

@@ -1,11 +1,14 @@
 import {
     RiArrowLeftRightLine,
+    RiBarChartGroupedLine,
     RiAttachment2,
     RiFileDownloadLine,
     RiFileUploadLine,
     RiGitRepositoryLine,
     RiHashtag,
     RiLayoutGridLine,
+    RiLineChartLine,
+    RiPieChartLine,
     RiPriceTag3Line,
     RiRepeatLine,
     RiShieldCheckLine,
@@ -48,6 +51,24 @@ export const moreLinks = [
         title: "Export",
         href: route("exports.index"),
         icon: RiFileDownloadLine,
+    },
+];
+
+export const reportLinks = [
+    {
+        title: "Categories",
+        href: route("reports.categories.index"),
+        icon: RiPieChartLine,
+    },
+    {
+        title: "Net worth",
+        href: route("reports.net-worth.index"),
+        icon: RiLineChartLine,
+    },
+    {
+        title: "Monthly comparison",
+        href: route("reports.comparison.index"),
+        icon: RiBarChartGroupedLine,
     },
 ];
 

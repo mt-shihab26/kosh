@@ -10,6 +10,9 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RecurringTransactionController;
+use App\Http\Controllers\Reports\CategoryReportController;
+use App\Http\Controllers\Reports\ComparisonReportController;
+use App\Http\Controllers\Reports\NetWorthReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransactionController;
@@ -87,6 +90,12 @@ Route::prefix('/import')->middleware(['auth', 'verified'])->group(function () {
 Route::prefix('/export')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [ExportController::class, 'index'])->name('exports.index');
     Route::get('download', [ExportController::class, 'download'])->name('exports.download');
+});
+
+Route::prefix('/reports')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('categories', [CategoryReportController::class, 'index'])->name('reports.categories.index');
+    Route::get('net-worth', [NetWorthReportController::class, 'index'])->name('reports.net-worth.index');
+    Route::get('comparison', [ComparisonReportController::class, 'index'])->name('reports.comparison.index');
 });
 
 Route::prefix('/notifications')->middleware(['auth', 'verified'])->group(function () {

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { router } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { externalLinks, moreLinks, settingsLinks } from "@/lib/links";
+import { externalLinks, moreLinks, reportLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
@@ -125,6 +125,7 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                 </Link>
 
                 <SheetSection title="Tools" items={moreLinks} onNavigate={close} />
+                <SheetSection title="Reports" items={reportLinks} onNavigate={close} />
                 <SheetSection title="Settings" items={settingsLinks} onNavigate={close} />
 
                 <section className="flex flex-col gap-1.5">

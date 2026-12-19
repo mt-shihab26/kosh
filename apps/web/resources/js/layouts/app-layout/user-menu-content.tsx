@@ -12,11 +12,11 @@ import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
-import { externalLinks, moreLinks, settingsLinks } from "@/lib/links";
+import { externalLinks, moreLinks, reportLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { RiLogoutBoxRLine, RiSettings3Line, RiToolsLine } from "@remixicon/react";
+import { RiBarChartBoxLine, RiLogoutBoxRLine, RiSettings3Line, RiToolsLine } from "@remixicon/react";
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserInfo } from "./user-info";
@@ -47,6 +47,30 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                     </DropdownMenuSubTrigger>
                     <DropdownMenuSubContent>
                         {moreLinks.map((item) => (
+                            <DropdownMenuItem
+                                key={item.title}
+                                render={
+                                    <Link
+                                        className="block w-full cursor-pointer"
+                                        href={item.href}
+                                        prefetch
+                                        onClick={cleanup}
+                                    />
+                                }
+                            >
+                                <item.icon className="mr-2 size-4" />
+                                {item.title}
+                            </DropdownMenuItem>
+                        ))}
+                    </DropdownMenuSubContent>
+                </DropdownMenuSub>
+                <DropdownMenuSub>
+                    <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
+                        <RiBarChartBoxLine className="mr-2 size-4" />
+                        Reports
+                    </DropdownMenuSubTrigger>
+                    <DropdownMenuSubContent>
+                        {reportLinks.map((item) => (
                             <DropdownMenuItem
                                 key={item.title}
                                 render={
