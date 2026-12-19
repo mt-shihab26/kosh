@@ -3,12 +3,14 @@
 namespace App\Jobs;
 
 use App\Models\Account;
+use App\Models\Budget;
 use App\Models\User;
 use App\Notifications\ImportFinishedNotification;
 use App\Support\CsvFile;
 use App\Support\TransactionImport;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -52,6 +54,8 @@ class ImportTransactions implements ShouldQueue
         $toCreate = array_filter($rows, fn (array $row): bool => ! in_array($row['row'], $this->skip, true));
 
         $created = $import->create($toCreate);
+
+        Budget::notifyIfCrossed($this->user, Carbon::today($this->timezone));
 
         Storage::disk('local')->delete($this->path);
 

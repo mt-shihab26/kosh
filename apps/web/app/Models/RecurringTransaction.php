@@ -168,6 +168,10 @@ class RecurringTransaction extends Model
             $created++;
         }
 
+        if ($created > 0) {
+            Budget::notifyIfCrossed($this->user, Carbon::today());
+        }
+
         return $created;
     }
 
@@ -183,6 +187,7 @@ class RecurringTransaction extends Model
 
         if ($transaction !== null) {
             $this->process();
+            Budget::notifyIfCrossed($this->user, Carbon::today());
         }
 
         return $transaction;

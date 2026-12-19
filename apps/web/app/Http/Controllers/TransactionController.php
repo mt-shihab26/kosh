@@ -9,6 +9,7 @@ use App\Http\Requests\Transactions\IndexTransactionRequest;
 use App\Http\Requests\Transactions\StoreTransactionRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
 use App\Models\Account;
+use App\Models\Budget;
 use App\Models\Category;
 use App\Models\File;
 use App\Models\Tag;
@@ -151,6 +152,7 @@ class TransactionController extends Controller
 
         $this->saveAttachments($request, $transaction, []);
         $this->saveTags($request, $transaction);
+        Budget::notifyIfCrossed($request->user(), Carbon::today(Timezone::of($request)));
 
         if ($request->boolean("add_another")) {
             return to_route("transactions.create", ["account" => $validated["account_id"]])->with("success", __("Transaction created."));
@@ -239,6 +241,7 @@ class TransactionController extends Controller
 
         $this->saveAttachments($request, $transaction, $validated["remove_attachments"] ?? []);
         $this->saveTags($request, $transaction->refresh());
+        Budget::notifyIfCrossed($request->user(), Carbon::today(Timezone::of($request)));
 
         return to_route("transactions.show", $transaction)->with("success", __("Transaction updated."));
     }

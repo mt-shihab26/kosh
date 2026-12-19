@@ -43,7 +43,7 @@ The order to build them in: quick wins (L1, U4, U6) → navigation (U1) → tran
 - **Where**: the form fallback `?? "BDT"` in `transactions/form`, `BudgetController::create()` guessing from the accounts, `Currency::Bdt` defaults.
 - **Fix**: add a `currency` column to `users` (default `BDT`), set in Settings → Profile. Use it for new accounts, new budgets and the form fallbacks. It is also what plan 01 #6 option B (convert totals into one currency) would need later.
 
-## [ ] L5. Budget alerts
+## [x] L5. Budget alerts
 
 Plan 04 #4 already lists this as "Next".
 

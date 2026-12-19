@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BudgetPeriod;
 use App\Enums\Currency;
 use App\Enums\TransactionType;
+use App\Notifications\BudgetExceededNotification;
 use App\Support\Decimal;
 use Carbon\CarbonInterface;
 use Database\Factories\BudgetFactory;
@@ -24,6 +25,8 @@ use Illuminate\Support\Carbon;
  * @property Currency $currency
  * @property Carbon $starts_on
  * @property Carbon|null $archived_at
+ * @property int|null $alerted_percent
+ * @property Carbon|null $alerted_from
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read User $user
@@ -48,6 +51,7 @@ class Budget extends Model
             'currency' => Currency::class,
             'starts_on' => 'date:Y-m-d',
             'archived_at' => 'datetime',
+            'alerted_from' => 'date:Y-m-d',
         ];
     }
 
@@ -122,5 +126,31 @@ class Budget extends Model
             'remaining' => bcsub($this->amount, $spent, 2),
             'percent' => bccomp($this->amount, '0', 2) === 1 ? (int) floor((float) bcdiv(bcmul($spent, '100', 2), $this->amount, 2)) : 0,
         ];
+    }
+
+    /**
+     * Tell the user about each of their active budgets that has just crossed 80% or 100% of its amount.
+     *
+     * Each alert goes out once per period: the budget remembers the highest alert it sent and the start
+     * of that period, and a new period starts over. Call it after transactions are created or changed.
+     */
+    public static function notifyIfCrossed(User $user, Carbon $today): void
+    {
+        $user->budgets()
+            ->with('category')
+            ->whereNull('archived_at')
+            ->get()
+            ->each(function (Budget $budget) use ($today, $user): void {
+                $progress = $budget->progress($today);
+                $threshold = $progress['percent'] >= 100 ? 100 : ($progress['percent'] >= 80 ? 80 : null);
+                $alerted = $budget->alerted_from?->toDateString() === $progress['from'] ? $budget->alerted_percent : null;
+
+                if ($threshold === null || $threshold <= ($alerted ?? 0)) {
+                    return;
+                }
+
+                $budget->forceFill(['alerted_percent' => $threshold, 'alerted_from' => $progress['from']])->save();
+                $user->notify(new BudgetExceededNotification($budget, $progress));
+            });
     }
 }

@@ -24,6 +24,8 @@ return new class extends Migration
             $table->string("currency", 3)->default(Currency::Bdt);
             $table->date("starts_on");
             $table->timestamp("archived_at")->nullable();
+            $table->unsignedTinyInteger("alerted_percent")->nullable();
+            $table->date("alerted_from")->nullable();
 
             $table->timestamps();
 
