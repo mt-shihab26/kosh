@@ -2,10 +2,29 @@ import type { RemixiconComponentType } from "@remixicon/react";
 
 import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
-import { mainLinks, moreLinks, reportLinks, settingsLinks } from "@/lib/links";
+import { useAppearance } from "@/hooks/use-appearance";
+import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
+import {
+    externalLinks,
+    fileLinks,
+    mainLinks,
+    planningLinks,
+    reportLinks,
+    settingsLinks,
+} from "@/lib/links";
+import { toUrl } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 
-import { RiAddLine, RiSearchLine } from "@remixicon/react";
+import {
+    RiAddLine,
+    RiComputerLine,
+    RiEyeLine,
+    RiEyeOffLine,
+    RiLogoutBoxRLine,
+    RiMoonLine,
+    RiSearchLine,
+    RiSunLine,
+} from "@remixicon/react";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -22,21 +41,30 @@ import {
 
 type TCommand = {
     title: string;
-    href: string;
     icon: RemixiconComponentType;
+    href?: string;
+    action?: () => void;
 };
 
 const createCommands: TCommand[] = [
     { title: "New transaction", href: route("transactions.create"), icon: RiAddLine },
+    { title: "New budget", href: route("budgets.create"), icon: RiAddLine },
+    {
+        title: "New recurring transaction",
+        href: route("recurring-transactions.create"),
+        icon: RiAddLine,
+    },
     { title: "New account", href: route("accounts.create"), icon: RiAddLine },
     { title: "New category", href: route("categories.create"), icon: RiAddLine },
+    { title: "New tag", href: route("tags.create"), icon: RiAddLine },
 ];
 
-const goToCommands: TCommand[] = [
-    ...mainLinks,
-    ...moreLinks,
-    ...reportLinks.map((link) => ({ ...link, title: `${link.title} report` })),
-];
+const goToCommands: TCommand[] = [...mainLinks, ...planningLinks, ...fileLinks];
+
+const reportCommands: TCommand[] = reportLinks.map((link) => ({
+    ...link,
+    title: `${link.title} report`,
+}));
 
 const settingsCommands: TCommand[] = settingsLinks;
 
@@ -45,6 +73,32 @@ const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigat
 export const CommandPalette = () => {
     const isMobile = useIsMobile();
     const [isOpen, setIsOpen] = useState(false);
+    const { updateAppearance } = useAppearance();
+    const { isHidden, setHidden } = useHiddenAmounts();
+
+    const optionCommands: TCommand[] = [
+        { title: "Light theme", icon: RiSunLine, action: () => updateAppearance("light") },
+        { title: "Dark theme", icon: RiMoonLine, action: () => updateAppearance("dark") },
+        { title: "System theme", icon: RiComputerLine, action: () => updateAppearance("system") },
+        {
+            title: isHidden ? "Show amounts" : "Hide amounts",
+            icon: isHidden ? RiEyeLine : RiEyeOffLine,
+            action: () => setHidden(!isHidden),
+        },
+        ...externalLinks.map((link) => ({
+            title: link.title,
+            icon: link.icon,
+            action: () => window.open(toUrl(link.href), "_blank", "noopener,noreferrer"),
+        })),
+        {
+            title: "Log out",
+            icon: RiLogoutBoxRLine,
+            action: () => {
+                router.flushAll();
+                router.post(route("logout"));
+            },
+        },
+    ];
 
     useEffect(() => {
         const onKeyDown = (event: KeyboardEvent): void => {
@@ -61,14 +115,19 @@ export const CommandPalette = () => {
 
     const run = (command: TCommand): void => {
         setIsOpen(false);
-        router.visit(command.href);
+
+        if (command.action) {
+            command.action();
+        } else if (command.href) {
+            router.visit(command.href);
+        }
     };
 
     const renderGroup = (heading: string, commands: TCommand[]) => (
         <CommandGroup heading={heading}>
             {commands.map((command) => (
                 <CommandItem
-                    key={command.href}
+                    key={command.title}
                     value={`${heading} ${command.title}`}
                     className="cursor-pointer"
                     onSelect={() => run(command)}
@@ -89,7 +148,11 @@ export const CommandPalette = () => {
                 <CommandSeparator />
                 {renderGroup("Go to", goToCommands)}
                 <CommandSeparator />
+                {renderGroup("Reports", reportCommands)}
+                <CommandSeparator />
                 {renderGroup("Settings", settingsCommands)}
+                <CommandSeparator />
+                {renderGroup("Options", optionCommands)}
             </CommandList>
         </Command>
     );

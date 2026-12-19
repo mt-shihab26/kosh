@@ -5,7 +5,13 @@ import { useState } from "react";
 import { router } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { externalLinks, moreLinks, reportLinks, settingsLinks } from "@/lib/links";
+import {
+    externalLinks,
+    fileLinks,
+    planningLinks,
+    reportLinks,
+    settingsLinks,
+} from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
@@ -118,8 +124,9 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                     <RiArrowRightSLine className="size-5 text-muted-foreground" />
                 </Link>
 
-                <SheetSection title="Tools" items={moreLinks} onNavigate={close} />
+                <SheetSection title="Planning" items={planningLinks} onNavigate={close} />
                 <SheetSection title="Reports" items={reportLinks} onNavigate={close} />
+                <SheetSection title="Files" items={fileLinks} onNavigate={close} />
                 <SheetSection title="Settings" items={settingsLinks} onNavigate={close} />
 
                 <section className="flex flex-col gap-1.5">

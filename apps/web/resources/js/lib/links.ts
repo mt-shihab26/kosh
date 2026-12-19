@@ -32,7 +32,7 @@ export const mainLinks = [
     },
 ];
 
-export const moreLinks = [
+export const planningLinks = [
     {
         title: "Budgets",
         href: route("budgets.index"),
@@ -43,6 +43,9 @@ export const moreLinks = [
         href: route("recurring-transactions.index"),
         icon: RiRepeatLine,
     },
+];
+
+export const fileLinks = [
     {
         title: "Attachments",
         href: route("attachments.index"),
