@@ -14,7 +14,7 @@ import type {
 } from "@/types/options";
 
 import { useRef, useState } from "react";
-import { useForm } from "@inertiajs/react";
+import { useForm, usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { cn } from "@/lib/utils";
@@ -59,6 +59,7 @@ export const TransactionForm = ({
     topCategories?: { income: string[]; expense: string[] };
 }) => {
     const isMobile = useIsMobile();
+    const defaultCurrency = usePage().props.shared.auth.user.currency;
     const [isDateOpen, setIsDateOpen] = useState(Boolean(transaction));
     const [isDetailsOpen, setIsDetailsOpen] = useState(
         Boolean(transaction?.description || transaction?.tags.length || transaction?.files.length),
@@ -101,7 +102,7 @@ export const TransactionForm = ({
 
     const isTransfer = data.type === "transfer";
     const currency =
-        accounts.find((account) => account.value === data.account_id)?.currency ?? "BDT";
+        accounts.find((account) => account.value === data.account_id)?.currency ?? defaultCurrency;
     const toCurrency =
         accounts.find((account) => account.value === data.to_account_id)?.currency ?? currency;
     const isBetweenCurrencies = isTransfer && toCurrency !== currency;

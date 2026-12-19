@@ -9,7 +9,7 @@ import type {
 
 import { formatDateInput, formatSchedule } from "@/lib/formats";
 
-import { useForm } from "@inertiajs/react";
+import { useForm, usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
@@ -44,6 +44,7 @@ export const RecurringTransactionForm = ({
     accountId?: string | null;
 }) => {
     const isMobile = useIsMobile();
+    const defaultCurrency = usePage().props.shared.auth.user.currency;
     const defaultAccountId =
         accountId ?? accounts.find((account) => !account.archived)?.value ?? "";
 
@@ -70,7 +71,7 @@ export const RecurringTransactionForm = ({
     }));
 
     const currency =
-        accounts.find((account) => account.value === data.account_id)?.currency ?? "BDT";
+        accounts.find((account) => account.value === data.account_id)?.currency ?? defaultCurrency;
     const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[data.frequency];
     const units = `${unit}s`;
     const isMonthEnd =

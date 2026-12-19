@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
+use App\Enums\Currency;
 use App\Enums\Color;
 use App\Enums\Icon;
 use App\Enums\TransactionType;
@@ -47,7 +48,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, File> $files
  * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['name', 'email', 'password', 'hide_amounts'])]
+#[Fillable(['name', 'email', 'password', 'hide_amounts', 'currency'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
@@ -64,6 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'hide_amounts' => 'boolean',
+            'currency' => Currency::class,
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];

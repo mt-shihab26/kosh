@@ -2,7 +2,7 @@ import type { TAccountType, TColor, TCurrency, TIcon } from "@/types/enums";
 import type { TAccount, TFile } from "@/types/models";
 import type { TAccountTypeOption, TCurrencyOption } from "@/types/options";
 
-import { useForm } from "@inertiajs/react";
+import { useForm, usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
@@ -32,6 +32,7 @@ export const AccountForm = ({
     currencies: TCurrencyOption[];
     currencyLocked?: boolean;
 }) => {
+    const defaultCurrency = usePage().props.shared.auth.user.currency;
     const isMobile = useIsMobile();
     const { data, setData, transform, post, processing, errors } = useForm({
         name: account?.name ?? "",
@@ -44,7 +45,7 @@ export const AccountForm = ({
             account && isLiability(account.type)
                 ? negate(account.opening_balance)
                 : (account?.opening_balance ?? "0"),
-        currency: account?.currency ?? ("BDT" as TCurrency),
+        currency: account?.currency ?? defaultCurrency,
         description: account?.description ?? "",
         archived: account ? account.archived_at !== null : false,
     });

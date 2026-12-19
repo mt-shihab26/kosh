@@ -38,7 +38,7 @@ The order to build them in: quick wins (L1, U4, U6) → navigation (U1) → tran
     - The form stops filtering "To account" by currency. When the currencies differ it shows a second `AmountInput` ("They receive", in the other currency) and the rate under it ("1 USD = 121.50 BDT"), worked out from the two amounts.
     - The transaction page shows both amounts.
 
-## [ ] L4. A default currency on the user
+## [x] L4. A default currency on the user
 
 - **Where**: the form fallback `?? "BDT"` in `transactions/form`, `BudgetController::create()` guessing from the accounts, `Currency::Bdt` defaults.
 - **Fix**: add a `currency` column to `users` (default `BDT`), set in Settings → Profile. Use it for new accounts, new budgets and the form fallbacks. It is also what plan 01 #6 option B (convert totals into one currency) would need later.
