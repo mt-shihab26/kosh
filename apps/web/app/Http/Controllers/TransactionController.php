@@ -300,22 +300,34 @@ class TransactionController extends Controller
         $first = $page->min("occurred_at")->copy()->setTimezone($timezone)->startOfDay();
         $last = $page->max("occurred_at")->copy()->setTimezone($timezone)->addDay()->startOfDay();
 
-        return (clone $query)
+        $transactions = (clone $query)
             ->with("account:id,currency")
             ->whereNull("transaction_id")
             ->where("occurred_at", ">=", $first->utc())
             ->where("occurred_at", "<", $last->utc())
-            ->get(["id", "account_id", "type", "amount", "occurred_at"])
-            ->groupBy(fn (Transaction $transaction): string => $transaction->occurred_at->copy()->setTimezone($timezone)->toDateString())
-            ->map(fn (EloquentCollection $day): array => $day
-                ->groupBy(fn (Transaction $transaction): string => $transaction->account->currency->value)
-                ->sortKeys()
-                ->map(fn (EloquentCollection $transactions): array => [
-                    "income" => $transactions->where("type", TransactionType::Income)->reduce(fn (string $sum, Transaction $transaction): string => bcadd($sum, $transaction->amount, 2), "0.00"),
-                    "expense" => $transactions->where("type", TransactionType::Expense)->reduce(fn (string $sum, Transaction $transaction): string => bcadd($sum, $transaction->amount, 2), "0.00"),
-                ])
-                ->all())
-            ->all();
+            ->get(["id", "account_id", "type", "amount", "occurred_at"]);
+
+        $totals = [];
+
+        foreach ($transactions as $transaction) {
+            $day = $transaction->occurred_at->copy()->setTimezone($timezone)->toDateString();
+            $currency = $transaction->account->currency->value;
+            $totals[$day][$currency] ??= ["income" => "0.00", "expense" => "0.00"];
+
+            if ($transaction->type === TransactionType::Income) {
+                $totals[$day][$currency]["income"] = bcadd($totals[$day][$currency]["income"], $transaction->amount, 2);
+            } elseif ($transaction->type === TransactionType::Expense) {
+                $totals[$day][$currency]["expense"] = bcadd($totals[$day][$currency]["expense"], $transaction->amount, 2);
+            }
+        }
+
+        foreach ($totals as &$currencies) {
+            ksort($currencies);
+        }
+
+        unset($currencies);
+
+        return $totals;
     }
 
     /**

@@ -19,6 +19,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Inertia\Response;
+use RuntimeException;
 
 class ImportController extends Controller
 {
@@ -46,7 +47,7 @@ class ImportController extends Controller
 
         return response()->json([
             "header" => $csv->header,
-            "sample" => array_values(array_slice($csv->rows, 0, 5)),
+            "sample" => array_slice($csv->rows, 0, 5),
             "total" => count($csv->rows),
             "mapping" => TransactionImport::guessMapping($csv->header),
         ]);
@@ -58,7 +59,7 @@ class ImportController extends Controller
      */
     public function preview(PreviewImportRequest $request): JsonResponse
     {
-        $account = $request->user()->accounts()->findOrFail($request->string("account_id"));
+        $account = $request->user()->accounts()->findOrFail($request->string("account_id")->toString());
         $timezone = Timezone::of($request);
         $import = new TransactionImport($request->user(), $account, $request->mapping(), $timezone);
         $rows = collect($import->parse($this->read($request->file("file"))));
@@ -98,11 +99,15 @@ class ImportController extends Controller
      */
     public function store(StoreImportRequest $request): RedirectResponse
     {
-        $account = $request->user()->accounts()->whereNull("archived_at")->findOrFail($request->string("account_id"));
+        $account = $request->user()->accounts()->whereNull("archived_at")->findOrFail($request->string("account_id")->toString());
 
         $this->read($request->file("file"));
 
         $path = $request->file("file")->storeAs("imports", Str::uuid7()->toString().".csv", "local");
+
+        if ($path === false) {
+            throw new RuntimeException("The import file could not be stored.");
+        }
 
         ImportTransactions::dispatch(
             $request->user(),

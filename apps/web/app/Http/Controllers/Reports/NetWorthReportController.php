@@ -127,14 +127,17 @@ class NetWorthReportController extends Controller
 
         ksort($balances);
 
-        return collect($balances)
-            ->map(fn (string $balance, string $currency): array => collect($periods)
-                ->map(function (string $date) use (&$balance, $currency, $changes): array {
-                    $balance = bcadd($balance, $changes[$currency][$date] ?? '0.00', 2);
+        $netWorth = [];
 
-                    return ['date' => $date, 'balance' => $balance];
-                })
-                ->all())
-            ->all();
+        foreach ($balances as $currency => $balance) {
+            $netWorth[$currency] = [];
+
+            foreach ($periods as $date) {
+                $balance = bcadd($balance, $changes[$currency][$date] ?? '0.00', 2);
+                $netWorth[$currency][] = ['date' => $date, 'balance' => $balance];
+            }
+        }
+
+        return $netWorth;
     }
 }

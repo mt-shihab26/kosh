@@ -84,14 +84,18 @@ class DashboardController extends Controller
             'year' => [$today->copy()->startOfYear(), fn (CarbonInterface $date): CarbonInterface => $date->subYearNoOverflow()],
         ];
 
-        return collect($periods)
-            ->map(fn (array $period): array => [
-                'from' => $period[0]->toDateString(),
+        $summaries = [];
+
+        foreach ($periods as $name => [$start, $previous]) {
+            $summaries[$name] = [
+                'from' => $start->toDateString(),
                 'to' => $today->toDateString(),
-                'current' => $this->summary($user, $period[0], $today),
-                'previous' => $this->summary($user, $period[1]($period[0]->copy()), $period[1]($today->copy())),
-            ])
-            ->all();
+                'current' => $this->summary($user, $start, $today),
+                'previous' => $this->summary($user, $previous($start->copy()), $previous($today->copy())),
+            ];
+        }
+
+        return $summaries;
     }
 
     /**
@@ -107,21 +111,25 @@ class DashboardController extends Controller
      */
     private function summary(User $user, CarbonInterface $from, CarbonInterface $to): array
     {
-        return $this->transactionsBetween($user, $from, $to)
+        $rows = $this->transactionsBetween($user, $from, $to)
             ->selectRaw('accounts.currency as currency')
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
             ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
             ->groupBy('accounts.currency')
             ->orderBy('accounts.currency')
             ->toBase()
-            ->get()
-            ->mapWithKeys(function (object $row): array {
-                $income = Decimal::from($row->income);
-                $expense = Decimal::from($row->expense);
+            ->get();
 
-                return [$row->currency => ['income' => $income, 'expense' => $expense, 'net' => bcsub($income, $expense, 2)]];
-            })
-            ->all();
+        $summary = [];
+
+        foreach ($rows as $row) {
+            $income = Decimal::from($row->income);
+            $expense = Decimal::from($row->expense);
+
+            $summary[$row->currency] = ['income' => $income, 'expense' => $expense, 'net' => bcsub($income, $expense, 2)];
+        }
+
+        return $summary;
     }
 
     /**
@@ -149,20 +157,24 @@ class DashboardController extends Controller
             $summaries[$month->format('Y-m')] = $this->summary($user, $month, $month->copy()->endOfMonth());
         }
 
-        $currencies = collect($summaries)->flatMap(fn (array $summary): array => array_keys($summary))->unique()->sort()->values();
+        $currencies = array_unique(array_merge(...array_values(array_map(array_keys(...), $summaries))));
+        sort($currencies);
 
-        return $currencies
-            ->mapWithKeys(fn (string $currency): array => [
-                $currency => collect($summaries)
-                    ->map(fn (array $summary, string $month): array => [
-                        'month' => $month,
-                        'income' => $summary[$currency]['income'] ?? '0.00',
-                        'expense' => $summary[$currency]['expense'] ?? '0.00',
-                    ])
-                    ->values()
-                    ->all(),
-            ])
-            ->all();
+        $cashFlow = [];
+
+        foreach ($currencies as $currency) {
+            $cashFlow[$currency] = [];
+
+            foreach ($summaries as $month => $summary) {
+                $cashFlow[$currency][] = [
+                    'month' => $month,
+                    'income' => $summary[$currency]['income'] ?? '0.00',
+                    'expense' => $summary[$currency]['expense'] ?? '0.00',
+                ];
+            }
+        }
+
+        return $cashFlow;
     }
 
     /**
@@ -200,30 +212,37 @@ class DashboardController extends Controller
             return $category;
         };
 
-        return $rows
-            ->groupBy('currency')
-            ->sortKeys()
-            ->map(fn ($rows) => $rows
-                ->groupBy(fn (object $row): string => $rootOf($row->category_id)->id ?? '')
-                ->map(function ($rows, string $id) use ($categories): array {
-                    $total = $rows->reduce(fn (string $sum, object $row): string => bcadd($sum, Decimal::from($row->total), 2), '0.00');
+        $totals = [];
 
-                    $category = $categories->get($id);
+        foreach ($rows as $row) {
+            $id = $rootOf($row->category_id)->id ?? '';
+            $totals[$row->currency][$id] = bcadd($totals[$row->currency][$id] ?? '0.00', Decimal::from($row->total), 2);
+        }
 
-                    return [
-                        'id' => $category?->id,
-                        'name' => $category?->name,
-                        'color' => $category?->color?->value,
-                        'icon' => $category?->icon?->value,
-                        'logo' => $category?->logo?->url,
-                        'total' => $total,
-                    ];
-                })
-                ->sortByDesc(fn (array $category): float => (float) $category['total'])
-                ->take($limit)
-                ->values()
-                ->all())
-            ->all();
+        ksort($totals);
+
+        $topCategories = [];
+
+        foreach ($totals as $currency => $categoryTotals) {
+            uasort($categoryTotals, fn ($a, $b): int => bccomp($b, $a, 2));
+
+            $topCategories[$currency] = [];
+
+            foreach (array_slice($categoryTotals, 0, $limit, true) as $id => $total) {
+                $category = $categories->get($id);
+
+                $topCategories[$currency][] = [
+                    'id' => $category?->id,
+                    'name' => $category?->name,
+                    'color' => $category?->color?->value,
+                    'icon' => $category?->icon?->value,
+                    'logo' => $category?->logo?->url,
+                    'total' => $total,
+                ];
+            }
+        }
+
+        return $topCategories;
     }
 
     /**

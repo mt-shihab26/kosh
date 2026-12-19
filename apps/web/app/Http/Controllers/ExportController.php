@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Response;
+use RuntimeException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ExportController extends Controller
@@ -61,6 +62,10 @@ class ExportController extends Controller
 
         return response()->streamDownload(function () use ($query, $timezone, $categoryPaths): void {
             $output = fopen("php://output", "w");
+
+            if ($output === false) {
+                throw new RuntimeException("The export could not be written.");
+            }
 
             fputcsv($output, ["Date", "Type", "Amount", "Currency", "Account", "Category", "Description", "Tags", "Transfer account"], escape: "");
 

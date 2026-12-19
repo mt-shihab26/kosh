@@ -2,6 +2,8 @@
 
 namespace App\Support;
 
+use RuntimeException;
+
 class CsvFile
 {
     /**
@@ -31,6 +33,11 @@ class CsvFile
         $delimiter = collect([',', ';', "\t", '|'])->sortByDesc(fn (string $candidate): int => substr_count($firstLine, $candidate))->first();
 
         $stream = fopen('php://temp', 'r+');
+
+        if ($stream === false) {
+            throw new RuntimeException('The CSV file could not be read.');
+        }
+
         fwrite($stream, $contents);
         rewind($stream);
 

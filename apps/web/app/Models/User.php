@@ -16,8 +16,8 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
-use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Fortify\Contracts\PasskeyUser;
@@ -143,21 +143,22 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     public function notificationFeed(int $limit = 10): array
     {
+        $latest = [];
+
+        foreach ($this->notifications()->limit($limit)->get() as $notification) {
+            $latest[] = [
+                'id' => $notification->id,
+                'title' => Arr::string($notification->data, 'title', ''),
+                'body' => Arr::string($notification->data, 'body', ''),
+                'url' => isset($notification->data['url']) ? Arr::string($notification->data, 'url') : null,
+                'read_at' => $notification->read_at?->toJSON(),
+                'created_at' => $notification->created_at?->toJSON(),
+            ];
+        }
+
         return [
             'unread' => $this->unreadNotifications()->count(),
-            'latest' => $this->notifications()
-                ->limit($limit)
-                ->get()
-                ->map(fn (DatabaseNotification $notification): array => [
-                    'id' => $notification->id,
-                    'title' => $notification->data['title'] ?? '',
-                    'body' => $notification->data['body'] ?? '',
-                    'url' => $notification->data['url'] ?? null,
-                    'read_at' => $notification->read_at?->toJSON(),
-                    'created_at' => $notification->created_at?->toJSON(),
-                ])
-                ->values()
-                ->all(),
+            'latest' => $latest,
         ];
     }
 
@@ -180,7 +181,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         $movements = $this->transactions()
             ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
-            ->groupBy('account_id');
+            ->groupBy('account_id')
+            ->toBase();
 
         return $this->accounts()
             ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')
@@ -208,7 +210,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     {
         $movements = $this->transactions()
             ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
-            ->groupBy('account_id');
+            ->groupBy('account_id')
+            ->toBase();
 
         return $this->accounts()
             ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')

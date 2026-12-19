@@ -12,7 +12,6 @@ use App\Support\Timezone;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Inertia\Response;
 
 class ComparisonReportController extends Controller
@@ -39,7 +38,7 @@ class ComparisonReportController extends Controller
             'to' => $validated['to'] ?? $defaults['to'],
         ];
 
-        $parent = $filters['category_id'] ? $request->user()->categories()->findOrFail($filters['category_id']) : null;
+        $parent = $filters['category_id'] ? $request->user()->categories()->whereKey($filters['category_id'])->firstOrFail() : null;
         $months = (int) $filters['months'];
         $from = Carbon::parse("{$filters['to']}-01", $timezone)->subMonthsNoOverflow($months - 1);
 
@@ -77,14 +76,16 @@ class ComparisonReportController extends Controller
         $categoryIds = $parent ? [$parent->id, ...$parent->descendantIds()] : null;
         $start = $from->copy()->startOfMonth();
         $keys = [];
-        $rows = collect();
+        $totals = [];
 
         for ($i = 0; $i < $months; $i++) {
-            $month = $start->copy()->addMonthsNoOverflow($i);
-            $key = $month->format('Y-m');
-            $keys[] = $key;
+            $keys[] = $start->copy()->addMonthsNoOverflow($i)->format('Y-m');
+        }
 
-            $rows = $rows->merge($user->transactions()
+        foreach ($keys as $i => $key) {
+            $month = $start->copy()->addMonthsNoOverflow($i);
+
+            $rows = $user->transactions()
                 ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
                 ->whereNull('accounts.archived_at')
                 ->whereNull('transactions.transaction_id')
@@ -95,43 +96,53 @@ class ComparisonReportController extends Controller
                 ->selectRaw('accounts.currency as currency, transactions.category_id as category_id, sum(transactions.amount) as total')
                 ->groupBy('accounts.currency', 'transactions.category_id')
                 ->toBase()
-                ->get()
-                ->map(fn (object $row): object => (object) [...(array) $row, 'month' => $key]));
+                ->get();
+
+            foreach ($rows as $row) {
+                $id = $this->categoryUnder($categories, $row->category_id, $parent)->id ?? '';
+                $totals[$row->currency][$id] ??= array_fill_keys($keys, '0.00');
+                $totals[$row->currency][$id][$key] = bcadd($totals[$row->currency][$id][$key], Decimal::from($row->total), 2);
+            }
         }
 
-        $sum = fn (Collection $rows): string => $rows->reduce(fn (string $sum, object $row): string => bcadd($sum, Decimal::from($row->total), 2), '0.00');
-        $perMonth = fn (Collection $rows): array => collect($keys)
-            ->mapWithKeys(fn (string $month): array => [$month => $sum($rows->where('month', $month))])
-            ->all();
+        ksort($totals);
 
-        return $rows
-            ->groupBy('currency')
-            ->sortKeys()
-            ->map(fn (Collection $rows): array => [
+        $comparison = [];
+
+        foreach ($totals as $currency => $categoryMonths) {
+            $monthTotals = array_fill_keys($keys, '0.00');
+            $categoryTotals = [];
+
+            foreach ($categoryMonths as $id => $perMonth) {
+                $category = $categories->get($id);
+
+                $categoryTotals[] = [
+                    'id' => $category?->id,
+                    'name' => $category?->name,
+                    'color' => $category?->color?->value,
+                    'icon' => $category?->icon?->value,
+                    'logo' => $category?->logo?->url,
+                    'subcategories' => (int) ($category->categories_count ?? 0),
+                    'months' => $perMonth,
+                    'total' => Decimal::sum($perMonth),
+                ];
+
+                foreach ($perMonth as $month => $total) {
+                    $monthTotals[$month] = bcadd($monthTotals[$month], $total, 2);
+                }
+            }
+
+            usort($categoryTotals, fn ($a, $b): int => bccomp($b['total'], $a['total'], 2));
+
+            $comparison[$currency] = [
                 'months' => $keys,
-                'categories' => $rows
-                    ->groupBy(fn (object $row): string => $this->categoryUnder($categories, $row->category_id, $parent)->id ?? '')
-                    ->map(function (Collection $rows, string $id) use ($categories, $sum, $perMonth): array {
-                        $category = $categories->get($id);
+                'categories' => $categoryTotals,
+                'totals' => $monthTotals,
+                'total' => Decimal::sum($monthTotals),
+            ];
+        }
 
-                        return [
-                            'id' => $category?->id,
-                            'name' => $category?->name,
-                            'color' => $category?->color?->value,
-                            'icon' => $category?->icon?->value,
-                            'logo' => $category?->logo?->url,
-                            'subcategories' => (int) ($category?->categories_count ?? 0),
-                            'months' => $perMonth($rows),
-                            'total' => $sum($rows),
-                        ];
-                    })
-                    ->sortByDesc(fn (array $category): float => (float) $category['total'])
-                    ->values()
-                    ->all(),
-                'totals' => $perMonth($rows),
-                'total' => $sum($rows),
-            ])
-            ->all();
+        return $comparison;
     }
 
     /**

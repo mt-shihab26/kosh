@@ -5,7 +5,6 @@ namespace App\Models;
 use App\Enums\Frequency;
 use App\Enums\TransactionType;
 use App\Notifications\RecurringTransactionDueNotification;
-use Carbon\CarbonInterface;
 use Database\Factories\RecurringTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -113,7 +112,7 @@ class RecurringTransaction extends Model
      */
     public function title(): string
     {
-        return $this->description ?? $this->category?->name ?? $this->type->label();
+        return $this->description ?? $this->category->name ?? $this->type->label();
     }
 
     /**
@@ -199,7 +198,7 @@ class RecurringTransaction extends Model
      *
      *     Jan 31 → Feb 28 → Mar 31 → Apr 30
      */
-    public function occurrenceAfterNext(): CarbonInterface
+    public function occurrenceAfterNext(): Carbon
     {
         $start = $this->starts_on->copy();
         $next = $this->next_on->copy();

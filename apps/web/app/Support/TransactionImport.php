@@ -240,7 +240,7 @@ class TransactionImport
      * Read the type and amount of a row in the mapping's amount style.
      *
      * @param  callable(int|null): string  $value
-     * @return array{0: TransactionType|null, 1: string|null, 2: string|null} The type, the positive amount and the error.
+     * @return array{0: TransactionType|null, 1: numeric-string|null, 2: string|null} The type, the positive amount and the error.
      */
     private function parseMoney(callable $value): array
     {
@@ -249,11 +249,11 @@ class TransactionImport
             $debit = $this->parseAmount($value($this->mapping['debit']));
 
             if ($credit !== null && bccomp($credit, '0', 2) !== 0) {
-                return $this->checkAmount(TransactionType::Income, ltrim($credit, '-'));
+                return $this->checkAmount(TransactionType::Income, $this->absolute($credit));
             }
 
             if ($debit !== null && bccomp($debit, '0', 2) !== 0) {
-                return $this->checkAmount(TransactionType::Expense, ltrim($debit, '-'));
+                return $this->checkAmount(TransactionType::Expense, $this->absolute($debit));
             }
 
             return $credit === null && $debit === null
@@ -278,19 +278,20 @@ class TransactionImport
 
             return $type === null
                 ? [null, null, __('":type" is not a type. Use income or expense, credit or debit.', ['type' => $value($this->mapping['type'])])]
-                : $this->checkAmount($type, ltrim($amount, '-'));
+                : $this->checkAmount($type, $this->absolute($amount));
         }
 
         return $this->checkAmount(
             str_starts_with($amount, '-') ? TransactionType::Expense : TransactionType::Income,
-            ltrim($amount, '-'),
+            $this->absolute($amount),
         );
     }
 
     /**
      * Make sure an amount is above zero and fits the amount column.
      *
-     * @return array{0: TransactionType|null, 1: string|null, 2: string|null}
+     * @param  numeric-string  $amount
+     * @return array{0: TransactionType|null, 1: numeric-string|null, 2: string|null}
      */
     private function checkAmount(TransactionType $type, string $amount): array
     {
@@ -303,6 +304,17 @@ class TransactionImport
         }
 
         return [$type, $amount, null];
+    }
+
+    /**
+     * Drop the minus sign from an amount, so "-500.00" becomes "500.00".
+     *
+     * @param  numeric-string  $amount
+     * @return numeric-string
+     */
+    private function absolute(string $amount): string
+    {
+        return str_starts_with($amount, '-') ? bcmul($amount, '-1', 2) : $amount;
     }
 
     /**
@@ -333,7 +345,9 @@ class TransactionImport
         $decimals = $hasDecimals ? substr(preg_replace('/[.,]/', '', substr($number, $last + 1)).'00', 0, 2) : '00';
         $amount = ltrim($whole, '0').'.'.$decimals;
 
-        return ($isNegative ? '-' : '').(str_starts_with($amount, '.') ? '0'.$amount : $amount);
+        $amount = ($isNegative ? '-' : '').(str_starts_with($amount, '.') ? '0'.$amount : $amount);
+
+        return is_numeric($amount) ? $amount : null;
     }
 
     /**
@@ -477,7 +491,7 @@ class TransactionImport
      */
     private function duplicateKey(TransactionType $type, string $amount, CarbonInterface $occurredAt): string
     {
-        return $type->value.'|'.$occurredAt->copy()->setTimezone($this->timezone)->toDateString().'|'.bcadd($amount, '0', 2);
+        return $type->value.'|'.$occurredAt->copy()->setTimezone($this->timezone)->toDateString().'|'.Decimal::from($amount);
     }
 
     /**

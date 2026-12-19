@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $transaction_id
  * @property string|null $recurring_transaction_id
  * @property TransactionType $type
- * @property string $amount
+ * @property numeric-string $amount
  * @property Carbon $occurred_at
  * @property string|null $description
  * @property Carbon|null $created_at

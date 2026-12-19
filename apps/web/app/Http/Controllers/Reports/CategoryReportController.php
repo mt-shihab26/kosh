@@ -12,7 +12,6 @@ use App\Support\Timezone;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 use Inertia\Response;
 
 class CategoryReportController extends Controller
@@ -40,7 +39,7 @@ class CategoryReportController extends Controller
             'to' => $request->has('to') ? ($validated['to'] ?? '') : $defaults['to'],
         ];
 
-        $parent = $filters['category_id'] ? $request->user()->categories()->findOrFail($filters['category_id']) : null;
+        $parent = $filters['category_id'] ? $request->user()->categories()->whereKey($filters['category_id'])->firstOrFail() : null;
 
         return inertia('reports/categories/index', [
             'totals' => $this->categoryTotals(
@@ -77,7 +76,7 @@ class CategoryReportController extends Controller
     {
         $categories = $this->categories($user);
 
-        return $user->transactions()
+        $rows = $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
             ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')
@@ -88,28 +87,40 @@ class CategoryReportController extends Controller
             ->selectRaw('accounts.currency as currency, transactions.category_id as category_id, sum(transactions.amount) as total')
             ->groupBy('accounts.currency', 'transactions.category_id')
             ->toBase()
-            ->get()
-            ->groupBy('currency')
-            ->sortKeys()
-            ->map(fn (Collection $rows): array => $rows
-                ->groupBy(fn (object $row): string => $this->categoryUnder($categories, $row->category_id, $parent)->id ?? '')
-                ->map(function (Collection $rows, string $id) use ($categories): array {
-                    $category = $categories->get($id);
+            ->get();
 
-                    return [
-                        'id' => $category?->id,
-                        'name' => $category?->name,
-                        'color' => $category?->color?->value,
-                        'icon' => $category?->icon?->value,
-                        'logo' => $category?->logo?->url,
-                        'subcategories' => (int) ($category?->categories_count ?? 0),
-                        'total' => $rows->reduce(fn (string $sum, object $row): string => bcadd($sum, Decimal::from($row->total), 2), '0.00'),
-                    ];
-                })
-                ->sortByDesc(fn (array $category): float => (float) $category['total'])
-                ->values()
-                ->all())
-            ->all();
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $id = $this->categoryUnder($categories, $row->category_id, $parent)->id ?? '';
+            $totals[$row->currency][$id] = bcadd($totals[$row->currency][$id] ?? '0.00', Decimal::from($row->total), 2);
+        }
+
+        ksort($totals);
+
+        $categoryTotals = [];
+
+        foreach ($totals as $currency => $currencyTotals) {
+            uasort($currencyTotals, fn ($a, $b): int => bccomp($b, $a, 2));
+
+            $categoryTotals[$currency] = [];
+
+            foreach ($currencyTotals as $id => $total) {
+                $category = $categories->get($id);
+
+                $categoryTotals[$currency][] = [
+                    'id' => $category?->id,
+                    'name' => $category?->name,
+                    'color' => $category?->color?->value,
+                    'icon' => $category?->icon?->value,
+                    'logo' => $category?->logo?->url,
+                    'subcategories' => (int) ($category->categories_count ?? 0),
+                    'total' => $total,
+                ];
+            }
+        }
+
+        return $categoryTotals;
     }
 
     /**
