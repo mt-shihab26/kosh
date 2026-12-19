@@ -13,7 +13,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 - **Also**: `Auth::logout()` runs before `$user->delete()`, so the user is logged out, gets a 500 error, and the account is still there.
 - **Fix**: change the self-reference to `noActionOnDelete()` (the default, which is checked at the end of the statement), or delete the user's data in order inside `destroyProfile`, in a `DB::transaction`, before logging out. Do the delete before `Auth::logout()`.
 
-### [ ] 2. A transfer between accounts in different currencies moves the same number in both
+### [x] 2. A transfer between accounts in different currencies moves the same number in both
 
 - **Where**: `TransactionController::saveTransfer()`, `StoreTransactionRequest` / `UpdateTransactionRequest` (`to_account_id`), the transaction form.
 - **Trigger**: transfer 100 from a USD account to a BDT account. The USD account loses 100 USD and the BDT account gains 100 BDT. Balances, net worth and the header cash balance are all wrong after that.
@@ -65,7 +65,7 @@ No cross-user data leak was found: every route model binding checks `user_id`, a
 - **Trigger**: an account with transactions switches from BDT to USD. Every past amount now counts as USD in balances, reports and budgets.
 - **Fix**: don't allow changing `currency` once the account has transactions (or recurring transactions), as `destroy()` already does for deleting.
 
-### [ ] 10. Transactions can be created on archived accounts and categories
+### [x] 10. Transactions can be created on archived accounts and categories
 
 - **Where**: the `account_id` / `to_account_id` / `category_id` rules in the transaction and recurring requests. Imports already check `whereNull('archived_at')`.
 - **Trigger**: post an archived account's id, or let a recurring transaction keep running on one. The transaction is saved, but every total, budget and report leaves out archived accounts, so it quietly goes missing.

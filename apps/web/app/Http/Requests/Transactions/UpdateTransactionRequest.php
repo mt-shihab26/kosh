@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Transactions;
 
 use App\Models\Transaction;
+use App\Rules\SameCurrency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -21,7 +22,8 @@ class UpdateTransactionRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * A transfer moves money from account_id to to_account_id and has no category.
+     * A transfer moves money from account_id to to_account_id, in one currency, and has no category.
+     * Archived accounts and categories can't be chosen, except the ones the transaction already has.
      * Attachments to remove can be on either side of a transfer.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -30,29 +32,31 @@ class UpdateTransactionRequest extends FormRequest
     {
         /** @var Transaction $transaction */
         $transaction = $this->route('transaction');
+        $currentAccountIds = array_values(array_filter([$transaction->account_id, $transaction->transaction?->account_id]));
+        $currentCategoryIds = array_values(array_filter([$transaction->category_id]));
+
+        $activeAccount = Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+            ->where('user_id', $this->user()->id)
+            ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhereIn('id', $currentAccountIds)));
 
         return [
             'type' => ['required', Rule::in(['income', 'expense', 'transfer'])],
-            'account_id' => [
-                'required',
-                'uuid',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
-            ],
+            'account_id' => ['required', 'uuid', $activeAccount],
             'to_account_id' => [
                 'exclude_unless:type,transfer',
                 'required',
                 'uuid',
                 'different:account_id',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                $activeAccount,
+                new SameCurrency($this->user(), $this->input('account_id')),
             ],
             'category_id' => [
                 'exclude_if:type,transfer',
                 'nullable',
                 'uuid',
                 Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhereIn('id', $currentCategoryIds))),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'occurred_at' => ['required', 'date'],

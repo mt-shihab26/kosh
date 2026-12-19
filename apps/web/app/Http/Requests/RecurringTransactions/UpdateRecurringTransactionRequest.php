@@ -4,6 +4,7 @@ namespace App\Http\Requests\RecurringTransactions;
 
 use App\Enums\Frequency;
 use App\Enums\TransactionType;
+use App\Models\RecurringTransaction;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -23,24 +24,30 @@ class UpdateRecurringTransactionRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * The next date can be at most a year back, which caps how many transactions catching up creates.
+     * Archived accounts and categories can't be chosen, except the ones it already has.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
+        /** @var RecurringTransaction $recurringTransaction */
+        $recurringTransaction = $this->route('recurringTransaction');
+
         return [
             'type' => ['required', Rule::enum(TransactionType::class)],
             'account_id' => [
                 'required',
                 'uuid',
                 Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhere('id', $recurringTransaction->account_id))),
             ],
             'category_id' => [
                 'nullable',
                 'uuid',
                 Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhere('id', $recurringTransaction->category_id))),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'description' => ['nullable', 'string', 'max:255'],

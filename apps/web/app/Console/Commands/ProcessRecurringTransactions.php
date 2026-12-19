@@ -24,7 +24,7 @@ class ProcessRecurringTransactions extends Command
         $due = 0;
 
         RecurringTransaction::query()
-            ->with('user')
+            ->with(['user', 'account'])
             ->whereNull('archived_at')
             ->whereNull('due_at')
             ->whereDate('next_on', '<=', Carbon::tomorrow())

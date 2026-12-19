@@ -118,11 +118,12 @@ class RecurringTransaction extends Model
     /**
      * Determine if the next occurrence has come, in the timezone the recurring transaction was saved in.
      *
-     * Archived ones and ones past their end date are never due.
+     * Archived ones, ones past their end date and ones whose account is archived are never due.
      */
     public function isDue(): bool
     {
         return $this->archived_at === null
+            && $this->account->archived_at === null
             && ! $this->hasEnded()
             && $this->next_on->toDateString() <= Carbon::today($this->timezone)->toDateString();
     }

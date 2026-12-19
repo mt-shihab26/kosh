@@ -147,12 +147,23 @@ export const TransactionForm = ({
                     accounts={accounts}
                     value={data.account_id}
                     onChange={(value) =>
-                        setData((previous) => ({
-                            ...previous,
-                            account_id: value,
-                            to_account_id:
-                                previous.to_account_id === value ? "" : previous.to_account_id,
-                        }))
+                        setData((previous) => {
+                            const fromCurrency = accounts.find(
+                                (account) => account.value === value,
+                            )?.currency;
+                            const toCurrency = accounts.find(
+                                (account) => account.value === previous.to_account_id,
+                            )?.currency;
+
+                            return {
+                                ...previous,
+                                account_id: value,
+                                to_account_id:
+                                    previous.to_account_id === value || fromCurrency !== toCurrency
+                                        ? ""
+                                        : previous.to_account_id,
+                            };
+                        })
                     }
                     error={errors.account_id}
                 />
@@ -162,7 +173,10 @@ export const TransactionForm = ({
                         label="To account"
                         name="to_account_id"
                         emptyLabel="Choose an account"
-                        accounts={accounts.filter((account) => account.value !== data.account_id)}
+                        accounts={accounts.filter(
+                            (account) =>
+                                account.value !== data.account_id && account.currency === currency,
+                        )}
                         value={data.to_account_id}
                         onChange={(value) => setData("to_account_id", value)}
                         error={errors.to_account_id}
