@@ -3,11 +3,12 @@ import type { ComponentProps } from "react";
 import { useState } from "react";
 import type { TAccount, TFile } from "@/types/models";
 
-import { formatCount } from "@/lib/formats";
+import { formatAccountType, formatCount } from "@/lib/formats";
+import { ACCOUNT_TYPE_ICONS } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
-import { Money } from "@/components/elements/money";
+import { AccountBalance } from "@/components/elements/account-balance";
 import { Link, router } from "@inertiajs/react";
 import {
     RiAddLine,
@@ -79,7 +80,7 @@ const ShowAccount = ({
                         color={account.color}
                         icon={account.icon}
                         logo={account.logo?.url}
-                        fallback="wallet"
+                        fallback={ACCOUNT_TYPE_ICONS[account.type]}
                         className="size-12"
                     />
                     <div className="flex min-w-0 flex-col gap-1">
@@ -87,7 +88,7 @@ const ShowAccount = ({
                             {account.name}
                         </h1>
                         <div className="flex items-center gap-3">
-                            <Badge>{account.type}</Badge>
+                            <Badge>{formatAccountType(account.type)}</Badge>
                             {account.archived_at && <Badge variant="secondary">Archived</Badge>}
                         </div>
                     </div>
@@ -167,7 +168,11 @@ const ShowAccount = ({
 
             <DetailList>
                 <DetailRow label="Current balance" valueClassName="font-medium tabular-nums">
-                    <Money amount={Number(balance)} currency={account.currency} />
+                    <AccountBalance
+                        type={account.type}
+                        amount={Number(balance)}
+                        currency={account.currency}
+                    />
                 </DetailRow>
                 <DetailRow label="Money in" valueClassName="font-medium text-income tabular-nums">
                     <TotalAmounts totals={totals} type="income" />
@@ -189,7 +194,11 @@ const ShowAccount = ({
                     </Link>
                 </DetailRow>
                 <DetailRow label="Opening balance" valueClassName="font-medium tabular-nums">
-                    <Money amount={Number(account.opening_balance)} currency={account.currency} />
+                    <AccountBalance
+                        type={account.type}
+                        amount={Number(account.opening_balance)}
+                        currency={account.currency}
+                    />
                 </DetailRow>
                 <DetailRow label="Currency">{account.currency}</DetailRow>
                 <DetailRow label="Description">{account.description ?? "—"}</DetailRow>

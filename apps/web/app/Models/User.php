@@ -183,7 +183,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Get the total balance of the user's accounts, per currency, optionally only of one account type.
+     * Get the total balance of the user's accounts, per currency, optionally only of the given account types.
      *
      * Each total is the accounts' opening balances plus their income minus their expenses.
      * Archived accounts are left out, as if they were deleted. For example:
@@ -195,9 +195,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      *     $user->balances();                  // ["BDT" => "5000.00", "USD" => "150.00"]
      *     $user->balances(AccountType::Cash); // ["BDT" => "4000.00"]
      *
+     * Credit cards and loans count with their balance, which is negative while money is owed, so the
+     * total of all accounts is the user's net worth.
+     *
      * @return array<string, string>
      */
-    public function balances(?AccountType $type = null): array
+    public function balances(AccountType ...$types): array
     {
         $movements = $this->transactions()
             ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
@@ -207,7 +210,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->accounts()
             ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')
             ->whereNull('accounts.archived_at')
-            ->when($type, fn ($q, AccountType $type) => $q->where('accounts.type', $type))
+            ->when($types, fn ($q, array $types) => $q->whereIn('accounts.type', $types))
             ->selectRaw('accounts.currency as currency, sum(accounts.opening_balance + coalesce(movements.total, 0)) as total')
             ->groupBy('accounts.currency')
             ->orderBy('accounts.currency')

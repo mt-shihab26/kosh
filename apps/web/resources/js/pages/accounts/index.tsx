@@ -3,11 +3,13 @@ import type { TAccountTypeOption } from "@/types/options";
 import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/utils";
+import { ACCOUNT_TYPE_ICONS } from "@/lib/icons";
+import { formatAccountType } from "@/lib/formats";
 import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiWallet3Line } from "@remixicon/react";
-import { Money } from "@/components/elements/money";
+import { AccountBalance } from "@/components/elements/account-balance";
 import { AppLayout } from "@/layouts/app-layout";
 import { Filters } from "@/components/screens/accounts/filters";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
@@ -100,7 +102,7 @@ const Accounts = ({
                                         color={account.color}
                                         icon={account.icon}
                                         logo={account.logo?.url}
-                                        fallback="wallet"
+                                        fallback={ACCOUNT_TYPE_ICONS[account.type]}
                                     />
                                     <div className="flex min-w-0 flex-1 flex-col gap-1">
                                         <span className="truncate font-medium">{account.name}</span>
@@ -115,10 +117,11 @@ const Accounts = ({
                                             <Badge variant="secondary">Archived</Badge>
                                         )}
                                         <Badge className="hidden sm:inline-flex">
-                                            {account.type}
+                                            {formatAccountType(account.type)}
                                         </Badge>
                                         <span className="font-medium whitespace-nowrap tabular-nums">
-                                            <Money
+                                            <AccountBalance
+                                                type={account.type}
                                                 amount={Number(accountBalances[account.id])}
                                                 currency={account.currency}
                                             />

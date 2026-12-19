@@ -17,7 +17,7 @@ The order to build them in: quick wins (L1, U4, U6) → navigation (U1) → tran
 - **Fix**: default to the current month (`startOfMonth()` → `today`). The day groups and day totals already make a month easy to read. Change the empty-state text to "No transactions this month".
 - Pair with U4 (month switcher), so moving to last month is one tap.
 
-## [ ] L2. Credit cards and loans
+## [x] L2. Credit cards and loans
 
 - **Where**: `AccountType` only has `cash`, `bank`, `mfs`.
 - **Why**: a credit card is money you owe. Today it can only be added as a bank account with a negative balance, and then "Total balance" and net worth read like you have money you don't.

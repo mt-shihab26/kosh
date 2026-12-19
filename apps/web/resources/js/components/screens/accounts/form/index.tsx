@@ -6,6 +6,7 @@ import { useForm } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
+import { isLiability } from "@/components/elements/account-balance";
 import { Form } from "@/components/forms/form";
 import { AppearanceInput } from "@/components/forms/appearance-input";
 import { CheckboxInput } from "@/components/forms/checkbox-input";
@@ -16,6 +17,9 @@ import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+
+const negate = (value: string): string =>
+    value.startsWith("-") ? value.slice(1) : Number(value) === 0 ? value : `-${value}`;
 
 export const AccountForm = ({
     account,
@@ -36,7 +40,10 @@ export const AccountForm = ({
         logo: null as File | null,
         remove_logo: false,
         type: account?.type ?? types[0]?.value ?? "cash",
-        opening_balance: account?.opening_balance ?? "0",
+        opening_balance:
+            account && isLiability(account.type)
+                ? negate(account.opening_balance)
+                : (account?.opening_balance ?? "0"),
         currency: account?.currency ?? ("BDT" as TCurrency),
         description: account?.description ?? "",
         archived: account ? account.archived_at !== null : false,
@@ -44,6 +51,9 @@ export const AccountForm = ({
 
     transform((data) => ({
         ...data,
+        opening_balance: isLiability(data.type)
+            ? negate(data.opening_balance)
+            : data.opening_balance,
         ...(account && { _method: "patch" }),
     }));
 
@@ -69,6 +79,7 @@ export const AccountForm = ({
             <TabsInput<TAccountType>
                 label="Type"
                 name="type"
+                listClassName="h-auto flex-wrap justify-start"
                 options={types}
                 value={data.type}
                 onChange={(value) => setData("type", value)}
@@ -77,9 +88,9 @@ export const AccountForm = ({
 
             <div className="grid gap-6 sm:grid-cols-2">
                 <AmountInput
-                    label="Opening balance"
+                    label={isLiability(data.type) ? "Amount owed" : "Opening balance"}
                     name="opening_balance"
-                    allowNegative
+                    allowNegative={!isLiability(data.type)}
                     currency={data.currency}
                     value={data.opening_balance}
                     onChange={(value) => setData("opening_balance", value)}

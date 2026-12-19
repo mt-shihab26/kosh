@@ -1,4 +1,4 @@
-import type { TIcon } from "@/types/enums";
+import type { TAccountType, TIcon } from "@/types/enums";
 import type { RemixiconComponentType } from "@remixicon/react";
 
 import {
@@ -118,4 +118,15 @@ export const ICONS: Record<TIcon, { label: string; icon: RemixiconComponentType 
     repairs: { label: "Repairs", icon: RiToolsLine },
     tag: { label: "Tag", icon: RiPriceTag3Line },
     other: { label: "Other", icon: RiMoreLine },
+};
+
+/**
+ * The icon an account of each type shows when it has no icon or logo of its own.
+ */
+export const ACCOUNT_TYPE_ICONS: Record<TAccountType, TIcon> = {
+    cash: "wallet",
+    bank: "bank",
+    mfs: "mobile",
+    credit_card: "card",
+    loan: "loan",
 };

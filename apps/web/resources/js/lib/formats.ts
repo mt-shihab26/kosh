@@ -1,4 +1,4 @@
-import type { TBudgetPeriod, TFrequency, TTransactionType } from "@/types/enums";
+import type { TAccountType, TBudgetPeriod, TFrequency, TTransactionType } from "@/types/enums";
 
 type TDateInput = string | number | Date;
 
@@ -328,4 +328,11 @@ export const formatSchedule = (frequency: TFrequency, interval: number): string 
 
 export const formatCurrentPeriod = (period: TBudgetPeriod): string => {
     return { weekly: "This week", monthly: "This month", yearly: "This year" }[period];
+};
+
+/**
+ * Format an account type for display, such as "MFS" or "Credit card".
+ */
+export const formatAccountType = (type: TAccountType): string => {
+    return { cash: "Cash", bank: "Bank", mfs: "MFS", credit_card: "Credit card", loan: "Loan" }[type];
 };

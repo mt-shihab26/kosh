@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\TransactionType;
 use App\Models\Category;
 use App\Models\Transaction;
@@ -43,6 +44,7 @@ class DashboardController extends Controller
 
         return inertia('dashboard', [
             'balances' => $user->balances(),
+            'owed' => $user->balances(...AccountType::liabilities()),
             'accounts' => $user->accounts()->with('logo')->whereNull('archived_at')->orderBy('name')->get(['id', 'name', 'type', 'color', 'icon', 'currency']),
             'accountBalances' => $user->accountBalances(),
             'month' => $this->monthSummary($user, $today),
