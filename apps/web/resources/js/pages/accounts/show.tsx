@@ -23,7 +23,7 @@ const ShowAccount = ({
     recentTransactions,
 }: {
     account: TAccount & { logo: TFile | null; transactions_count: number };
-    balance: number;
+    balance: string;
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
 }) => {
     return (
@@ -100,7 +100,7 @@ const ShowAccount = ({
 
             <DetailList>
                 <DetailRow label="Current balance" valueClassName="font-medium tabular-nums">
-                    <Money amount={balance} currency={account.currency} />
+                    <Money amount={Number(balance)} currency={account.currency} />
                 </DetailRow>
                 <DetailRow label="Transactions">
                     <Link

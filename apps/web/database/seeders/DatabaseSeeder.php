@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             CategorySeeder::class,
             RecurringTransactionSeeder::class,
             TransactionSeeder::class,
+            BudgetSeeder::class,
             TagSeeder::class,
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Transactions;
 
+use App\Rules\SameCurrency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -20,7 +21,8 @@ class StoreTransactionRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * A transfer moves money from account_id to to_account_id and has no category.
+     * A transfer moves money from account_id to to_account_id, in one currency, and has no category.
+     * Archived accounts and categories can't be chosen.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -32,7 +34,8 @@ class StoreTransactionRequest extends FormRequest
                 'required',
                 'uuid',
                 Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->whereNull('archived_at')),
             ],
             'to_account_id' => [
                 'exclude_unless:type,transfer',
@@ -40,14 +43,17 @@ class StoreTransactionRequest extends FormRequest
                 'uuid',
                 'different:account_id',
                 Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->whereNull('archived_at')),
+                new SameCurrency($this->user(), $this->input('account_id')),
             ],
             'category_id' => [
                 'exclude_if:type,transfer',
                 'nullable',
                 'uuid',
                 Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->whereNull('archived_at')),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'occurred_at' => ['required', 'date'],

@@ -23,6 +23,7 @@ class StoreRecurringTransactionRequest extends FormRequest
      * Get the validation rules that apply to the request.
      *
      * The next date can be at most a year back, which caps how many transactions catching up creates.
+     * Archived accounts and categories can't be chosen.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -34,13 +35,15 @@ class StoreRecurringTransactionRequest extends FormRequest
                 'required',
                 'uuid',
                 Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->whereNull('archived_at')),
             ],
             'category_id' => [
                 'nullable',
                 'uuid',
                 Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
+                    ->where('user_id', $this->user()->id)
+                    ->whereNull('archived_at')),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'description' => ['nullable', 'string', 'max:255'],

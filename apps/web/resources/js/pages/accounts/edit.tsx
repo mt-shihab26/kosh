@@ -7,10 +7,12 @@ const EditAccount = ({
     account,
     types,
     currencies,
+    currencyLocked,
 }: {
     account: NonNullable<ComponentProps<typeof AccountForm>["account"]>;
     types: ComponentProps<typeof AccountForm>["types"];
     currencies: ComponentProps<typeof AccountForm>["currencies"];
+    currencyLocked: boolean;
 }) => {
     return (
         <AppLayout
@@ -26,7 +28,12 @@ const EditAccount = ({
                 <p className="text-sm text-muted-foreground">Update {account.name}</p>
             </div>
 
-            <AccountForm account={account} types={types} currencies={currencies} />
+            <AccountForm
+                account={account}
+                types={types}
+                currencies={currencies}
+                currencyLocked={currencyLocked}
+            />
         </AppLayout>
     );
 };

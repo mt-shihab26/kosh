@@ -11,6 +11,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Response;
 use Laravel\Fortify\Features;
@@ -57,15 +58,18 @@ class SettingsController extends Controller
     }
 
     /**
-     * Delete the user's profile.
+     * Delete the user's profile, then log them out.
+     *
+     * The delete comes first, so a failed delete leaves them logged in, and the logout leaves the
+     * user row alone, since Auth::logout() would save a new remember token and put the row back.
      */
     public function destroyProfile(ProfileDeleteRequest $request): RedirectResponse
     {
         $user = $request->user();
 
-        Auth::logout();
+        DB::transaction(fn () => $user->delete());
 
-        $user->delete();
+        Auth::logoutCurrentDevice();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -111,13 +115,15 @@ class SettingsController extends Controller
     }
 
     /**
-     * Update the user's password.
+     * Update the user's password, and log them out of every other browser.
      */
     public function updatePassword(PasswordUpdateRequest $request): RedirectResponse
     {
         $request->user()->update([
             'password' => $request->password,
         ]);
+
+        $request->user()->logoutOtherSessions($request->session()->getId());
 
         return back()->with('success', __('Password updated.'));
     }

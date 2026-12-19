@@ -42,7 +42,7 @@ class AccountController extends Controller
 
         $accounts = $request->user()->accounts()
             ->with("logo")
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("name", $search)->orWhereContains("description", $search)))
             ->when($filters["type"], fn (Builder $q, string $type) => $q->where("type", $type))
             ->when($filters["status"] === "active", fn (Builder $q) => $q->whereNull("archived_at"))
             ->when($filters["status"] === "archived", fn (Builder $q) => $q->whereNotNull("archived_at"))
@@ -122,6 +122,7 @@ class AccountController extends Controller
 
         return inertia("accounts/edit", [
             "account" => $account,
+            "currencyLocked" => $account->hasHistory(),
             "types" => $this->types(),
             "currencies" => $this->currencies(),
         ]);

@@ -25,8 +25,8 @@ class NetWorthReportRequest extends FormRequest
     {
         return [
             'interval' => ['nullable', Rule::in(['daily', 'monthly'])],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'from' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1970-01-01'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:2100-12-31'],
         ];
     }
 }

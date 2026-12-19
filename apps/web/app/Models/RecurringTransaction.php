@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\Frequency;
 use App\Enums\TransactionType;
 use App\Notifications\RecurringTransactionDueNotification;
+use Carbon\CarbonImmutable;
 use Database\Factories\RecurringTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -26,15 +28,15 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $description
  * @property Frequency $frequency
  * @property int $interval
- * @property Carbon $starts_on
- * @property Carbon $next_on
- * @property Carbon|null $ends_on
+ * @property CarbonImmutable $starts_on
+ * @property CarbonImmutable $next_on
+ * @property CarbonImmutable|null $ends_on
  * @property string $timezone
  * @property bool $auto_create
- * @property Carbon|null $due_at
- * @property Carbon|null $archived_at
- * @property Carbon|null $created_at
- * @property Carbon|null $updated_at
+ * @property CarbonImmutable|null $due_at
+ * @property CarbonImmutable|null $archived_at
+ * @property CarbonImmutable|null $created_at
+ * @property CarbonImmutable|null $updated_at
  * @property-read User $user
  * @property-read Account $account
  * @property-read Category|null $category
@@ -118,11 +120,12 @@ class RecurringTransaction extends Model
     /**
      * Determine if the next occurrence has come, in the timezone the recurring transaction was saved in.
      *
-     * Archived ones and ones past their end date are never due.
+     * Archived ones, ones past their end date and ones whose account is archived are never due.
      */
     public function isDue(): bool
     {
         return $this->archived_at === null
+            && $this->account->archived_at === null
             && ! $this->hasEnded()
             && $this->next_on->toDateString() <= Carbon::today($this->timezone)->toDateString();
     }
@@ -150,7 +153,7 @@ class RecurringTransaction extends Model
         while ($this->isDue()) {
             if (! $this->auto_create) {
                 if ($this->due_at === null) {
-                    $this->due_at = Carbon::now();
+                    $this->due_at = Date::now();
                     $this->save();
 
                     if ($shouldNotify) {
@@ -170,24 +173,60 @@ class RecurringTransaction extends Model
 
     /**
      * Create the transaction of the due occurrence, move on to the next one, and process that.
+     *
+     * Returns null, and does nothing, when the occurrence was already confirmed or skipped, such as
+     * by a second click on Confirm.
      */
-    public function confirm(): Transaction
+    public function confirm(): ?Transaction
     {
-        $transaction = $this->createTransactionAndAdvance();
+        $transaction = DB::transaction(fn (): ?Transaction => $this->claimDueOccurrence() ? $this->createTransactionAndAdvance() : null);
 
-        $this->process();
+        if ($transaction !== null) {
+            $this->process();
+        }
 
         return $transaction;
     }
 
     /**
      * Move past the due occurrence without creating its transaction, and process the next one.
+     *
+     * Returns false, and does nothing, when the occurrence was already confirmed or skipped.
      */
-    public function skip(): void
+    public function skip(): bool
     {
-        $this->advance();
+        $isSkipped = DB::transaction(function (): bool {
+            if (! $this->claimDueOccurrence()) {
+                return false;
+            }
 
-        $this->process();
+            $this->advance();
+
+            return true;
+        });
+
+        if ($isSkipped) {
+            $this->process();
+        }
+
+        return $isSkipped;
+    }
+
+    /**
+     * Mark the due occurrence as handled in the database, if it is still the one this model has.
+     *
+     * The update only changes a row that is still due on the same date, so when two requests
+     * confirm the same occurrence at once, only one of them gets it.
+     */
+    private function claimDueOccurrence(): bool
+    {
+        $claimed = static::query()
+            ->whereKey($this->id)
+            ->whereNotNull('due_at')
+            ->whereDate('next_on', $this->next_on->toDateString())
+            ->update(['due_at' => null]);
+
+        return $claimed === 1;
     }
 
     /**
@@ -198,7 +237,7 @@ class RecurringTransaction extends Model
      *
      *     Jan 31 → Feb 28 → Mar 31 → Apr 30
      */
-    public function occurrenceAfterNext(): Carbon
+    public function occurrenceAfterNext(): CarbonImmutable
     {
         $start = $this->starts_on->copy();
         $next = $this->next_on->copy();

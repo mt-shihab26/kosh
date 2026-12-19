@@ -37,7 +37,7 @@ class StoreCategoryRequest extends FormRequest
             'color' => ['nullable', Rule::enum(Color::class)],
             'icon' => ['nullable', Rule::enum(Icon::class)],
             'description' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000'],
             'remove_logo' => ['boolean'],
         ];
     }

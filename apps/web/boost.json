@@ -13,7 +13,7 @@
         "fortify-development",
         "laravel-best-practices",
         "testing-best-practices",
-        "tailwindcss-development",
-        "inertia-react-development"
+        "inertia-react-development",
+        "tailwindcss-development"
     ]
 }

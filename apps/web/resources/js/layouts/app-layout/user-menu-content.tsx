@@ -8,23 +8,76 @@ import {
     DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
 
+import type { RemixiconComponentType } from "@remixicon/react";
 import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
-import { externalLinks, moreLinks, reportLinks, settingsLinks } from "@/lib/links";
+import { externalLinks, fileLinks, planningLinks, reportLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
 import {
     RiBarChartBoxLine,
+    RiCalendarCheckLine,
+    RiFolderLine,
     RiLogoutBoxRLine,
     RiSettings3Line,
-    RiToolsLine,
 } from "@remixicon/react";
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserInfo } from "./user-info";
+
+type TMenuLink = { title: string; href: string; icon: RemixiconComponentType; group?: string };
+
+const LinkSubmenu = ({
+    title,
+    icon: Icon,
+    items,
+    onNavigate,
+}: {
+    title: string;
+    icon: RemixiconComponentType;
+    items: TMenuLink[];
+    onNavigate: () => void;
+}) => {
+    const groups = [...new Set(items.map((item) => item.group ?? ""))];
+
+    return (
+        <DropdownMenuSub>
+            <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
+                <Icon className="mr-2 size-4" />
+                {title}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+                {groups.map((group, index) => (
+                    <DropdownMenuGroup key={group}>
+                        {index > 0 && <DropdownMenuSeparator />}
+                        {group && <DropdownMenuLabel>{group}</DropdownMenuLabel>}
+                        {items
+                            .filter((item) => (item.group ?? "") === group)
+                            .map((item) => (
+                                <DropdownMenuItem
+                                    key={item.title}
+                                    render={
+                                        <Link
+                                            className="block w-full cursor-pointer"
+                                            href={item.href}
+                                            prefetch
+                                            onClick={onNavigate}
+                                        />
+                                    }
+                                >
+                                    <item.icon className="mr-2 size-4" />
+                                    {item.title}
+                                </DropdownMenuItem>
+                            ))}
+                    </DropdownMenuGroup>
+                ))}
+            </DropdownMenuSubContent>
+        </DropdownMenuSub>
+    );
+};
 
 export const UserMenuContent = ({ user }: { user: TUser }) => {
     const cleanup = useMobileNavigation();
@@ -45,78 +98,30 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-                <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
-                        <RiToolsLine className="mr-2 size-4" />
-                        Tools
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                        {moreLinks.map((item) => (
-                            <DropdownMenuItem
-                                key={item.title}
-                                render={
-                                    <Link
-                                        className="block w-full cursor-pointer"
-                                        href={item.href}
-                                        prefetch
-                                        onClick={cleanup}
-                                    />
-                                }
-                            >
-                                <item.icon className="mr-2 size-4" />
-                                {item.title}
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuSubContent>
-                </DropdownMenuSub>
-                <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
-                        <RiBarChartBoxLine className="mr-2 size-4" />
-                        Reports
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                        {reportLinks.map((item) => (
-                            <DropdownMenuItem
-                                key={item.title}
-                                render={
-                                    <Link
-                                        className="block w-full cursor-pointer"
-                                        href={item.href}
-                                        prefetch
-                                        onClick={cleanup}
-                                    />
-                                }
-                            >
-                                <item.icon className="mr-2 size-4" />
-                                {item.title}
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuSubContent>
-                </DropdownMenuSub>
-                <DropdownMenuSub>
-                    <DropdownMenuSubTrigger className="cursor-pointer gap-2.5">
-                        <RiSettings3Line className="mr-2 size-4" />
-                        Settings
-                    </DropdownMenuSubTrigger>
-                    <DropdownMenuSubContent>
-                        {settingsLinks.map((item) => (
-                            <DropdownMenuItem
-                                key={item.title}
-                                render={
-                                    <Link
-                                        className="block w-full cursor-pointer"
-                                        href={item.href}
-                                        prefetch
-                                        onClick={cleanup}
-                                    />
-                                }
-                            >
-                                <item.icon className="mr-2 size-4" />
-                                {item.title}
-                            </DropdownMenuItem>
-                        ))}
-                    </DropdownMenuSubContent>
-                </DropdownMenuSub>
+                <LinkSubmenu
+                    title="Planning"
+                    icon={RiCalendarCheckLine}
+                    items={planningLinks}
+                    onNavigate={cleanup}
+                />
+                <LinkSubmenu
+                    title="Reports"
+                    icon={RiBarChartBoxLine}
+                    items={reportLinks}
+                    onNavigate={cleanup}
+                />
+                <LinkSubmenu
+                    title="Files"
+                    icon={RiFolderLine}
+                    items={fileLinks}
+                    onNavigate={cleanup}
+                />
+                <LinkSubmenu
+                    title="Settings"
+                    icon={RiSettings3Line}
+                    items={settingsLinks}
+                    onNavigate={cleanup}
+                />
                 {externalLinks.map((item) => (
                     <DropdownMenuItem
                         key={item.title}

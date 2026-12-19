@@ -33,7 +33,7 @@ class TagController extends Controller
 
         $tags = $request->user()->tags()
             ->withCount("transactions")
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereLike("description", "%{$search}%")))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("name", $search)->orWhereContains("description", $search)))
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->latest())
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->oldest())
             ->when($filters["sort"] === "name_asc", fn (Builder $q) => $q->orderBy("name"))
@@ -41,7 +41,8 @@ class TagController extends Controller
             ->limit(100)
             ->get();
 
-        $tags->each(fn (Tag $tag) => $tag->setAttribute("totals", $tag->totals()));
+        $totals = Tag::totalsFor($request->user());
+        $tags->each(fn (Tag $tag) => $tag->setAttribute("totals", $totals[$tag->id] ?? []));
 
         return inertia("tags/index", [
             "tags" => $tags,
@@ -76,7 +77,7 @@ class TagController extends Controller
         abort_unless($tag->user_id === $request->user()->id, 404);
 
         $tag->loadCount("transactions");
-        $tag->setAttribute("totals", $tag->totals());
+        $tag->setAttribute("totals", Tag::totalsFor($request->user())[$tag->id] ?? []);
 
         $recentTransactions = $tag->transactions()
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])

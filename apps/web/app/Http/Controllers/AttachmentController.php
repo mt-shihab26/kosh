@@ -40,15 +40,15 @@ class AttachmentController extends Controller
             ->with(["fileable" => fn (MorphTo $morphTo) => $morphTo->morphWith([
                 Transaction::class => ["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"],
             ])])
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereLike("name", "%{$search}%")->orWhereHasMorph("fileable", [Transaction::class], fn (Builder $q) => $q->whereLike("description", "%{$search}%"))))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("name", $search)->orWhereHasMorph("fileable", [Transaction::class], fn (Builder $q) => $q->whereContains("description", $search))))
             ->when($filters["tag_id"], fn (Builder $q, string $tagId) => $q->whereHasMorph("fileable", [Transaction::class], fn (Builder $q) => $q->whereHas("tags", fn (Builder $q) => $q->whereKey($tagId))))
             ->when($filters["kind"] === "image", fn (Builder $q) => $q->whereIn("mime_type", File::IMAGE_TYPES))
             ->when($filters["kind"] === "pdf", fn (Builder $q) => $q->where("mime_type", "application/pdf"))
             ->when($filters["kind"] === "other", fn (Builder $q) => $q->whereNotIn("mime_type", [...File::IMAGE_TYPES, "application/pdf"]))
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->latest())
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->oldest())
-            ->when($filters["sort"] === "largest", fn (Builder $q) => $q->orderByDesc("size"))
-            ->when($filters["sort"] === "name_asc", fn (Builder $q) => $q->orderBy("name"))
+            ->when($filters["sort"] === "largest", fn (Builder $q) => $q->orderByDesc("size")->orderBy("id"))
+            ->when($filters["sort"] === "name_asc", fn (Builder $q) => $q->orderBy("name")->orderBy("id"))
             ->paginate(50)
             ->withQueryString();
 

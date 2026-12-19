@@ -15,15 +15,16 @@ Replace the `PlaceholderPattern` boxes in `resources/js/pages/dashboard.tsx` wit
 - Load the slower props with `Inertia::defer()` and show skeletons while they load.
 - A chart library would be a new dependency and needs approval.
 
-## 2. Budgets
+## [x] 2. Budgets
 
 A spending limit per category for each period, showing spent and remaining.
 
-- `budgets` table: `user_id`, `category_id`, `amount`, `period` (`BudgetPeriod` enum: monthly/weekly/yearly), `currency`, `starts_on`, `archived_at`. Unique on `(user_id, category_id, period)`.
-- `Budget::spent($from, $to)` adds up expenses in the category and its descendants (`Category::descendantIds()`), leaving out transfers.
-- `BudgetController` with resource routes, following the layout of `CategoryController`.
-- Pages: `budgets/index` (progress bars: warning above 80%, red above 100%), `create`, `edit`. Also show the budget on `categories/show` and on the dashboard.
-- Open questions: should unspent money roll over to the next period? What happens when a parent and its child both have a budget?
+- [x] `budgets` table: `user_id`, `category_id`, `amount`, `period` (`BudgetPeriod` enum: monthly/weekly/yearly), `currency`, `starts_on`, `archived_at`. Unique on `(user_id, category_id, period)`.
+- [x] `Budget::spent($from, $to)` adds up expenses in the category and its descendants (`Category::descendantIds()`), leaving out transfers.
+- [x] `BudgetController` with resource routes, following the layout of `CategoryController`.
+- [x] Pages: `budgets/index` (progress bars: warning above 80%, red above 100%), `create`, `edit`. Also show the budget on `categories/show` and on the dashboard.
+- [x] Unspent money doesn't roll over: each period starts again from zero.
+- [x] A parent and its child can both have a budget, and each is tracked on its own: spending in the child counts towards both.
 
 ## [x] 3. Recurring transactions
 

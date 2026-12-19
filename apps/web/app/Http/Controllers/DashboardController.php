@@ -51,6 +51,7 @@ class DashboardController extends Controller
             'setup' => $this->setup($user),
             'cashFlow' => Inertia::defer(fn (): array => $this->cashFlow($user, $today, 12)),
             'topCategories' => Inertia::defer(fn (): array => $this->topExpenseCategories($user, $today->copy()->startOfMonth(), $today, 5)),
+            'budgets' => Inertia::defer(fn (): array => $this->budgets($user, $today, 5)),
         ]);
     }
 
@@ -243,6 +244,44 @@ class DashboardController extends Controller
         }
 
         return $topCategories;
+    }
+
+    /**
+     * Get the user's active budgets that are the most spent in the period today falls in.
+     *
+     * @return list<array{id: string, amount: string, period: string, currency: string, category: array{id: string, name: string, color: string|null, icon: string|null, logo: string|null}, progress: array{from: string, to: string, spent: numeric-string, remaining: numeric-string, percent: int}}>
+     */
+    private function budgets(User $user, Carbon $today, int $limit): array
+    {
+        $budgets = $user->budgets()
+            ->with(['category:id,name,color,icon', 'category.logo'])
+            ->whereNull('archived_at')
+            ->get();
+
+        Category::inheritColors($user, $budgets->pluck('category'));
+
+        $rows = [];
+
+        foreach ($budgets as $budget) {
+            $rows[] = [
+                'id' => $budget->id,
+                'amount' => $budget->amount,
+                'period' => $budget->period->value,
+                'currency' => $budget->currency->value,
+                'category' => [
+                    'id' => $budget->category->id,
+                    'name' => $budget->category->name,
+                    'color' => $budget->category->color?->value,
+                    'icon' => $budget->category->icon?->value,
+                    'logo' => $budget->category->logo?->url,
+                ],
+                'progress' => $budget->progress($today),
+            ];
+        }
+
+        usort($rows, fn ($a, $b): int => $b['progress']['percent'] <=> $a['progress']['percent']);
+
+        return array_slice($rows, 0, $limit);
     }
 
     /**

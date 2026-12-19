@@ -110,7 +110,9 @@ export const NetWorthChart = ({
                     <ChartTooltip
                         content={
                             <ChartTooltipContent
-                                labelFormatter={(date) => formatPoint(String(date), true)}
+                                labelFormatter={(date) =>
+                                    typeof date === "string" ? formatPoint(date, true) : date
+                                }
                                 formatter={(value) => (
                                     <div className="flex w-full items-center justify-between gap-4">
                                         <span className="text-muted-foreground">Net worth</span>

@@ -10,7 +10,7 @@ use Laravel\Fortify\Contracts\ResetsUserPasswords;
 class ResetUserPassword implements ResetsUserPasswords
 {
     /**
-     * Validate and reset the user's forgotten password.
+     * Validate and reset the user's forgotten password, and log them out of every browser.
      *
      * @param  array<string, string>  $input
      */
@@ -23,5 +23,7 @@ class ResetUserPassword implements ResetsUserPasswords
         $user->forceFill([
             'password' => $input['password'],
         ])->save();
+
+        $user->logoutOtherSessions(null);
     }
 }

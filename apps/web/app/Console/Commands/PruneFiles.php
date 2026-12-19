@@ -22,26 +22,34 @@ class PruneFiles extends Command
     {
         $rows = $this->pruneOrphanRows();
         $stored = $this->pruneOrphanStoredFiles();
+        $imports = $this->pruneStaleImports();
 
-        $this->components->info("Removed {$rows} orphan rows and {$stored} orphan stored files.");
+        $this->components->info("Removed {$rows} orphan rows, {$stored} orphan stored files and {$imports} stale import files.");
 
         return self::SUCCESS;
     }
 
     /**
      * Delete the rows, and their stored files, whose model no longer exists.
+     *
+     * A type that is not a model class, such as a renamed model, is skipped with a warning, since
+     * there is no way to tell which of its rows are orphans.
      */
     private function pruneOrphanRows(): int
     {
         $count = 0;
 
         foreach (File::query()->distinct()->pluck('fileable_type') as $type) {
-            $orphans = File::query()->where('fileable_type', $type);
+            if (! is_subclass_of($type, Model::class)) {
+                $this->components->warn("Skipped files of {$type}, which is not a model.");
 
-            if (is_subclass_of($type, Model::class)) {
-                $model = new $type;
-                $orphans->whereNotIn('fileable_id', $model->newQuery()->select($model->getKeyName()));
+                continue;
             }
+
+            $model = new $type;
+            $orphans = File::query()
+                ->where('fileable_type', $type)
+                ->whereNotIn('fileable_id', $model->newQuery()->select($model->getKeyName()));
 
             $orphans->each(function (File $file) use (&$count): void {
                 $file->delete();
@@ -71,5 +79,24 @@ class PruneFiles extends Command
         $disk->delete($orphans->all());
 
         return $orphans->count();
+    }
+
+    /**
+     * Delete uploaded CSV files waiting to be imported that are more than a day old.
+     *
+     * The import job deletes its file when it finishes or fails, but not when it is dropped, such
+     * as when the account is deleted while the import waits in the queue.
+     */
+    private function pruneStaleImports(): int
+    {
+        $disk = Storage::disk('local');
+        $cutoff = Carbon::now()->subDay()->getTimestamp();
+
+        $stale = collect($disk->files('imports'))
+            ->filter(fn (string $path): bool => $disk->lastModified($path) < $cutoff);
+
+        $disk->delete($stale->all());
+
+        return $stale->count();
     }
 }

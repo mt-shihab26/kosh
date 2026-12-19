@@ -157,7 +157,7 @@ class Transaction extends Model
             ->keyBy(fn (Tag $tag): string => mb_strtolower($tag->name));
 
         $tagIds = collect($names)
-            ->map(fn (string $name): string => trim(preg_replace('/\s+/', ' ', $name)))
+            ->map(fn (string $name): string => Tag::normalizeName($name))
             ->filter()
             ->unique(fn (string $name): string => mb_strtolower($name))
             ->map(function (string $name) use ($existing): string {

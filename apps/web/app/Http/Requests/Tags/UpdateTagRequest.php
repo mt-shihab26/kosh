@@ -3,8 +3,9 @@
 namespace App\Http\Requests\Tags;
 
 use App\Enums\Color;
+use App\Models\Tag;
+use App\Rules\UniqueTagName;
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -19,6 +20,16 @@ class UpdateTagRequest extends FormRequest
     }
 
     /**
+     * Trim the name and collapse its spaces, the same way tagging a transaction does.
+     */
+    protected function prepareForValidation(): void
+    {
+        if (is_string($this->input('name'))) {
+            $this->merge(['name' => Tag::normalizeName($this->input('name'))]);
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -30,8 +41,7 @@ class UpdateTagRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                Rule::unique('tags', 'name')->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id))->ignore($this->route('tag')),
+                new UniqueTagName($this->user(), $this->route('tag')),
             ],
             'color' => ['nullable', Rule::enum(Color::class)],
             'description' => ['nullable', 'string', 'max:255'],

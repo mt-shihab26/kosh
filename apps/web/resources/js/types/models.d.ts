@@ -1,5 +1,6 @@
 import type {
     TAccountType,
+    TBudgetPeriod,
     TColor,
     TCurrency,
     TFrequency,
@@ -82,6 +83,27 @@ export type TRecurringTransaction = {
     archived_at: string | null;
     created_at: string;
     updated_at: string;
+};
+
+export type TBudget = {
+    id: string;
+    user_id: string;
+    category_id: string;
+    amount: string;
+    period: TBudgetPeriod;
+    currency: TCurrency;
+    starts_on: string;
+    archived_at: string | null;
+    created_at: string;
+    updated_at: string;
+};
+
+export type TBudgetProgress = {
+    from: string;
+    to: string;
+    spent: string;
+    remaining: string;
+    percent: number;
 };
 
 export type TFile = {

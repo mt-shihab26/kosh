@@ -1,4 +1,4 @@
-import type { TFrequency, TTransactionType } from "@/types/enums";
+import type { TBudgetPeriod, TFrequency, TTransactionType } from "@/types/enums";
 
 type TDateInput = string | number | Date;
 
@@ -317,4 +317,8 @@ export const formatSchedule = (frequency: TFrequency, interval: number): string 
     const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[frequency];
 
     return interval === 1 ? `Every ${unit}` : `Every ${interval} ${unit}s`;
+};
+
+export const formatCurrentPeriod = (period: TBudgetPeriod): string => {
+    return { weekly: "This week", monthly: "This month", yearly: "This year" }[period];
 };

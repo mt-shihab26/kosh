@@ -1,16 +1,47 @@
+import type { TCurrency } from "@/types/enums";
+
 import { cn } from "@/lib/utils";
 
 import { Money } from "@/components/elements/money";
 
-type TTotals = { income: number; expense: number };
+type TTotals = Partial<Record<TCurrency, { income: string; expense: string }>>;
+
+const entries = (totals: TTotals) =>
+    (Object.entries(totals) as [TCurrency, { income: string; expense: string }][]).map(
+        ([currency, { income, expense }]) => ({
+            currency,
+            income: Number(income),
+            expense: Number(expense),
+        }),
+    );
 
 export const hasTotals = (totals: TTotals): boolean => {
-    return totals.income !== 0 || totals.expense !== 0;
+    return entries(totals).some(({ income, expense }) => income !== 0 || expense !== 0);
+};
+
+export const TotalAmounts = ({ totals, type }: { totals: TTotals; type: "income" | "expense" }) => {
+    const amounts = entries(totals).filter((entry) => entry[type] !== 0);
+
+    if (amounts.length === 0) {
+        return <Money amount={0} isPositive={type === "income"} />;
+    }
+
+    return (
+        <span className="inline-flex flex-col items-end gap-0.5">
+            {amounts.map((entry) => (
+                <span key={entry.currency}>
+                    <Money
+                        amount={entry[type]}
+                        currency={entry.currency}
+                        isPositive={type === "income"}
+                    />
+                </span>
+            ))}
+        </span>
+    );
 };
 
 export const CategoryTotals = ({ totals, className }: { totals: TTotals; className?: string }) => {
-    const { income, expense } = totals;
-
     if (!hasTotals(totals)) {
         return null;
     }
@@ -18,20 +49,24 @@ export const CategoryTotals = ({ totals, className }: { totals: TTotals; classNa
     return (
         <div
             className={cn(
-                "flex items-center gap-3 text-sm font-medium whitespace-nowrap tabular-nums",
+                "flex flex-wrap items-center gap-x-3 text-sm font-medium whitespace-nowrap tabular-nums",
                 className,
             )}
         >
-            {income > 0 && (
-                <span className="text-income">
-                    <Money amount={income} isPositive />
+            {entries(totals).map(({ currency, income, expense }) => (
+                <span key={currency} className="flex items-center gap-3">
+                    {income > 0 && (
+                        <span className="text-income">
+                            <Money amount={income} currency={currency} isPositive />
+                        </span>
+                    )}
+                    {expense > 0 && (
+                        <span className="text-expense">
+                            <Money amount={expense} currency={currency} isPositive={false} />
+                        </span>
+                    )}
                 </span>
-            )}
-            {expense > 0 && (
-                <span className="text-expense">
-                    <Money amount={expense} isPositive={false} />
-                </span>
-            )}
+            ))}
         </div>
     );
 };
