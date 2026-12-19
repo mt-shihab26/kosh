@@ -45,7 +45,7 @@ class UpdateAccountRequest extends FormRequest
                 Rule::when($account->hasHistory(), [Rule::in([$account->currency->value])]),
             ],
             'description' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000'],
             'remove_logo' => ['boolean'],
             'archived' => ['boolean'],
         ];

@@ -63,6 +63,12 @@ class File extends Model
     public const array IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
     /**
+     * The most pixels an image can have to get a thumbnail. Decoding a larger one could use up all
+     * the memory, even when the file itself is small.
+     */
+    public const int MAX_THUMBNAIL_PIXELS = 40_000_000;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
@@ -178,7 +184,7 @@ class File extends Model
 
         $file->save();
 
-        if ($collection === FileCollection::Attachments && $file->isImage()) {
+        if ($collection === FileCollection::Attachments && $file->canHaveThumbnail()) {
             GenerateFileThumbnail::dispatch($file);
         }
 
@@ -186,10 +192,25 @@ class File extends Model
     }
 
     /**
+     * Determine if the file is an image small enough to make a thumbnail of.
+     */
+    public function canHaveThumbnail(): bool
+    {
+        return $this->isImage()
+            && $this->width !== null
+            && $this->height !== null
+            && $this->width * $this->height <= self::MAX_THUMBNAIL_PIXELS;
+    }
+
+    /**
      * Make a 320px wide WebP thumbnail next to the file.
      */
     public function generateThumbnail(): void
     {
+        if (! $this->canHaveThumbnail()) {
+            return;
+        }
+
         $path = preg_replace('/\.[^.\/]+$/', '', $this->path).'-thumb.webp';
 
         $thumbnail = Image::fromStorage($this->path, $this->disk)->orient()->scale(320)->toWebp();
