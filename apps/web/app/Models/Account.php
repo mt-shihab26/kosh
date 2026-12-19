@@ -8,6 +8,7 @@ use App\Enums\Currency;
 use App\Enums\FileCollection;
 use App\Enums\Icon;
 use App\Enums\TransactionType;
+use App\Support\Decimal;
 use Database\Factories\AccountFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -19,7 +20,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
@@ -147,13 +147,18 @@ class Account extends Model
 
     /**
      * Get the current balance: the opening balance plus income minus expenses.
+     *
+     * Added up as decimals, the same way as User::balances(), so it never drifts from the accounts list.
+     *
+     * @return numeric-string
      */
-    public function balance(): float
+    public function balance(): string
     {
-        $movement = $this->transactions()->sum(
-            DB::raw("CASE WHEN type = '".TransactionType::Income->value."' THEN amount ELSE -amount END"),
-        );
+        $movement = $this->transactions()
+            ->selectRaw('sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
+            ->toBase()
+            ->value('total');
 
-        return round((float) $this->opening_balance + (float) $movement, 2);
+        return bcadd(Decimal::from($this->opening_balance), Decimal::from($movement), 2);
     }
 }
