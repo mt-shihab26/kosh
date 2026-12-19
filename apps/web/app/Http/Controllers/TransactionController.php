@@ -127,6 +127,7 @@ class TransactionController extends Controller
             "accountId" => $account?->id,
             "tags" => Tag::optionsFor($request->user()),
             "topCategories" => $this->topCategories($request->user()),
+            "suggestions" => $this->categorySuggestions($request->user()),
         ]);
     }
 
@@ -500,6 +501,37 @@ class TransactionController extends Controller
         }
 
         return $top;
+    }
+
+    /**
+     * Get the category last used with each of the user's recent descriptions, so the form can fill
+     * the category in when a description is typed again. Only the 300 latest descriptions count,
+     * matched without case, and only active categories are suggested. For example:
+     *
+     *     // [["description" => "lunch", "type" => "expense", "category_id" => "<category id>"]]
+     *
+     * @return array<int, array{description: string, type: string, category_id: string}>
+     */
+    private function categorySuggestions(User $user): array
+    {
+        return $user->transactions()
+            ->join("categories", "categories.id", "=", "transactions.category_id")
+            ->whereNull("categories.archived_at")
+            ->whereNull("transactions.transaction_id")
+            ->whereNotNull("transactions.description")
+            ->latest("transactions.occurred_at")
+            ->limit(2000)
+            ->toBase()
+            ->get(["transactions.description", "transactions.type", "transactions.category_id"])
+            ->unique(fn (object $row): string => $row->type . "|" . mb_strtolower(trim($row->description)))
+            ->take(300)
+            ->map(fn (object $row): array => [
+                "description" => mb_strtolower(trim($row->description)),
+                "type" => $row->type,
+                "category_id" => $row->category_id,
+            ])
+            ->values()
+            ->all();
     }
 
     /**

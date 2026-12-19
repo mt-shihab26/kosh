@@ -5,6 +5,7 @@ import {
     formatUtcOffset,
 } from "@/lib/formats";
 
+import type { TTransactionType } from "@/types/enums";
 import type { TFile, TTag, TTransaction } from "@/types/models";
 import type {
     TAccountOption,
@@ -43,6 +44,7 @@ export const TransactionForm = ({
     tags,
     accountId,
     topCategories,
+    suggestions = [],
 }: {
     transaction?: TTransaction & {
         files: TFile[];
@@ -57,6 +59,7 @@ export const TransactionForm = ({
     tags: TTagOption[];
     accountId?: string | null;
     topCategories?: { income: string[]; expense: string[] };
+    suggestions?: { description: string; type: TTransactionType; category_id: string }[];
 }) => {
     const isMobile = useIsMobile();
     const defaultCurrency = usePage().props.shared.auth.user.currency;
@@ -88,6 +91,8 @@ export const TransactionForm = ({
         attachments: [] as File[],
         remove_attachments: [] as string[],
     });
+
+    const [suggestedCategoryId, setSuggestedCategoryId] = useState("");
 
     const isAddingAnother = useRef(false);
 
@@ -129,6 +134,24 @@ export const TransactionForm = ({
             : (topCategories?.[data.type] ?? [])
                   .map((id) => categories.find((category) => category.value === id))
                   .filter((category) => category !== undefined);
+
+    const changeDescription = (description: string): void => {
+        if (data.category_id !== "" && data.category_id !== suggestedCategoryId) {
+            setData("description", description);
+
+            return;
+        }
+
+        const match = suggestions.find(
+            (suggestion) =>
+                suggestion.type === data.type &&
+                suggestion.description === description.trim().toLowerCase() &&
+                categories.some((category) => category.value === suggestion.category_id),
+        );
+
+        setSuggestedCategoryId(match?.category_id ?? "");
+        setData((previous) => ({ ...previous, description, category_id: match?.category_id ?? "" }));
+    };
 
     const submit = (): void => {
         post(
@@ -215,6 +238,10 @@ export const TransactionForm = ({
                         onChange={(value) => setData("category_id", value)}
                         error={errors.category_id}
                     />
+
+                    {suggestedCategoryId !== "" && data.category_id === suggestedCategoryId && (
+                        <p className="-mt-1 text-sm text-muted-foreground">Suggested from earlier</p>
+                    )}
                 </div>
             )}
 
@@ -315,7 +342,7 @@ export const TransactionForm = ({
                         label="Description"
                         name="description"
                         value={data.description}
-                        onChange={(value) => setData("description", value)}
+                        onChange={changeDescription}
                         error={errors.description}
                         placeholder="e.g. Lunch with friends, groceries for the week"
                     />

@@ -51,7 +51,7 @@ Plan 04 #4 already lists this as "Next".
 - Check after a transaction is created or updated, after `ImportTransactions` and after `RecurringTransaction::process()`. One method, `Budget::notifyIfCrossed()`, called from those places, keeps it in one spot.
 - To send each alert once per period, store `alerted_percent` (null, 80, 100) and `alerted_from` (the period start) on `budgets`. A new period resets it.
 
-## [ ] L6. Suggest the category from the description
+## [x] L6. Suggest the category from the description
 
 - **Where**: the import already picks the category from the user's latest transaction with the same description. The transaction form doesn't.
 - **Fix**: `transactions/create` gets a `suggestions` prop: the latest 300 distinct descriptions with their category (one grouped query). When the description matches one and no category is chosen yet, fill the category and show "Suggested from earlier" under it. Typing the description first then feels like a shortcut, not extra work.
