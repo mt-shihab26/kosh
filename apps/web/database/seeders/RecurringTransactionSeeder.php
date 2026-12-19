@@ -16,10 +16,7 @@ class RecurringTransactionSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Give every user a salary, rent, bills and subscriptions on their first active account.
-     *
-     * Rent starts on a 31st to show month-end dates, two of them wait on the dashboard as due,
-     * and one is archived.
+     * Run the database seeds.
      */
     public function run(): void
     {

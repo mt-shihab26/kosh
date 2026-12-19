@@ -15,8 +15,6 @@ class FileFactory extends Factory
     /**
      * Define the model's default state.
      *
-     * The row points at a path that is not stored on disk.
-     *
      * @return array<string, mixed>
      */
     public function definition(): array

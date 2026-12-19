@@ -75,8 +75,6 @@ class TransactionFactory extends Factory
 
     /**
      * Indicate that the transaction is one side of a transfer between two accounts.
-     *
-     * Transfers have no category. Pass the other side of the transfer, once it exists, to link the two.
      */
     public function transfer(?Transaction $transaction = null): static
     {
@@ -98,7 +96,7 @@ class TransactionFactory extends Factory
     }
 
     /**
-     * Get a realistic amount for the type. Amounts are always positive; the type says which way the money moves.
+     * Get a realistic amount for the type.
      */
     private function amountFor(TransactionType $type): string
     {

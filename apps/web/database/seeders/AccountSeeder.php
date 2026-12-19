@@ -15,9 +15,6 @@ class AccountSeeder extends Seeder
 
     /**
      * Run the database seeds.
-     *
-     * Every user gets the default Wallet plus an active bank account and a bKash wallet, so
-     * transfers and per-account balances have something to show.
      */
     public function run(): void
     {

@@ -13,8 +13,7 @@ class TagSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Give every user a few colored tags and put one or two of them on about one in seven of
-     * their income and expense transactions.
+     * Run the database seeds.
      */
     public function run(): void
     {
