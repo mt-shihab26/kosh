@@ -74,14 +74,25 @@ class ExportController extends Controller
                 $transaction->type->value,
                 $transaction->amount,
                 $transaction->account->currency->value,
-                $transaction->account->name,
-                $transaction->category_id ? ($categoryPaths[$transaction->category_id] ?? "") : "",
-                $transaction->description ?? "",
-                $transaction->tags->pluck("name")->implode(", "),
-                $transaction->transaction?->account->name ?? "",
+                $this->text($transaction->account->name),
+                $this->text($transaction->category_id ? ($categoryPaths[$transaction->category_id] ?? "") : ""),
+                $this->text($transaction->description ?? ""),
+                $this->text($transaction->tags->pluck("name")->implode(", ")),
+                $this->text($transaction->transaction?->account->name ?? ""),
             ], escape: ""));
 
             fclose($output);
         }, "transactions-".Carbon::now($timezone)->format("Y-m-d").".csv", ["Content-Type" => "text/csv; charset=UTF-8"]);
+    }
+
+    /**
+     * Make a text cell safe to open in a spreadsheet.
+     *
+     * Text that starts with =, +, -, @, a tab or a carriage return would run as a formula in Excel
+     * or Sheets, such as a merchant name from an imported bank statement, so it gets a leading quote.
+     */
+    private function text(string $value): string
+    {
+        return preg_match('/^[=+\-@\t\r]/', $value) === 1 ? "'{$value}" : $value;
     }
 }
