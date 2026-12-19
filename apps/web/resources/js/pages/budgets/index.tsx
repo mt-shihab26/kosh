@@ -36,6 +36,7 @@ const Budgets = ({ budgets }: { budgets: ComponentProps<typeof BudgetRow>["budge
                     icon={RiFundsLine}
                     title="No budgets yet"
                     description="Set a weekly, monthly or yearly limit on a category to see how much is left"
+                    action={{ label: "New budget", href: route("budgets.create"), icon: RiAddLine }}
                 />
             ) : (
                 <div className="-mx-4 flex flex-col divide-y border-y sm:mx-0 sm:border">

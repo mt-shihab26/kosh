@@ -127,7 +127,7 @@ The form is one long page today: type, amount, date & time, account, category, d
 - On Transactions, a "‹ December 2026 ›" switcher above the list, next to the search. It sets `from` and `to` to that month. The date range filter stays for custom ranges and shows "Custom" in the switcher when the range isn't a whole month.
 - Use the same switcher on an account's, category's and tag's page, so their totals and recent lists can be read month by month.
 
-## [ ] U5. Empty states with a next step
+## [x] U5. Empty states with a next step
 
 - `EmptyState` takes only an icon, title and description. Add an optional `action` (a button or link) and use it where there's an obvious next step: "New budget", "New recurring transaction", "Import a CSV" on an empty Transactions page, "Clear filters" when filters hide everything.
 

@@ -63,6 +63,7 @@ const Tags = ({
                                     ? "Try a different search"
                                     : "Add a tag here, or create one while adding a transaction"
                             }
+                            action={isFiltered ? { label: "Clear search", href: route("tags.index") } : { label: "New tag", href: route("tags.create"), icon: RiAddLine }}
                         />
                     ) : (
                         <div className="flex flex-col divide-y border">

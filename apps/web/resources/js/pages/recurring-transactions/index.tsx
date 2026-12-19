@@ -43,6 +43,11 @@ const RecurringTransactions = ({
                     icon={RiRepeatLine}
                     title="No recurring transactions yet"
                     description="Add rent, salary or a subscription once, and confirm it each time it's due"
+                    action={{
+                        label: "New recurring transaction",
+                        href: route("recurring-transactions.create"),
+                        icon: RiAddLine,
+                    }}
                 />
             ) : (
                 <div className="-mx-4 flex flex-col divide-y border-y sm:mx-0 sm:border">

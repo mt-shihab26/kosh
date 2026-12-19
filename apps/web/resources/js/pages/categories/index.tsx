@@ -74,6 +74,7 @@ const Categories = ({
                                     ? "Try a different search or clear the filters"
                                     : "Add your first category to organise your money"
                             }
+                            action={isFiltered ? { label: "Clear filters", href: route("categories.index") } : { label: "New category", href: route("categories.create"), icon: RiAddLine }}
                         />
                     ) : (
                         <div className="flex flex-col divide-y border">
