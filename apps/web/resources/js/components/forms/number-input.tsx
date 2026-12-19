@@ -77,7 +77,8 @@ export const NumberInput = ({
             className={cn(
                 "tabular-nums",
                 prefix === undefined ? borderedInputClassName : "pr-3",
-                size === "lg" && cn("text-lg font-medium md:text-lg", prefix === undefined ? "h-12" : "h-auto"),
+                size === "lg" &&
+                    cn("text-lg font-medium md:text-lg", prefix === undefined ? "h-12" : "h-auto"),
             )}
         />
     );
@@ -101,7 +102,10 @@ export const NumberInput = ({
                     )}
                 >
                     <InputGroupAddon
-                        className={cn("pl-3 text-foreground", size === "lg" && "text-lg font-medium")}
+                        className={cn(
+                            "pl-3 text-foreground",
+                            size === "lg" && "text-lg font-medium",
+                        )}
                     >
                         {prefix}
                     </InputGroupAddon>

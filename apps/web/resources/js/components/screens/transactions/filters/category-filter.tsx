@@ -33,7 +33,10 @@ const CategorySelectInput = ({
         .filter((category) => includeArchived || !category.archived || category.value === value)
         .map((category) => ({
             value: category.value,
-            label: formatArchivedLabel(nameOnly ? category.name : category.label, category.archived),
+            label: formatArchivedLabel(
+                nameOnly ? category.name : category.label,
+                category.archived,
+            ),
             icon: (
                 <EntityAvatar
                     color={category.color}
@@ -51,7 +54,9 @@ const CategorySelectInput = ({
             hideLabel={hideLabel}
             className={className}
             triggerClassName={triggerClassName}
-            options={emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : options}
+            options={
+                emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : options
+            }
             value={value}
             onChange={onChange}
         />

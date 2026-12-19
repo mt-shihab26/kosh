@@ -110,7 +110,9 @@ export const Filters = ({
                 label="Months"
                 hideLabel
                 className="md:w-auto"
-                triggerClassName={filters.months !== defaults.months ? activeFilterClassName : undefined}
+                triggerClassName={
+                    filters.months !== defaults.months ? activeFilterClassName : undefined
+                }
                 options={monthOptions}
                 value={filters.months}
                 onChange={(months) => applyFilters({ ...filters, months }, defaults)}

@@ -8,7 +8,10 @@ export const ReportLinks = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
     return (
-        <nav aria-label="Reports" className="-mx-4 flex overflow-x-auto border-b px-4 sm:mx-0 sm:px-0">
+        <nav
+            aria-label="Reports"
+            className="-mx-4 flex overflow-x-auto border-b px-4 sm:mx-0 sm:px-0"
+        >
             {reportLinks.map((item) => {
                 const isActive = isCurrentOrParentUrl(item.href);
 

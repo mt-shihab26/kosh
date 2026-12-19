@@ -72,9 +72,7 @@ export const TagForm = ({ tag }: { tag?: TTag }) => {
                     className="hidden cursor-pointer sm:inline-flex"
                     variant="ghost"
                     nativeButton={false}
-                    render={
-                        <Link href={tag ? route("tags.show", tag.id) : route("tags.index")} />
-                    }
+                    render={<Link href={tag ? route("tags.show", tag.id) : route("tags.index")} />}
                 >
                     Cancel
                 </Button>

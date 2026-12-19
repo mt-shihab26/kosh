@@ -9,11 +9,7 @@ import { externalLinks, moreLinks, reportLinks, settingsLinks } from "@/lib/link
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import {
-    RiArrowRightSLine,
-    RiExternalLinkLine,
-    RiLogoutBoxRLine,
-} from "@remixicon/react";
+import { RiArrowRightSLine, RiExternalLinkLine, RiLogoutBoxRLine } from "@remixicon/react";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -117,9 +113,7 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                     {avatar("size-12")}
                     <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate font-medium">{user.name}</span>
-                        <span className="truncate text-xs text-muted-foreground">
-                            {user.email}
-                        </span>
+                        <span className="truncate text-xs text-muted-foreground">{user.email}</span>
                     </span>
                     <RiArrowRightSLine className="size-5 text-muted-foreground" />
                 </Link>

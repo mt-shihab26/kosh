@@ -17,10 +17,7 @@ export const AppearanceTabs = ({ className = "", ...props }: HTMLAttributes<HTML
     ];
 
     return (
-        <div
-            className={cn("inline-flex gap-1 bg-muted p-1", className)}
-            {...props}
-        >
+        <div className={cn("inline-flex gap-1 bg-muted p-1", className)} {...props}>
             {tabs.map(({ value, icon: Icon, label }) => (
                 <button
                     key={value}

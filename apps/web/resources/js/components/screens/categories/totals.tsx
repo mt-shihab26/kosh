@@ -8,13 +8,7 @@ export const hasTotals = (totals: TTotals): boolean => {
     return totals.income !== 0 || totals.expense !== 0;
 };
 
-export const CategoryTotals = ({
-    totals,
-    className,
-}: {
-    totals: TTotals;
-    className?: string;
-}) => {
+export const CategoryTotals = ({ totals, className }: { totals: TTotals; className?: string }) => {
     const { income, expense } = totals;
 
     if (!hasTotals(totals)) {

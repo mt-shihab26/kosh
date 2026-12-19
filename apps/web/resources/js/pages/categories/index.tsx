@@ -65,7 +65,9 @@ const Categories = ({
                         <EmptyState
                             icon={RiPriceTag3Line}
                             title={
-                                isFiltered ? "No categories match your filters" : "No categories yet"
+                                isFiltered
+                                    ? "No categories match your filters"
+                                    : "No categories yet"
                             }
                             description={
                                 isFiltered
@@ -81,7 +83,9 @@ const Categories = ({
                                     href={route("categories.show", category.id)}
                                     className={cn(
                                         "flex items-center gap-4 border-l-2 p-4 transition-colors hover:bg-muted/50",
-                                        category.color ? COLORS[category.color].edge : "border-l-transparent",
+                                        category.color
+                                            ? COLORS[category.color].edge
+                                            : "border-l-transparent",
                                     )}
                                 >
                                     <EntityAvatar

@@ -30,10 +30,7 @@ const Tags = ({
     const isFiltered = filters.search !== defaults.search;
 
     return (
-        <AppLayout
-            title="Tags"
-            breadcrumbs={[{ title: "Tags", href: route("tags.index") }]}
-        >
+        <AppLayout title="Tags" breadcrumbs={[{ title: "Tags", href: route("tags.index") }]}>
             <SettingsLayout>
                 <h1 className="sr-only">Tags</h1>
 

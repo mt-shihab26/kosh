@@ -63,7 +63,11 @@ export const NetWorthChart = ({
                             change >= 0 ? "text-income" : "text-expense",
                         )}
                     >
-                        <Money amount={Math.abs(change)} currency={currency} isPositive={change >= 0} />
+                        <Money
+                            amount={Math.abs(change)}
+                            currency={currency}
+                            isPositive={change >= 0}
+                        />
                     </span>
                 </div>
             </div>
@@ -71,12 +75,19 @@ export const NetWorthChart = ({
             <ChartContainer config={config} className="aspect-auto h-72 w-full">
                 <AreaChart
                     accessibilityLayer
-                    data={points.map((point) => ({ date: point.date, balance: Number(point.balance) }))}
+                    data={points.map((point) => ({
+                        date: point.date,
+                        balance: Number(point.balance),
+                    }))}
                 >
                     <defs>
                         <linearGradient id={`net-worth-${currency}`} x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="var(--color-balance)" stopOpacity={0.3} />
-                            <stop offset="95%" stopColor="var(--color-balance)" stopOpacity={0.02} />
+                            <stop
+                                offset="95%"
+                                stopColor="var(--color-balance)"
+                                stopOpacity={0.02}
+                            />
                         </linearGradient>
                     </defs>
                     <CartesianGrid vertical={false} />
@@ -92,7 +103,9 @@ export const NetWorthChart = ({
                         tickLine={false}
                         axisLine={false}
                         width={isMobile ? 40 : 56}
-                        tickFormatter={(value: number) => (isHidden ? "••" : formatCompactNumber(value))}
+                        tickFormatter={(value: number) =>
+                            isHidden ? "••" : formatCompactNumber(value)
+                        }
                     />
                     <ChartTooltip
                         content={
@@ -120,7 +133,10 @@ export const NetWorthChart = ({
             </ChartContainer>
             <span className="sr-only">
                 {points
-                    .map((point) => `${formatPoint(point.date, true)}: ${formatNumber(Number(point.balance))}`)
+                    .map(
+                        (point) =>
+                            `${formatPoint(point.date, true)}: ${formatNumber(Number(point.balance))}`,
+                    )
                     .join("; ")}
             </span>
         </div>

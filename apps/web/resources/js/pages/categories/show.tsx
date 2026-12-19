@@ -75,9 +75,7 @@ const ShowCategory = ({
                             ) : (
                                 <Badge>Top-level</Badge>
                             )}
-                            {category.archived_at && (
-                                <Badge variant="secondary">Archived</Badge>
-                            )}
+                            {category.archived_at && <Badge variant="secondary">Archived</Badge>}
                         </div>
                     </div>
                 </div>
@@ -111,16 +109,10 @@ const ShowCategory = ({
             </div>
 
             <DetailList>
-                <DetailRow
-                    label="Income"
-                    valueClassName="font-medium text-income tabular-nums"
-                >
+                <DetailRow label="Income" valueClassName="font-medium text-income tabular-nums">
                     <Money amount={Number(category.totals.income)} isPositive />
                 </DetailRow>
-                <DetailRow
-                    label="Expense"
-                    valueClassName="font-medium text-expense tabular-nums"
-                >
+                <DetailRow label="Expense" valueClassName="font-medium text-expense tabular-nums">
                     <Money amount={Number(category.totals.expense)} isPositive={false} />
                 </DetailRow>
                 <DetailRow label="Transactions">

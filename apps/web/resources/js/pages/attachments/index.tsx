@@ -22,7 +22,8 @@ const Attachments = ({
     defaults: ComponentProps<typeof Filters>["defaults"];
     filters: ComponentProps<typeof Filters>["filters"];
 }) => {
-    const isFiltered = filters.search !== defaults.search ||
+    const isFiltered =
+        filters.search !== defaults.search ||
         filters.kind !== defaults.kind ||
         filters.tag_id !== defaults.tag_id;
 

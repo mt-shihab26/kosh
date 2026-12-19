@@ -66,9 +66,7 @@ const ShowAccount = ({
                         nativeButton={false}
                         aria-label="Add transaction"
                         render={
-                            <Link
-                                href={route("transactions.create", { account: account.id })}
-                            />
+                            <Link href={route("transactions.create", { account: account.id })} />
                         }
                     >
                         <RiAddLine className="size-4" />
@@ -118,10 +116,7 @@ const ShowAccount = ({
                     </Link>
                 </DetailRow>
                 <DetailRow label="Opening balance" valueClassName="font-medium tabular-nums">
-                    <Money
-                        amount={Number(account.opening_balance)}
-                        currency={account.currency}
-                    />
+                    <Money amount={Number(account.opening_balance)} currency={account.currency} />
                 </DetailRow>
                 <DetailRow label="Currency">{account.currency}</DetailRow>
                 <DetailRow label="Description">{account.description ?? "—"}</DetailRow>

@@ -21,18 +21,18 @@ All in `resources/css/app.css`. Values below are starting points to tune by eye 
 
 Give the grays a little of the primary's hue (≈17) so surfaces feel warm instead of flat gray. Keep the chroma tiny so it never looks pink.
 
-| Token                    | Light                    | Dark                      |
-| ------------------------ | ------------------------ | ------------------------- |
-| `--background`           | `oklch(0.995 0.002 17)`  | `oklch(0.16 0.008 17)`    |
-| `--card`, `--popover`    | `oklch(1 0 0)`           | `oklch(0.2 0.01 17)`      |
-| `--foreground` (+ card/popover fg) | `oklch(0.17 0.01 17)` | `oklch(0.97 0.004 17)` |
-| `--muted`, `--secondary` | `oklch(0.965 0.005 17)`  | `oklch(0.26 0.012 17)`    |
-| `--muted-foreground`     | `oklch(0.53 0.012 17)`   | `oklch(0.72 0.012 17)`    |
-| `--accent`               | `oklch(0.955 0.02 17)`   | `oklch(0.28 0.04 17)`     |
-| `--accent-foreground`    | `oklch(0.4 0.14 17)`     | `oklch(0.9 0.05 17)`      |
-| `--border`, `--input`    | `oklch(0.915 0.008 17)`  | `oklch(1 0 0 / 10%)`, `/ 15%` (as now) |
-| `--sidebar`              | `oklch(0.98 0.005 17)`   | `oklch(0.19 0.012 17)`    |
-| `--sidebar-accent`       | same as `--accent`       | same as `--accent`        |
+| Token                              | Light                   | Dark                                   |
+| ---------------------------------- | ----------------------- | -------------------------------------- |
+| `--background`                     | `oklch(0.995 0.002 17)` | `oklch(0.16 0.008 17)`                 |
+| `--card`, `--popover`              | `oklch(1 0 0)`          | `oklch(0.2 0.01 17)`                   |
+| `--foreground` (+ card/popover fg) | `oklch(0.17 0.01 17)`   | `oklch(0.97 0.004 17)`                 |
+| `--muted`, `--secondary`           | `oklch(0.965 0.005 17)` | `oklch(0.26 0.012 17)`                 |
+| `--muted-foreground`               | `oklch(0.53 0.012 17)`  | `oklch(0.72 0.012 17)`                 |
+| `--accent`                         | `oklch(0.955 0.02 17)`  | `oklch(0.28 0.04 17)`                  |
+| `--accent-foreground`              | `oklch(0.4 0.14 17)`    | `oklch(0.9 0.05 17)`                   |
+| `--border`, `--input`              | `oklch(0.915 0.008 17)` | `oklch(1 0 0 / 10%)`, `/ 15%` (as now) |
+| `--sidebar`                        | `oklch(0.98 0.005 17)`  | `oklch(0.19 0.012 17)`                 |
+| `--sidebar-accent`                 | same as `--accent`      | same as `--accent`                     |
 
 `--accent` is what menus, selects and the command palette use for the hovered item, so a light rose tint there colors every dropdown in one go.
 
@@ -59,13 +59,13 @@ Add three aliases in `@theme inline`, so the meaning lives in one place and the 
 
 Replace the five rose shades with five different hues, so stacked or side-by-side series can be told apart. Same lightness within each mode.
 
-| Token       | Hue     | Light                  | Dark                   |
-| ----------- | ------- | ---------------------- | ---------------------- |
-| `--chart-1` | rose    | `oklch(0.58 0.2 17)`   | `oklch(0.68 0.18 17)`  |
-| `--chart-2` | emerald | `oklch(0.6 0.14 163)`  | `oklch(0.7 0.15 163)`  |
-| `--chart-3` | sky     | `oklch(0.6 0.15 240)`  | `oklch(0.7 0.14 240)`  |
-| `--chart-4` | amber   | `oklch(0.7 0.16 70)`   | `oklch(0.78 0.15 70)`  |
-| `--chart-5` | violet  | `oklch(0.56 0.2 295)`  | `oklch(0.68 0.17 295)` |
+| Token       | Hue     | Light                 | Dark                   |
+| ----------- | ------- | --------------------- | ---------------------- |
+| `--chart-1` | rose    | `oklch(0.58 0.2 17)`  | `oklch(0.68 0.18 17)`  |
+| `--chart-2` | emerald | `oklch(0.6 0.14 163)` | `oklch(0.7 0.15 163)`  |
+| `--chart-3` | sky     | `oklch(0.6 0.15 240)` | `oklch(0.7 0.14 240)`  |
+| `--chart-4` | amber   | `oklch(0.7 0.16 70)`  | `oklch(0.78 0.15 70)`  |
+| `--chart-5` | violet  | `oklch(0.56 0.2 295)` | `oklch(0.68 0.17 295)` |
 
 ### Blade shell
 
@@ -84,15 +84,15 @@ Swap the hardcoded classes for the new tokens. Nothing else in these files chang
 
 ## [x] 3. Remove raw palette classes
 
-| File | Today | Becomes |
-| ---- | ----- | ------- |
-| `forms/input-error.tsx` | `text-red-600 dark:text-red-400` | `text-destructive` |
-| `pages/auth/login.tsx`, `forgot-password.tsx`, `verify-email.tsx` | `text-green-600` status text | `text-success` |
-| `settings/profile/delete-user.tsx` | `border-red-100 bg-red-50 text-red-600`, `dark:…red-700/10…` | `border-destructive/20 bg-destructive/5 text-destructive dark:bg-destructive/10` |
-| `settings/appearance/appearance-tabs.tsx` | `neutral-100/200/700/800`, `text-neutral-*` | `bg-muted`, active tab `bg-background text-foreground shadow-xs`, idle `text-muted-foreground hover:bg-accent hover:text-accent-foreground` |
-| `layouts/app-layout/app-header.tsx`, `user-info.tsx` | avatar fallback `bg-neutral-200 dark:bg-neutral-700` | `bg-primary/10 text-primary` |
-| `layouts/app-layout/nav-footer.tsx` | `text-neutral-600 … dark:text-neutral-300` | `text-muted-foreground hover:text-foreground` |
-| `layouts/auth-layout/auth-split-layout.tsx` | `bg-zinc-900` panel, `text-black` logo | `bg-primary` panel with `text-primary-foreground`, logo `text-primary` |
+| File                                                              | Today                                                        | Becomes                                                                                                                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `forms/input-error.tsx`                                           | `text-red-600 dark:text-red-400`                             | `text-destructive`                                                                                                                          |
+| `pages/auth/login.tsx`, `forgot-password.tsx`, `verify-email.tsx` | `text-green-600` status text                                 | `text-success`                                                                                                                              |
+| `settings/profile/delete-user.tsx`                                | `border-red-100 bg-red-50 text-red-600`, `dark:…red-700/10…` | `border-destructive/20 bg-destructive/5 text-destructive dark:bg-destructive/10`                                                            |
+| `settings/appearance/appearance-tabs.tsx`                         | `neutral-100/200/700/800`, `text-neutral-*`                  | `bg-muted`, active tab `bg-background text-foreground shadow-xs`, idle `text-muted-foreground hover:bg-accent hover:text-accent-foreground` |
+| `layouts/app-layout/app-header.tsx`, `user-info.tsx`              | avatar fallback `bg-neutral-200 dark:bg-neutral-700`         | `bg-primary/10 text-primary`                                                                                                                |
+| `layouts/app-layout/nav-footer.tsx`                               | `text-neutral-600 … dark:text-neutral-300`                   | `text-muted-foreground hover:text-foreground`                                                                                               |
+| `layouts/auth-layout/auth-split-layout.tsx`                       | `bg-zinc-900` panel, `text-black` logo                       | `bg-primary` panel with `text-primary-foreground`, logo `text-primary`                                                                      |
 
 After this, `grep -rnE '(neutral|zinc|gray|slate|red|green|emerald|sky)-[0-9]' resources/js --include=*.tsx | grep -v components/ui` should only find `lib/colors.ts`.
 

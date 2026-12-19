@@ -46,12 +46,7 @@ export const TransactionIcon = ({
                 className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center border bg-background"
                 aria-label={isIncome ? "Income" : "Expense"}
             >
-                <Arrow
-                    className={cn(
-                        "size-3",
-                        isIncome ? "text-income" : "text-expense",
-                    )}
-                />
+                <Arrow className={cn("size-3", isIncome ? "text-income" : "text-expense")} />
             </span>
         </div>
     );

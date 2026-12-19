@@ -1,8 +1,4 @@
-import {
-    formatDateTimeInput,
-    formatUtcDateTime,
-    formatUtcOffset,
-} from "@/lib/formats";
+import { formatDateTimeInput, formatUtcDateTime, formatUtcOffset } from "@/lib/formats";
 
 import type { TFile, TTag, TTransaction } from "@/types/models";
 import type {
@@ -210,7 +206,9 @@ export const TransactionForm = ({
                 storedFiles={storedAttachments}
                 newFiles={data.attachments}
                 onAdd={(files) => setData("attachments", [...data.attachments, ...files])}
-                onRemoveStored={(id) => setData("remove_attachments", [...data.remove_attachments, id])}
+                onRemoveStored={(id) =>
+                    setData("remove_attachments", [...data.remove_attachments, id])
+                }
                 onRemoveNew={(index) =>
                     setData(
                         "attachments",

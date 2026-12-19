@@ -64,7 +64,8 @@ const SettingsSidebar = () => {
 const SettingsMenu = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
 
-    const activeLink = settingsLinks.find((item) => isCurrentOrParentUrl(item.href)) ?? settingsLinks[0];
+    const activeLink =
+        settingsLinks.find((item) => isCurrentOrParentUrl(item.href)) ?? settingsLinks[0];
 
     return (
         <DropdownMenu>

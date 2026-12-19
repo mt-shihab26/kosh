@@ -16,7 +16,12 @@ import { externalLinks, moreLinks, reportLinks, settingsLinks } from "@/lib/link
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { RiBarChartBoxLine, RiLogoutBoxRLine, RiSettings3Line, RiToolsLine } from "@remixicon/react";
+import {
+    RiBarChartBoxLine,
+    RiLogoutBoxRLine,
+    RiSettings3Line,
+    RiToolsLine,
+} from "@remixicon/react";
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserInfo } from "./user-info";

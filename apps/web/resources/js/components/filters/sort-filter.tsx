@@ -35,7 +35,11 @@ export const SortFilter = <TSort extends string>({
             </SelectTrigger>
             <SelectContent>
                 {options.map((option) => (
-                    <SelectItem className="cursor-pointer *:[span]:last:text-primary" key={option.value} value={option.value}>
+                    <SelectItem
+                        className="cursor-pointer *:[span]:last:text-primary"
+                        key={option.value}
+                        value={option.value}
+                    >
                         {option.label}
                     </SelectItem>
                 ))}

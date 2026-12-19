@@ -90,7 +90,11 @@ const PreviewRow = ({ row, currency }: { row: TPreviewRow; currency: TCurrency }
                 row.type === "income" ? "text-income" : "text-expense",
             )}
         >
-            <Money amount={Number(row.amount)} currency={currency} isPositive={row.type === "income"} />
+            <Money
+                amount={Number(row.amount)}
+                currency={currency}
+                isPositive={row.type === "income"}
+            />
         </span>
     </div>
 );
@@ -189,9 +193,9 @@ export const ImportForm = ({
             <div className="flex flex-col gap-4">
                 <div className="flex items-start justify-between gap-4">
                     <p className="text-sm text-muted-foreground">
-                        Import transactions from your bank's CSV export. The first row must hold
-                        the column names. You'll match the columns and see a preview before
-                        anything is imported.
+                        Import transactions from your bank's CSV export. The first row must hold the
+                        column names. You'll match the columns and see a preview before anything is
+                        imported.
                     </p>
                     <ImportInstructions />
                 </div>
@@ -257,7 +261,10 @@ export const ImportForm = ({
                         <thead className="bg-muted/50">
                             <tr>
                                 {columns.header.map((name, index) => (
-                                    <th key={index} className="px-3 py-2 font-medium whitespace-nowrap">
+                                    <th
+                                        key={index}
+                                        className="px-3 py-2 font-medium whitespace-nowrap"
+                                    >
                                         {name || `Column ${index + 1}`}
                                     </th>
                                 ))}
@@ -442,8 +449,8 @@ export const ImportForm = ({
                 <section className="flex flex-col gap-2">
                     <h2 className="text-sm font-medium">Possible duplicates</h2>
                     <p className="text-sm text-muted-foreground">
-                        These match a transaction the account already has on the same day with
-                        the same amount. They are skipped unless you tick them.
+                        These match a transaction the account already has on the same day with the
+                        same amount. They are skipped unless you tick them.
                     </p>
                     <div className="flex flex-col divide-y border">
                         {preview.duplicates.map((row) => (
@@ -465,7 +472,8 @@ export const ImportForm = ({
                                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                                     <PreviewRow row={row} currency={preview.currency} />
                                     <span className="truncate text-xs text-muted-foreground">
-                                        Already have: {row.existing || "a transaction with no description"}
+                                        Already have:{" "}
+                                        {row.existing || "a transaction with no description"}
                                     </span>
                                 </div>
                             </label>
@@ -532,7 +540,9 @@ export const ImportForm = ({
                     onClick={runImport}
                 >
                     {form.processing ? <Spinner /> : <RiUploadLine className="size-4" />}
-                    {toImport === 0 ? "Nothing to import" : `Import ${formatCount(toImport, "transaction")}`}
+                    {toImport === 0
+                        ? "Nothing to import"
+                        : `Import ${formatCount(toImport, "transaction")}`}
                 </Button>
             </div>
         </div>

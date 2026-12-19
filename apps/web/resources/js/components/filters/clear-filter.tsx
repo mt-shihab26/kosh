@@ -22,7 +22,11 @@ export const ClearFilter = <TFilters extends Record<string, unknown>>({
     }
 
     return (
-        <Button className="cursor-pointer text-primary hover:text-primary" variant="outline" onClick={onClear}>
+        <Button
+            className="cursor-pointer text-primary hover:text-primary"
+            variant="outline"
+            onClick={onClear}
+        >
             <RiCloseLine className="size-4" />
             Clear
         </Button>

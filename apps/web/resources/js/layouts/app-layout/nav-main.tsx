@@ -30,7 +30,7 @@ export const NavMain = ({ items }: { items: TLink[] }) => {
                             {item.icon && (
                                 <NavIcon
                                     icon={item.icon}
-                                    className="size-6 group-data-active/menu-button:bg-primary group-data-active/menu-button:text-primary-foreground group-data-[collapsible=icon]:-m-1"
+                                    className="size-6 group-data-[collapsible=icon]:-m-1 group-data-active/menu-button:bg-primary group-data-active/menu-button:text-primary-foreground"
                                 />
                             )}
                             <span>{item.title}</span>

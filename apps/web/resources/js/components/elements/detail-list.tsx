@@ -2,7 +2,13 @@ import type { ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
-export const DetailList = ({ children, className }: { children: ReactNode; className?: string }) => {
+export const DetailList = ({
+    children,
+    className,
+}: {
+    children: ReactNode;
+    className?: string;
+}) => {
     return <dl className={cn("flex flex-col divide-y border", className)}>{children}</dl>;
 };
 

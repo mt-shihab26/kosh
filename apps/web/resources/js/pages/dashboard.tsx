@@ -26,7 +26,9 @@ const Dashboard = ({
     accountBalances: Record<string, string>;
     summaries: ComponentProps<typeof PeriodSummaries>["summaries"];
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
-    dueRecurringTransactions: ComponentProps<typeof DueRecurringTransactions>["recurringTransactions"];
+    dueRecurringTransactions: ComponentProps<
+        typeof DueRecurringTransactions
+    >["recurringTransactions"];
     setup: ComponentProps<typeof WelcomeGuide>["setup"];
     cashFlow?: ComponentProps<typeof CashFlowChart>["cashFlow"];
     topCategories?: ComponentProps<typeof TopCategories>["topCategories"];

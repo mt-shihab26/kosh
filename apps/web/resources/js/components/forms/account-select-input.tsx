@@ -62,7 +62,9 @@ export const AccountSelectInput = ({
             error={error}
             className={className}
             triggerClassName={triggerClassName}
-            options={emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : options}
+            options={
+                emptyLabel !== undefined ? [{ value: "", label: emptyLabel }, ...options] : options
+            }
             value={value}
             onChange={onChange}
         />

@@ -56,7 +56,11 @@ export const SelectInput = <TValue extends string>({
             >
                 <SelectTrigger
                     id={inputId}
-                    className={cn("w-full cursor-pointer", borderedInputClassName, triggerClassName)}
+                    className={cn(
+                        "w-full cursor-pointer",
+                        borderedInputClassName,
+                        triggerClassName,
+                    )}
                     aria-labelledby={label ? `${inputId}-label` : undefined}
                     aria-invalid={error ? true : undefined}
                 >

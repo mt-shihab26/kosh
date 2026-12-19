@@ -73,7 +73,9 @@ export const TransactionRow = ({
                                     )}
                                 />
                                 <span className="min-w-0 shrink-[100] truncate">{label}</span>
-                                <span aria-hidden className="shrink-0">·</span>
+                                <span aria-hidden className="shrink-0">
+                                    ·
+                                </span>
                             </>
                         )}
                         <span className="min-w-0 truncate">{when}</span>

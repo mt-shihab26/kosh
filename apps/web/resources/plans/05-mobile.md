@@ -120,6 +120,7 @@ On Transactions the filter card is about 330px tall on a phone (date, search, so
 - Category page: the subcategory rows are fixed in 6. "Add subcategory" is an icon-only "+" button below `sm` (with `aria-label="Add subcategory"`), like the other "+" buttons, so "Subcategories (5)" stays on one line.
 - Dates in detail rows use a `DateTime` element (`components/elements/date-time.tsx`) that hides the UTC offset below `sm`, so "Created", "Archived", "Date & time" and "Recorded" fit on one line on the account, category and transaction pages. `formatDateTime` takes a third `withOffset` argument for it. From `sm` up the offset shows as before.
 - The "5 transactions" link stays on one line next to its icon at 320px (`whitespace-nowrap`).
+
 ## [x] 14. Transactions
 
 - List: see 4, 5 and 10. The page no longer scrolls sideways (see 10).
@@ -139,6 +140,7 @@ On Transactions the filter card is about 330px tall on a phone (date, search, so
 
 - Login, register, forgot/reset password and confirm password use `AuthSimpleLayout` and look fine at 390px and 320px.
 - The two-factor challenge needs no change: `input-otp` already sets `autocomplete="one-time-code"` (so iOS offers the code from Messages) and the numeric keypad, and its six 40px boxes take 240px, which fits at 320px.
+
 ## Polish
 
 ## [x] 17. App-like touches

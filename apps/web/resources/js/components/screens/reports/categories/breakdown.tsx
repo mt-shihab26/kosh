@@ -70,11 +70,16 @@ export const Breakdown = ({
             <div className="flex flex-col items-center justify-center gap-2 lg:col-span-2">
                 {showCurrency && <span className="text-xs text-muted-foreground">{currency}</span>}
                 <div className="relative w-full">
-                    <ChartContainer config={{}} className="mx-auto aspect-square h-64 w-full max-w-64">
+                    <ChartContainer
+                        config={{}}
+                        className="mx-auto aspect-square h-64 w-full max-w-64"
+                    >
                         <PieChart>
                             <ChartTooltip
                                 content={({ active, payload }) => {
-                                    const item = payload?.[0]?.payload as (typeof data)[number] | undefined;
+                                    const item = payload?.[0]?.payload as
+                                        | (typeof data)[number]
+                                        | undefined;
 
                                     if (!active || !item) {
                                         return null;
@@ -86,7 +91,11 @@ export const Breakdown = ({
                                             <div className="tabular-nums">
                                                 <Money amount={item.value} currency={currency} />
                                                 <span className="ml-2 text-muted-foreground">
-                                                    {formatNumber(total > 0 ? (item.value / total) * 100 : 0, 0)}%
+                                                    {formatNumber(
+                                                        total > 0 ? (item.value / total) * 100 : 0,
+                                                        0,
+                                                    )}
+                                                    %
                                                 </span>
                                             </div>
                                         </div>
@@ -143,7 +152,11 @@ export const Breakdown = ({
                                         <span className="truncate text-sm font-medium">{name}</span>
                                         {category.subcategories > 0 && (
                                             <span className="text-xs text-muted-foreground">
-                                                {formatCount(category.subcategories, "subcategory", "subcategories")}
+                                                {formatCount(
+                                                    category.subcategories,
+                                                    "subcategory",
+                                                    "subcategories",
+                                                )}
                                             </span>
                                         )}
                                     </span>
@@ -163,8 +176,14 @@ export const Breakdown = ({
                             </div>
                             <div className="h-1.5 w-full bg-muted">
                                 <div
-                                    className={cn("h-full", category.color && COLORS[category.color].solid)}
-                                    style={{ width: `${share}%`, backgroundColor: category.color ? undefined : fill }}
+                                    className={cn(
+                                        "h-full",
+                                        category.color && COLORS[category.color].solid,
+                                    )}
+                                    style={{
+                                        width: `${share}%`,
+                                        backgroundColor: category.color ? undefined : fill,
+                                    }}
                                 />
                             </div>
                         </>

@@ -137,7 +137,9 @@ export const Filters = ({
             label="Tag"
             hideLabel
             className="md:w-auto"
-            triggerClassName={filters.tag_id !== defaults.tag_id ? activeFilterClassName : undefined}
+            triggerClassName={
+                filters.tag_id !== defaults.tag_id ? activeFilterClassName : undefined
+            }
             options={[
                 { value: "", label: "All tags" },
                 ...tags.map((tag) => ({ ...tag, label: `#${tag.label}` })),

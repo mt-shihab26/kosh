@@ -63,7 +63,9 @@ const ShowTransaction = ({
                         className="size-12"
                     />
                     <div className="flex min-w-0 flex-col gap-1">
-                        <h1 className="text-xl font-semibold tracking-tight break-words">{title}</h1>
+                        <h1 className="text-xl font-semibold tracking-tight break-words">
+                            {title}
+                        </h1>
                         <div className="flex items-center gap-3">
                             {other ? (
                                 <Badge

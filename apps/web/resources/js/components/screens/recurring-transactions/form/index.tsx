@@ -73,7 +73,8 @@ export const RecurringTransactionForm = ({
         accounts.find((account) => account.value === data.account_id)?.currency ?? "BDT";
     const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[data.frequency];
     const units = `${unit}s`;
-    const isMonthEnd = ["monthly", "yearly"].includes(data.frequency) && Number(data.next_on.slice(8)) > 28;
+    const isMonthEnd =
+        ["monthly", "yearly"].includes(data.frequency) && Number(data.next_on.slice(8)) > 28;
 
     const submit = (): void => {
         post(
@@ -172,8 +173,8 @@ export const RecurringTransactionForm = ({
                                     <RiInformationLine className="size-4" />
                                 </TooltipTrigger>
                                 <TooltipContent className="max-w-64">
-                                    How many {units} between each transaction. 1 is every{" "}
-                                    {unit}, 2 is every other {unit}, 3 is every third {unit}.
+                                    How many {units} between each transaction. 1 is every {unit}, 2
+                                    is every other {unit}, 3 is every third {unit}.
                                 </TooltipContent>
                             </Tooltip>
                         }

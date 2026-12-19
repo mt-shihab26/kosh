@@ -53,7 +53,13 @@ export const ComparisonTable = ({
                 <table className="w-full text-sm">
                     <thead>
                         <tr className="border-b bg-muted/50 text-xs text-muted-foreground">
-                            <th className={cn("px-3 py-2 text-left font-medium", stickyClassName, "bg-muted")}>
+                            <th
+                                className={cn(
+                                    "px-3 py-2 text-left font-medium",
+                                    stickyClassName,
+                                    "bg-muted",
+                                )}
+                            >
                                 Category
                             </th>
                             {comparison.months.map((month) => (
@@ -68,7 +74,8 @@ export const ComparisonTable = ({
                     <tbody className="divide-y">
                         {comparison.categories.map((category) => {
                             const name =
-                                category.name ?? (parentName ? `${parentName} itself` : "Uncategorized");
+                                category.name ??
+                                (parentName ? `${parentName} itself` : "Uncategorized");
                             const canDrillDown = category.id !== null && category.subcategories > 0;
                             const label = (
                                 <span className="flex min-w-0 items-center gap-2">
@@ -110,10 +117,16 @@ export const ComparisonTable = ({
                                         </td>
                                     ))}
                                     <td className={cn(cellClassName, "font-medium")}>
-                                        <Money amount={Number(category.total)} currency={currency} />
+                                        <Money
+                                            amount={Number(category.total)}
+                                            currency={currency}
+                                        />
                                     </td>
                                     <td className={cn(cellClassName, "text-muted-foreground")}>
-                                        <Money amount={Number(category.total) / count} currency={currency} />
+                                        <Money
+                                            amount={Number(category.total) / count}
+                                            currency={currency}
+                                        />
                                     </td>
                                 </tr>
                             );
@@ -134,7 +147,10 @@ export const ComparisonTable = ({
                                 <Money amount={Number(comparison.total)} currency={currency} />
                             </td>
                             <td className={cellClassName}>
-                                <Money amount={Number(comparison.total) / count} currency={currency} />
+                                <Money
+                                    amount={Number(comparison.total) / count}
+                                    currency={currency}
+                                />
                             </td>
                         </tr>
                     </tfoot>

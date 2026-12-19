@@ -127,7 +127,9 @@ export const DateRangeFilter = ({
                 isActive && activeFilterClassName,
             )}
         >
-            <RiCalendarLine className={cn("size-4", isActive ? "text-primary" : "text-muted-foreground")} />
+            <RiCalendarLine
+                className={cn("size-4", isActive ? "text-primary" : "text-muted-foreground")}
+            />
             {labelFor(value)}
             <RiArrowDownSLine className="ml-auto size-4 text-muted-foreground" />
         </button>

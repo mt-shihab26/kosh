@@ -37,8 +37,10 @@ export const ExportForm = ({
         to: "",
     });
 
-    const change = <TKey extends keyof typeof filters>(key: TKey, value: (typeof filters)[TKey]): void =>
-        setFilters((current) => ({ ...current, [key]: value }));
+    const change = <TKey extends keyof typeof filters>(
+        key: TKey,
+        value: (typeof filters)[TKey],
+    ): void => setFilters((current) => ({ ...current, [key]: value }));
 
     const href = route(
         "exports.download",
@@ -104,7 +106,11 @@ export const ExportForm = ({
             </div>
 
             <div>
-                <Button className="cursor-pointer" nativeButton={false} render={<a href={href} download />}>
+                <Button
+                    className="cursor-pointer"
+                    nativeButton={false}
+                    render={<a href={href} download />}
+                >
                     <RiDownload2Line className="size-4" />
                     Download CSV
                 </Button>

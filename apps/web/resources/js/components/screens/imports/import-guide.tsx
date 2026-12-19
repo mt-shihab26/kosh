@@ -116,12 +116,7 @@ const ImportGuide = () => {
                                 className="shrink-0 cursor-pointer"
                                 nativeButton={false}
                                 aria-label={`Download ${example.name}`}
-                                render={
-                                    <a
-                                        href={example.url}
-                                        download={example.name}
-                                    />
-                                }
+                                render={<a href={example.url} download={example.name} />}
                             >
                                 <RiDownload2Line className="size-4" />
                                 <span className="hidden sm:inline">Download</span>
@@ -147,7 +142,12 @@ export const ImportInstructions = () => {
             title="Import instructions"
             className="md:max-w-xl"
             trigger={
-                <Button type="button" variant="outline" size="sm" className="shrink-0 cursor-pointer">
+                <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="shrink-0 cursor-pointer"
+                >
                     <RiQuestionLine className="size-4" />
                     Instructions
                 </Button>

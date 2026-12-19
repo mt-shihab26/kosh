@@ -253,7 +253,9 @@ const IconOption = ({
             )}
         >
             {children}
-            <span className="w-full text-center leading-tight text-balance hyphens-auto">{label}</span>
+            <span className="w-full text-center leading-tight text-balance hyphens-auto">
+                {label}
+            </span>
         </button>
     );
 };

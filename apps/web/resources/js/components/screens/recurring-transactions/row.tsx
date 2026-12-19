@@ -38,7 +38,10 @@ export const RecurringTransactionRow = ({
                 href={route("recurring-transactions.edit", recurringTransaction.id)}
                 className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4"
             >
-                <TransactionIcon transaction={transaction} category={recurringTransaction.category} />
+                <TransactionIcon
+                    transaction={transaction}
+                    category={recurringTransaction.category}
+                />
 
                 <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:gap-1">
                     <div className="flex min-w-0 items-baseline justify-between gap-3">

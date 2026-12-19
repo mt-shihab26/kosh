@@ -15,7 +15,9 @@ export const AppLayout = ({
     return (
         <AppHeaderLayout breadcrumbs={breadcrumbs}>
             <Head title={title} />
-            <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 overflow-x-clip p-4 pb-8">{children}</div>
+            <div className="mx-auto flex w-full max-w-7xl min-w-0 flex-col gap-6 overflow-x-clip p-4 pb-8">
+                {children}
+            </div>
         </AppHeaderLayout>
     );
 };

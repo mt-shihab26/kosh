@@ -42,9 +42,7 @@ export const DeleteDialog = ({
                 <DialogTitle>{title}</DialogTitle>
                 <DialogDescription>{description}</DialogDescription>
                 <DialogFooter className="gap-2">
-                    <DialogClose
-                        render={<Button className="cursor-pointer" variant="secondary" />}
-                    >
+                    <DialogClose render={<Button className="cursor-pointer" variant="secondary" />}>
                         Cancel
                     </DialogClose>
                     <Button

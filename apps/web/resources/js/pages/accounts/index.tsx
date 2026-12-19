@@ -91,7 +91,9 @@ const Accounts = ({
                                     href={route("accounts.show", account.id)}
                                     className={cn(
                                         "flex items-center gap-4 border-l-2 p-4 transition-colors hover:bg-muted/50",
-                                        account.color ? COLORS[account.color].edge : "border-l-transparent",
+                                        account.color
+                                            ? COLORS[account.color].edge
+                                            : "border-l-transparent",
                                     )}
                                 >
                                     <EntityAvatar

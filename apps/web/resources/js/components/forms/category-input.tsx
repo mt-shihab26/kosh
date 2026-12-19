@@ -79,7 +79,9 @@ export const CategoryInput = ({
     const query = search.trim().toLowerCase();
     const matches = query ? matchesOf(query) : [];
     const shown = new Set(
-        matches.flatMap((match) => [...pathOf(match), ...descendantsOf(match)]).map((category) => category.value),
+        matches
+            .flatMap((match) => [...pathOf(match), ...descendantsOf(match)])
+            .map((category) => category.value),
     );
     const isShown = (category: TCategory): boolean =>
         isVisible(category) && (!query || shown.has(category.value));
