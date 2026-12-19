@@ -150,9 +150,9 @@ Plan 05 #12 left this as a separate decision. With L7 and L8 adding actions, it'
 
 Added on 2026-12-20, after everything above was done. Order: N1 → N2 → N3. N4 waits for decisions.
 
-## [x] N1. Run "How to check" end to end
+## [x] N1. Run the checks end to end
 
-- Every check in "How to check" (now in plan 01), in Chrome, on the local test user.
+- In Chrome, on the local test user: tap count for a plain expense at 390px, no submenus, recent transactions within two screens on a phone, and balances after transfers and adjustments.
 - Most of all: a USD → BDT transfer, a credit card payment and a balance adjustment leave every balance, the net worth report and the header pill right. The net worth report hasn't been checked against transfers between currencies yet.
 - Fix whatever it finds, one commit per fix.
 

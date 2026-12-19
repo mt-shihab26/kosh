@@ -79,10 +79,3 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 
 - Bank syncing is bigger than everything here and doesn't block any of it.
 - Splitting one transaction across several categories is useful, but it changes how every total, budget and report adds things up. Decide it on its own.
-
-## How to check
-
-- Record five transactions on a 390px phone width (iframe on `/robots.txt`) and count the taps: a plain expense should be "+", type the amount, a category chip, Save.
-- Every page in the More list opens in one tap from it, and no menu in the app has a submenu.
-- The dashboard's recent transactions are visible within two screens on a phone.
-- A USD → BDT transfer, a credit card payment and a balance adjustment each leave every balance, the net worth report and the header pill correct.
