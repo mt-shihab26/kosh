@@ -15,8 +15,8 @@ const More = () => {
                         <div className="space-y-6">
                             {group.links.map((section) => (
                                 <LinkSection
-                                    key={section.title}
-                                    title={section.title}
+                                    key={section.label}
+                                    title={section.label}
                                     links={section.links}
                                 />
                             ))}

@@ -151,6 +151,12 @@ export const tabLinks = [
     },
 ];
 
+export const mainMenuLinks = [
+    { title: "Planning", links: planningLinks },
+    { title: "Reports", links: reportLinks },
+    { title: "Files", links: fileLinks },
+];
+
 export const settingsLinks = [
     {
         title: "Personal",
@@ -212,11 +218,7 @@ export const moreLinks: {
 }[] = [
     {
         label: "Main menu",
-        links: [
-            { title: "Planning", links: planningLinks },
-            { title: "Reports", links: reportLinks },
-            { title: "Files", links: fileLinks },
-        ],
+        links: mainMenuLinks,
     },
     {
         label: "Settings",
