@@ -1,9 +1,9 @@
 import type { ComponentProps } from "react";
 
-import { Link, usePage } from "@inertiajs/react";
+import { usePage } from "@inertiajs/react";
 
+import { Link } from "@inertiajs/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
-
 import { UserMenu } from "./user-menu";
 import { Breadcrumbs } from "./breadcrumbs";
 import { HeaderStart } from "./header-start";
@@ -11,20 +11,18 @@ import { HeaderBalance } from "./header-balance";
 import { CommandPalette } from "./command-palette";
 import { NotificationBell } from "./notification-bell";
 
-export const AppHeader = ({
+export const Header = ({
     breadcrumbs = [],
 }: {
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
-    const page = usePage();
-    const { auth, cashBalances, name } = page.props.shared;
+    const { auth, cashBalances, name } = usePage().props.shared;
 
     return (
         <header className="sticky top-0 z-50 bg-background">
             <div className="border-b border-sidebar-border/80">
                 <div className="mx-auto flex h-16 items-center gap-2 px-4 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] md:max-w-7xl">
                     <HeaderStart breadcrumbs={breadcrumbs} />
-
                     <div className="flex min-w-0 flex-1 items-center justify-center gap-2">
                         <Link
                             href={route("dashboard.index")}
@@ -39,7 +37,6 @@ export const AppHeader = ({
                             <HeaderBalance balances={cashBalances} />
                         </div>
                     </div>
-
                     <div className="flex shrink-0 items-center justify-end sm:gap-1">
                         <CommandPalette />
                         <NotificationBell />
@@ -47,7 +44,6 @@ export const AppHeader = ({
                     </div>
                 </div>
             </div>
-            {/* <DesktopNav /> */}
         </header>
     );
 };

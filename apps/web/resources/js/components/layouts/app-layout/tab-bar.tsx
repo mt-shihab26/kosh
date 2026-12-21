@@ -69,7 +69,7 @@ const Tab = ({
     );
 };
 
-export const AppTabBar = () => {
+export const TabBar = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const accountId = route().current("accounts.show") ? route().params.account : undefined;
 
