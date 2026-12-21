@@ -159,13 +159,12 @@ export const settingsLinks: TLinkSection[] = [
 ];
 
 type TMoreLink = {
-    label: string;
+    label?: string;
     links: TLinkSection[];
 };
 
 export const moreLinks: TMoreLink[] = [
     {
-        label: "Main menu",
         links: mainMenuLinks,
     },
     {
