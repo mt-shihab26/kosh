@@ -1,12 +1,37 @@
 import type { RemixiconComponentType } from "@remixicon/react";
 
-import { Link } from "@inertiajs/react";
-import { RiAddLine } from "@remixicon/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import { moreLinks, tabLinks } from "@/lib/links";
+import { moreLinks } from "@/lib/links";
 import { withRememberedQuery } from "@/lib/remembered-query";
 import { cn } from "@/lib/utils";
+
+import { Link } from "@inertiajs/react";
+import { RiAddLine } from "@remixicon/react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { RiArrowLeftRightLine, RiFundsLine, RiLayoutGridLine, RiMenuLine } from "@remixicon/react";
+
+const tabLinks = [
+    {
+        label: "Dashboard",
+        href: route("dashboard.index"),
+        icon: RiLayoutGridLine,
+    },
+    {
+        label: "Transactions",
+        href: route("transactions.index"),
+        icon: RiArrowLeftRightLine,
+    },
+    {
+        label: "Budgets",
+        href: route("budgets.index"),
+        icon: RiFundsLine,
+    },
+    {
+        label: "More",
+        href: route("more.index"),
+        icon: RiMenuLine,
+    },
+];
 
 const Tab = ({
     title,

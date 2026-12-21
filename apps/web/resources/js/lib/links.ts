@@ -1,5 +1,4 @@
 import {
-    RiArrowLeftRightLine,
     RiBarChartGroupedLine,
     RiDeleteBinLine,
     RiAttachment2,
@@ -9,9 +8,7 @@ import {
     RiGitRepositoryLine,
     RiExchangeDollarLine,
     RiHashtag,
-    RiLayoutGridLine,
     RiLineChartLine,
-    RiMenuLine,
     RiPieChartLine,
     RiPriceTag3Line,
     RiRepeatLine,
@@ -27,19 +24,6 @@ type TLink = {
     href: string;
     icon: RemixiconComponentType;
 };
-
-export const mainLinks: TLink[] = [
-    {
-        label: "Dashboard",
-        href: route("dashboard.index"),
-        icon: RiLayoutGridLine,
-    },
-    {
-        label: "Transactions",
-        href: route("transactions.index"),
-        icon: RiArrowLeftRightLine,
-    },
-];
 
 export const planningLinks: TLink[] = [
     {
@@ -136,20 +120,6 @@ export const personalLinks: TLink[] = [
         label: "Security",
         href: route("settings.security.edit"),
         icon: RiShieldCheckLine,
-    },
-];
-
-export const tabLinks: TLink[] = [
-    ...mainLinks,
-    {
-        label: "Budgets",
-        href: route("budgets.index"),
-        icon: RiFundsLine,
-    },
-    {
-        label: "More",
-        href: route("more.index"),
-        icon: RiMenuLine,
     },
 ];
 
