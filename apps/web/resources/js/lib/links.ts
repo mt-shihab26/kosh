@@ -25,24 +25,31 @@ type TLink = {
     icon: RemixiconComponentType;
 };
 
-export const personalLinks: TLink[] = [
+export const profileLinks = [
     {
-        label: "Profile",
-        href: route("settings.profile.edit"),
-        icon: RiUserLine,
+        label: "Internal",
+        links: [
+            {
+                label: "Profile",
+                href: route("settings.profile.edit"),
+                icon: RiUserLine,
+            },
+            {
+                label: "Security",
+                href: route("settings.security.edit"),
+                icon: RiShieldCheckLine,
+            },
+        ],
     },
     {
-        label: "Security",
-        href: route("settings.security.edit"),
-        icon: RiShieldCheckLine,
-    },
-];
-
-export const externalLinks: TLink[] = [
-    {
-        label: "Repository",
-        href: "https://github.com/mt-shihab26/kosh",
-        icon: RiGitRepositoryLine,
+        label: "External",
+        links: [
+            {
+                label: "Repository",
+                href: "https://github.com/mt-shihab26/kosh",
+                icon: RiGitRepositoryLine,
+            },
+        ],
     },
 ];
 
