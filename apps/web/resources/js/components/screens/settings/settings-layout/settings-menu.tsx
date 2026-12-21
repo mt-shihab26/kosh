@@ -10,7 +10,7 @@ import {
 
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { cn, toUrl } from "@/lib/utils";
-import { settingsLinks } from "@/lib/settings-navigation";
+import { settingsLinks } from "@/lib/links";
 
 import { Fragment } from "react";
 import { Link } from "@inertiajs/react";
