@@ -48,7 +48,7 @@ export const AppHeader = ({
                     </div>
                 </div>
             </div>
-            <DesktopNav />
+            {/* <DesktopNav /> */}
         </header>
     );
 };
