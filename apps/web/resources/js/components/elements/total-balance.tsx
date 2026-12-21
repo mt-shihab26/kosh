@@ -82,7 +82,7 @@ export const TotalBalance = ({
                     <span className="text-xs text-muted-foreground">
                         No rate for {combined.missing.join(", ")} yet.{" "}
                         <Link
-                            href={route("exchange-rates.index")}
+                            href={route("currency.edit")}
                             className="text-primary underline-offset-4 hover:underline"
                         >
                             Set exchange rates

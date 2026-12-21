@@ -3,18 +3,19 @@
 namespace App\Http\Controllers;
 
 use App\Enums\Currency;
+use App\Http\Requests\Currency\UpdateDefaultCurrencyRequest;
 use App\Http\Requests\ExchangeRates\UpdateExchangeRatesRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
 
-class ExchangeRateController extends Controller
+class CurrencyController extends Controller
 {
     /**
-     * Show the rates of every other currency in the user's default currency, with the currencies
-     * their active accounts use first, since those are the ones totals need.
+     * Show the user's default currency and the rates of every other currency in it, with the
+     * currencies their active accounts use first, since those are the ones totals need.
      */
-    public function index(Request $request): Response
+    public function edit(Request $request): Response
     {
         $user = $request->user();
         $base = $user->currency;
@@ -40,16 +41,30 @@ class ExchangeRateController extends Controller
             ->values()
             ->all();
 
-        return inertia('exchange-rates/index', [
+        return inertia('currency/edit', [
             'base' => $base->value,
+            'options' => array_map(
+                fn (Currency $currency): array => ['value' => $currency->value, 'label' => $currency->label()],
+                Currency::cases(),
+            ),
             'currencies' => $currencies,
         ]);
     }
 
     /**
+     * Update the user's default currency.
+     */
+    public function update(UpdateDefaultCurrencyRequest $request): RedirectResponse
+    {
+        $request->user()->update($request->validated());
+
+        return to_route('currency.edit')->with('success', __('Default currency updated.'));
+    }
+
+    /**
      * Save the rates against the user's default currency, removing any left empty.
      */
-    public function update(UpdateExchangeRatesRequest $request): RedirectResponse
+    public function updateRates(UpdateExchangeRatesRequest $request): RedirectResponse
     {
         $user = $request->user();
         $base = $user->currency;
@@ -71,6 +86,6 @@ class ExchangeRateController extends Controller
             );
         }
 
-        return to_route('exchange-rates.index')->with('success', __('Exchange rates saved.'));
+        return to_route('currency.edit')->with('success', __('Exchange rates saved.'));
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\Currency;
 use App\Http\Requests\Settings\AppearanceUpdateRequest;
 use App\Http\Requests\Settings\PasswordUpdateRequest;
 use App\Http\Requests\Settings\ProfileDeleteRequest;
@@ -35,10 +34,6 @@ class SettingsController extends Controller
         return inertia('settings/profile', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
-            'currencies' => array_map(
-                fn (Currency $currency): array => ['value' => $currency->value, 'label' => $currency->label()],
-                Currency::cases(),
-            ),
         ]);
     }
 
@@ -47,7 +42,7 @@ class SettingsController extends Controller
      */
     public function updateProfile(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->safe()->only(['name', 'email', 'currency']));
+        $request->user()->fill($request->safe()->only(['name', 'email']));
 
         if ($request->user()->isDirty('email')) {
             $request->user()->email_verified_at = null;

@@ -1,40 +1,88 @@
 import type { TCurrency } from "@/types/enums";
+import type { TCurrencyOption } from "@/types/options";
 
 import { useForm } from "@inertiajs/react";
 
 import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { NumberInput } from "@/components/forms/number-input";
+import { SelectInput } from "@/components/forms/select-input";
+import { HideAmountsInput } from "@/components/screens/settings/appearance/hide-amounts-input";
 import { Heading } from "@/components/screens/settings/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-const ExchangeRates = ({
+const CurrencyEdit = ({
     base,
+    options,
     currencies,
 }: {
     base: TCurrency;
+    options: TCurrencyOption[];
     currencies: { value: TCurrency; label: string; rate: string | null; isUsed: boolean }[];
 }) => {
-    const { data, setData, put, processing, errors } = useForm({
+    const defaultForm = useForm({ currency: base });
+
+    const ratesForm = useForm({
         rates: Object.fromEntries(
             currencies.map((currency) => [currency.value, currency.rate ?? ""]),
         ) as Record<string, string>,
     });
 
-    const submit = (): void => {
-        put(route("exchange-rates.update"), { preserveScroll: true });
+    const submitDefault = (): void => {
+        defaultForm.patch(route("currency.update"), { preserveScroll: true });
+    };
+
+    const submitRates = (): void => {
+        ratesForm.put(route("currency.rates.update"), { preserveScroll: true });
     };
 
     return (
         <AppLayout
-            title="Exchange rates"
-            breadcrumbs={[{ title: "Exchange rates", href: route("exchange-rates.index") }]}
+            title="Currency"
+            breadcrumbs={[{ title: "Currency", href: route("currency.edit") }]}
         >
             <SettingsLayout>
-                <h1 className="sr-only">Exchange rates</h1>
+                <h1 className="sr-only">Currency</h1>
+
+                <div className="space-y-6">
+                    <Heading
+                        variant="small"
+                        title="Default currency"
+                        description="The currency totals, reports and budgets are shown in"
+                    />
+
+                    <Form onSubmit={submitDefault} className="space-y-6">
+                        <SelectInput<TCurrency>
+                            label="Default currency"
+                            name="currency"
+                            options={options}
+                            value={defaultForm.data.currency}
+                            onChange={(value) => defaultForm.setData("currency", value)}
+                            error={defaultForm.errors.currency}
+                        />
+
+                        <Button
+                            className="cursor-pointer"
+                            type="submit"
+                            disabled={defaultForm.processing}
+                        >
+                            {defaultForm.processing && <Spinner />}
+                            Save
+                        </Button>
+                    </Form>
+                </div>
+
+                <div className="space-y-6">
+                    <Heading
+                        variant="small"
+                        title="Hide amounts"
+                        description="Choose whether amounts are shown"
+                    />
+                    <HideAmountsInput />
+                </div>
 
                 <div className="space-y-6">
                     <Heading
@@ -43,7 +91,7 @@ const ExchangeRates = ({
                         description={`What one unit of each currency is worth in ${base}, your default currency. Net worth and other totals use them to add everything up in ${base}. Leave a rate empty to keep that currency separate.`}
                     />
 
-                    <Form onSubmit={submit} className="space-y-6">
+                    <Form onSubmit={submitRates} className="space-y-6">
                         <div className="flex flex-col divide-y border">
                             {currencies.map((currency) => (
                                 <div
@@ -67,19 +115,30 @@ const ExchangeRates = ({
                                         name={`rates.${currency.value}`}
                                         className="sm:w-48"
                                         decimalScale={6}
-                                        value={data.rates[currency.value] ?? ""}
+                                        value={ratesForm.data.rates[currency.value] ?? ""}
                                         onChange={(value) =>
-                                            setData("rates", { ...data.rates, [currency.value]: value })
+                                            ratesForm.setData("rates", {
+                                                ...ratesForm.data.rates,
+                                                [currency.value]: value,
+                                            })
                                         }
-                                        error={errors[`rates.${currency.value}` as keyof typeof errors]}
+                                        error={
+                                            ratesForm.errors[
+                                                `rates.${currency.value}` as keyof typeof ratesForm.errors
+                                            ]
+                                        }
                                         placeholder="No rate"
                                     />
                                 </div>
                             ))}
                         </div>
 
-                        <Button className="cursor-pointer" type="submit" disabled={processing}>
-                            {processing && <Spinner />}
+                        <Button
+                            className="cursor-pointer"
+                            type="submit"
+                            disabled={ratesForm.processing}
+                        >
+                            {ratesForm.processing && <Spinner />}
                             Save rates
                         </Button>
                     </Form>
@@ -89,4 +148,4 @@ const ExchangeRates = ({
     );
 };
 
-export default ExchangeRates;
+export default CurrencyEdit;

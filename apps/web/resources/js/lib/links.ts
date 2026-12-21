@@ -4,7 +4,6 @@ import {
     RiAttachment2,
     RiFileDownloadLine,
     RiFileUploadLine,
-    RiFundsLine,
     RiGitRepositoryLine,
     RiExchangeDollarLine,
     RiHashtag,
@@ -63,34 +62,9 @@ export const mainMenuLinks: TLinkSection[] = [
         label: "Planning",
         links: [
             {
-                label: "Budgets",
-                href: route("budgets.index"),
-                icon: RiFundsLine,
-            },
-            {
                 label: "Recurring",
                 href: route("recurring-transactions.index"),
                 icon: RiRepeatLine,
-            },
-        ],
-    },
-    {
-        label: "Reports",
-        links: [
-            {
-                label: "Categories",
-                href: route("reports.categories.index"),
-                icon: RiPieChartLine,
-            },
-            {
-                label: "Net worth",
-                href: route("reports.net-worth.index"),
-                icon: RiLineChartLine,
-            },
-            {
-                label: "Monthly comparison",
-                href: route("reports.comparison.index"),
-                icon: RiBarChartGroupedLine,
             },
         ],
     },
@@ -111,6 +85,26 @@ export const mainMenuLinks: TLinkSection[] = [
                 label: "Export",
                 href: route("exports.index"),
                 icon: RiFileDownloadLine,
+            },
+        ],
+    },
+    {
+        label: "Reports",
+        links: [
+            {
+                label: "Categories",
+                href: route("reports.categories.index"),
+                icon: RiPieChartLine,
+            },
+            {
+                label: "Net worth",
+                href: route("reports.net-worth.index"),
+                icon: RiLineChartLine,
+            },
+            {
+                label: "Monthly comparison",
+                href: route("reports.comparison.index"),
+                icon: RiBarChartGroupedLine,
             },
         ],
     },
@@ -151,8 +145,8 @@ export const settingsLinks: TLinkSection[] = [
                 icon: RiHashtag,
             },
             {
-                label: "Exchange rates",
-                href: route("exchange-rates.index"),
+                label: "Currency",
+                href: route("currency.edit"),
                 icon: RiExchangeDollarLine,
             },
             {

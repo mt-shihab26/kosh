@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests\Settings;
 
-use App\Enums\Currency;
 use App\Models\User;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
@@ -31,7 +30,6 @@ class ProfileUpdateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', Rule::unique(User::class)->ignore($this->user()->id)],
-            'currency' => ['sometimes', 'required', Rule::enum(Currency::class)],
             'current_password' => [Rule::requiredIf($this->isChangingEmail()), 'nullable', 'string', 'current_password'],
         ];
     }

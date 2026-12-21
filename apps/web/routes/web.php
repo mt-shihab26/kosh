@@ -4,8 +4,8 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ExchangeRateController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
@@ -62,9 +62,10 @@ Route::prefix('/budgets')->middleware(['auth', 'verified'])->group(function () {
     Route::delete('{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
 });
 
-Route::prefix('/settings/exchange-rates')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/', [ExchangeRateController::class, 'index'])->name('exchange-rates.index');
-    Route::put('/', [ExchangeRateController::class, 'update'])->name('exchange-rates.update');
+Route::prefix('/settings/currency')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [CurrencyController::class, 'edit'])->name('currency.edit');
+    Route::patch('/', [CurrencyController::class, 'update'])->name('currency.update');
+    Route::put('/rates', [CurrencyController::class, 'updateRates'])->name('currency.rates.update');
 });
 
 Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(function () {

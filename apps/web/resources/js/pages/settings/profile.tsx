@@ -1,6 +1,3 @@
-import type { TCurrency } from "@/types/enums";
-import type { TCurrencyOption } from "@/types/options";
-
 import { useForm, usePage } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
@@ -8,30 +5,25 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { TextInput } from "@/components/forms/text-input";
 import { PasswordInput } from "@/components/forms/password-input";
-import { SelectInput } from "@/components/forms/select-input";
 import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
 
 import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
-import { HideAmountsInput } from "@/components/screens/settings/appearance/hide-amounts-input";
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
 const Profile = ({
     mustVerifyEmail,
     status,
-    currencies,
 }: {
     mustVerifyEmail: boolean;
     status?: string;
-    currencies: TCurrencyOption[];
 }) => {
     const { auth } = usePage().props.shared;
 
     const { data, setData, patch, processing, errors, reset } = useForm({
         name: auth.user.name,
         email: auth.user.email,
-        currency: auth.user.currency,
         current_password: "",
     });
 
@@ -61,7 +53,7 @@ const Profile = ({
                     <Heading
                         variant="small"
                         title="Profile"
-                        description="Update your name, email address and default currency"
+                        description="Update your name and email address"
                     />
 
                     <Form onSubmit={submit} className="space-y-6">
@@ -100,15 +92,6 @@ const Profile = ({
                                 placeholder="Confirm your password to change your email"
                             />
                         )}
-
-                        <SelectInput<TCurrency>
-                            label="Default currency"
-                            name="currency"
-                            options={currencies}
-                            value={data.currency}
-                            onChange={(value) => setData("currency", value)}
-                            error={errors.currency}
-                        />
 
                         {mustVerifyEmail && auth.user.email_verified_at === null && (
                             <div>
@@ -149,10 +132,9 @@ const Profile = ({
                     <Heading
                         variant="small"
                         title="Appearance"
-                        description="Choose a theme and whether amounts are shown"
+                        description="Choose a theme"
                     />
                     <AppearanceTabs />
-                    <HideAmountsInput />
                 </div>
 
                 <DeleteUser />
