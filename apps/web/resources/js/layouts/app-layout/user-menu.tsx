@@ -99,14 +99,14 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                 <div className="flex flex-col divide-y bg-muted/50">
                     {externalLinks.map((item) => (
                         <a
-                            key={item.title}
+                            key={item.label}
                             href={toUrl(item.href)}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex h-12 cursor-pointer items-center gap-3 px-3 text-sm transition-colors active:bg-muted"
                         >
                             <item.icon className="size-5 shrink-0 text-muted-foreground" />
-                            <span className="flex-1">{item.title}</span>
+                            <span className="flex-1">{item.label}</span>
                             <RiExternalLinkLine className="size-4 text-muted-foreground" />
                         </a>
                     ))}

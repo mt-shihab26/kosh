@@ -23,22 +23,19 @@ import {
 import type { RemixiconComponentType } from "@remixicon/react";
 
 type TLink = {
-    title: string;
-    shortTitle?: string;
+    label: string;
     href: string;
     icon: RemixiconComponentType;
 };
 
 export const mainLinks: TLink[] = [
     {
-        title: "Dashboard",
-        shortTitle: "Home",
+        label: "Dashboard",
         href: route("dashboard.index"),
         icon: RiLayoutGridLine,
     },
     {
-        title: "Transactions",
-        shortTitle: "Transactions",
+        label: "Transactions",
         href: route("transactions.index"),
         icon: RiArrowLeftRightLine,
     },
@@ -46,12 +43,12 @@ export const mainLinks: TLink[] = [
 
 export const planningLinks: TLink[] = [
     {
-        title: "Budgets",
+        label: "Budgets",
         href: route("budgets.index"),
         icon: RiFundsLine,
     },
     {
-        title: "Recurring",
+        label: "Recurring",
         href: route("recurring-transactions.index"),
         icon: RiRepeatLine,
     },
@@ -59,17 +56,17 @@ export const planningLinks: TLink[] = [
 
 export const fileLinks: TLink[] = [
     {
-        title: "Attachments",
+        label: "Attachments",
         href: route("attachments.index"),
         icon: RiAttachment2,
     },
     {
-        title: "Import",
+        label: "Import",
         href: route("imports.index"),
         icon: RiFileUploadLine,
     },
     {
-        title: "Export",
+        label: "Export",
         href: route("exports.index"),
         icon: RiFileDownloadLine,
     },
@@ -77,17 +74,17 @@ export const fileLinks: TLink[] = [
 
 export const reportLinks: TLink[] = [
     {
-        title: "Categories",
+        label: "Categories",
         href: route("reports.categories.index"),
         icon: RiPieChartLine,
     },
     {
-        title: "Net worth",
+        label: "Net worth",
         href: route("reports.net-worth.index"),
         icon: RiLineChartLine,
     },
     {
-        title: "Monthly comparison",
+        label: "Monthly comparison",
         href: route("reports.comparison.index"),
         icon: RiBarChartGroupedLine,
     },
@@ -95,7 +92,7 @@ export const reportLinks: TLink[] = [
 
 export const externalLinks: TLink[] = [
     {
-        title: "Repository",
+        label: "Repository",
         href: "https://github.com/mt-shihab26/kosh",
         icon: RiGitRepositoryLine,
     },
@@ -103,27 +100,27 @@ export const externalLinks: TLink[] = [
 
 export const moneyLinks: TLink[] = [
     {
-        title: "Accounts",
+        label: "Accounts",
         href: route("accounts.index"),
         icon: RiWallet3Line,
     },
     {
-        title: "Categories",
+        label: "Categories",
         href: route("categories.index"),
         icon: RiPriceTag3Line,
     },
     {
-        title: "Tags",
+        label: "Tags",
         href: route("tags.index"),
         icon: RiHashtag,
     },
     {
-        title: "Exchange rates",
+        label: "Exchange rates",
         href: route("exchange-rates.index"),
         icon: RiExchangeDollarLine,
     },
     {
-        title: "Trash",
+        label: "Trash",
         href: route("trash.index"),
         icon: RiDeleteBinLine,
     },
@@ -131,12 +128,12 @@ export const moneyLinks: TLink[] = [
 
 export const personalLinks: TLink[] = [
     {
-        title: "Profile",
+        label: "Profile",
         href: route("settings.profile.edit"),
         icon: RiUserLine,
     },
     {
-        title: "Security",
+        label: "Security",
         href: route("settings.security.edit"),
         icon: RiShieldCheckLine,
     },
@@ -145,71 +142,69 @@ export const personalLinks: TLink[] = [
 export const tabLinks: TLink[] = [
     ...mainLinks,
     {
-        title: "Budgets",
-        shortTitle: "Budgets",
+        label: "Budgets",
         href: route("budgets.index"),
         icon: RiFundsLine,
     },
     {
-        title: "More",
-        shortTitle: "More",
+        label: "More",
         href: route("more.index"),
         icon: RiMenuLine,
     },
 ];
 
 type TLinkSection = {
-    title: string;
+    label: string;
     links: TLink[];
 };
 
 export const mainMenuLinks: TLinkSection[] = [
-    { title: "Planning", links: planningLinks },
-    { title: "Reports", links: reportLinks },
-    { title: "Files", links: fileLinks },
+    { label: "Planning", links: planningLinks },
+    { label: "Reports", links: reportLinks },
+    { label: "Files", links: fileLinks },
 ];
 
 export const settingsLinks: TLinkSection[] = [
     {
-        title: "Personal",
+        label: "Personal",
         links: [
             {
-                title: "Profile",
+                label: "Profile",
                 href: route("settings.profile.edit"),
                 icon: RiUserLine,
             },
             {
-                title: "Security",
+                label: "Security",
                 href: route("settings.security.edit"),
                 icon: RiShieldCheckLine,
             },
         ],
     },
     {
-        title: "Finance",
+        label: "Finance",
         links: [
             {
-                title: "Accounts",
+                label: "Accounts",
                 href: route("accounts.index"),
                 icon: RiWallet3Line,
             },
             {
-                title: "Categories",
+                label: "Categories",
                 href: route("categories.index"),
                 icon: RiPriceTag3Line,
             },
             {
-                title: "Tags",
+                label: "Tags",
                 href: route("tags.index"),
                 icon: RiHashtag,
             },
             {
-                title: "Exchange rates",
+                label: "Exchange rates",
                 href: route("exchange-rates.index"),
                 icon: RiExchangeDollarLine,
             },
             {
-                title: "Trash",
+                label: "Trash",
                 href: route("trash.index"),
                 icon: RiDeleteBinLine,
             },

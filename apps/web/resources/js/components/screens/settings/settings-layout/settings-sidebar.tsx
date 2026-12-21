@@ -10,9 +10,9 @@ export const SettingsSidebar = () => {
     return (
         <nav aria-label="Settings" className="hidden space-y-6 md:block">
             {settingsLinks.map((group) => (
-                <div key={group.title} className="space-y-1">
+                <div key={group.label} className="space-y-1">
                     <p className="px-3 pb-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">
-                        {group.title}
+                        {group.label}
                     </p>
                     {group.links.map((item) => {
                         const isActive = isCurrentOrParentUrl(item.href);
@@ -31,7 +31,7 @@ export const SettingsSidebar = () => {
                                 )}
                             >
                                 <item.icon className="size-4 shrink-0" />
-                                {item.title}
+                                {item.label}
                             </Link>
                         );
                     })}

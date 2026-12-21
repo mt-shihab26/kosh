@@ -39,7 +39,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
             <DropdownMenuGroup>
                 {personalLinks.map((item) => (
                     <DropdownMenuItem
-                        key={item.title}
+                        key={item.label}
                         render={
                             <Link
                                 className="block w-full cursor-pointer"
@@ -50,12 +50,12 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                         }
                     >
                         <item.icon className="mr-2 size-4" />
-                        {item.title}
+                        {item.label}
                     </DropdownMenuItem>
                 ))}
                 {externalLinks.map((item) => (
                     <DropdownMenuItem
-                        key={item.title}
+                        key={item.label}
                         render={
                             <a
                                 className="block w-full cursor-pointer"
@@ -66,7 +66,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                         }
                     >
                         <item.icon className="mr-2 size-4" />
-                        {item.title}
+                        {item.label}
                     </DropdownMenuItem>
                 ))}
             </DropdownMenuGroup>

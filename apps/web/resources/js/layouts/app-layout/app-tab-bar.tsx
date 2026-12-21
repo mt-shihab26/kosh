@@ -64,7 +64,7 @@ export const AppTabBar = () => {
             >
                 <div className="mx-auto grid h-16 max-w-xl grid-cols-5">
                     {tabs.slice(0, 2).map((tab) => (
-                        <Tab key={tab.title} {...tab} />
+                        <Tab key={tab.label} {...tab} />
                     ))}
                     <div className="flex items-center justify-center">
                         <Tooltip>

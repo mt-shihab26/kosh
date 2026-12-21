@@ -63,7 +63,7 @@ const goToCommands: TCommand[] = [...mainLinks, ...planningLinks, ...fileLinks];
 
 const reportCommands: TCommand[] = reportLinks.map((link) => ({
     ...link,
-    title: `${link.title} report`,
+    title: `${link.label} report`,
 }));
 
 const settingsCommands: TCommand[] = settingsLinks;
@@ -86,7 +86,7 @@ export const CommandPalette = () => {
             action: () => setHidden(!isHidden),
         },
         ...externalLinks.map((link) => ({
-            title: link.title,
+            title: link.label,
             icon: link.icon,
             action: () => window.open(toUrl(link.href), "_blank", "noopener,noreferrer"),
         })),

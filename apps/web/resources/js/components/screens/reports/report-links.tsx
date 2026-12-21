@@ -29,7 +29,7 @@ export const ReportLinks = () => {
                         )}
                     >
                         <item.icon className="size-4 shrink-0" />
-                        {item.title}
+                        {item.label}
                     </Link>
                 );
             })}

@@ -40,17 +40,17 @@ export const SettingsMenu = () => {
             >
                 <span className="flex items-center gap-2">
                     <activeLink.icon className="size-4" />
-                    <span className="text-muted-foreground">{activeGroup.title} /</span>
-                    {activeLink.title}
+                    <span className="text-muted-foreground">{activeGroup.label} /</span>
+                    {activeLink.label}
                 </span>
                 <RiArrowDownSLine className="size-4 text-muted-foreground" />
             </DropdownMenuTrigger>
             <DropdownMenuContent>
                 {settingsLinks.map((group, index) => (
-                    <Fragment key={group.title}>
+                    <Fragment key={group.label}>
                         {index > 0 && <DropdownMenuSeparator />}
                         <DropdownMenuGroup>
-                            <DropdownMenuLabel>{group.title}</DropdownMenuLabel>
+                            <DropdownMenuLabel>{group.label}</DropdownMenuLabel>
                             {group.links.map((item) => (
                                 <DropdownMenuItem
                                     key={toUrl(item.href)}
@@ -61,7 +61,7 @@ export const SettingsMenu = () => {
                                     render={<Link href={item.href} prefetch />}
                                 >
                                     <item.icon className="size-4" />
-                                    {item.title}
+                                    {item.label}
                                 </DropdownMenuItem>
                             ))}
                         </DropdownMenuGroup>
