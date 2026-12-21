@@ -9,11 +9,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { useState } from "react";
-import { Link, router, usePage } from "@inertiajs/react";
+import { router, usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { formatRelativeTime } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 
+import { Link } from "@inertiajs/react";
 import { RiNotification3Line, RiNotificationOffLine } from "@remixicon/react";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Button } from "@/components/ui/button";

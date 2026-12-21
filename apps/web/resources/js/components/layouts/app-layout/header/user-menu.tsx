@@ -1,3 +1,9 @@
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+
 import type { TUser } from "@/types/models";
 
 import { useState } from "react";
@@ -13,18 +19,14 @@ import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { LinkSection } from "@/components/elements/link-section";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserMenuContent } from "./user-menu-content";
 
 export const UserMenu = ({ user }: { user: TUser }) => {
     const externalLinks = profileLinks.find((section) => section.label === "External")?.links ?? [];
-    const personalLinks = settingsLinks.find((section) => section.label === "Personal")?.links ?? [];
+    const personalLinks =
+        settingsLinks.find((section) => section.label === "Personal")?.links ?? [];
     const isMobile = useIsMobile();
     const getInitials = useInitials();
     const [isOpen, setIsOpen] = useState(false);

@@ -1,11 +1,10 @@
 import type { ComponentProps } from "react";
 
-import { Link } from "@inertiajs/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { withRememberedQuery } from "@/lib/remembered-query";
 
 import { RiArrowLeftLine } from "@remixicon/react";
-
+import { Link } from "@inertiajs/react";
 import { Breadcrumbs } from "./breadcrumbs";
 
 export const HeaderStart = ({

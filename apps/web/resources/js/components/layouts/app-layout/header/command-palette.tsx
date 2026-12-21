@@ -1,13 +1,3 @@
-import type { RemixiconComponentType } from "@remixicon/react";
-
-import { useEffect, useState } from "react";
-import { router } from "@inertiajs/react";
-import { useAppearance } from "@/hooks/use-appearance";
-import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
-import { mainMenuLinks, profileLinks, settingsLinks } from "@/lib/links";
-import { toUrl } from "@/lib/utils";
-import { useIsMobile } from "@/hooks/use-mobile";
-
 import {
     RiAddLine,
     RiComputerLine,
@@ -18,9 +8,7 @@ import {
     RiSearchLine,
     RiSunLine,
 } from "@remixicon/react";
-import { ResponsivePopup } from "@/components/elements/responsive-popup";
-import { Button } from "@/components/ui/button";
-import { Kbd, KbdGroup } from "@/components/ui/kbd";
+
 import {
     Command,
     CommandDialog,
@@ -31,6 +19,20 @@ import {
     CommandList,
     CommandSeparator,
 } from "@/components/ui/command";
+
+import type { RemixiconComponentType } from "@remixicon/react";
+
+import { useEffect, useState } from "react";
+import { router } from "@inertiajs/react";
+import { useAppearance } from "@/hooks/use-appearance";
+import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
+import { mainMenuLinks, profileLinks, settingsLinks } from "@/lib/links";
+import { toUrl } from "@/lib/utils";
+import { useIsMobile } from "@/hooks/use-mobile";
+
+import { ResponsivePopup } from "@/components/elements/responsive-popup";
+import { Button } from "@/components/ui/button";
+import { Kbd, KbdGroup } from "@/components/ui/kbd";
 
 type TCommand = {
     title: string;
@@ -59,7 +61,11 @@ const goToCommands: TCommand[] = mainMenuLinks.flatMap((section) =>
 const reportCommands: TCommand[] =
     mainMenuLinks
         .find((section) => section.label === "Reports")
-        ?.links.map((link) => ({ title: `${link.label} report`, href: link.href, icon: link.icon })) ?? [];
+        ?.links.map((link) => ({
+            title: `${link.label} report`,
+            href: link.href,
+            icon: link.icon,
+        })) ?? [];
 
 const settingsCommands: TCommand[] = settingsLinks.flatMap((section) =>
     section.links.map((link) => ({ title: link.label, href: link.href, icon: link.icon })),
