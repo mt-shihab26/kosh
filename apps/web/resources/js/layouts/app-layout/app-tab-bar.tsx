@@ -3,7 +3,7 @@ import type { RemixiconComponentType } from "@remixicon/react";
 import { Link } from "@inertiajs/react";
 import { RiAddLine } from "@remixicon/react";
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import { navSections, tabLinks } from "@/lib/links";
+import { moreLinks, tabLinks } from "@/lib/links";
 import { withRememberedQuery } from "@/lib/remembered-query";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
@@ -45,7 +45,8 @@ export const AppTabBar = () => {
     const accountId = route().current("accounts.show") ? route().params.account : undefined;
 
     const [home, transactions, budgets, more] = tabLinks;
-    const isInMore = navSections
+    const isInMore = moreLinks
+        .flatMap((group) => group.links)
         .flatMap((section) => section.links)
         .some((link) => link.href !== budgets.href && isCurrentOrParentUrl(link.href));
     const tabs = [home, transactions, budgets].map((link) => ({

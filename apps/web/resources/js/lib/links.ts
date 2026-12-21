@@ -1,3 +1,5 @@
+import type { RemixiconComponentType } from "@remixicon/react";
+
 import {
     RiArrowLeftRightLine,
     RiBarChartGroupedLine,
@@ -19,54 +21,6 @@ import {
     RiUserLine,
     RiWallet3Line,
 } from "@remixicon/react";
-
-export const settingsLinks = [
-    {
-        title: "Personal",
-        links: [
-            {
-                title: "Profile",
-                href: route("settings.profile.edit"),
-                icon: RiUserLine,
-            },
-            {
-                title: "Security",
-                href: route("settings.security.edit"),
-                icon: RiShieldCheckLine,
-            },
-        ],
-    },
-    {
-        title: "Finance",
-        links: [
-            {
-                title: "Accounts",
-                href: route("accounts.index"),
-                icon: RiWallet3Line,
-            },
-            {
-                title: "Categories",
-                href: route("categories.index"),
-                icon: RiPriceTag3Line,
-            },
-            {
-                title: "Tags",
-                href: route("tags.index"),
-                icon: RiHashtag,
-            },
-            {
-                title: "Exchange rates",
-                href: route("exchange-rates.index"),
-                icon: RiExchangeDollarLine,
-            },
-            {
-                title: "Trash",
-                href: route("trash.index"),
-                icon: RiDeleteBinLine,
-            },
-        ],
-    },
-];
 
 export const mainLinks = [
     {
@@ -181,14 +135,6 @@ export const personalLinks = [
     },
 ];
 
-export const navSections = [
-    { title: "Money", links: moneyLinks },
-    { title: "Planning", links: planningLinks },
-    { title: "Reports", links: reportLinks },
-    { title: "Files", links: fileLinks },
-    { title: "Settings", links: personalLinks },
-];
-
 export const tabLinks = [
     ...mainLinks,
     {
@@ -202,5 +148,78 @@ export const tabLinks = [
         shortTitle: "More",
         href: route("more.index"),
         icon: RiMenuLine,
+    },
+];
+
+export const settingsLinks = [
+    {
+        title: "Personal",
+        links: [
+            {
+                title: "Profile",
+                href: route("settings.profile.edit"),
+                icon: RiUserLine,
+            },
+            {
+                title: "Security",
+                href: route("settings.security.edit"),
+                icon: RiShieldCheckLine,
+            },
+        ],
+    },
+    {
+        title: "Finance",
+        links: [
+            {
+                title: "Accounts",
+                href: route("accounts.index"),
+                icon: RiWallet3Line,
+            },
+            {
+                title: "Categories",
+                href: route("categories.index"),
+                icon: RiPriceTag3Line,
+            },
+            {
+                title: "Tags",
+                href: route("tags.index"),
+                icon: RiHashtag,
+            },
+            {
+                title: "Exchange rates",
+                href: route("exchange-rates.index"),
+                icon: RiExchangeDollarLine,
+            },
+            {
+                title: "Trash",
+                href: route("trash.index"),
+                icon: RiDeleteBinLine,
+            },
+        ],
+    },
+];
+
+export const moreLinks: {
+    label: string;
+    links: {
+        title: string;
+        links: {
+            title: string;
+            href: string;
+            icon: RemixiconComponentType;
+        }[];
+    }[];
+}[] = [
+    {
+        label: "Main menu",
+        links: [
+            { title: "Planning", links: planningLinks },
+            { title: "Reports", links: reportLinks },
+            { title: "Files", links: fileLinks },
+        ],
+    },
+    {
+        label: "Settings",
+        links: settingsLinks,
     },
 ];
