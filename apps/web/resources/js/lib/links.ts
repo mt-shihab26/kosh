@@ -1,5 +1,3 @@
-import type { RemixiconComponentType } from "@remixicon/react";
-
 import {
     RiArrowLeftRightLine,
     RiBarChartGroupedLine,
@@ -22,7 +20,16 @@ import {
     RiWallet3Line,
 } from "@remixicon/react";
 
-export const mainLinks = [
+import type { RemixiconComponentType } from "@remixicon/react";
+
+type TLink = {
+    title: string;
+    shortTitle?: string;
+    href: string;
+    icon: RemixiconComponentType;
+};
+
+export const mainLinks: TLink[] = [
     {
         title: "Dashboard",
         shortTitle: "Home",
@@ -37,7 +44,7 @@ export const mainLinks = [
     },
 ];
 
-export const planningLinks = [
+export const planningLinks: TLink[] = [
     {
         title: "Budgets",
         href: route("budgets.index"),
@@ -50,7 +57,7 @@ export const planningLinks = [
     },
 ];
 
-export const fileLinks = [
+export const fileLinks: TLink[] = [
     {
         title: "Attachments",
         href: route("attachments.index"),
@@ -68,7 +75,7 @@ export const fileLinks = [
     },
 ];
 
-export const reportLinks = [
+export const reportLinks: TLink[] = [
     {
         title: "Categories",
         href: route("reports.categories.index"),
@@ -86,7 +93,7 @@ export const reportLinks = [
     },
 ];
 
-export const externalLinks = [
+export const externalLinks: TLink[] = [
     {
         title: "Repository",
         href: "https://github.com/mt-shihab26/kosh",
@@ -94,7 +101,7 @@ export const externalLinks = [
     },
 ];
 
-export const moneyLinks = [
+export const moneyLinks: TLink[] = [
     {
         title: "Accounts",
         href: route("accounts.index"),
@@ -122,7 +129,7 @@ export const moneyLinks = [
     },
 ];
 
-export const personalLinks = [
+export const personalLinks: TLink[] = [
     {
         title: "Profile",
         href: route("settings.profile.edit"),
@@ -135,7 +142,7 @@ export const personalLinks = [
     },
 ];
 
-export const tabLinks = [
+export const tabLinks: TLink[] = [
     ...mainLinks,
     {
         title: "Budgets",
@@ -151,13 +158,18 @@ export const tabLinks = [
     },
 ];
 
-export const mainMenuLinks = [
+type TLinkSection = {
+    title: string;
+    links: TLink[];
+};
+
+export const mainMenuLinks: TLinkSection[] = [
     { title: "Planning", links: planningLinks },
     { title: "Reports", links: reportLinks },
     { title: "Files", links: fileLinks },
 ];
 
-export const settingsLinks = [
+export const settingsLinks: TLinkSection[] = [
     {
         title: "Personal",
         links: [
@@ -205,17 +217,12 @@ export const settingsLinks = [
     },
 ];
 
-export const moreLinks: {
+type TMoreLink = {
     label: string;
-    links: {
-        title: string;
-        links: {
-            title: string;
-            href: string;
-            icon: RemixiconComponentType;
-        }[];
-    }[];
-}[] = [
+    links: TLinkSection[];
+};
+
+export const moreLinks: TMoreLink[] = [
     {
         label: "Main menu",
         links: mainMenuLinks,
