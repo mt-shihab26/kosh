@@ -11,7 +11,7 @@ import { formatNumber, formatPath, formatTransactionTitle } from "@/lib/formats"
 
 import { Link, router } from "@inertiajs/react";
 import { RiDeleteBinLine, RiEditLine, RiRepeatLine, RiRepeat2Line } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
 import { Money } from "@/components/elements/money";
 import { TagBadge } from "@/components/elements/tag-badge";

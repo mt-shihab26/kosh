@@ -19,7 +19,7 @@ import {
     RiInboxUnarchiveLine,
     RiScales3Line,
 } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";

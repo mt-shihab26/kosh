@@ -7,7 +7,7 @@ import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Heading } from "@/components/screens/settings/heading";

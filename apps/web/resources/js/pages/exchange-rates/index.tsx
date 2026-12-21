@@ -2,7 +2,7 @@ import type { TCurrency } from "@/types/enums";
 
 import { useForm } from "@inertiajs/react";
 
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { NumberInput } from "@/components/forms/number-input";
 import { Heading } from "@/components/screens/settings/heading";

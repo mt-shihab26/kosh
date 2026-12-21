@@ -1,7 +1,7 @@
 import { useForm } from "@inertiajs/react";
 import { useMemo, useState } from "react";
 
-import { AuthLayout } from "@/layouts/auth-layout";
+import { AuthLayout } from "@/components/layouts/auth-layout";
 import { Form } from "@/components/forms/form";
 import { OtpInput } from "@/components/forms/otp-input";
 import { TextInput } from "@/components/forms/text-input";

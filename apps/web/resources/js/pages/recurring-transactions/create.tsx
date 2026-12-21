@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { RecurringTransactionForm } from "@/components/screens/recurring-transactions/form";
 
 type TFormProps = ComponentProps<typeof RecurringTransactionForm>;

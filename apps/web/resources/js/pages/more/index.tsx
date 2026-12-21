@@ -2,7 +2,7 @@ import { moreLinks } from "@/lib/links";
 
 import { LinkSection } from "@/components/elements/link-section";
 import { PageHeader } from "@/components/elements/page-header";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 
 const More = () => {
     return (

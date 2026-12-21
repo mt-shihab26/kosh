@@ -8,7 +8,7 @@ import { COLORS } from "@/lib/colors";
 
 import { Link, router } from "@inertiajs/react";
 import { RiArrowLeftRightLine, RiDeleteBinLine, RiEditLine, RiHashtag } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
 import { CategoryTotals, TotalAmounts } from "@/components/screens/categories/totals";

@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { TotalBalance } from "@/components/elements/total-balance";
 import { AccountBalances } from "@/components/screens/dashboard/account-balances";
 import { PeriodSummary } from "@/components/screens/dashboard/period-summary";

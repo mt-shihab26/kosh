@@ -7,7 +7,7 @@ import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiHashtag } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Heading } from "@/components/screens/settings/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";

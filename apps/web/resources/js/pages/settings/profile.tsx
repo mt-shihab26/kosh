@@ -4,7 +4,7 @@ import type { TCurrencyOption } from "@/types/options";
 import { useForm, usePage } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { TextInput } from "@/components/forms/text-input";
 import { PasswordInput } from "@/components/forms/password-input";

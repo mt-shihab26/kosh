@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiFundsLine } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { EmptyState } from "@/components/elements/empty-state";
 import { PageHeader } from "@/components/elements/page-header";
 import { BudgetRow } from "@/components/screens/budgets/row";

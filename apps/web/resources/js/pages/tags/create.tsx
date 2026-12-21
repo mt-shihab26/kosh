@@ -1,4 +1,4 @@
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { TagForm } from "@/components/screens/tags/form";
 
 const CreateTag = () => {

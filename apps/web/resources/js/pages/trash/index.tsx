@@ -2,7 +2,7 @@ import { router } from "@inertiajs/react";
 import { useState } from "react";
 
 import { RiArrowGoBackLine, RiDeleteBin2Line, RiDeleteBinLine } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { DateTime } from "@/components/elements/date-time";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { EmptyState } from "@/components/elements/empty-state";

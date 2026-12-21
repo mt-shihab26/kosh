@@ -1,6 +1,6 @@
 import { useForm } from "@inertiajs/react";
 
-import { AuthLayout } from "@/layouts/auth-layout";
+import { AuthLayout } from "@/components/layouts/auth-layout";
 import { RiLoaderLine } from "@remixicon/react";
 import { Form } from "@/components/forms/form";
 import { TextInput } from "@/components/forms/text-input";

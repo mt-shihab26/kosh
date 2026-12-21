@@ -21,7 +21,7 @@ import {
     RiMore2Line,
     RiRepeatLine,
 } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionRow } from "@/components/screens/transactions/row";
 import { DayHeader } from "@/components/screens/transactions/day-header";

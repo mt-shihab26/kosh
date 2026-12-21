@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 import type { TCategory } from "@/types/models";
 
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { BudgetForm } from "@/components/screens/budgets/form";
 import { DeleteButton } from "@/components/elements/delete-button";
 

@@ -3,7 +3,7 @@ import type { TCurrency } from "@/types/enums";
 import type { TReportCategory } from "@/components/screens/reports/categories/breakdown";
 
 import { RiPieChartLine } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { PageHeader } from "@/components/elements/page-header";
 import { EmptyState } from "@/components/elements/empty-state";
 import { ReportLinks } from "@/components/screens/reports/report-links";
