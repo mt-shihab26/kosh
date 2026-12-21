@@ -12,22 +12,26 @@ import { RiArrowLeftRightLine, RiFundsLine, RiLayoutGridLine, RiMenuLine } from 
 
 const tabLinks = [
     {
-        label: "Dashboard",
+        title: "Dashboard",
+        shortTitle: "Home",
         href: route("dashboard.index"),
         icon: RiLayoutGridLine,
     },
     {
-        label: "Transactions",
+        title: "Transactions",
+        shortTitle: "Transactions",
         href: route("transactions.index"),
         icon: RiArrowLeftRightLine,
     },
     {
-        label: "Budgets",
+        title: "Budgets",
+        shortTitle: "Budgets",
         href: route("budgets.index"),
         icon: RiFundsLine,
     },
     {
-        label: "More",
+        title: "More",
+        shortTitle: "More",
         href: route("more.index"),
         icon: RiMenuLine,
     },
@@ -89,7 +93,7 @@ export const AppTabBar = () => {
             >
                 <div className="mx-auto grid h-16 max-w-xl grid-cols-5">
                     {tabs.slice(0, 2).map((tab) => (
-                        <Tab key={tab.label} {...tab} />
+                        <Tab key={tab.title} {...tab} />
                     ))}
                     <div className="flex items-center justify-center">
                         <Tooltip>
