@@ -8,7 +8,8 @@ import {
     SidebarMenuItem,
 } from "@/components/ui/sidebar";
 
-import { externalLinks, mainLinks } from "@/lib/links";
+import { profileLinks } from "@/lib/links";
+import { RiArrowLeftRightLine, RiLayoutGridLine } from "@remixicon/react";
 
 import { Link } from "@inertiajs/react";
 
@@ -16,6 +17,13 @@ import { AppLogo } from "./app-logo";
 import { NavFooter } from "./nav-footer";
 import { NavMain } from "./nav-main";
 import { NavUser } from "./nav-user";
+
+const mainLinks = [
+    { title: "Dashboard", href: route("dashboard.index"), icon: RiLayoutGridLine },
+    { title: "Transactions", href: route("transactions.index"), icon: RiArrowLeftRightLine },
+];
+
+const externalLinks = profileLinks.find((section) => section.label === "External")?.links ?? [];
 
 export const AppSidebar = () => {
     return (
@@ -38,7 +46,10 @@ export const AppSidebar = () => {
             </SidebarContent>
 
             <SidebarFooter>
-                <NavFooter items={externalLinks} className="mt-auto" />
+                <NavFooter
+                    items={externalLinks.map((link) => ({ ...link, title: link.label }))}
+                    className="mt-auto"
+                />
                 <NavUser />
             </SidebarFooter>
         </Sidebar>

@@ -9,7 +9,7 @@ import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
-import { externalLinks, personalLinks } from "@/lib/links";
+import { profileLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
@@ -20,6 +20,8 @@ import { UserInfo } from "./user-info";
 
 export const UserMenuContent = ({ user }: { user: TUser }) => {
     const cleanup = useMobileNavigation();
+    const personalLinks = profileLinks.find((section) => section.label === "Internal")?.links ?? [];
+    const externalLinks = profileLinks.find((section) => section.label === "External")?.links ?? [];
 
     const handleLogout = () => {
         cleanup();

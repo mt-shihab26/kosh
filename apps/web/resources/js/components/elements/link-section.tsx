@@ -1,7 +1,8 @@
-import type { RemixiconComponentType } from "@remixicon/react";
+import type { TLink } from "@/types/utils";
 
 import { Link } from "@inertiajs/react";
 import { RiArrowRightSLine } from "@remixicon/react";
+import { toUrl } from "@/lib/utils";
 
 export const LinkSection = ({
     title,
@@ -9,7 +10,7 @@ export const LinkSection = ({
     onNavigate,
 }: {
     title: string;
-    links: { title: string; href: string; icon: RemixiconComponentType }[];
+    links: TLink[];
     onNavigate?: () => void;
 }) => {
     return (
@@ -20,13 +21,15 @@ export const LinkSection = ({
             <div className="flex flex-col divide-y border">
                 {links.map((link) => (
                     <Link
-                        key={link.href}
+                        key={toUrl(link.href)}
                         href={link.href}
                         prefetch
                         onClick={onNavigate}
                         className="flex h-12 cursor-pointer items-center gap-3 px-3 text-sm transition-colors hover:bg-muted/50 active:bg-muted"
                     >
-                        <link.icon className="size-5 shrink-0 text-muted-foreground" />
+                        {link.icon && (
+                            <link.icon className="size-5 shrink-0 text-muted-foreground" />
+                        )}
                         <span className="flex-1">{link.title}</span>
                         <RiArrowRightSLine className="size-5 text-muted-foreground" />
                     </Link>

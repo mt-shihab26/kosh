@@ -1,11 +1,12 @@
 import { Link } from "@inertiajs/react";
 
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import { reportLinks } from "@/lib/links";
+import { mainMenuLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
 
 export const ReportLinks = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();
+    const reportLinks = mainMenuLinks.find((section) => section.label === "Reports")?.links ?? [];
 
     return (
         <nav

@@ -17,7 +17,11 @@ const More = () => {
                                 <LinkSection
                                     key={section.label}
                                     title={section.label}
-                                    links={section.links}
+                                    links={section.links.map((link) => ({
+                                        title: link.label,
+                                        href: link.href,
+                                        icon: link.icon,
+                                    }))}
                                 />
                             ))}
                         </div>

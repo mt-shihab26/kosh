@@ -4,7 +4,7 @@ import { useState } from "react";
 import { router } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { externalLinks, personalLinks } from "@/lib/links";
+import { profileLinks, settingsLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
@@ -23,6 +23,8 @@ import { ThemeSwitch } from "./theme-switch";
 import { UserMenuContent } from "./user-menu-content";
 
 export const UserMenu = ({ user }: { user: TUser }) => {
+    const externalLinks = profileLinks.find((section) => section.label === "External")?.links ?? [];
+    const personalLinks = settingsLinks.find((section) => section.label === "Personal")?.links ?? [];
     const isMobile = useIsMobile();
     const getInitials = useInitials();
     const [isOpen, setIsOpen] = useState(false);
@@ -87,7 +89,15 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                     <RiArrowRightSLine className="size-5 text-muted-foreground" />
                 </Link>
 
-                <LinkSection title="Settings" links={personalLinks} onNavigate={close} />
+                <LinkSection
+                    title="Settings"
+                    links={personalLinks.map((link) => ({
+                        title: link.label,
+                        href: link.href,
+                        icon: link.icon,
+                    }))}
+                    onNavigate={close}
+                />
 
                 <section className="flex flex-col gap-1.5">
                     <h3 className="px-1 text-xs font-medium tracking-wider text-muted-foreground uppercase">

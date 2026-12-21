@@ -10,7 +10,6 @@ import { HeaderStart } from "./header-start";
 import { HeaderBalance } from "./header-balance";
 import { CommandPalette } from "./command-palette";
 import { NotificationBell } from "./notification-bell";
-import { DesktopNav } from "./desktop-nav";
 
 export const AppHeader = ({
     breadcrumbs = [],
