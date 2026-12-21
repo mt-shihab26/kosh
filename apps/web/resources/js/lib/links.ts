@@ -25,91 +25,6 @@ type TLink = {
     icon: RemixiconComponentType;
 };
 
-export const planningLinks: TLink[] = [
-    {
-        label: "Budgets",
-        href: route("budgets.index"),
-        icon: RiFundsLine,
-    },
-    {
-        label: "Recurring",
-        href: route("recurring-transactions.index"),
-        icon: RiRepeatLine,
-    },
-];
-
-export const fileLinks: TLink[] = [
-    {
-        label: "Attachments",
-        href: route("attachments.index"),
-        icon: RiAttachment2,
-    },
-    {
-        label: "Import",
-        href: route("imports.index"),
-        icon: RiFileUploadLine,
-    },
-    {
-        label: "Export",
-        href: route("exports.index"),
-        icon: RiFileDownloadLine,
-    },
-];
-
-export const reportLinks: TLink[] = [
-    {
-        label: "Categories",
-        href: route("reports.categories.index"),
-        icon: RiPieChartLine,
-    },
-    {
-        label: "Net worth",
-        href: route("reports.net-worth.index"),
-        icon: RiLineChartLine,
-    },
-    {
-        label: "Monthly comparison",
-        href: route("reports.comparison.index"),
-        icon: RiBarChartGroupedLine,
-    },
-];
-
-export const externalLinks: TLink[] = [
-    {
-        label: "Repository",
-        href: "https://github.com/mt-shihab26/kosh",
-        icon: RiGitRepositoryLine,
-    },
-];
-
-export const moneyLinks: TLink[] = [
-    {
-        label: "Accounts",
-        href: route("accounts.index"),
-        icon: RiWallet3Line,
-    },
-    {
-        label: "Categories",
-        href: route("categories.index"),
-        icon: RiPriceTag3Line,
-    },
-    {
-        label: "Tags",
-        href: route("tags.index"),
-        icon: RiHashtag,
-    },
-    {
-        label: "Exchange rates",
-        href: route("exchange-rates.index"),
-        icon: RiExchangeDollarLine,
-    },
-    {
-        label: "Trash",
-        href: route("trash.index"),
-        icon: RiDeleteBinLine,
-    },
-];
-
 export const personalLinks: TLink[] = [
     {
         label: "Profile",
@@ -123,15 +38,75 @@ export const personalLinks: TLink[] = [
     },
 ];
 
+export const externalLinks: TLink[] = [
+    {
+        label: "Repository",
+        href: "https://github.com/mt-shihab26/kosh",
+        icon: RiGitRepositoryLine,
+    },
+];
+
 type TLinkSection = {
     label: string;
     links: TLink[];
 };
 
 export const mainMenuLinks: TLinkSection[] = [
-    { label: "Planning", links: planningLinks },
-    { label: "Reports", links: reportLinks },
-    { label: "Files", links: fileLinks },
+    {
+        label: "Planning",
+        links: [
+            {
+                label: "Budgets",
+                href: route("budgets.index"),
+                icon: RiFundsLine,
+            },
+            {
+                label: "Recurring",
+                href: route("recurring-transactions.index"),
+                icon: RiRepeatLine,
+            },
+        ],
+    },
+    {
+        label: "Reports",
+        links: [
+            {
+                label: "Categories",
+                href: route("reports.categories.index"),
+                icon: RiPieChartLine,
+            },
+            {
+                label: "Net worth",
+                href: route("reports.net-worth.index"),
+                icon: RiLineChartLine,
+            },
+            {
+                label: "Monthly comparison",
+                href: route("reports.comparison.index"),
+                icon: RiBarChartGroupedLine,
+            },
+        ],
+    },
+    {
+        label: "Files",
+        links: [
+            {
+                label: "Attachments",
+                href: route("attachments.index"),
+                icon: RiAttachment2,
+            },
+            {
+                label: "Import",
+                href: route("imports.index"),
+                icon: RiFileUploadLine,
+            },
+            {
+                label: "Export",
+                href: route("exports.index"),
+                icon: RiFileDownloadLine,
+            },
+        ],
+    },
 ];
 
 export const settingsLinks: TLinkSection[] = [
