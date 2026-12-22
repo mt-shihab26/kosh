@@ -4,6 +4,7 @@ namespace App\Http\Controllers\General;
 
 use App\Http\Controllers\Controller;
 use App\Models\File;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -24,14 +25,19 @@ class FileController extends Controller
         $path = $isThumbnail ? $file->thumbnail_path : $file->path;
         $mimeType = $isThumbnail ? 'image/webp' : $file->mime_type;
 
-        abort_unless(Storage::disk($file->disk)->exists($path), 404);
+        /** @var FilesystemAdapter $disk */
+        $disk = Storage::disk($file->disk);
+
+        abort_unless($disk->exists($path), 404);
 
         $isInline = $isThumbnail || $file->isImage() || $file->mime_type === 'application/pdf';
 
-        return Storage::disk($file->disk)->response($path, $file->name, [
+        $headers = [
             'Content-Type' => $mimeType,
             'X-Content-Type-Options' => 'nosniff',
             'Cache-Control' => 'private, max-age=31536000, immutable',
-        ], $isInline ? 'inline' : 'attachment');
+        ];
+
+        return $disk->response($path, $file->name, $headers, $isInline ? 'inline' : 'attachment');
     }
 }

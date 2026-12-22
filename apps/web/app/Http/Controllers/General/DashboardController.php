@@ -49,7 +49,7 @@ class DashboardController extends Controller
         $balances = $user->balances();
         $owed = $user->balances(...AccountType::liabilities());
 
-        return inertia('dashboard', [
+        return inertia('general/dashboard', [
             'balances' => $balances,
             'owed' => $owed,
             'combined' => $user->combinedBalance($balances, $owed),

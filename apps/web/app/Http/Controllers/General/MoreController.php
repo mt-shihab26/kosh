@@ -12,6 +12,6 @@ class MoreController extends Controller
      */
     public function index(): Response
     {
-        return inertia('more/index');
+        return inertia('general/more');
     }
 }
