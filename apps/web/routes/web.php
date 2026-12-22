@@ -1,10 +1,10 @@
 <?php
 
-use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\FileController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\MoreController;
-use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\General\DashboardController;
+use App\Http\Controllers\General\FileController;
+use App\Http\Controllers\General\HomeController;
+use App\Http\Controllers\General\MoreController;
+use App\Http\Controllers\General\NotificationController;
 use App\Http\Controllers\Reports\CategoryController as ReportCategoryController;
 use App\Http\Controllers\Reports\ComparisonController;
 use App\Http\Controllers\Reports\NetWorthController;
