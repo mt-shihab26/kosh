@@ -1,12 +1,12 @@
 <?php
 
-namespace App\Http\Requests\Categories;
+namespace App\Http\Requests\Settings\Tags;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class IndexCategoryRequest extends FormRequest
+class IndexTagRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -25,7 +25,6 @@ class IndexCategoryRequest extends FormRequest
     {
         return [
             'search' => ['nullable', 'string', 'max:255'],
-            'status' => ['nullable', Rule::in(['all', 'active', 'archived'])],
             'sort' => ['nullable', Rule::in(['latest', 'oldest', 'name_asc', 'name_desc'])],
         ];
     }

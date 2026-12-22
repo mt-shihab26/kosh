@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Settings;
 
-use App\Http\Requests\PeriodRequest;
-use App\Http\Requests\Tags\IndexTagRequest;
-use App\Http\Requests\Tags\StoreTagRequest;
-use App\Http\Requests\Tags\UpdateTagRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\Tags\IndexTagRequest;
+use App\Http\Requests\Settings\Tags\ShowTagRequest;
+use App\Http\Requests\Settings\Tags\StoreTagRequest;
+use App\Http\Requests\Settings\Tags\UpdateTagRequest;
 use App\Models\Category;
 use App\Models\Tag;
 use Illuminate\Database\Eloquent\Builder;
@@ -74,7 +75,7 @@ class TagController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PeriodRequest $request, Tag $tag): Response
+    public function show(ShowTagRequest $request, Tag $tag): Response
     {
         abort_unless($tag->user_id === $request->user()->id, 404);
 

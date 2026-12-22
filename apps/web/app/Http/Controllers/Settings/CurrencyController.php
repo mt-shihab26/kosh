@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Settings;
 
 use App\Enums\Currency;
-use App\Http\Requests\Currency\UpdateDefaultCurrencyRequest;
-use App\Http\Requests\ExchangeRates\UpdateExchangeRatesRequest;
-use App\Http\Requests\Settings\AppearanceUpdateRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\Currency\AppearanceUpdateRequest;
+use App\Http\Requests\Settings\Currency\UpdateCurrencyRequest;
+use App\Http\Requests\Settings\Currency\UpdateExchangeRatesRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -55,7 +56,7 @@ class CurrencyController extends Controller
     /**
      * Update the user's default currency.
      */
-    public function update(UpdateDefaultCurrencyRequest $request): RedirectResponse
+    public function update(UpdateCurrencyRequest $request): RedirectResponse
     {
         $request->user()->update($request->validated());
 

@@ -1,13 +1,13 @@
 <?php
 
-namespace App\Http\Requests\Currency;
+namespace App\Http\Requests\Settings\Currency;
 
 use App\Enums\Currency;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateDefaultCurrencyRequest extends FormRequest
+class UpdateCurrencyRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.

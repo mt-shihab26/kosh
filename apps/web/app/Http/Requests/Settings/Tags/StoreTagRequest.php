@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Tags;
+namespace App\Http\Requests\Settings\Tags;
 
 use App\Enums\Color;
 use App\Models\Tag;
@@ -9,7 +9,7 @@ use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateTagRequest extends FormRequest
+class StoreTagRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -41,7 +41,7 @@ class UpdateTagRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                new UniqueTagName($this->user(), $this->route('tag')),
+                new UniqueTagName($this->user()),
             ],
             'color' => ['nullable', Rule::enum(Color::class)],
             'description' => ['nullable', 'string', 'max:255'],

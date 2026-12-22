@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Settings;
 
 use App\Enums\FileCollection;
-use App\Http\Requests\Categories\IndexCategoryRequest;
-use App\Http\Requests\Categories\StoreCategoryRequest;
-use App\Http\Requests\Categories\UpdateCategoryRequest;
-use App\Http\Requests\PeriodRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\Categories\IndexCategoryRequest;
+use App\Http\Requests\Settings\Categories\ShowCategoryRequest;
+use App\Http\Requests\Settings\Categories\StoreCategoryRequest;
+use App\Http\Requests\Settings\Categories\UpdateCategoryRequest;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\File;
@@ -104,7 +105,7 @@ class CategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PeriodRequest $request, Category $category): Response
+    public function show(ShowCategoryRequest $request, Category $category): Response
     {
         abort_unless($category->user_id === $request->user()->id, 404);
 
