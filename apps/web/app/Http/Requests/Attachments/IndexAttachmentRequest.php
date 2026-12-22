@@ -26,7 +26,7 @@ class IndexAttachmentRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:255'],
             'kind' => ['nullable', Rule::in(['all', 'image', 'pdf', 'other'])],
-            'tag_id' => ['nullable', 'uuid', Rule::exists('tags', 'id')->where('user_id', $this->user()->id)],
+            'tag_id' => ['nullable', 'uuid', Rule::exists('tags', 'id')->withoutTrashed()->where('user_id', $this->user()->id)],
             'sort' => ['nullable', Rule::in(['latest', 'oldest', 'largest', 'name_asc'])],
         ];
     }

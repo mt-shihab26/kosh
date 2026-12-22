@@ -5,27 +5,30 @@ import { formatCount } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
-import { Link } from "@inertiajs/react";
-import { RiArrowLeftRightLine, RiEditLine, RiHashtag } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { Link, router } from "@inertiajs/react";
+import { RiArrowLeftRightLine, RiDeleteBinLine, RiEditLine, RiHashtag } from "@remixicon/react";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
 import { CategoryTotals, TotalAmounts } from "@/components/screens/categories/totals";
 import { Button } from "@/components/ui/button";
-import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { ActionsMenu } from "@/components/elements/actions-menu";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
+import { MonthSwitcher } from "@/components/filters/month-switcher";
 
 const ShowTag = ({
     tag,
     recentTransactions,
+    period,
 }: {
     tag: TTag & {
         transactions_count: number;
         totals: ComponentProps<typeof CategoryTotals>["totals"];
     };
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    period: ComponentProps<typeof MonthSwitcher>["value"];
 }) => {
-    const transactionsHref = route("transactions.index", { tag_id: tag.id, from: "", to: "" });
+    const transactionsHref = route("transactions.index", { tag_id: tag.id, ...period });
 
     return (
         <AppLayout
@@ -74,18 +77,37 @@ const ShowTag = ({
                         <span className="hidden sm:inline">Edit</span>
                     </Button>
 
-                    <DeleteDialog
-                        title="Delete tag"
-                        description={
-                            tag.transactions_count > 0
-                                ? `Are you sure you want to delete "${tag.name}"? It is removed from ${formatCount(tag.transactions_count, "transaction")}, which are kept. This cannot be undone.`
-                                : `Are you sure you want to delete "${tag.name}"? This cannot be undone.`
-                        }
-                        action="Delete tag"
-                        url={route("tags.destroy", tag.id)}
+                    <ActionsMenu
+                        actions={[
+                            {
+                                label: "Delete",
+                                icon: RiDeleteBinLine,
+                                isDestructive: true,
+                                onClick: () => router.delete(route("tags.destroy", tag.id)),
+                            },
+                        ]}
                     />
                 </div>
             </div>
+
+            <MonthSwitcher
+                value={period}
+                className="sm:self-start"
+                onChange={(range) =>
+                    router.get(route("tags.show", tag.id), range, {
+                        preserveScroll: true,
+                        preserveState: true,
+                        replace: true,
+                    })
+                }
+                onClear={() =>
+                    router.get(
+                        route("tags.show", tag.id),
+                        {},
+                        { preserveScroll: true, replace: true },
+                    )
+                }
+            />
 
             <DetailList>
                 <DetailRow label="Income" valueClassName="font-medium text-income tabular-nums">

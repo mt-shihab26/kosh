@@ -23,6 +23,18 @@ enum BudgetPeriod: string
     }
 
     /**
+     * Get the word for one period, as in "this week".
+     */
+    public function noun(): string
+    {
+        return match ($this) {
+            self::Weekly => "Week",
+            self::Monthly => "Month",
+            self::Yearly => "Year",
+        };
+    }
+
+    /**
      * Get the first day of the period a date falls in, so Dec 15, 2026 is in the month from Dec 1.
      */
     public function startOf(Carbon $date): Carbon

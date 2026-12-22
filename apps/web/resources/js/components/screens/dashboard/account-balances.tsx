@@ -1,10 +1,11 @@
 import type { TAccount, TFile } from "@/types/models";
 
 import { cn } from "@/lib/utils";
+import { ACCOUNT_TYPE_ICONS } from "@/lib/icons";
 
 import { Link } from "@inertiajs/react";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
-import { Money } from "@/components/elements/money";
+import { AccountBalance } from "@/components/elements/account-balance";
 
 export const AccountBalances = ({
     accounts,
@@ -39,7 +40,7 @@ export const AccountBalances = ({
                             color={account.color}
                             icon={account.icon}
                             logo={account.logo?.url}
-                            fallback="wallet"
+                            fallback={ACCOUNT_TYPE_ICONS[account.type]}
                             className="size-8"
                         />
                         <span className="min-w-0 flex-1 truncate text-sm">{account.name}</span>
@@ -49,7 +50,11 @@ export const AccountBalances = ({
                                 balance < 0 && "text-expense",
                             )}
                         >
-                            <Money amount={balance} currency={account.currency} />
+                            <AccountBalance
+                                type={account.type}
+                                amount={balance}
+                                currency={account.currency}
+                            />
                         </span>
                     </Link>
                 );

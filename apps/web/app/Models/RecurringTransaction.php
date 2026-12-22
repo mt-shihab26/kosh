@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,7 @@ use Illuminate\Support\Facades\DB;
  * @property CarbonImmutable|null $archived_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
+ * @property CarbonImmutable|null $deleted_at
  * @property-read User $user
  * @property-read Account $account
  * @property-read Category|null $category
@@ -46,7 +48,7 @@ use Illuminate\Support\Facades\DB;
 class RecurringTransaction extends Model
 {
     /** @use HasFactory<RecurringTransactionFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -168,6 +170,10 @@ class RecurringTransaction extends Model
             $created++;
         }
 
+        if ($created > 0) {
+            Budget::notifyIfCrossed($this->user, Carbon::today());
+        }
+
         return $created;
     }
 
@@ -183,6 +189,7 @@ class RecurringTransaction extends Model
 
         if ($transaction !== null) {
             $this->process();
+            Budget::notifyIfCrossed($this->user, Carbon::today());
         }
 
         return $transaction;

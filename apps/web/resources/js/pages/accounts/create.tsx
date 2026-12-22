@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { AccountForm } from "@/components/screens/accounts/form";
 
 const CreateAccount = ({
@@ -20,7 +20,9 @@ const CreateAccount = ({
         >
             <div>
                 <h1 className="sr-only">New account</h1>
-                <p className="text-sm text-muted-foreground">Add a cash, bank or MFS account</p>
+                <p className="text-sm text-muted-foreground">
+                    Add a cash, bank, MFS, credit card or loan account
+                </p>
             </div>
 
             <AccountForm types={types} currencies={currencies} />

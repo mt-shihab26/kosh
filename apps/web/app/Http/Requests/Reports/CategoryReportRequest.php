@@ -26,7 +26,7 @@ class CategoryReportRequest extends FormRequest
     {
         return [
             'type' => ['nullable', Rule::in(['income', 'expense'])],
-            'category_id' => ['nullable', 'uuid', Rule::exists('categories', 'id')->where(fn (Builder $query) => $query->where('user_id', $this->user()->id))],
+            'category_id' => ['nullable', 'uuid', Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query->where('user_id', $this->user()->id))],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ];

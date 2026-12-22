@@ -34,14 +34,14 @@ class StoreRecurringTransactionRequest extends FormRequest
             'account_id' => [
                 'required',
                 'uuid',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->whereNull('archived_at')),
             ],
             'category_id' => [
                 'nullable',
                 'uuid',
-                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->whereNull('archived_at')),
             ],

@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { AccountForm } from "@/components/screens/accounts/form";
 
 const EditAccount = ({

@@ -19,6 +19,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 
 /**
@@ -34,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read User $user
  * @property-read Collection<int, Transaction> $transactions
  * @property-read Collection<int, File> $files
@@ -43,7 +45,7 @@ use Illuminate\Support\Carbon;
 class Account extends Model
 {
     /** @use HasFactory<AccountFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -63,12 +65,33 @@ class Account extends Model
     }
 
     /**
-     * Delete the account's files along with it.
+     * Take the account's recurring transactions along when it is deleted, and bring back the ones
+     * deleted with it when it is restored, matched by the same deleted_at. Its files stay until the
+     * account is deleted for good.
      */
     protected static function booted(): void
     {
-        static::deleting(function (Account $account): void {
-            $account->files->each->delete();
+        static::softDeleted(function (Account $account): void {
+            RecurringTransaction::query()
+                ->where('account_id', $account->id)
+                ->update(['deleted_at' => $account->deleted_at]);
+        });
+
+        static::restoring(function (Account $account): void {
+            RecurringTransaction::onlyTrashed()
+                ->where('account_id', $account->id)
+                ->where('deleted_at', $account->deleted_at)
+                ->update(['deleted_at' => null]);
+        });
+
+        static::forceDeleting(function (Account $account): void {
+            $account->files()->withTrashed()->get()->each->forceDelete();
+            $account->transactions()->onlyTrashed()->get()
+                ->map(fn (Transaction $transaction): Transaction => $transaction->transaction_id === null
+                    ? $transaction
+                    : Transaction::withTrashed()->findOrFail($transaction->transaction_id))
+                ->each->forceDelete();
+            RecurringTransaction::withTrashed()->where('account_id', $account->id)->forceDelete();
         });
     }
 

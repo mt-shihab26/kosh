@@ -63,7 +63,7 @@ Each account and category gets a color, plus either an icon or an uploaded logo,
 - [x] Use on account and category pages, pickers, transaction rows and dashboard top spending.
 - [x] Transaction rows show both: the category avatar with a small income/expense arrow badge in its corner. Transfers keep the ⇄ icon.
 - [x] Category color on top spending bars.
-- [ ] Category color on report charts, once a reports page exists.
+- [x] Category color on report charts, once a reports page exists.
 
 ## [x] Forms
 

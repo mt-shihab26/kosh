@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\AccountType;
 use App\Enums\Color;
+use App\Enums\Currency;
 use App\Enums\Icon;
 use App\Enums\TransactionType;
 use App\Support\Decimal;
@@ -15,6 +16,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Arr;
@@ -32,6 +34,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string $email
  * @property Carbon|null $email_verified_at
  * @property bool $hide_amounts
+ * @property Currency $currency
+ * @property Carbon|null $guide_dismissed_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -39,6 +43,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read Collection<int, Account> $accounts
  * @property-read Collection<int, Category> $categories
  * @property-read Collection<int, Transaction> $transactions
@@ -47,12 +52,22 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, File> $files
  * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['name', 'email', 'password', 'hide_amounts'])]
+#[Fillable(['name', 'email', 'password', 'hide_amounts', 'currency'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasUuids, Notifiable, PasskeyAuthenticatable, TwoFactorAuthenticatable;
+    use HasFactory, HasUuids, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
+
+    /**
+     * The default values of the user's attributes, matching the database defaults so a user that was
+     * just created has them too.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'currency' => Currency::Bdt->value,
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -64,26 +79,59 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return [
             'email_verified_at' => 'datetime',
             'hide_amounts' => 'boolean',
+            'currency' => Currency::class,
+            'guide_dismissed_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
     }
 
     /**
-     * Delete the user's stored files along with them. The database deletes the rows.
-     *
-     * Subcategories are detached from their parents first, since the database refuses
-     * to delete a category that still has subcategories, even in the same cascade.
+     * Delete all the user's data and stored files when they are deleted for good. A soft-deleted user
+     * keeps everything, hidden, since they can no longer log in, until the users:prune command
+     * deletes them for good 90 days later.
      */
     protected static function booted(): void
     {
-        static::deleting(function (User $user): void {
-            $user->categories()->whereNotNull('category_id')->update(['category_id' => null]);
+        static::forceDeleting(function (User $user): void {
+            $user->deleteAllData();
         });
 
-        static::deleted(function (User $user): void {
+        static::forceDeleted(function (User $user): void {
             Storage::disk(File::DISK)->deleteDirectory("files/{$user->id}");
         });
+    }
+
+    /**
+     * Delete every row the user owns in every table, deleted ones included, without waiting on
+     * the database's cascades: notifications and sessions have none.
+     *
+     * Rows that others point to go after them: tag links before tags and transactions, transactions
+     * before accounts, categories and recurring transactions, and subcategories are detached from
+     * their parents first, since the database refuses to delete a category that still has some.
+     */
+    public function deleteAllData(): void
+    {
+        $transactionIds = Transaction::withTrashed()->where('user_id', $this->id)->select('id');
+
+        DB::table('tag_transaction')->whereIn('transaction_id', $transactionIds)->delete();
+        Transaction::withTrashed()->where('user_id', $this->id)->whereNotNull('transaction_id')->forceDelete();
+        Transaction::withTrashed()->where('user_id', $this->id)->forceDelete();
+        RecurringTransaction::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Budget::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Category::withTrashed()->where('user_id', $this->id)->update(['category_id' => null]);
+        Category::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Tag::withTrashed()->where('user_id', $this->id)->forceDelete();
+        Account::withTrashed()->where('user_id', $this->id)->forceDelete();
+        File::withTrashed()->where('user_id', $this->id)->forceDelete();
+        ExchangeRate::withTrashed()->where('user_id', $this->id)->forceDelete();
+        $this->passkeys()->delete();
+        $this->notifications()->delete();
+        DB::table('password_reset_tokens')->where('email', $this->email)->delete();
+        DB::connection(config('session.connection'))
+            ->table(config('session.table', 'sessions'))
+            ->where('user_id', $this->id)
+            ->delete();
     }
 
     /**
@@ -137,6 +185,16 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get the exchange rates the user has entered.
+     *
+     * @return HasMany<ExchangeRate, $this>
+     */
+    public function exchangeRates(): HasMany
+    {
+        return $this->hasMany(ExchangeRate::class);
+    }
+
+    /**
      * Get the budgets owned by the user.
      *
      * @return HasMany<Budget, $this>
@@ -183,7 +241,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Get the total balance of the user's accounts, per currency, optionally only of one account type.
+     * Get the total balance of the user's accounts, per currency, optionally only of the given account types.
      *
      * Each total is the accounts' opening balances plus their income minus their expenses.
      * Archived accounts are left out, as if they were deleted. For example:
@@ -195,9 +253,12 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      *     $user->balances();                  // ["BDT" => "5000.00", "USD" => "150.00"]
      *     $user->balances(AccountType::Cash); // ["BDT" => "4000.00"]
      *
-     * @return array<string, string>
+     * Credit cards and loans count with their balance, which is negative while money is owed, so the
+     * total of all accounts is the user's net worth.
+     *
+     * @return array<string, numeric-string>
      */
-    public function balances(?AccountType $type = null): array
+    public function balances(AccountType ...$types): array
     {
         $movements = $this->transactions()
             ->selectRaw('account_id, sum(case when type = ? then amount else -amount end) as total', [TransactionType::Income->value])
@@ -207,7 +268,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->accounts()
             ->leftJoinSub($movements, 'movements', 'movements.account_id', '=', 'accounts.id')
             ->whereNull('accounts.archived_at')
-            ->when($type, fn ($q, AccountType $type) => $q->where('accounts.type', $type))
+            ->when($types, fn ($q, array $types) => $q->whereIn('accounts.type', $types))
             ->selectRaw('accounts.currency as currency, sum(accounts.opening_balance + coalesce(movements.total, 0)) as total')
             ->groupBy('accounts.currency')
             ->orderBy('accounts.currency')
@@ -218,13 +279,93 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get how much one unit of each currency is worth in the user's default currency, keyed by
+     * currency code, for the currencies they entered a rate for. For example:
+     *
+     *     $user->exchangeRatesToBase(); // ["USD" => "121.500000"]
+     *
+     * @return array<string, numeric-string>
+     */
+    public function exchangeRatesToBase(): array
+    {
+        return $this->exchangeRates()
+            ->where('base_currency', $this->currency)
+            ->toBase()
+            ->pluck('rate', 'currency')
+            ->all();
+    }
+
+    /**
+     * Add up amounts in several currencies as one amount in the user's default currency, using the
+     * rates they entered for it. A currency with no rate is left out of the total and listed as
+     * missing, so the caller can show it separately. For example, with 1 USD = 121.50 BDT:
+     *
+     *     $user->toBaseCurrency(["BDT" => "1000.00", "USD" => "10.00", "EUR" => "5.00"]);
+     *     // ["currency" => "BDT", "amount" => "2215.00", "missing" => ["EUR"]]
+     *
+     * Pass the rates from exchangeRatesToBase() when converting many amounts, to read them only once.
+     *
+     * @param  array<string, numeric-string>  $amounts
+     * @param  array<string, numeric-string>|null  $rates
+     * @return array{currency: string, amount: numeric-string, missing: list<string>}
+     */
+    public function toBaseCurrency(array $amounts, ?array $rates = null): array
+    {
+        $base = $this->currency->value;
+        $rates ??= $this->exchangeRatesToBase();
+
+        $total = '0.00';
+        $missing = [];
+
+        foreach ($amounts as $currency => $amount) {
+            if ($currency === $base) {
+                $total = bcadd($total, $amount, 2);
+            } elseif (isset($rates[$currency])) {
+                $total = bcadd($total, Decimal::multiply($amount, $rates[$currency]), 2);
+            } else {
+                $missing[] = $currency;
+            }
+        }
+
+        return ['currency' => $base, 'amount' => $total, 'missing' => $missing];
+    }
+
+    /**
+     * Get the user's balances, and what they owe, as one figure in their default currency, for when
+     * their accounts hold more than one currency. Null with one currency or none, since the balances
+     * already are one figure then. Currencies with no rate are listed as missing. For example:
+     *
+     *     $user->combinedBalance(["BDT" => "5000.00", "USD" => "10.00"], ["BDT" => "-1000.00"]);
+     *     // ["currency" => "BDT", "balance" => "6215.00", "owed" => "-1000.00", "missing" => []]
+     *
+     * @param  array<string, numeric-string>  $balances
+     * @param  array<string, numeric-string>  $owed
+     * @return array{currency: string, balance: numeric-string, owed: numeric-string, missing: list<string>}|null
+     */
+    public function combinedBalance(array $balances, array $owed = []): ?array
+    {
+        if (count($balances) < 2) {
+            return null;
+        }
+
+        $balance = $this->toBaseCurrency($balances);
+
+        return [
+            'currency' => $balance['currency'],
+            'balance' => $balance['amount'],
+            'owed' => $this->toBaseCurrency(array_diff_key($owed, array_flip($balance['missing'])))['amount'],
+            'missing' => $balance['missing'],
+        ];
+    }
+
+    /**
      * Get the current balance of each of the user's accounts, archived ones included, keyed by account id.
      *
      * Each balance is the account's opening balance plus its income minus its expenses. For example:
      *
      *     $user->accountBalances(); // ["9f1c…" => "4000.00", "9f1d…" => "1000.00"]
      *
-     * @return array<string, string>
+     * @return array<string, numeric-string>
      */
     public function accountBalances(): array
     {

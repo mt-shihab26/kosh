@@ -9,11 +9,14 @@ use App\Http\Requests\Transactions\IndexTransactionRequest;
 use App\Http\Requests\Transactions\StoreTransactionRequest;
 use App\Http\Requests\Transactions\UpdateTransactionRequest;
 use App\Models\Account;
+use App\Models\Budget;
 use App\Models\Category;
 use App\Models\File;
 use App\Models\Tag;
 use App\Models\Transaction;
+use App\Models\TransactionSplit;
 use App\Models\User;
+use App\Support\Decimal;
 use App\Support\Timezone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
@@ -41,7 +44,7 @@ class TransactionController extends Controller
             "account_id" => "",
             "category_id" => "",
             "tag_id" => "",
-            "from" => Carbon::today($timezone)->toDateString(),
+            "from" => Carbon::today($timezone)->startOfMonth()->toDateString(),
             "to" => Carbon::today($timezone)->toDateString(),
             "sort" => "latest",
         ];
@@ -62,17 +65,18 @@ class TransactionController extends Controller
             : [];
 
         $query = $request->user()->transactions()
-            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("description", $search)->orWhereHas("category", fn (Builder $q) => $q->whereContains("name", $search))->orWhereHas("tags", fn (Builder $q) => $q->whereContains("name", $search))))
+            ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("description", $search)->orWhereHas("category", fn (Builder $q) => $q->whereContains("name", $search))->orWhereHas("tags", fn (Builder $q) => $q->whereContains("name", $search))->when($this->searchedAmount($search), fn (Builder $q, string $amount) => $q->orWhere("amount", $amount))))
             ->when($filters["type"] === "transfer", fn (Builder $q) => $q->whereNotNull("transaction_id"))
             ->when(in_array($filters["type"], ["income", "expense"], true), fn (Builder $q) => $q->where("type", $filters["type"])->whereNull("transaction_id"))
             ->when($filters["account_id"], fn (Builder $q, string $accountId) => $q->where("account_id", $accountId))
-            ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->whereIn("category_id", $categoryIds))
+            ->when($categoryIds, fn (Builder $q, array $categoryIds) => $q->inCategories($categoryIds))
             ->when($filters["tag_id"], fn (Builder $q, string $tagId) => $q->whereHas("tags", fn (Builder $q) => $q->whereKey($tagId)))
             ->when($filters["from"], fn (Builder $q, string $from) => $q->where("occurred_at", ">=", Carbon::parse($from, $timezone)->startOfDay()->utc()))
             ->when($filters["to"], fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()));
 
         $transactions = (clone $query)
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->withCount("splits")
             ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
             ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
             ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount")->orderByDesc("occurred_at")->orderBy("id"))
@@ -97,7 +101,8 @@ class TransactionController extends Controller
     /**
      * Show the form for creating a new resource.
      *
-     * The account is the active one in the "account" query, else the most recently created active cash account.
+     * The account is the active one in the "account" query, else the active account of the last
+     * recorded transaction, else the most recently created active cash account.
      */
     public function create(Request $request): Response
     {
@@ -105,6 +110,12 @@ class TransactionController extends Controller
         $account = is_string($accountId) && Str::isUuid($accountId)
             ? $request->user()->accounts()->whereNull("archived_at")->find($accountId)
             : null;
+
+        $account ??= $request->user()->transactions()
+            ->whereHas("account", fn (Builder $q) => $q->whereNull("archived_at"))
+            ->latest()
+            ->first()
+            ?->account;
 
         $account ??= $request->user()->accounts()
             ->whereNull("archived_at")
@@ -118,6 +129,9 @@ class TransactionController extends Controller
             "categories" => $this->categoryOptions($request->user()),
             "accountId" => $account?->id,
             "tags" => Tag::optionsFor($request->user()),
+            "topCategories" => $this->topCategories($request->user()),
+            "suggestions" => $this->categorySuggestions($request->user()),
+            "template" => $this->template($request),
         ]);
     }
 
@@ -133,16 +147,21 @@ class TransactionController extends Controller
                 return $this->saveTransfer($request->user(), $validated);
             }
 
-            return $request->user()->transactions()->create([
+            $transaction = $request->user()->transactions()->create([
                 ...$this->sharedAttributes($validated),
                 "type" => $validated["type"],
                 "account_id" => $validated["account_id"],
-                "category_id" => $validated["category_id"] ?? null,
+                "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
             ]);
+
+            $this->saveSplits($transaction, $validated["splits"] ?? []);
+
+            return $transaction;
         });
 
         $this->saveAttachments($request, $transaction, []);
         $this->saveTags($request, $transaction);
+        Budget::notifyIfCrossed($request->user(), Carbon::today(Timezone::of($request)));
 
         if ($request->boolean("add_another")) {
             return to_route("transactions.create", ["account" => $validated["account_id"]])->with("success", __("Transaction created."));
@@ -158,9 +177,9 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["account", "category.logo", "files", "tags:id,name,color", "transaction.account", "transaction.files", "recurringTransaction:id,description"]);
+        $transaction->load(["account", "category.logo", "splits.category.logo", "files", "tags:id,name,color", "transaction.account", "transaction.files", "recurringTransaction:id,description"]);
 
-        Category::inheritColors($request->user(), [$transaction->category]);
+        Category::inheritColors($request->user(), [$transaction->category, ...$transaction->splits->pluck("category")]);
 
         return inertia("transactions/show", [
             "transaction" => $transaction,
@@ -175,7 +194,7 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->load(["files", "tags:id,name,color", "transaction:id,account_id,type", "transaction.files"]);
+        $transaction->load(["files", "tags:id,name,color", "splits:id,transaction_id,category_id,amount", "transaction:id,account_id,type,amount", "transaction.files"]);
 
         return inertia("transactions/edit", [
             "transaction" => $transaction,
@@ -212,6 +231,8 @@ class TransactionController extends Controller
                     $isIncomingSide ? $transaction : $other,
                 );
 
+                $this->saveSplits($transaction, []);
+
                 return;
             }
 
@@ -219,18 +240,21 @@ class TransactionController extends Controller
                 ...$this->sharedAttributes($validated),
                 "type" => $validated["type"],
                 "account_id" => $validated["account_id"],
-                "category_id" => $validated["category_id"] ?? null,
+                "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
                 "transaction_id" => null,
             ])->save();
 
+            $this->saveSplits($transaction, $validated["splits"] ?? []);
+
             if ($other !== null) {
                 $other->files()->update(["fileable_id" => $transaction->id]);
-                $other->delete();
+                $other->forceDelete();
             }
         });
 
         $this->saveAttachments($request, $transaction, $validated["remove_attachments"] ?? []);
         $this->saveTags($request, $transaction->refresh());
+        Budget::notifyIfCrossed($request->user(), Carbon::today(Timezone::of($request)));
 
         return to_route("transactions.show", $transaction)->with("success", __("Transaction updated."));
     }
@@ -244,9 +268,15 @@ class TransactionController extends Controller
     {
         abort_unless($transaction->user_id === $request->user()->id, 404);
 
-        $transaction->delete();
+        $entered = $transaction->transaction_id === null
+            ? $transaction
+            : Transaction::findOrFail($transaction->transaction_id);
 
-        return to_route("transactions.index")->with("success", __("Transaction deleted."));
+        $entered->delete();
+
+        return to_route("transactions.index")
+            ->with("success", __("Transaction deleted."))
+            ->with("undo", route("trash.restore", ["transactions", $entered->id]));
     }
 
     /**
@@ -254,6 +284,7 @@ class TransactionController extends Controller
      *
      * The outgoing side is an expense on the source account and the incoming
      * side is income on the destination account.
+     * Between currencies, the incoming side gets to_amount, what arrived in its currency.
      *
      * @param  array<string, mixed>  $validated
      */
@@ -267,7 +298,7 @@ class TransactionController extends Controller
         $outgoing->save();
 
         $incoming ??= new Transaction;
-        $incoming->fill([...$attributes, "type" => TransactionType::Income, "account_id" => $validated["to_account_id"], "transaction_id" => $outgoing->id]);
+        $incoming->fill([...$attributes, "amount" => $validated["to_amount"] ?? $validated["amount"], "type" => TransactionType::Income, "account_id" => $validated["to_account_id"], "transaction_id" => $outgoing->id]);
         $incoming->user()->associate($user);
         $incoming->save();
 
@@ -375,11 +406,25 @@ class TransactionController extends Controller
             ->whereIn("id", $removeIds)
             ->where("user_id", $transaction->user_id)
             ->get()
-            ->each->delete();
+            ->each->forceDelete();
 
         foreach ($request->file("attachments", []) as $upload) {
             File::saveUpload($transaction, $upload, FileCollection::Attachments);
         }
+    }
+
+    /**
+     * Replace the transaction's parts with these. No parts leaves it with its own category, or none.
+     *
+     * @param  array<int, array{category_id: string, amount: numeric-string}>  $splits
+     */
+    private function saveSplits(Transaction $transaction, array $splits): void
+    {
+        $transaction->splits()->delete();
+        $transaction->splits()->createMany(array_map(fn (array $split): array => [
+            "category_id" => $split["category_id"],
+            "amount" => $split["amount"],
+        ], $splits));
     }
 
     /**
@@ -455,6 +500,122 @@ class TransactionController extends Controller
                 ];
             })
             ->sortBy("label", SORT_NATURAL | SORT_FLAG_CASE)
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Get the ids of the user's 8 most used active categories for income and for expenses, most used
+     * first, in one grouped query. For example:
+     *
+     *     // ["income" => ["<category id>", ...], "expense" => ["<category id>", ...]]
+     *
+     * @return array{income: array<int, string>, expense: array<int, string>}
+     */
+    private function topCategories(User $user): array
+    {
+        $rows = $user->transactions()
+            ->join("categories", "categories.id", "=", "transactions.category_id")
+            ->whereNull("categories.deleted_at")
+            ->whereNull("categories.archived_at")
+            ->whereNull("transactions.transaction_id")
+            ->selectRaw("transactions.type as type, transactions.category_id as category_id, count(*) as uses")
+            ->groupBy("transactions.type", "transactions.category_id")
+            ->orderByDesc("uses")
+            ->toBase()
+            ->get();
+
+        $top = ["income" => [], "expense" => []];
+
+        foreach ($rows as $row) {
+            if (isset($top[$row->type]) && count($top[$row->type]) < 8) {
+                $top[$row->type][] = $row->category_id;
+            }
+        }
+
+        return $top;
+    }
+
+    /**
+     * Read a search as an amount when it is one, such as "1500", "1,500" or "1500.50", so the list
+     * also finds transactions of exactly that amount. Null for any other search.
+     *
+     * @return numeric-string|null
+     */
+    private function searchedAmount(string $search): ?string
+    {
+        $number = str_replace([",", " "], "", $search);
+
+        return preg_match('/^\d{1,13}(\.\d{1,2})?$/', $number) === 1 ? Decimal::from($number) : null;
+    }
+
+    /**
+     * Get the fields of the transaction named by the `from` query string, so Repeat on a transaction's
+     * page opens the form filled in with them. A transfer is read from the side money leaves, and
+     * attachments and the date are left out. Null when there is no such transaction of the user's.
+     *
+     * @return array{type: string, account_id: string, to_account_id: string|null, category_id: string|null, amount: numeric-string, to_amount: numeric-string|null, description: string|null, tags: array<int, string>, splits: array<int, array{category_id: string|null, amount: numeric-string}>}|null
+     */
+    private function template(Request $request): ?array
+    {
+        $id = $request->query("from");
+
+        if (! is_string($id) || ! Str::isUuid($id)) {
+            return null;
+        }
+
+        $transaction = $request->user()->transactions()->with(["tags:id,name", "splits:id,transaction_id,category_id,amount", "transaction:id,account_id,type,amount"])->find($id);
+
+        if ($transaction === null) {
+            return null;
+        }
+
+        $other = $transaction->transaction;
+        [$outgoing, $incoming] = $other !== null && $transaction->type === TransactionType::Income
+            ? [$other, $transaction]
+            : [$transaction, $other];
+
+        return [
+            "type" => $other !== null ? "transfer" : $transaction->type->value,
+            "account_id" => $outgoing->account_id,
+            "to_account_id" => $incoming?->account_id,
+            "category_id" => $transaction->category_id,
+            "amount" => $outgoing->amount,
+            "to_amount" => $incoming?->amount,
+            "description" => $transaction->description,
+            "tags" => $transaction->tags->pluck("name")->all(),
+            "splits" => array_map(fn (TransactionSplit $split): array => ["category_id" => $split->category_id, "amount" => $split->amount], $transaction->splits->all()),
+        ];
+    }
+
+    /**
+     * Get the category last used with each of the user's recent descriptions, so the form can fill
+     * the category in when a description is typed again. Only the 300 latest descriptions count,
+     * matched without case, and only active categories are suggested. For example:
+     *
+     *     // [["description" => "lunch", "type" => "expense", "category_id" => "<category id>"]]
+     *
+     * @return array<int, array{description: string, type: string, category_id: string}>
+     */
+    private function categorySuggestions(User $user): array
+    {
+        return $user->transactions()
+            ->join("categories", "categories.id", "=", "transactions.category_id")
+            ->whereNull("categories.deleted_at")
+            ->whereNull("categories.archived_at")
+            ->whereNull("transactions.transaction_id")
+            ->whereNotNull("transactions.description")
+            ->latest("transactions.occurred_at")
+            ->limit(2000)
+            ->toBase()
+            ->get(["transactions.description", "transactions.type", "transactions.category_id"])
+            ->unique(fn (object $row): string => $row->type."|".mb_strtolower(trim($row->description)))
+            ->take(300)
+            ->map(fn (object $row): array => [
+                "description" => mb_strtolower(trim($row->description)),
+                "type" => $row->type,
+                "category_id" => $row->category_id,
+            ])
             ->values()
             ->all();
     }

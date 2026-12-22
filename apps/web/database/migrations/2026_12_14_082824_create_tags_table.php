@@ -21,8 +21,9 @@ return new class extends Migration
             $table->string("description")->nullable();
 
             $table->timestamps();
+            $table->softDeletes();
 
-            $table->unique(["user_id", "name"]);
+            $table->index(["user_id", "name"]);
         });
 
         Schema::create('tag_transaction', function (Blueprint $table) {

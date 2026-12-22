@@ -34,6 +34,7 @@ return new class extends Migration
             $table->timestamp("archived_at")->nullable();
 
             $table->timestamps();
+            $table->softDeletes();
 
             $table->index(["archived_at", "due_at", "next_on"]);
             $table->index(["user_id", "due_at"]);

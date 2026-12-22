@@ -54,21 +54,14 @@ class BudgetController extends Controller
      * Show the form for creating a new resource.
      *
      * The category comes from the query string, so a category's page can link here with it chosen,
-     * and the currency is the one most of the user's active accounts use.
+     * and the currency is the user's default currency.
      */
     public function create(Request $request): Response
     {
-        $currency = $request->user()->accounts()
-            ->whereNull("archived_at")
-            ->selectRaw("currency, count(*) as accounts")
-            ->groupBy("currency")
-            ->orderByDesc("accounts")
-            ->value("currency");
-
         return inertia("budgets/create", [
             ...$this->formOptions($request),
             "categoryId" => $request->string("category")->toString() ?: null,
-            "currency" => $currency ?? Currency::Bdt->value,
+            "currency" => $request->user()->currency->value,
         ]);
     }
 
@@ -140,7 +133,9 @@ class BudgetController extends Controller
 
         $budget->delete();
 
-        return to_route("budgets.index")->with("success", __("Budget deleted."));
+        return to_route("budgets.index")
+            ->with("success", __("Budget deleted."))
+            ->with("undo", route("trash.restore", ["budgets", $budget->id]));
     }
 
     /**

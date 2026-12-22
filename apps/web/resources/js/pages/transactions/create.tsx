@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { TransactionForm } from "@/components/screens/transactions/form";
 
 const CreateTransaction = ({
@@ -9,12 +9,18 @@ const CreateTransaction = ({
     categories,
     tags,
     accountId,
+    topCategories,
+    suggestions,
+    template,
 }: {
     types: ComponentProps<typeof TransactionForm>["types"];
     accounts: ComponentProps<typeof TransactionForm>["accounts"];
     categories: ComponentProps<typeof TransactionForm>["categories"];
     tags: ComponentProps<typeof TransactionForm>["tags"];
     accountId: ComponentProps<typeof TransactionForm>["accountId"];
+    topCategories: ComponentProps<typeof TransactionForm>["topCategories"];
+    suggestions: ComponentProps<typeof TransactionForm>["suggestions"];
+    template: ComponentProps<typeof TransactionForm>["template"];
 }) => {
     return (
         <AppLayout
@@ -43,6 +49,9 @@ const CreateTransaction = ({
                         categories={categories}
                         tags={tags}
                         accountId={accountId}
+                        topCategories={topCategories}
+                        suggestions={suggestions}
+                        template={template}
                     />
                 )}
             </div>

@@ -6,6 +6,7 @@ use App\Enums\FileCollection;
 use App\Http\Requests\Categories\IndexCategoryRequest;
 use App\Http\Requests\Categories\StoreCategoryRequest;
 use App\Http\Requests\Categories\UpdateCategoryRequest;
+use App\Http\Requests\PeriodRequest;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\File;
@@ -103,19 +104,24 @@ class CategoryController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, Category $category): Response
+    public function show(PeriodRequest $request, Category $category): Response
     {
         abort_unless($category->user_id === $request->user()->id, 404);
 
+        [$from, $to] = $request->bounds();
+
         $category->load(["logo", "category", "categories" => fn ($q) => $q->with("logo")->withCount("categories")->orderBy("name")]);
-        $category->loadCount("transactions");
-        $totals = Category::totalsFor($request->user());
+        $category->setAttribute("transactions_count", $request->user()->transactions()->inCategories([$category->id])->count());
+        $totals = Category::totalsFor($request->user(), $from, $to);
         $category->setAttribute("totals", $totals[$category->id] ?? []);
         $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $totals[$subcategory->id] ?? []));
 
         $recentTransactions = $request->user()->transactions()
-            ->whereIn("category_id", [$category->id, ...$category->descendantIds()])
+            ->inCategories([$category->id, ...$category->descendantIds()])
+            ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
+            ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->withCount("splits")
             ->orderByDesc("occurred_at")
             ->orderByDesc("created_at")
             ->limit(10)
@@ -131,6 +137,7 @@ class CategoryController extends Controller
             "category" => $category,
             "budgets" => $budgets->makeHidden("category"),
             "recentTransactions" => $recentTransactions,
+            "period" => $request->period(),
             "ancestors" => $this->ancestors($category),
         ]);
     }
@@ -194,13 +201,15 @@ class CategoryController extends Controller
             return back()->with("error", __("Delete or move its subcategories first."));
         }
 
-        if ($category->transactions()->exists()) {
+        if ($request->user()->transactions()->inCategories([$category->id])->exists()) {
             return back()->with("error", __("Move its transactions to another category first."));
         }
 
         $category->delete();
 
-        return to_route("categories.index")->with("success", __("Category deleted."));
+        return to_route("categories.index")
+            ->with("success", __("Category deleted."))
+            ->with("undo", route("trash.restore", ["categories", $category->id]));
     }
 
     /**
@@ -212,7 +221,7 @@ class CategoryController extends Controller
     private function saveLogo(Request $request, Category $category): void
     {
         if ($request->hasFile("logo")) {
-            $category->logo?->delete();
+            $category->logo?->forceDelete();
 
             File::saveUpload($category, $request->file("logo"), FileCollection::CategoryLogos);
 
@@ -222,7 +231,7 @@ class CategoryController extends Controller
         }
 
         if ($request->boolean("remove_logo") || $category->icon !== null) {
-            $category->logo?->delete();
+            $category->logo?->forceDelete();
         }
     }
 

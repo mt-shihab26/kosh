@@ -4,11 +4,13 @@ use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CurrencyController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImportController;
+use App\Http\Controllers\MoreController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\Reports\CategoryReportController;
@@ -17,6 +19,7 @@ use App\Http\Controllers\Reports\NetWorthReportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -24,7 +27,10 @@ Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys']
 
 Route::prefix("/dashboard")->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::post('dismiss-guide', [DashboardController::class, 'dismissGuide'])->name('dashboard.dismiss-guide');
 });
+
+Route::get('/more', [MoreController::class, 'index'])->middleware(['auth', 'verified'])->name('more.index');
 
 Route::prefix('/transactions')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [TransactionController::class, 'index'])->name('transactions.index');
@@ -56,6 +62,12 @@ Route::prefix('/budgets')->middleware(['auth', 'verified'])->group(function () {
     Route::delete('{budget}', [BudgetController::class, 'destroy'])->name('budgets.destroy');
 });
 
+Route::prefix('/settings/currency')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [CurrencyController::class, 'edit'])->name('currency.edit');
+    Route::patch('/', [CurrencyController::class, 'update'])->name('currency.update');
+    Route::put('/rates', [CurrencyController::class, 'updateRates'])->name('currency.rates.update');
+});
+
 Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(function () {
     Route::get('/', [AccountController::class, 'index'])->name('accounts.index');
     Route::get('create', [AccountController::class, 'create'])->name('accounts.create');
@@ -63,6 +75,7 @@ Route::prefix('/settings/accounts')->middleware(['auth', 'verified'])->group(fun
     Route::get('{account}', [AccountController::class, 'show'])->name('accounts.show');
     Route::get('{account}/edit', [AccountController::class, 'edit'])->name('accounts.edit');
     Route::patch('{account}', [AccountController::class, 'update'])->name('accounts.update');
+    Route::post('{account}/adjust-balance', [AccountController::class, 'adjustBalance'])->name('accounts.adjust-balance');
     Route::delete('{account}', [AccountController::class, 'destroy'])->name('accounts.destroy');
 });
 
@@ -133,4 +146,10 @@ Route::prefix('/settings')->middleware('auth')->group(function () {
     Route::prefix('/appearance')->middleware('verified')->group(function () {
         Route::patch('/', [SettingsController::class, 'updateAppearance'])->name('settings.appearance.update');
     });
+});
+
+Route::prefix('/settings/trash')->middleware(['auth', 'verified'])->group(function () {
+    Route::get('/', [TrashController::class, 'index'])->name('trash.index');
+    Route::post('{kind}/{id}/restore', [TrashController::class, 'restore'])->name('trash.restore');
+    Route::delete('{kind}/{id}', [TrashController::class, 'destroy'])->name('trash.destroy');
 });

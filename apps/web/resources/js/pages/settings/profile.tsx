@@ -1,7 +1,7 @@
 import { useForm, usePage } from "@inertiajs/react";
 
 import { Link } from "@inertiajs/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { TextInput } from "@/components/forms/text-input";
 import { PasswordInput } from "@/components/forms/password-input";
@@ -9,7 +9,6 @@ import { Heading } from "@/components/screens/settings/heading";
 import { Button } from "@/components/ui/button";
 
 import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
-import { HideAmountsInput } from "@/components/screens/settings/appearance/hide-amounts-input";
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
@@ -124,13 +123,8 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                 </div>
 
                 <div className="space-y-6">
-                    <Heading
-                        variant="small"
-                        title="Appearance"
-                        description="Choose a theme and whether amounts are shown"
-                    />
+                    <Heading variant="small" title="Appearance" description="Choose a theme" />
                     <AppearanceTabs />
-                    <HideAmountsInput />
                 </div>
 
                 <DeleteUser />

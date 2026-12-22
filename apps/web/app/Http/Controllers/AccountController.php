@@ -5,12 +5,16 @@ namespace App\Http\Controllers;
 use App\Enums\AccountType;
 use App\Enums\Currency;
 use App\Enums\FileCollection;
+use App\Enums\TransactionType;
+use App\Http\Requests\Accounts\BalanceAdjustmentRequest;
 use App\Http\Requests\Accounts\IndexAccountRequest;
 use App\Http\Requests\Accounts\StoreAccountRequest;
 use App\Http\Requests\Accounts\UpdateAccountRequest;
+use App\Http\Requests\PeriodRequest;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\File;
+use App\Support\Decimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -53,9 +57,12 @@ class AccountController extends Controller
             ->limit(100)
             ->get();
 
+        $balances = $request->user()->balances();
+
         return inertia("accounts/index", [
             "accounts" => $accounts,
-            "balances" => $request->user()->balances(),
+            "balances" => $balances,
+            "combined" => $request->user()->combinedBalance($balances, $request->user()->balances(...AccountType::liabilities())),
             "accountBalances" => $request->user()->accountBalances(),
             "types" => $this->types(),
             "defaults" => $defaults,
@@ -89,14 +96,19 @@ class AccountController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Request $request, Account $account): Response
+    public function show(PeriodRequest $request, Account $account): Response
     {
         abort_unless($account->user_id === $request->user()->id, 404);
+
+        [$from, $to] = $request->bounds();
 
         $account->load("logo")->loadCount("transactions");
 
         $recentTransactions = $account->transactions()
+            ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
+            ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
+            ->withCount("splits")
             ->orderByDesc("occurred_at")
             ->orderByDesc("created_at")
             ->limit(10)
@@ -108,6 +120,8 @@ class AccountController extends Controller
             "account" => $account,
             "balance" => $account->balance(),
             "recentTransactions" => $recentTransactions,
+            "totals" => $this->totals($account, $from, $to),
+            "period" => $request->period(),
         ]);
     }
 
@@ -149,6 +163,37 @@ class AccountController extends Controller
     }
 
     /**
+     * Bring the account to its actual balance with one income or expense for the difference.
+     *
+     * The transaction has no category, so it stays out of category reports and budgets, and it's
+     * described as a balance adjustment. Nothing is created when the balance is already right.
+     */
+    public function adjustBalance(BalanceAdjustmentRequest $request, Account $account): RedirectResponse
+    {
+        abort_unless($account->user_id === $request->user()->id, 404);
+
+        if ($account->archived_at !== null) {
+            return back()->with("error", __("Unarchive the account to adjust its balance."));
+        }
+
+        $difference = bcsub(Decimal::from($request->validated("balance")), $account->balance(), 2);
+
+        if (bccomp($difference, "0", 2) === 0) {
+            return back()->with("success", __("The balance is already right."));
+        }
+
+        $request->user()->transactions()->create([
+            "account_id" => $account->id,
+            "type" => bccomp($difference, "0", 2) > 0 ? TransactionType::Income : TransactionType::Expense,
+            "amount" => ltrim($difference, "-"),
+            "occurred_at" => Carbon::now(),
+            "description" => __("Balance adjustment"),
+        ]);
+
+        return back()->with("success", __("Balance adjusted."));
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy(Request $request, Account $account): RedirectResponse
@@ -161,7 +206,9 @@ class AccountController extends Controller
 
         $account->delete();
 
-        return to_route("accounts.index")->with("success", __("Account deleted."));
+        return to_route("accounts.index")
+            ->with("success", __("Account deleted."))
+            ->with("undo", route("trash.restore", ["accounts", $account->id]));
     }
 
     /**
@@ -173,7 +220,7 @@ class AccountController extends Controller
     private function saveLogo(Request $request, Account $account): void
     {
         if ($request->hasFile("logo")) {
-            $account->logo?->delete();
+            $account->logo?->forceDelete();
 
             File::saveUpload($account, $request->file("logo"), FileCollection::AccountLogos);
 
@@ -183,7 +230,7 @@ class AccountController extends Controller
         }
 
         if ($request->boolean("remove_logo") || $account->icon !== null) {
-            $account->logo?->delete();
+            $account->logo?->forceDelete();
         }
     }
 
@@ -211,5 +258,30 @@ class AccountController extends Controller
             fn (Currency $currency): array => ["value" => $currency->value, "label" => $currency->label()],
             Currency::cases(),
         );
+    }
+
+    /**
+     * Get the account's income and expense between the given times, keyed by its currency like
+     * category totals, so the page can show them the same way. Transfers count, since they move
+     * money in or out of this account.
+     *
+     * @return array<string, array{income: numeric-string, expense: numeric-string}>
+     */
+    private function totals(Account $account, ?Carbon $from, ?Carbon $to): array
+    {
+        $row = $account->transactions()
+            ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
+            ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
+            ->selectRaw("sum(case when type = ? then amount else 0 end) as income", [TransactionType::Income->value])
+            ->selectRaw("sum(case when type = ? then amount else 0 end) as expense", [TransactionType::Expense->value])
+            ->toBase()
+            ->first();
+
+        return [
+            $account->currency->value => [
+                "income" => Decimal::from($row?->income),
+                "expense" => Decimal::from($row?->expense),
+            ],
+        ];
     }
 }

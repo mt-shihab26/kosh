@@ -2,14 +2,17 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\AccountType;
 use App\Enums\TransactionType;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Notifications\ImportFinishedNotification;
 use App\Support\Decimal;
 use App\Support\Timezone;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Inertia\Inertia;
@@ -27,6 +30,7 @@ class DashboardController extends Controller
 
         $recentTransactions = $user->transactions()
             ->with(['account:id,name,currency', 'category:id,name,color,icon', 'category.logo', 'transaction:id,account_id', 'transaction.account:id,name'])
+            ->withCount('splits')
             ->orderByDesc('occurred_at')
             ->orderByDesc('created_at')
             ->limit(5)
@@ -41,62 +45,119 @@ class DashboardController extends Controller
 
         Category::inheritColors($user, $recentTransactions->pluck('category')->merge($dueRecurringTransactions->pluck('category')));
 
+        $balances = $user->balances();
+        $owed = $user->balances(...AccountType::liabilities());
+
         return inertia('dashboard', [
-            'balances' => $user->balances(),
+            'balances' => $balances,
+            'owed' => $owed,
+            'combined' => $user->combinedBalance($balances, $owed),
             'accounts' => $user->accounts()->with('logo')->whereNull('archived_at')->orderBy('name')->get(['id', 'name', 'type', 'color', 'icon', 'currency']),
             'accountBalances' => $user->accountBalances(),
-            'summaries' => $this->summaries($user, $today),
+            'month' => $this->monthSummary($user, $today),
             'recentTransactions' => $recentTransactions,
             'dueRecurringTransactions' => $dueRecurringTransactions,
             'setup' => $this->setup($user),
-            'cashFlow' => Inertia::defer(fn (): array => $this->cashFlow($user, $today, 12)),
             'topCategories' => Inertia::defer(fn (): array => $this->topExpenseCategories($user, $today->copy()->startOfMonth(), $today, 5)),
             'budgets' => Inertia::defer(fn (): array => $this->budgets($user, $today, 5)),
         ]);
     }
 
     /**
-     * Get which of the first steps the user has taken, for the welcome guide.
-     *
-     * @return array{account: bool, category: bool, transaction: bool}
+     * Hide the getting started steps on the dashboard for good, on every device.
      */
-    private function setup(User $user): array
+    public function dismissGuide(Request $request): RedirectResponse
     {
+        $request->user()->forceFill(['guide_dismissed_at' => Carbon::now()])->save();
+
+        return back();
+    }
+
+    /**
+     * Get which of the first steps the user has taken, for the getting started guide, or null once
+     * they have dismissed it.
+     *
+     * Registration already creates the default accounts and categories, so the steps are the ones
+     * that still need doing: checking the balances (any account edited, or any transaction, counts),
+     * recording a transaction, and setting a budget or importing a CSV.
+     *
+     * @return array{balances: bool, transaction: bool, plan: bool}|null
+     */
+    private function setup(User $user): ?array
+    {
+        if ($user->guide_dismissed_at !== null) {
+            return null;
+        }
+
+        $hasTransactions = $user->transactions()->exists();
+
         return [
-            'account' => $user->accounts()->exists(),
-            'category' => $user->categories()->exists(),
-            'transaction' => $user->transactions()->exists(),
+            'balances' => $hasTransactions || $user->accounts()->whereColumn('updated_at', '>', 'created_at')->exists(),
+            'transaction' => $hasTransactions,
+            'plan' => $user->budgets()->exists() || $user->notifications()->where('type', ImportFinishedNotification::class)->exists(),
         ];
     }
 
     /**
-     * Get the summary of today, this week, this month and this year, each next to the same stretch of the period before.
+     * Get the summary of this month next to the same stretch of last month.
      *
-     * The period before is cut at the same point, so on December 15 this month (Dec 1–15) sits next to November 1–15.
+     * Last month is cut at the same point, so on December 15 this month (Dec 1–15) sits next to November 1–15.
+     * When the two months hold more than one currency, `combined` adds them up in the user's default
+     * currency as well, leaving out currencies with no rate; otherwise it is null.
      *
-     * @return array<string, array{from: string, to: string, current: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, previous: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>}>
+     * @return array{from: string, to: string, current: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, previous: array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>, combined: array{currency: string, current: array{income: numeric-string, expense: numeric-string, net: numeric-string}, previous: array{income: numeric-string, expense: numeric-string, net: numeric-string}, missing: list<string>}|null}
      */
-    private function summaries(User $user, CarbonInterface $today): array
+    private function monthSummary(User $user, CarbonInterface $today): array
     {
-        $periods = [
-            'today' => [$today->copy(), fn (CarbonInterface $date): CarbonInterface => $date->subDay()],
-            'week' => [$today->copy()->startOfWeek(), fn (CarbonInterface $date): CarbonInterface => $date->subWeek()],
-            'month' => [$today->copy()->startOfMonth(), fn (CarbonInterface $date): CarbonInterface => $date->subMonthNoOverflow()],
-            'year' => [$today->copy()->startOfYear(), fn (CarbonInterface $date): CarbonInterface => $date->subYearNoOverflow()],
+        $start = $today->copy()->startOfMonth();
+        $current = $this->summary($user, $start, $today);
+        $previous = $this->summary($user, $start->copy()->subMonthNoOverflow(), $today->copy()->subMonthNoOverflow());
+
+        return [
+            'from' => $start->toDateString(),
+            'to' => $today->toDateString(),
+            'current' => $current,
+            'previous' => $previous,
+            'combined' => count($current + $previous) > 1 ? $this->combinedSummary($user, $current, $previous) : null,
         ];
+    }
 
-        $summaries = [];
+    /**
+     * Add up two months' per-currency totals in the user's default currency.
+     *
+     * @param  array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>  $current
+     * @param  array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>  $previous
+     * @return array{currency: string, current: array{income: numeric-string, expense: numeric-string, net: numeric-string}, previous: array{income: numeric-string, expense: numeric-string, net: numeric-string}, missing: list<string>}
+     */
+    private function combinedSummary(User $user, array $current, array $previous): array
+    {
+        $currentInBase = $this->summaryInBase($user, $current);
+        $previousInBase = $this->summaryInBase($user, $previous);
 
-        foreach ($periods as $name => [$start, $previous]) {
-            $summaries[$name] = [
-                'from' => $start->toDateString(),
-                'to' => $today->toDateString(),
-                'current' => $this->summary($user, $start, $today),
-                'previous' => $this->summary($user, $previous($start->copy()), $previous($today->copy())),
-            ];
-        }
+        return [
+            'currency' => $currentInBase['currency'],
+            'current' => $currentInBase['totals'],
+            'previous' => $previousInBase['totals'],
+            'missing' => array_values(array_unique([...$currentInBase['missing'], ...$previousInBase['missing']])),
+        ];
+    }
 
-        return $summaries;
+    /**
+     * Add up one month's per-currency income and expense in the user's default currency.
+     *
+     * @param  array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>  $totals
+     * @return array{currency: string, totals: array{income: numeric-string, expense: numeric-string, net: numeric-string}, missing: list<string>}
+     */
+    private function summaryInBase(User $user, array $totals): array
+    {
+        $income = $user->toBaseCurrency(array_map(fn (array $row): string => $row['income'], $totals));
+        $expense = $user->toBaseCurrency(array_map(fn (array $row): string => $row['expense'], $totals));
+
+        return [
+            'currency' => $income['currency'],
+            'totals' => ['income' => $income['amount'], 'expense' => $expense['amount'], 'net' => bcsub($income['amount'], $expense['amount'], 2)],
+            'missing' => $income['missing'],
+        ];
     }
 
     /**
@@ -134,51 +195,6 @@ class DashboardController extends Controller
     }
 
     /**
-     * Get the income and expense of each of the last months, the current month included, per currency.
-     *
-     * Months come oldest first, and a month with no transactions counts as zero. For example:
-     *
-     *     $this->cashFlow($user, Carbon::parse('2026-12-15'), 3);
-     *     // ["BDT" => [
-     *     //     ["month" => "2026-10", "income" => "0.00", "expense" => "0.00"],
-     *     //     ["month" => "2026-11", "income" => "4000.00", "expense" => "1500.00"],
-     *     //     ["month" => "2026-12", "income" => "5000.00", "expense" => "2000.00"],
-     *     // ]]
-     *
-     * @return array<string, list<array{month: string, income: numeric-string, expense: numeric-string}>>
-     */
-    private function cashFlow(User $user, CarbonInterface $today, int $months): array
-    {
-        $start = $today->copy()->startOfMonth()->subMonthsNoOverflow($months - 1);
-
-        $summaries = [];
-
-        for ($i = 0; $i < $months; $i++) {
-            $month = $start->copy()->addMonthsNoOverflow($i);
-            $summaries[$month->format('Y-m')] = $this->summary($user, $month, $month->copy()->endOfMonth());
-        }
-
-        $currencies = array_unique(array_merge(...array_values(array_map(array_keys(...), $summaries))));
-        sort($currencies);
-
-        $cashFlow = [];
-
-        foreach ($currencies as $currency) {
-            $cashFlow[$currency] = [];
-
-            foreach ($summaries as $month => $summary) {
-                $cashFlow[$currency][] = [
-                    'month' => $month,
-                    'income' => $summary[$currency]['income'] ?? '0.00',
-                    'expense' => $summary[$currency]['expense'] ?? '0.00',
-                ];
-            }
-        }
-
-        return $cashFlow;
-    }
-
-    /**
      * Get the user's biggest expense categories between two dates, both included, per currency.
      *
      * Each expense counts towards the top-level category above it, so spending on "Living › Food › Groceries"
@@ -196,8 +212,9 @@ class DashboardController extends Controller
     {
         $rows = $this->transactionsBetween($user, $from, $to)
             ->where('transactions.type', TransactionType::Expense)
-            ->selectRaw('accounts.currency as currency, transactions.category_id as category_id, sum(transactions.amount) as total')
-            ->groupBy('accounts.currency', 'transactions.category_id')
+            ->withCategoryLines()
+            ->selectRaw('accounts.currency as currency, '.Transaction::LINE_CATEGORY.' as category_id, sum('.Transaction::LINE_AMOUNT.') as total')
+            ->groupByRaw('accounts.currency, '.Transaction::LINE_CATEGORY)
             ->toBase()
             ->get();
 
@@ -296,6 +313,7 @@ class DashboardController extends Controller
     {
         return $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
             ->whereNull('accounts.archived_at')
             ->whereNull('transactions.transaction_id')
             ->where('transactions.occurred_at', '>=', $from->copy()->startOfDay()->utc())

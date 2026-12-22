@@ -1,6 +1,7 @@
 import type { ChartConfig } from "@/components/ui/chart";
 import type { TCurrency } from "@/types/enums";
 
+import { useId } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
 
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
@@ -30,11 +31,16 @@ export const NetWorthChart = ({
     currency,
     points,
     showCurrency,
+    title,
+    note,
 }: {
     currency: TCurrency;
     points: { date: string; balance: string }[];
     showCurrency: boolean;
+    title?: string;
+    note?: string;
 }) => {
+    const gradientId = `net-worth-${useId().replace(/:/g, "")}`;
     const { isHidden } = useHiddenAmounts();
     const isMobile = useIsMobile();
 
@@ -47,11 +53,12 @@ export const NetWorthChart = ({
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-1">
                     <span className="text-xs text-muted-foreground">
-                        {showCurrency ? `Net worth · ${currency}` : "Net worth"}
+                        {title ?? (showCurrency ? `Net worth · ${currency}` : "Net worth")}
                     </span>
                     <span className="text-2xl font-semibold tabular-nums">
                         <Money amount={last} currency={currency} />
                     </span>
+                    {note && <span className="text-xs text-muted-foreground">{note}</span>}
                 </div>
                 <div className="flex flex-col items-end gap-1">
                     <span className="text-xs text-muted-foreground">
@@ -81,7 +88,7 @@ export const NetWorthChart = ({
                     }))}
                 >
                     <defs>
-                        <linearGradient id={`net-worth-${currency}`} x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
                             <stop offset="5%" stopColor="var(--color-balance)" stopOpacity={0.3} />
                             <stop
                                 offset="95%"
@@ -129,7 +136,7 @@ export const NetWorthChart = ({
                         dataKey="balance"
                         stroke="var(--color-balance)"
                         strokeWidth={2}
-                        fill={`url(#net-worth-${currency})`}
+                        fill={`url(#${gradientId})`}
                     />
                 </AreaChart>
             </ChartContainer>

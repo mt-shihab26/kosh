@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { RiAttachment2 } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { Filters } from "@/components/screens/attachments/filters";
 import { AttachmentRow } from "@/components/screens/attachments/row";
 import { EmptyState } from "@/components/elements/empty-state";
@@ -51,6 +51,11 @@ const Attachments = ({
                         isFiltered
                             ? "Try a different search or clear the filters"
                             : "Attach receipts and other files when you add or edit a transaction"
+                    }
+                    action={
+                        isFiltered
+                            ? { label: "Clear filters", href: route("attachments.index") }
+                            : undefined
                     }
                 />
             ) : (

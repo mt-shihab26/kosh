@@ -7,7 +7,7 @@ import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiPriceTag3Line } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Heading } from "@/components/screens/settings/heading";
@@ -73,6 +73,15 @@ const Categories = ({
                                 isFiltered
                                     ? "Try a different search or clear the filters"
                                     : "Add your first category to organise your money"
+                            }
+                            action={
+                                isFiltered
+                                    ? { label: "Clear filters", href: route("categories.index") }
+                                    : {
+                                          label: "New category",
+                                          href: route("categories.create"),
+                                          icon: RiAddLine,
+                                      }
                             }
                         />
                     ) : (

@@ -19,11 +19,19 @@ export const hasTotals = (totals: TTotals): boolean => {
     return entries(totals).some(({ income, expense }) => income !== 0 || expense !== 0);
 };
 
-export const TotalAmounts = ({ totals, type }: { totals: TTotals; type: "income" | "expense" }) => {
+export const TotalAmounts = ({
+    totals,
+    type,
+    currency,
+}: {
+    totals: TTotals;
+    type: "income" | "expense";
+    currency?: TCurrency;
+}) => {
     const amounts = entries(totals).filter((entry) => entry[type] !== 0);
 
     if (amounts.length === 0) {
-        return <Money amount={0} isPositive={type === "income"} />;
+        return <Money amount={0} currency={currency} isPositive={type === "income"} />;
     }
 
     return (

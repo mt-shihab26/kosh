@@ -22,7 +22,7 @@ class AccountFactory extends Factory
      */
     public function definition(): array
     {
-        $type = fake()->randomElement(AccountType::cases());
+        $type = fake()->randomElement([AccountType::Cash, AccountType::Bank, AccountType::Mfs]);
 
         return [
             'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
@@ -62,6 +62,24 @@ class AccountFactory extends Factory
     }
 
     /**
+     * Indicate that the account is a credit card, whose balance goes below zero for what is owed.
+     */
+    public function creditCard(): static
+    {
+        return $this->ofType(AccountType::CreditCard);
+    }
+
+    /**
+     * Indicate that the account holds money in the given currency.
+     */
+    public function inCurrency(Currency $currency): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'currency' => $currency,
+        ]);
+    }
+
+    /**
      * Indicate that the account has been archived.
      */
     public function archived(): static
@@ -91,6 +109,8 @@ class AccountFactory extends Factory
             AccountType::Cash => fake()->randomElement(['Cash', 'Wallet', 'Petty Cash']),
             AccountType::Bank => fake()->randomElement(['DBBL', 'BRAC Bank', 'City Bank', 'Eastern Bank']).' '.fake()->randomElement(['Savings', 'Current']),
             AccountType::Mfs => fake()->randomElement(['bKash', 'Nagad', 'Rocket', 'Upay']),
+            AccountType::CreditCard => fake()->randomElement(['City Bank', 'EBL', 'BRAC Bank']).' Credit Card',
+            AccountType::Loan => fake()->randomElement(['Home Loan', 'Car Loan', 'Personal Loan']),
         };
     }
 }

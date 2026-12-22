@@ -1,9 +1,9 @@
 import type { TCategoryOption } from "@/types/options";
 
 import { formatArchivedLabel } from "@/lib/formats";
+import { activeFilterClassName } from "@/components/forms/form-field";
 
 import { EntityAvatar } from "@/components/elements/entity-avatar";
-import { activeFilterClassName } from "@/components/forms/form-field";
 import { SelectInput } from "@/components/forms/select-input";
 
 const CategorySelectInput = ({

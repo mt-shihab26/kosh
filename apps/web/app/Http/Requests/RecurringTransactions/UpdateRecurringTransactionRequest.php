@@ -38,14 +38,14 @@ class UpdateRecurringTransactionRequest extends FormRequest
             'account_id' => [
                 'required',
                 'uuid',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhere('id', $recurringTransaction->account_id))),
             ],
             'category_id' => [
                 'nullable',
                 'uuid',
-                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->where(fn (Builder $query) => $query->whereNull('archived_at')->orWhere('id', $recurringTransaction->category_id))),
             ],

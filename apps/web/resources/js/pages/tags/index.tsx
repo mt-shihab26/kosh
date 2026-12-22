@@ -7,7 +7,7 @@ import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine, RiHashtag } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Heading } from "@/components/screens/settings/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
@@ -62,6 +62,15 @@ const Tags = ({
                                 isFiltered
                                     ? "Try a different search"
                                     : "Add a tag here, or create one while adding a transaction"
+                            }
+                            action={
+                                isFiltered
+                                    ? { label: "Clear search", href: route("tags.index") }
+                                    : {
+                                          label: "New tag",
+                                          href: route("tags.create"),
+                                          icon: RiAddLine,
+                                      }
                             }
                         />
                     ) : (

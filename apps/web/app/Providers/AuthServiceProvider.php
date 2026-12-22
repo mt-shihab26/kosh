@@ -12,6 +12,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
+use Laravel\Passkeys\Contracts\PasskeyUser;
+use Laravel\Passkeys\Passkeys;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -79,10 +81,13 @@ class AuthServiceProvider extends ServiceProvider
     }
 
     /**
-     * Configure the passkey rate limit.
+     * Configure the passkey rate limit, and refuse a passkey whose user was deleted, which loads no
+     * user since deleted users are hidden.
      */
     private function configurePasskeys(): void
     {
+        Passkeys::authorizeLoginUsing(fn (Request $request, ?PasskeyUser $user): bool => $user !== null);
+
         RateLimiter::for('passkeys', function (Request $request) {
             return Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip());
         });

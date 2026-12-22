@@ -9,7 +9,7 @@ import type {
 
 import { formatDateInput, formatSchedule } from "@/lib/formats";
 
-import { useForm } from "@inertiajs/react";
+import { useForm, usePage } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import { Link } from "@inertiajs/react";
@@ -35,6 +35,7 @@ export const RecurringTransactionForm = ({
     accounts,
     categories,
     accountId,
+    template,
 }: {
     recurringTransaction?: TRecurringTransaction;
     types: TTransactionTypeOption[];
@@ -42,20 +43,31 @@ export const RecurringTransactionForm = ({
     accounts: TAccountOption[];
     categories: TCategoryOption[];
     accountId?: string | null;
+    template?: {
+        type: TTransactionTypeOption["value"];
+        account_id: string;
+        category_id: string | null;
+        amount: string;
+        description: string | null;
+        next_on: string;
+    } | null;
 }) => {
     const isMobile = useIsMobile();
+    const defaultCurrency = usePage().props.shared.auth.user.currency;
     const defaultAccountId =
         accountId ?? accounts.find((account) => !account.archived)?.value ?? "";
 
     const { data, setData, transform, post, processing, errors } = useForm({
-        type: (recurringTransaction?.type ?? "expense") as TTransactionTypeOption["value"],
-        account_id: recurringTransaction?.account_id ?? defaultAccountId,
-        category_id: recurringTransaction?.category_id ?? "",
-        amount: recurringTransaction?.amount ?? "",
-        description: recurringTransaction?.description ?? "",
+        type: (recurringTransaction?.type ??
+            template?.type ??
+            "expense") as TTransactionTypeOption["value"],
+        account_id: recurringTransaction?.account_id ?? template?.account_id ?? defaultAccountId,
+        category_id: recurringTransaction?.category_id ?? template?.category_id ?? "",
+        amount: recurringTransaction?.amount ?? template?.amount ?? "",
+        description: recurringTransaction?.description ?? template?.description ?? "",
         frequency: recurringTransaction?.frequency ?? ("monthly" as TFrequency),
         interval: String(recurringTransaction?.interval ?? 1),
-        next_on: recurringTransaction?.next_on ?? formatDateInput(),
+        next_on: recurringTransaction?.next_on ?? template?.next_on ?? formatDateInput(),
         ends_on: recurringTransaction?.ends_on ?? "",
         auto_create: recurringTransaction?.auto_create ?? false,
         archived: recurringTransaction ? recurringTransaction.archived_at !== null : false,
@@ -70,7 +82,7 @@ export const RecurringTransactionForm = ({
     }));
 
     const currency =
-        accounts.find((account) => account.value === data.account_id)?.currency ?? "BDT";
+        accounts.find((account) => account.value === data.account_id)?.currency ?? defaultCurrency;
     const unit = { daily: "day", weekly: "week", monthly: "month", yearly: "year" }[data.frequency];
     const units = `${unit}s`;
     const isMonthEnd =

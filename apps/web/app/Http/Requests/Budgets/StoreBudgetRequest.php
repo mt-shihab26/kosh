@@ -32,9 +32,9 @@ class StoreBudgetRequest extends FormRequest
             'category_id' => [
                 'required',
                 'uuid',
-                Rule::exists('categories', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)),
-                Rule::unique('budgets', 'category_id')->where(fn (Builder $query) => $query
+                Rule::unique('budgets', 'category_id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->where('period', $this->input('period'))),
             ],

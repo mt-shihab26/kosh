@@ -7,18 +7,20 @@ import type {
 
 import { router } from "@inertiajs/react";
 import { useCallback } from "react";
+import { activeFilterClassName } from "@/components/forms/form-field";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { countActiveFilters } from "@/components/filters/mobile-filters";
 
 import { CategoryFilter } from "./category-filter";
-import { DateRangeFilter } from "../../../filters/date-range-filter";
+import { DateRangeFilter } from "@/components/filters/date-range-filter";
+import { MonthSwitcher } from "@/components/filters/month-switcher";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { SelectInput } from "@/components/forms/select-input";
-import { activeFilterClassName } from "@/components/forms/form-field";
 import { SearchFilter } from "@/components/filters/search-filter";
 import { SortFilter } from "@/components/filters/sort-filter";
 import { TransactionTypeFilter } from "@/components/filters/transaction-type-filter";
 import { ClearFilter } from "@/components/filters/clear-filter";
-import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";
-import { useIsMobile } from "@/hooks/use-mobile";
+import { MobileFilters } from "@/components/filters/mobile-filters";
 
 type TSort = "latest" | "oldest" | "amount_desc" | "amount_asc";
 
@@ -78,6 +80,14 @@ export const Filters = ({
         <DateRangeFilter
             value={{ from: filters.from, to: filters.to }}
             isActive={filters.from !== defaults.from || filters.to !== defaults.to}
+            onChange={({ from, to }) => applyFilters({ ...filters, from, to }, defaults)}
+        />
+    );
+
+    const monthSwitcher = (
+        <MonthSwitcher
+            value={{ from: filters.from, to: filters.to }}
+            className={isMobile ? "w-full" : undefined}
             onChange={({ from, to }) => applyFilters({ ...filters, from, to }, defaults)}
         />
     );
@@ -151,24 +161,28 @@ export const Filters = ({
 
     if (isMobile) {
         return (
-            <MobileFilters
-                search={search}
-                activeCount={countActiveFilters(filters, defaults, ["search", "to"])}
-                onClear={() => applyFilters(defaults, defaults)}
-            >
-                {dateRange}
-                {type}
-                {account}
-                {category}
-                {tag}
-                {sort}
-            </MobileFilters>
+            <div className="flex flex-col gap-2">
+                {monthSwitcher}
+                <MobileFilters
+                    search={search}
+                    activeCount={countActiveFilters(filters, defaults, ["search", "to"])}
+                    onClear={() => applyFilters(defaults, defaults)}
+                >
+                    {dateRange}
+                    {type}
+                    {account}
+                    {category}
+                    {tag}
+                    {sort}
+                </MobileFilters>
+            </div>
         );
     }
 
     return (
         <div className="flex flex-col gap-3 border p-4">
             <div className="flex flex-row items-center gap-3">
+                {monthSwitcher}
                 {dateRange}
                 {search}
                 {sort}

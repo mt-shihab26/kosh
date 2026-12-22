@@ -1,5 +1,8 @@
 import type { ComponentProps } from "react";
 
+import { useEffect } from "react";
+import { rememberQuery } from "@/lib/remembered-query";
+
 import { formatDateInput } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
@@ -18,7 +21,7 @@ import {
     RiMore2Line,
     RiRepeatLine,
 } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { Filters } from "@/components/screens/transactions/filters";
 import { TransactionRow } from "@/components/screens/transactions/row";
 import { DayHeader } from "@/components/screens/transactions/day-header";
@@ -65,6 +68,10 @@ const Transactions = ({
     const isFiltered = (Object.keys(defaults) as (keyof typeof defaults)[]).some(
         (key) => key !== "sort" && filters[key] !== defaults[key],
     );
+
+    useEffect(() => {
+        rememberQuery();
+    }, [filters]);
 
     return (
         <AppLayout
@@ -169,12 +176,23 @@ const Transactions = ({
                 <EmptyState
                     icon={RiArrowLeftRightLine}
                     title={
-                        isFiltered ? "No transactions match your filters" : "No transactions today"
+                        isFiltered
+                            ? "No transactions match your filters"
+                            : "No transactions this month"
                     }
                     description={
                         isFiltered
                             ? "Try a different search or clear the filters"
-                            : "Record today's income, expenses and transfers, or pick another date range"
+                            : "Record this month's income, expenses and transfers, or pick another date range"
+                    }
+                    action={
+                        isFiltered
+                            ? { label: "Clear filters", href: route("transactions.index") }
+                            : {
+                                  label: "Import a CSV",
+                                  href: route("imports.index"),
+                                  icon: RiFileUploadLine,
+                              }
                     }
                 />
             ) : days ? (

@@ -1,4 +1,4 @@
-import type { TBudgetPeriod, TFrequency, TTransactionType } from "@/types/enums";
+import type { TAccountType, TBudgetPeriod, TFrequency, TTransactionType } from "@/types/enums";
 
 type TDateInput = string | number | Date;
 
@@ -127,6 +127,15 @@ export const formatMonth = (value: string, withYear = false): string => {
 };
 
 /**
+ * Format a date's month in full with its year, such as "December 2026".
+ */
+export const formatMonthName = (value: TDateInput): string => {
+    return new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }).format(
+        toDate(value),
+    );
+};
+
+/**
  * Format a number with digit grouping, such as "123,456.5".
  */
 export const formatNumber = (value: number, maximumFractionDigits = 2): string => {
@@ -230,13 +239,14 @@ export const formatArchivedLabel = (label: string, archived: boolean): string =>
 
 /**
  * Format a transaction's title: its description, "Transfer to bKash" / "Transfer from bKash"
- * for a transfer, or else its category name or type.
+ * for a transfer, "Split across 3 categories" for a split one, or else its category name or type.
  */
 export const formatTransactionTitle = (transaction: {
     type: TTransactionType;
     description: string | null;
     category: { name: string } | null;
     otherAccountName: string | null;
+    splits_count?: number;
 }): string => {
     if (transaction.description) {
         return transaction.description;
@@ -246,6 +256,10 @@ export const formatTransactionTitle = (transaction: {
         return transaction.type === "income"
             ? `Transfer from ${transaction.otherAccountName}`
             : `Transfer to ${transaction.otherAccountName}`;
+    }
+
+    if (transaction.splits_count) {
+        return `Split across ${transaction.splits_count} categories`;
     }
 
     return transaction.category?.name ?? (transaction.type === "income" ? "Income" : "Expense");
@@ -321,4 +335,13 @@ export const formatSchedule = (frequency: TFrequency, interval: number): string 
 
 export const formatCurrentPeriod = (period: TBudgetPeriod): string => {
     return { weekly: "This week", monthly: "This month", yearly: "This year" }[period];
+};
+
+/**
+ * Format an account type for display, such as "MFS" or "Credit card".
+ */
+export const formatAccountType = (type: TAccountType): string => {
+    return { cash: "Cash", bank: "Bank", mfs: "MFS", credit_card: "Credit card", loan: "Loan" }[
+        type
+    ];
 };

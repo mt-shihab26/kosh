@@ -17,7 +17,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 
 /**
  * @property string $id
@@ -30,6 +32,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $archived_at
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @property Carbon|null $deleted_at
  * @property-read User $user
  * @property-read Category|null $category
  * @property-read Collection<int, Category> $categories
@@ -42,7 +45,7 @@ use Illuminate\Support\Carbon;
 class Category extends Model
 {
     /** @use HasFactory<CategoryFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, SoftDeletes;
 
     /**
      * Get the attributes that should be cast.
@@ -59,12 +62,24 @@ class Category extends Model
     }
 
     /**
-     * Delete the category's files along with it.
+     * Take the category's budgets along when it is deleted, and bring back the ones deleted with it
+     * when it is restored, matched by the same deleted_at. Its files stay until the category is
+     * deleted for good, and deleted transactions and subcategories in it then lose it.
      */
     protected static function booted(): void
     {
-        static::deleting(function (Category $category): void {
-            $category->files->each->delete();
+        static::softDeleted(function (Category $category): void {
+            $category->budgets()->update(['deleted_at' => $category->deleted_at]);
+        });
+
+        static::restoring(function (Category $category): void {
+            $category->budgets()->onlyTrashed()->where('deleted_at', $category->deleted_at)->update(['deleted_at' => null]);
+        });
+
+        static::forceDeleting(function (Category $category): void {
+            $category->files()->withTrashed()->get()->each->forceDelete();
+            $category->transactions()->onlyTrashed()->update(['category_id' => null]);
+            $category->categories()->onlyTrashed()->update(['category_id' => null]);
         });
     }
 
@@ -230,18 +245,24 @@ class Category extends Model
      * A category with no transactions is left out. Transactions on archived accounts are left out,
      * as if the accounts were deleted.
      *
+     * Given $from and $to, only transactions from $from up to, not including, $to count.
+     *
      * @return array<string, array<string, array{income: numeric-string, expense: numeric-string}>>
      */
-    public static function totalsFor(User $user): array
+    public static function totalsFor(User $user, ?Carbon $from = null, ?Carbon $to = null): array
     {
         $rows = $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
+            ->when($from, fn ($query, Carbon $from) => $query->where('transactions.occurred_at', '>=', $from))
+            ->when($to, fn ($query, Carbon $to) => $query->where('transactions.occurred_at', '<', $to))
             ->whereNull('accounts.archived_at')
-            ->whereNotNull('transactions.category_id')
-            ->selectRaw('transactions.category_id as category_id, accounts.currency as currency')
-            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
-            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
-            ->groupBy('transactions.category_id', 'accounts.currency')
+            ->withCategoryLines()
+            ->whereNotNull(DB::raw(Transaction::LINE_CATEGORY))
+            ->selectRaw(Transaction::LINE_CATEGORY.' as category_id, accounts.currency as currency')
+            ->selectRaw('sum(case when transactions.type = ? then '.Transaction::LINE_AMOUNT.' else 0 end) as income', [TransactionType::Income->value])
+            ->selectRaw('sum(case when transactions.type = ? then '.Transaction::LINE_AMOUNT.' else 0 end) as expense', [TransactionType::Expense->value])
+            ->groupByRaw(Transaction::LINE_CATEGORY.', accounts.currency')
             ->toBase()
             ->get();
 

@@ -1,8 +1,8 @@
 import type { ComponentProps } from "react";
 
-import { AppLayout } from "@/layouts/app-layout";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { RecurringTransactionForm } from "@/components/screens/recurring-transactions/form";
-import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { DeleteButton } from "@/components/elements/delete-button";
 
 type TFormProps = ComponentProps<typeof RecurringTransactionForm>;
 
@@ -40,10 +40,7 @@ const EditRecurringTransaction = ({
                             they are.
                         </p>
                     </div>
-                    <DeleteDialog
-                        title="Delete recurring transaction?"
-                        description="No more transactions will be created from it. The ones already created stay."
-                        action="Delete"
+                    <DeleteButton
                         url={route("recurring-transactions.destroy", recurringTransaction.id)}
                     />
                 </div>

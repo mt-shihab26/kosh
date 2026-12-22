@@ -1,13 +1,22 @@
 import type { TBudget, TBudgetProgress, TCategory, TFile } from "@/types/models";
 import type { ComponentProps } from "react";
 
+import { useState } from "react";
+
 import { formatCount, formatCurrentPeriod } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
 
-import { Link } from "@inertiajs/react";
-import { RiAddLine, RiArrowLeftRightLine, RiEditLine } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { Link, router } from "@inertiajs/react";
+import {
+    RiAddLine,
+    RiArchiveLine,
+    RiArrowLeftRightLine,
+    RiDeleteBinLine,
+    RiEditLine,
+    RiInboxUnarchiveLine,
+} from "@remixicon/react";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
@@ -15,14 +24,17 @@ import { CategoryTotals, TotalAmounts } from "@/components/screens/categories/to
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { ActionsMenu } from "@/components/elements/actions-menu";
 import { RecentTransactions } from "@/components/screens/transactions/recent";
 import { BudgetProgress } from "@/components/screens/budgets/progress";
+import { MonthSwitcher } from "@/components/filters/month-switcher";
 
 const ShowCategory = ({
     category,
     ancestors,
     budgets,
     recentTransactions,
+    period,
 }: {
     category: TCategory & {
         transactions_count: number;
@@ -38,7 +50,24 @@ const ShowCategory = ({
     ancestors: Pick<TCategory, "id" | "name">[];
     budgets: (TBudget & { progress: TBudgetProgress })[];
     recentTransactions: ComponentProps<typeof RecentTransactions>["transactions"];
+    period: ComponentProps<typeof MonthSwitcher>["value"];
 }) => {
+    const [isDeleting, setIsDeleting] = useState(false);
+
+    const toggleArchived = (): void => {
+        router.patch(
+            route("categories.update", category.id),
+            {
+                category_id: category.category_id,
+                name: category.name,
+                color: category.color,
+                icon: category.icon,
+                description: category.description,
+                archived: !category.archived_at,
+            },
+            { preserveScroll: true },
+        );
+    };
     const subcategories = category.categories;
 
     return (
@@ -94,21 +123,59 @@ const ShowCategory = ({
                         <span className="hidden sm:inline">Edit</span>
                     </Button>
 
+                    <ActionsMenu
+                        actions={[
+                            {
+                                label: category.archived_at ? "Unarchive" : "Archive",
+                                icon: category.archived_at ? RiInboxUnarchiveLine : RiArchiveLine,
+                                onClick: toggleArchived,
+                            },
+                            {
+                                label: "Delete",
+                                icon: RiDeleteBinLine,
+                                isDestructive: true,
+                                onClick: () =>
+                                    subcategories.length > 0 || category.transactions_count > 0
+                                        ? setIsDeleting(true)
+                                        : router.delete(route("categories.destroy", category.id)),
+                            },
+                        ]}
+                    />
+
                     <DeleteDialog
                         title="Delete category"
                         description={
                             subcategories.length > 0
                                 ? `"${category.name}" has subcategories. Delete or move them first.`
-                                : category.transactions_count > 0
-                                  ? `"${category.name}" has transactions. Move them to another category first.`
-                                  : `Are you sure you want to delete "${category.name}"? This cannot be undone.`
+                                : `"${category.name}" has transactions. Move them to another category first.`
                         }
                         action="Delete category"
                         url={route("categories.destroy", category.id)}
-                        blocked={subcategories.length > 0 || category.transactions_count > 0}
+                        open={isDeleting}
+                        onOpenChange={setIsDeleting}
+                        blocked
                     />
                 </div>
             </div>
+
+            <MonthSwitcher
+                value={period}
+                className="sm:self-start"
+                onChange={(range) =>
+                    router.get(route("categories.show", category.id), range, {
+                        preserveScroll: true,
+                        preserveState: true,
+                        replace: true,
+                    })
+                }
+                onClear={() =>
+                    router.get(
+                        route("categories.show", category.id),
+                        {},
+                        { preserveScroll: true, replace: true },
+                    )
+                }
+            />
 
             <DetailList>
                 <DetailRow label="Income" valueClassName="font-medium text-income tabular-nums">
@@ -262,8 +329,7 @@ const ShowCategory = ({
                 transactions={recentTransactions}
                 viewAllHref={route("transactions.index", {
                     category_id: category.id,
-                    from: "",
-                    to: "",
+                    ...period,
                 })}
             />
         </AppLayout>

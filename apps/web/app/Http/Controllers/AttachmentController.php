@@ -39,7 +39,7 @@ class AttachmentController extends Controller
             ->where("collection", FileCollection::Attachments)
             ->with(["fileable" => fn (MorphTo $morphTo) => $morphTo->morphWith([
                 Transaction::class => ["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"],
-            ])])
+            ])->morphWithCount([Transaction::class => ["splits"]])])
             ->when($filters["search"], fn (Builder $q, string $search) => $q->where(fn (Builder $q) => $q->whereContains("name", $search)->orWhereHasMorph("fileable", [Transaction::class], fn (Builder $q) => $q->whereContains("description", $search))))
             ->when($filters["tag_id"], fn (Builder $q, string $tagId) => $q->whereHasMorph("fileable", [Transaction::class], fn (Builder $q) => $q->whereHas("tags", fn (Builder $q) => $q->whereKey($tagId))))
             ->when($filters["kind"] === "image", fn (Builder $q) => $q->whereIn("mime_type", File::IMAGE_TYPES))

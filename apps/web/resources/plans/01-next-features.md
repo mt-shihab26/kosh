@@ -74,3 +74,8 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 - Token auth with Sanctum (a new dependency, which needs approval).
 - A versioned `/api/v1` with Eloquent API Resources for accounts, categories and transactions.
 - Later: offline support with sync, using `updated_at` and soft deletes to send only the changes.
+
+## Not now
+
+- Bank syncing is bigger than everything here and doesn't block any of it.
+- Splitting one transaction across several categories is useful, but it changes how every total, budget and report adds things up. Decide it on its own.

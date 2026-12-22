@@ -59,8 +59,11 @@ class NetWorthReportController extends Controller
             $filters['interval'] = 'monthly';
         }
 
+        $netWorth = $this->netWorth($request->user(), $from, $to, $filters['interval'] === 'daily');
+
         return inertia('reports/net-worth/index', [
-            'netWorth' => $this->netWorth($request->user(), $from, $to, $filters['interval'] === 'daily'),
+            'netWorth' => $netWorth,
+            'combined' => count($netWorth) > 1 ? $this->combined($request->user(), $netWorth) : null,
             'defaults' => $defaults,
             'filters' => $filters,
         ]);
@@ -103,6 +106,7 @@ class NetWorthReportController extends Controller
 
         $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
             ->whereNull('accounts.archived_at')
             ->where('transactions.occurred_at', '<', $start)
             ->selectRaw("accounts.currency as currency, sum({$signed}) as total", [TransactionType::Income->value])
@@ -117,6 +121,7 @@ class NetWorthReportController extends Controller
 
         $user->transactions()
             ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
             ->whereNull('accounts.archived_at')
             ->where('transactions.occurred_at', '>=', $start)
             ->where('transactions.occurred_at', '<', $end)
@@ -151,5 +156,31 @@ class NetWorthReportController extends Controller
         }
 
         return $netWorth;
+    }
+
+    /**
+     * Add up the per-currency net worth at each point in the user's default currency.
+     *
+     * Every point uses today's rates, since the app keeps one rate per currency rather than a history,
+     * so the line shows the change in what the accounts hold, not in exchange rates. Currencies with
+     * no rate are left out and listed as missing.
+     *
+     * @param  array<string, list<array{date: string, balance: numeric-string}>>  $netWorth
+     * @return array{currency: string, points: list<array{date: string, balance: numeric-string}>, missing: list<string>}
+     */
+    private function combined(User $user, array $netWorth): array
+    {
+        $rates = $user->exchangeRatesToBase();
+        $dates = array_column(reset($netWorth) ?: [], 'date');
+        $points = [];
+        $missing = [];
+
+        foreach ($dates as $index => $date) {
+            $total = $user->toBaseCurrency(array_map(fn (array $series): string => $series[$index]['balance'], $netWorth), $rates);
+            $points[] = ['date' => $date, 'balance' => $total['amount']];
+            $missing = $total['missing'];
+        }
+
+        return ['currency' => $user->currency->value, 'points' => $points, 'missing' => $missing];
     }
 }

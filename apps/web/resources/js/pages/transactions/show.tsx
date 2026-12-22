@@ -7,12 +7,13 @@ import type {
     TTransaction,
 } from "@/types/models";
 
-import { formatPath, formatTransactionTitle } from "@/lib/formats";
+import { formatNumber, formatPath, formatTransactionTitle } from "@/lib/formats";
 
-import { Link } from "@inertiajs/react";
-import { RiEditLine } from "@remixicon/react";
-import { AppLayout } from "@/layouts/app-layout";
+import { Link, router } from "@inertiajs/react";
+import { RiDeleteBinLine, RiEditLine, RiRepeatLine, RiRepeat2Line } from "@remixicon/react";
+import { AppLayout } from "@/components/layouts/app-layout";
 import { FileList } from "@/components/elements/file-list";
+import { Money } from "@/components/elements/money";
 import { TagBadge } from "@/components/elements/tag-badge";
 import { TransactionAmount } from "@/components/screens/transactions/amount";
 import { TransactionIcon } from "@/components/screens/transactions/icon";
@@ -20,7 +21,7 @@ import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { DeleteDialog } from "@/components/elements/delete-dialog";
+import { ActionsMenu } from "@/components/elements/actions-menu";
 
 const ShowTransaction = ({
     transaction,
@@ -31,6 +32,7 @@ const ShowTransaction = ({
         category: (TCategory & { logo: TFile | null }) | null;
         files: TFile[];
         tags: Pick<TTag, "id" | "name" | "color">[];
+        splits: { id: string; amount: string; category: Pick<TCategory, "id" | "name"> | null }[];
         transaction: (TTransaction & { account: TAccount; files: TFile[] }) | null;
         recurring_transaction: Pick<TRecurringTransaction, "id" | "description"> | null;
     };
@@ -41,10 +43,13 @@ const ShowTransaction = ({
     const isIncome = transaction.type === "income";
     const fromAccount = other && isIncome ? other.account : transaction.account;
     const toAccount = other && isIncome ? transaction.account : other?.account;
+    const outgoing = other && isIncome ? other : transaction;
+    const incoming = other && isIncome ? transaction : (other ?? transaction);
     const title = formatTransactionTitle({
         ...transaction,
         description: null,
         otherAccountName: other?.account.name ?? null,
+        splits_count: transaction.splits.length,
     });
 
     return (
@@ -106,15 +111,32 @@ const ShowTransaction = ({
                         <span className="hidden sm:inline">Edit</span>
                     </Button>
 
-                    <DeleteDialog
-                        title="Delete transaction"
-                        description={
-                            other
-                                ? "This deletes both sides of the transfer. This cannot be undone."
-                                : "Are you sure you want to delete this transaction? This cannot be undone."
-                        }
-                        action="Delete transaction"
-                        url={route("transactions.destroy", transaction.id)}
+                    <ActionsMenu
+                        actions={[
+                            {
+                                label: "Repeat",
+                                icon: RiRepeatLine,
+                                href: route("transactions.create", { from: transaction.id }),
+                            },
+                            ...(other
+                                ? []
+                                : [
+                                      {
+                                          label: "Make recurring",
+                                          icon: RiRepeat2Line,
+                                          href: route("recurring-transactions.create", {
+                                              from: transaction.id,
+                                          }),
+                                      },
+                                  ]),
+                            {
+                                label: "Delete",
+                                icon: RiDeleteBinLine,
+                                isDestructive: true,
+                                onClick: () =>
+                                    router.delete(route("transactions.destroy", transaction.id)),
+                            },
+                        ]}
                     />
                 </div>
             </div>
@@ -143,6 +165,33 @@ const ShowTransaction = ({
                                 </Link>
                             </DetailRow>
                         )}
+                        {other && other.account.currency !== transaction.account.currency && (
+                            <>
+                                <DetailRow label="Sent" valueClassName="font-medium tabular-nums">
+                                    <Money
+                                        amount={Number(outgoing.amount)}
+                                        currency={outgoing.account.currency}
+                                    />
+                                </DetailRow>
+                                <DetailRow
+                                    label="Received"
+                                    valueClassName="font-medium tabular-nums"
+                                >
+                                    <Money
+                                        amount={Number(incoming.amount)}
+                                        currency={incoming.account.currency}
+                                    />
+                                </DetailRow>
+                                <DetailRow label="Rate" valueClassName="tabular-nums">
+                                    1 {outgoing.account.currency} ={" "}
+                                    {formatNumber(
+                                        Number(incoming.amount) / Number(outgoing.amount),
+                                        4,
+                                    )}{" "}
+                                    {incoming.account.currency}
+                                </DetailRow>
+                            </>
+                        )}
                     </>
                 ) : (
                     <>
@@ -154,23 +203,55 @@ const ShowTransaction = ({
                                 {transaction.account.name}
                             </Link>
                         </DetailRow>
-                        <DetailRow label="Category">
-                            {transaction.category ? (
-                                <Link
-                                    href={route("categories.show", transaction.category.id)}
-                                    className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
-                                >
-                                    {formatPath([
-                                        ...categoryAncestors
-                                            .toReversed()
-                                            .map((ancestor) => ancestor.name),
-                                        transaction.category.name,
-                                    ])}
-                                </Link>
-                            ) : (
-                                "—"
-                            )}
-                        </DetailRow>
+                        {transaction.splits.length > 0 ? (
+                            <DetailRow label="Split">
+                                <ul className="flex flex-col items-end gap-1">
+                                    {transaction.splits.map((split) => (
+                                        <li key={split.id} className="flex items-baseline gap-2">
+                                            {split.category ? (
+                                                <Link
+                                                    href={route(
+                                                        "categories.show",
+                                                        split.category.id,
+                                                    )}
+                                                    className="underline-offset-4 hover:underline"
+                                                >
+                                                    {split.category.name}
+                                                </Link>
+                                            ) : (
+                                                <span className="text-muted-foreground">
+                                                    No category
+                                                </span>
+                                            )}
+                                            <span className="font-medium tabular-nums">
+                                                <Money
+                                                    amount={Number(split.amount)}
+                                                    currency={transaction.account.currency}
+                                                />
+                                            </span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </DetailRow>
+                        ) : (
+                            <DetailRow label="Category">
+                                {transaction.category ? (
+                                    <Link
+                                        href={route("categories.show", transaction.category.id)}
+                                        className="-my-2 inline-block py-2 underline-offset-4 hover:underline"
+                                    >
+                                        {formatPath([
+                                            ...categoryAncestors
+                                                .toReversed()
+                                                .map((ancestor) => ancestor.name),
+                                            transaction.category.name,
+                                        ])}
+                                    </Link>
+                                ) : (
+                                    "—"
+                                )}
+                            </DetailRow>
+                        )}
                     </>
                 )}
                 <DetailRow label="Description">{transaction.description ?? "—"}</DetailRow>

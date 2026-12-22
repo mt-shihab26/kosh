@@ -25,7 +25,7 @@ class PreviewImportRequest extends ReadImportColumnsRequest
             'account_id' => [
                 'required',
                 'uuid',
-                Rule::exists('accounts', 'id')->where(fn (Builder $query) => $query
+                Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
                     ->whereNull('archived_at')),
             ],
