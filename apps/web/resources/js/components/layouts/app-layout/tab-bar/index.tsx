@@ -45,7 +45,9 @@ export const TabBar = () => {
         .flatMap((section) => section.links)
         .some(
             (link) =>
-                link.href !== transactions.href && link.href !== budgets.href && isCurrentOrParentUrl(link.href),
+                link.href !== transactions.href &&
+                link.href !== budgets.href &&
+                isCurrentOrParentUrl(link.href),
         );
     const tabs = [home, transactions, budgets].map((link) => ({
         ...link,

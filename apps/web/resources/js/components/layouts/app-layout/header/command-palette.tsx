@@ -125,8 +125,16 @@ export const CommandPalette = () => {
         sections: [
             {
                 commands: [
-                    { title: "Light theme", icon: RiSunLine, action: () => updateAppearance("light") },
-                    { title: "Dark theme", icon: RiMoonLine, action: () => updateAppearance("dark") },
+                    {
+                        title: "Light theme",
+                        icon: RiSunLine,
+                        action: () => updateAppearance("light"),
+                    },
+                    {
+                        title: "Dark theme",
+                        icon: RiMoonLine,
+                        action: () => updateAppearance("dark"),
+                    },
                     {
                         title: "System theme",
                         icon: RiComputerLine,
@@ -140,7 +148,8 @@ export const CommandPalette = () => {
                     ...externalLinks.map((link) => ({
                         title: link.label,
                         icon: link.icon,
-                        action: () => window.open(toUrl(link.href), "_blank", "noopener,noreferrer"),
+                        action: () =>
+                            window.open(toUrl(link.href), "_blank", "noopener,noreferrer"),
                     })),
                     {
                         title: "Log out",
