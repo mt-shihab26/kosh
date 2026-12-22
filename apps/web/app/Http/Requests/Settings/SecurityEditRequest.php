@@ -4,9 +4,12 @@ namespace App\Http\Requests\Settings;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
+use Laravel\Fortify\InteractsWithTwoFactorState;
 
-class ProfileDeleteRequest extends FormRequest
+class SecurityEditRequest extends FormRequest
 {
+    use InteractsWithTwoFactorState;
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -14,8 +17,6 @@ class ProfileDeleteRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'password' => ['required', 'string', 'current_password'],
-        ];
+        return [];
     }
 }

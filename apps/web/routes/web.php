@@ -16,7 +16,8 @@ use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\Reports\CategoryReportController;
 use App\Http\Controllers\Reports\ComparisonReportController;
 use App\Http\Controllers\Reports\NetWorthReportController;
-use App\Http\Controllers\Settings\SettingsController;
+use App\Http\Controllers\Settings\ProfileController;
+use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TrashController;
@@ -97,17 +98,17 @@ Route::prefix('/reports')->middleware(['auth', 'verified'])->group(function () {
 });
 
 Route::prefix('/settings')->middleware('auth')->group(function () {
-    Route::get('/', [SettingsController::class, 'index'])->name('settings.index');
+    Route::get('/', [ProfileController::class, 'index'])->name('settings.index');
 
     Route::prefix('/profile')->group(function () {
-        Route::get('/', [SettingsController::class, 'profile'])->name('settings.profile.edit');
-        Route::patch('/', [SettingsController::class, 'updateProfile'])->name('settings.profile.update');
-        Route::delete('/', [SettingsController::class, 'destroyProfile'])->middleware('verified')->name('settings.profile.destroy');
+        Route::get('/', [ProfileController::class, 'edit'])->name('settings.profile.edit');
+        Route::patch('/', [ProfileController::class, 'update'])->name('settings.profile.update');
+        Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('settings.profile.destroy');
     });
 
     Route::prefix('/security')->middleware('verified')->group(function () {
-        Route::get('/', [SettingsController::class, 'security'])->middleware('password.confirm')->name('settings.security.edit');
-        Route::put('/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('settings.security.password.update');
+        Route::get('/', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('settings.security.edit');
+        Route::put('/', [SecurityController::class, 'update'])->middleware('throttle:6,1')->name('settings.security.password.update');
     });
 
     Route::prefix('/accounts')->middleware('verified')->group(function () {

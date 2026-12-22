@@ -4,12 +4,10 @@ namespace App\Http\Requests\Settings;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Laravel\Fortify\InteractsWithTwoFactorState;
+use Illuminate\Validation\Rules\Password;
 
-class TwoFactorAuthenticationRequest extends FormRequest
+class SecurityUpdateRequest extends FormRequest
 {
-    use InteractsWithTwoFactorState;
-
     /**
      * Get the validation rules that apply to the request.
      *
@@ -17,6 +15,9 @@ class TwoFactorAuthenticationRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [];
+        return [
+            'current_password' => ['required', 'string', 'current_password'],
+            'password' => ['required', 'string', Password::default(), 'confirmed'],
+        ];
     }
 }

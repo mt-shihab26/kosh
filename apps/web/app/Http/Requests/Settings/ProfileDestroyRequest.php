@@ -4,9 +4,8 @@ namespace App\Http\Requests\Settings;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rules\Password;
 
-class PasswordUpdateRequest extends FormRequest
+class ProfileDestroyRequest extends FormRequest
 {
     /**
      * Get the validation rules that apply to the request.
@@ -16,8 +15,7 @@ class PasswordUpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'current_password' => ['required', 'string', 'current_password'],
-            'password' => ['required', 'string', Password::default(), 'confirmed'],
+            'password' => ['required', 'string', 'current_password'],
         ];
     }
 }
