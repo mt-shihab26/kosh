@@ -26,7 +26,7 @@ import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
 import { useAppearance } from "@/hooks/use-appearance";
 import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
-import { profileLinks, reportLinks, sesettingsLinks2trackingLinks } from "@/lib/links";
+import { pagesLinks, profileLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -54,6 +54,10 @@ const createCommands: TCommand[] = [
     { title: "New tag", href: route("tags.create"), icon: RiAddLine },
 ];
 
+const trackingLinks = pagesLinks.find((group) => group.label === "Tracking")?.links ?? [];
+const reportLinks = pagesLinks.find((group) => group.label === "Reports")?.links ?? [];
+const settingsLinks = pagesLinks.find((group) => group.label === "Settings")?.links ?? [];
+
 const goToCommands: TCommand[] = trackingLinks.flatMap((section) =>
     section.links.map((link) => ({ title: link.label, href: link.href, icon: link.icon })),
 );
@@ -67,7 +71,7 @@ const settingsCommands: TCommand[] = settingsLinks.flatMap((section) =>
 );
 
 const externalLinks = profileLinks.find((section) => section.label === "External")?.links ?? [];
-settingsLinks2
+
 const isMac = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.userAgent);
 
 export const CommandPalette = () => {

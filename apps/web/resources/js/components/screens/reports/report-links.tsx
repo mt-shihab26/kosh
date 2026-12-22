@@ -1,8 +1,10 @@
 import { Link } from "@inertiajs/react";
 
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import { reportLinks } from "@/lib/links";
+import { pagesLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
+
+const reportLinks = pagesLinks.find((group) => group.label === "Reports")?.links ?? [];
 
 export const ReportLinks = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();

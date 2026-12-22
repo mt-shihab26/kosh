@@ -10,12 +10,14 @@ import {
 
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { cn, toUrl } from "@/lib/utils";
-import { settingsLinks } from "@/lib/links";
+import { pagesLinks } from "@/lib/links";
 
 import { Fragment } from "react";
 import { Link } from "@inertiajs/react";
 import { RiArrowDownSLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
+
+const settingsLinks = pagesLinks.find((group) => group.label === "Settings")?.links ?? [];
 
 export const SettingsMenu = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();

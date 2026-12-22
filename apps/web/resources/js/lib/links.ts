@@ -54,17 +54,7 @@ export const profileLinks = [
     },
 ];
 
-type TLinkSection = {
-    label: string;
-    links: TLink[];
-};
-
-type TMoreLink = {
-    label: string;
-    links: TLinkSection[];
-};
-
-export const pagesLinks: TMoreLink[] = [
+export const pagesLinks: { label: string; links: { label: string; links: TLink[] }[] }[] = [
     {
         label: "Tracking",
         links: [

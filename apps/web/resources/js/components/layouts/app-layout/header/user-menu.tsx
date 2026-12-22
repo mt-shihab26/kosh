@@ -10,7 +10,7 @@ import { useState } from "react";
 import { router } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { profileLinks, settingsLinks } from "@/lib/links";
+import { pagesLinks, profileLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserMenuContent } from "./user-menu-content";
+
+const settingsLinks = pagesLinks.find((group) => group.label === "Settings")?.links ?? [];
 
 export const UserMenu = ({ user }: { user: TUser }) => {
     const externalLinks = profileLinks.find((section) => section.label === "External")?.links ?? [];
