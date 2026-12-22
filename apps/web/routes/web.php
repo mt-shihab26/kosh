@@ -25,20 +25,14 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys'])->name('well-known.passkeys');
 
-Route::prefix("/dashboard")->middleware(['auth', 'verified'])->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('dashboard.index');
-    Route::post('dismiss-guide', [DashboardController::class, 'dismissGuide'])->name('dashboard.dismiss-guide');
-});
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/dashboard/', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/more', [MoreController::class, 'index'])->name('more.index');
 
-Route::prefix('/notifications')->middleware(['auth', 'verified'])->group(function () {
-    Route::post('/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::post('/dashboard/dismiss-guide', [DashboardController::class, 'dismissGuide'])->name('dashboard.dismiss-guide');
+    Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+    Route::get('/files/{file}', [FileController::class, 'show'])->name('files.show');
 });
-
-Route::prefix('/files')->middleware(['auth', 'verified'])->group(function () {
-    Route::get('{file}', [FileController::class, 'show'])->name('files.show');
-});
-
-Route::get('/more', [MoreController::class, 'index'])->middleware(['auth', 'verified'])->name('more.index');
 
 Route::prefix('/tracking')->middleware(['auth', 'verified'])->group(function () {
     Route::prefix('/transactions')->group(function () {
