@@ -110,10 +110,6 @@ Route::prefix('/settings')->middleware('auth')->group(function () {
         Route::put('/password', [SettingsController::class, 'updatePassword'])->middleware('throttle:6,1')->name('settings.security.password.update');
     });
 
-    Route::prefix('/appearance')->middleware('verified')->group(function () {
-        Route::patch('/', [SettingsController::class, 'updateAppearance'])->name('settings.appearance.update');
-    });
-
     Route::prefix('/accounts')->middleware('verified')->group(function () {
         Route::get('/', [AccountController::class, 'index'])->name('accounts.index');
         Route::get('create', [AccountController::class, 'create'])->name('accounts.create');
@@ -149,6 +145,7 @@ Route::prefix('/settings')->middleware('auth')->group(function () {
         Route::get('/', [CurrencyController::class, 'edit'])->name('currency.edit');
         Route::patch('/', [CurrencyController::class, 'update'])->name('currency.update');
         Route::put('/rates', [CurrencyController::class, 'updateRates'])->name('currency.rates.update');
+        Route::patch('/appearance', [CurrencyController::class, 'updateAppearance'])->name('currency.appearance.update');
     });
 
     Route::prefix('/trash')->middleware('verified')->group(function () {

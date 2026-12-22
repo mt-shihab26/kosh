@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Enums\Currency;
 use App\Http\Requests\Currency\UpdateDefaultCurrencyRequest;
 use App\Http\Requests\ExchangeRates\UpdateExchangeRatesRequest;
+use App\Http\Requests\Settings\AppearanceUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -87,5 +88,15 @@ class CurrencyController extends Controller
         }
 
         return to_route('currency.edit')->with('success', __('Exchange rates saved.'));
+    }
+
+    /**
+     * Update the user's appearance settings, such as whether amounts are hidden.
+     */
+    public function updateAppearance(AppearanceUpdateRequest $request): RedirectResponse
+    {
+        $request->user()->update($request->validated());
+
+        return back();
     }
 }
