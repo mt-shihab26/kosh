@@ -1,5 +1,5 @@
 import { useCurrentUrl } from "@/hooks/use-current-url";
-import { moreLinks } from "@/lib/links";
+import { pagesLinks } from "@/lib/links";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine } from "@remixicon/react";
@@ -40,7 +40,7 @@ export const TabBar = () => {
     const accountId = route().current("accounts.show") ? route().params.account : undefined;
 
     const [home, transactions, budgets, more] = tabLinks;
-    const isInMore = moreLinks
+    const isInMore = pagesLinks
         .flatMap((group) => group.links)
         .flatMap((section) => section.links)
         .some(
