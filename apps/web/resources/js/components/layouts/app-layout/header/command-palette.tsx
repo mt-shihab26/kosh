@@ -25,14 +25,16 @@ import {
 
 import type { RemixiconComponentType } from "@remixicon/react";
 
-import { Fragment, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
 import { useAppearance } from "@/hooks/use-appearance";
 import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
 import { pagesLinks, profileLinks } from "@/lib/links";
-import { toUrl } from "@/lib/utils";
+import { cn, toUrl } from "@/lib/utils";
+import { useCurrentUrl } from "@/hooks/use-current-url";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+import { Fragment } from "react";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Button } from "@/components/ui/button";
 import { Kbd, KbdGroup } from "@/components/ui/kbd";
@@ -115,6 +117,7 @@ const filterGroups = (groups: TCommandGroup[], search: string): TCommandGroup[] 
 
 export const CommandPalette = () => {
     const isMobile = useIsMobile();
+    const { isCurrentOrParentUrl } = useCurrentUrl();
     const [isOpen, setIsOpen] = useState(false);
     const [search, setSearch] = useState("");
     const { updateAppearance } = useAppearance();
@@ -219,21 +222,36 @@ export const CommandPalette = () => {
                                             {section.heading}
                                         </p>
                                     )}
-                                    {section.commands.map((command) => (
-                                        <CommandItem
-                                            key={command.title}
-                                            value={commandValue(group, section, command)}
-                                            className={
-                                                section.heading
-                                                    ? "cursor-pointer pl-6"
-                                                    : "cursor-pointer"
-                                            }
-                                            onSelect={() => run(command)}
-                                        >
-                                            <command.icon className="size-4 text-muted-foreground" />
-                                            {command.title}
-                                        </CommandItem>
-                                    ))}
+                                    {section.commands.map((command) => {
+                                        const isActive =
+                                            command.href !== undefined &&
+                                            isCurrentOrParentUrl(command.href);
+
+                                        return (
+                                            <CommandItem
+                                                key={command.title}
+                                                value={commandValue(group, section, command)}
+                                                data-checked={isActive}
+                                                aria-current={isActive ? "page" : undefined}
+                                                className={cn(
+                                                    "cursor-pointer",
+                                                    section.heading && "pl-6",
+                                                    isActive && "font-medium text-primary",
+                                                )}
+                                                onSelect={() => run(command)}
+                                            >
+                                                <command.icon
+                                                    className={cn(
+                                                        "size-4",
+                                                        isActive
+                                                            ? "text-primary"
+                                                            : "text-muted-foreground",
+                                                    )}
+                                                />
+                                                {command.title}
+                                            </CommandItem>
+                                        );
+                                    })}
                                 </div>
                             ))}
                         </CommandGroup>
@@ -291,7 +309,11 @@ export const CommandPalette = () => {
                     {palette}
                 </ResponsivePopup>
             ) : (
-                <CommandDialog open={isOpen} onOpenChange={onOpenChange}>
+                <CommandDialog
+                    open={isOpen}
+                    onOpenChange={onOpenChange}
+                    className="top-1/2 -translate-y-1/2"
+                >
                     {palette}
                 </CommandDialog>
             )}
