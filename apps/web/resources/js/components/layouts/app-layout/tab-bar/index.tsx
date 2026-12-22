@@ -1,5 +1,7 @@
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { pagesLinks } from "@/lib/links";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { cn } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
 import { RiAddLine } from "@remixicon/react";
@@ -36,6 +38,7 @@ const tabLinks = [
 ];
 
 export const TabBar = () => {
+    const isMobile = useIsMobile();
     const { isCurrentOrParentUrl } = useCurrentUrl();
     const accountId = route().current("accounts.show") ? route().params.account : undefined;
 
@@ -45,11 +48,10 @@ export const TabBar = () => {
         .flatMap((section) => section.links)
         .some(
             (link) =>
-                link.href !== transactions.href &&
-                link.href !== budgets.href &&
+                (isMobile || (link.href !== transactions.href && link.href !== budgets.href)) &&
                 isCurrentOrParentUrl(link.href),
         );
-    const tabs = [home, transactions, budgets].map((link) => ({
+    const [homeTab, transactionsTab, budgetsTab] = [home, transactions, budgets].map((link) => ({
         ...link,
         isActive: isCurrentOrParentUrl(link.href),
     }));
@@ -62,10 +64,14 @@ export const TabBar = () => {
                 aria-label="Main"
                 className="fixed inset-x-0 bottom-0 z-40 border-t border-sidebar-border/80 bg-background pb-[env(safe-area-inset-bottom)]"
             >
-                <div className="mx-auto grid h-16 max-w-xl grid-cols-5">
-                    {tabs.slice(0, 2).map((tab) => (
-                        <Tab key={tab.title} {...tab} />
-                    ))}
+                <div
+                    className={cn(
+                        "mx-auto grid h-16 max-w-xl",
+                        isMobile ? "w-4/5 grid-cols-3" : "grid-cols-5",
+                    )}
+                >
+                    <Tab {...homeTab} />
+                    {!isMobile && <Tab {...transactionsTab} />}
                     <div className="flex items-center justify-center">
                         <Tooltip>
                             <TooltipTrigger
@@ -85,7 +91,7 @@ export const TabBar = () => {
                             <TooltipContent>New transaction</TooltipContent>
                         </Tooltip>
                     </div>
-                    <Tab {...tabs[2]} />
+                    {!isMobile && <Tab {...budgetsTab} />}
                     <Tab {...moreTab} />
                 </div>
             </nav>
