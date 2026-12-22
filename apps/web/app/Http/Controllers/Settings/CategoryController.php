@@ -66,7 +66,7 @@ class CategoryController extends Controller
         $totals = Category::totalsFor($request->user());
         $categories->each(fn (Category $category) => $category->setAttribute("totals", $totals[$category->id] ?? []));
 
-        return inertia("categories/index", [
+        return inertia("settings/categories/index", [
             "categories" => $categories,
             "defaults" => $defaults,
             "filters" => $filters,
@@ -83,7 +83,7 @@ class CategoryController extends Controller
             ? $request->user()->categories()->find($parentId)
             : null;
 
-        return inertia("categories/create", [
+        return inertia("settings/categories/create", [
             "parents" => $this->parentCategories($request->user()),
             "parentId" => $parent?->id,
             "ancestors" => $parent ? [["id" => $parent->id, "name" => $parent->name], ...$this->ancestors($parent)] : [],
@@ -134,7 +134,7 @@ class CategoryController extends Controller
         $budgets = $category->budgets()->whereNull("archived_at")->orderBy("period")->get();
         $budgets->each(fn (Budget $budget) => $budget->setAttribute("progress", $budget->progress($today)));
 
-        return inertia("categories/show", [
+        return inertia("settings/categories/show", [
             "category" => $category,
             "budgets" => $budgets->makeHidden("category"),
             "recentTransactions" => $recentTransactions,
@@ -152,7 +152,7 @@ class CategoryController extends Controller
 
         $category->load("logo");
 
-        return inertia("categories/edit", [
+        return inertia("settings/categories/edit", [
             "category" => $category,
             "ancestors" => $this->ancestors($category),
             "parents" => $this->parentCategories($request->user(), $category),

@@ -32,7 +32,7 @@ class ImportController extends Controller
      */
     public function index(Request $request): Response
     {
-        return inertia("imports/index", [
+        return inertia("tracking/imports/index", [
             "accounts" => Account::optionsFor($request->user()),
             "dateFormats" => TransactionImport::DATE_FORMATS,
             "maxRows" => TransactionImport::MAX_ROWS,

@@ -27,7 +27,7 @@ class ProfileController extends Controller
      */
     public function edit(Request $request): Response
     {
-        return inertia('settings/profile', [
+        return inertia('settings/profile/index', [
             'mustVerifyEmail' => $request->user() instanceof MustVerifyEmail,
             'status' => $request->session()->get('status'),
         ]);

@@ -12,8 +12,8 @@ import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Heading } from "@/components/screens/settings/shared/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
-import { Filters } from "@/components/screens/categories/filters";
-import { CategoryTotals, hasTotals } from "@/components/screens/categories/totals";
+import { Filters } from "@/components/screens/settings/categories/filters";
+import { CategoryTotals, hasTotals } from "@/components/screens/settings/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 

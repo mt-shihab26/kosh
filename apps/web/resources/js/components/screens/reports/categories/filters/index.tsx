@@ -2,7 +2,7 @@ import type { TCategoryOption } from "@/types/options";
 
 import { router } from "@inertiajs/react";
 
-import { CategoryFilter } from "@/components/screens/transactions/filters/category-filter";
+import { CategoryFilter } from "@/components/screens/tracking/transactions/filters/category-filter";
 import { DateRangeFilter } from "@/components/filters/date-range-filter";
 import { ClearFilter } from "@/components/filters/clear-filter";
 import { countActiveFilters, MobileFilters } from "@/components/filters/mobile-filters";

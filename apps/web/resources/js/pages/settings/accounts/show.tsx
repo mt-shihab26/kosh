@@ -27,10 +27,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { ActionsMenu } from "@/components/elements/actions-menu";
-import { AdjustBalanceDialog } from "@/components/screens/accounts/adjust-balance-dialog";
-import { RecentTransactions } from "@/components/screens/transactions/recent";
+import { AdjustBalanceDialog } from "@/components/screens/settings/accounts/adjust-balance-dialog";
+import { RecentTransactions } from "@/components/screens/tracking/transactions/recent";
 import { MonthSwitcher } from "@/components/filters/month-switcher";
-import { TotalAmounts } from "@/components/screens/categories/totals";
+import { TotalAmounts } from "@/components/screens/settings/categories/totals";
 
 const ShowAccount = ({
     account,

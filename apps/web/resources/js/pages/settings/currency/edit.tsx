@@ -7,7 +7,7 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { NumberInput } from "@/components/forms/number-input";
 import { SelectInput } from "@/components/forms/select-input";
-import { HideAmountsInput } from "@/components/screens/settings/appearance/hide-amounts-input";
+import { HideAmountsInput } from "@/components/screens/settings/currency/hide-amounts-input";
 import { Heading } from "@/components/screens/settings/shared/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 import { Badge } from "@/components/ui/badge";

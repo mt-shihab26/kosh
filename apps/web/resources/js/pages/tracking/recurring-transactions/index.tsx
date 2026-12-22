@@ -5,7 +5,7 @@ import { RiAddLine, RiRepeatLine } from "@remixicon/react";
 import { AppLayout } from "@/components/layouts/app-layout";
 import { EmptyState } from "@/components/elements/empty-state";
 import { PageHeader } from "@/components/elements/page-header";
-import { RecurringTransactionRow } from "@/components/screens/recurring-transactions/row";
+import { RecurringTransactionRow } from "@/components/screens/tracking/recurring-transactions/row";
 import { Button } from "@/components/ui/button";
 
 const RecurringTransactions = ({

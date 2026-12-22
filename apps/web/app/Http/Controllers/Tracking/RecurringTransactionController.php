@@ -35,7 +35,7 @@ class RecurringTransactionController extends Controller
 
         Category::inheritColors($request->user(), $recurringTransactions->pluck("category"));
 
-        return inertia("recurring-transactions/index", [
+        return inertia("tracking/recurring-transactions/index", [
             "recurringTransactions" => $recurringTransactions,
         ]);
     }
@@ -53,7 +53,7 @@ class RecurringTransactionController extends Controller
             ->latest()
             ->first();
 
-        return inertia("recurring-transactions/create", [
+        return inertia("tracking/recurring-transactions/create", [
             ...$this->formOptions($request),
             "accountId" => $account?->id,
             "template" => $this->template($request),
@@ -87,7 +87,7 @@ class RecurringTransactionController extends Controller
     {
         abort_unless($recurringTransaction->user_id === $request->user()->id, 404);
 
-        return inertia("recurring-transactions/edit", [
+        return inertia("tracking/recurring-transactions/edit", [
             ...$this->formOptions($request),
             "recurringTransaction" => $recurringTransaction,
         ]);

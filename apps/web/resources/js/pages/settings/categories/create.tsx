@@ -2,7 +2,7 @@ import type { TCategory } from "@/types/models";
 import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/components/layouts/app-layout";
-import { CategoryForm } from "@/components/screens/categories/form";
+import { CategoryForm } from "@/components/screens/settings/categories/form";
 
 const CreateCategory = ({
     parents,

@@ -2,8 +2,8 @@ import type { ComponentProps } from "react";
 
 import { RiAttachment2 } from "@remixicon/react";
 import { AppLayout } from "@/components/layouts/app-layout";
-import { Filters } from "@/components/screens/attachments/filters";
-import { AttachmentRow } from "@/components/screens/attachments/row";
+import { Filters } from "@/components/screens/tracking/attachments/filters";
+import { AttachmentRow } from "@/components/screens/tracking/attachments/row";
 import { EmptyState } from "@/components/elements/empty-state";
 import { PageHeader } from "@/components/elements/page-header";
 import { PageLinks } from "@/components/elements/page-links";

@@ -4,8 +4,8 @@ import { formatFileSize, formatShortDateTime, formatTransactionTitle } from "@/l
 
 import { Link } from "@inertiajs/react";
 import { FileThumbnail } from "@/components/elements/file-thumbnail";
-import { TransactionAmount } from "@/components/screens/transactions/amount";
-import { TransactionIcon } from "@/components/screens/transactions/icon";
+import { TransactionAmount } from "@/components/screens/tracking/transactions/amount";
+import { TransactionIcon } from "@/components/screens/tracking/transactions/icon";
 
 export const AttachmentRow = ({
     attachment,

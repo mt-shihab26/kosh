@@ -4,7 +4,7 @@ import { Link } from "@inertiajs/react";
 import { AppLayout } from "@/components/layouts/app-layout";
 import { TotalBalance } from "@/components/elements/total-balance";
 
-import { RecentTransactions } from "@/components/screens/transactions/recent";
+import { RecentTransactions } from "@/components/screens/tracking/transactions/recent";
 
 import { AccountBalances } from "@/components/screens/general/dashboard/account-balances";
 import { PeriodSummary } from "@/components/screens/general/dashboard/period-summary";

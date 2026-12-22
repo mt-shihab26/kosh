@@ -87,7 +87,7 @@ class TransactionController extends Controller
 
         Category::inheritColors($request->user(), $transactions->pluck("category"));
 
-        return inertia("transactions/index", [
+        return inertia("tracking/transactions/index", [
             "transactions" => $transactions,
             "days" => in_array($filters["sort"], ["latest", "oldest"], true) ? $this->dayTotals($query, $transactions->getCollection(), $timezone) : null,
             "types" => $this->types(),
@@ -124,7 +124,7 @@ class TransactionController extends Controller
             ->latest()
             ->first();
 
-        return inertia("transactions/create", [
+        return inertia("tracking/transactions/create", [
             "types" => $this->types(),
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
@@ -182,7 +182,7 @@ class TransactionController extends Controller
 
         Category::inheritColors($request->user(), [$transaction->category, ...$transaction->splits->pluck("category")]);
 
-        return inertia("transactions/show", [
+        return inertia("tracking/transactions/show", [
             "transaction" => $transaction,
             "categoryAncestors" => $this->categoryAncestors($transaction->category),
         ]);
@@ -197,7 +197,7 @@ class TransactionController extends Controller
 
         $transaction->load(["files", "tags:id,name,color", "splits:id,transaction_id,category_id,amount", "transaction:id,account_id,type,amount", "transaction.files"]);
 
-        return inertia("transactions/edit", [
+        return inertia("tracking/transactions/edit", [
             "transaction" => $transaction,
             "types" => $this->types(),
             "accounts" => $this->accountOptions($request->user()),

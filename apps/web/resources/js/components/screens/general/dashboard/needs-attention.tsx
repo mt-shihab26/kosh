@@ -9,8 +9,8 @@ import { formatCurrentPeriod } from "@/lib/formats";
 import { Link } from "@inertiajs/react";
 import { RiCheckboxBlankCircleLine, RiCheckLine, RiCloseLine } from "@remixicon/react";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
-import { BudgetProgress } from "@/components/screens/budgets/progress";
-import { RecurringTransactionRow } from "@/components/screens/recurring-transactions/row";
+import { BudgetProgress } from "@/components/screens/tracking/budgets/progress";
+import { RecurringTransactionRow } from "@/components/screens/tracking/recurring-transactions/row";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 

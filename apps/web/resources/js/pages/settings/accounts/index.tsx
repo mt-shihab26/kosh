@@ -11,7 +11,7 @@ import { Link } from "@inertiajs/react";
 import { RiAddLine, RiWallet3Line } from "@remixicon/react";
 import { AccountBalance } from "@/components/elements/account-balance";
 import { AppLayout } from "@/components/layouts/app-layout";
-import { Filters } from "@/components/screens/accounts/filters";
+import { Filters } from "@/components/screens/settings/accounts/filters";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Heading } from "@/components/screens/settings/shared/heading";

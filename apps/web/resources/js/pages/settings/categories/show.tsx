@@ -20,13 +20,13 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { DetailList, DetailRow } from "@/components/elements/detail-list";
 import { DateTime } from "@/components/elements/date-time";
-import { CategoryTotals, TotalAmounts } from "@/components/screens/categories/totals";
+import { CategoryTotals, TotalAmounts } from "@/components/screens/settings/categories/totals";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { ActionsMenu } from "@/components/elements/actions-menu";
-import { RecentTransactions } from "@/components/screens/transactions/recent";
-import { BudgetProgress } from "@/components/screens/budgets/progress";
+import { RecentTransactions } from "@/components/screens/tracking/transactions/recent";
+import { BudgetProgress } from "@/components/screens/tracking/budgets/progress";
 import { MonthSwitcher } from "@/components/filters/month-switcher";
 
 const ShowCategory = ({

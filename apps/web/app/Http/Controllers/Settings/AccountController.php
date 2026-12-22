@@ -60,7 +60,7 @@ class AccountController extends Controller
 
         $balances = $request->user()->balances();
 
-        return inertia("accounts/index", [
+        return inertia("settings/accounts/index", [
             "accounts" => $accounts,
             "balances" => $balances,
             "combined" => $request->user()->combinedBalance($balances, $request->user()->balances(...AccountType::liabilities())),
@@ -76,7 +76,7 @@ class AccountController extends Controller
      */
     public function create(): Response
     {
-        return inertia("accounts/create", [
+        return inertia("settings/accounts/create", [
             "types" => $this->types(),
             "currencies" => $this->currencies(),
         ]);
@@ -117,7 +117,7 @@ class AccountController extends Controller
 
         Category::inheritColors($request->user(), $recentTransactions->pluck("category"));
 
-        return inertia("accounts/show", [
+        return inertia("settings/accounts/show", [
             "account" => $account,
             "balance" => $account->balance(),
             "recentTransactions" => $recentTransactions,
@@ -135,7 +135,7 @@ class AccountController extends Controller
 
         $account->load("logo");
 
-        return inertia("accounts/edit", [
+        return inertia("settings/accounts/edit", [
             "account" => $account,
             "currencyLocked" => $account->hasHistory(),
             "types" => $this->types(),

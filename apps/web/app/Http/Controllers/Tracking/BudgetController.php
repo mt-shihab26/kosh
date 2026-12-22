@@ -41,7 +41,7 @@ class BudgetController extends Controller
             $budget->setAttribute("progress", $progress);
         }
 
-        return inertia("budgets/index", [
+        return inertia("tracking/budgets/index", [
             "budgets" => $budgets
                 ->sortBy([
                     fn (Budget $a, Budget $b): int => ($a->archived_at !== null) <=> ($b->archived_at !== null),
@@ -59,7 +59,7 @@ class BudgetController extends Controller
      */
     public function create(Request $request): Response
     {
-        return inertia("budgets/create", [
+        return inertia("tracking/budgets/create", [
             ...$this->formOptions($request),
             "categoryId" => $request->string("category")->toString() ?: null,
             "currency" => $request->user()->currency->value,
@@ -93,7 +93,7 @@ class BudgetController extends Controller
 
         $budget->load("category:id,name");
 
-        return inertia("budgets/edit", [
+        return inertia("tracking/budgets/edit", [
             ...$this->formOptions($request),
             "budget" => $budget,
         ]);

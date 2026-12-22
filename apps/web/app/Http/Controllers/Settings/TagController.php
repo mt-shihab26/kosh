@@ -47,7 +47,7 @@ class TagController extends Controller
         $totals = Tag::totalsFor($request->user());
         $tags->each(fn (Tag $tag) => $tag->setAttribute("totals", $totals[$tag->id] ?? []));
 
-        return inertia("tags/index", [
+        return inertia("settings/tags/index", [
             "tags" => $tags,
             "defaults" => $defaults,
             "filters" => $filters,
@@ -59,7 +59,7 @@ class TagController extends Controller
      */
     public function create(): Response
     {
-        return inertia("tags/create");
+        return inertia("settings/tags/create");
     }
 
     /**
@@ -96,7 +96,7 @@ class TagController extends Controller
 
         Category::inheritColors($request->user(), $recentTransactions->pluck("category"));
 
-        return inertia("tags/show", [
+        return inertia("settings/tags/show", [
             "tag" => $tag,
             "recentTransactions" => $recentTransactions,
             "period" => $request->period(),
@@ -110,7 +110,7 @@ class TagController extends Controller
     {
         abort_unless($tag->user_id === $request->user()->id, 404);
 
-        return inertia("tags/edit", [
+        return inertia("settings/tags/edit", [
             "tag" => $tag,
         ]);
     }

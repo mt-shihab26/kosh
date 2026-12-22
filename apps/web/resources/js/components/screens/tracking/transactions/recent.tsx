@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { Link } from "@inertiajs/react";
-import { TransactionRow } from "@/components/screens/transactions/row";
+import { TransactionRow } from "@/components/screens/tracking/transactions/row";
 
 export const RecentTransactions = ({
     transactions,

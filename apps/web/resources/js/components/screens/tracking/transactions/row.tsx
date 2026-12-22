@@ -5,8 +5,8 @@ import { COLORS } from "@/lib/colors";
 
 import { Link } from "@inertiajs/react";
 import { cn } from "@/lib/utils";
-import { TransactionAmount } from "@/components/screens/transactions/amount";
-import { TransactionIcon } from "@/components/screens/transactions/icon";
+import { TransactionAmount } from "@/components/screens/tracking/transactions/amount";
+import { TransactionIcon } from "@/components/screens/tracking/transactions/icon";
 import { Badge } from "@/components/ui/badge";
 
 export const TransactionRow = ({

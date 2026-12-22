@@ -55,7 +55,7 @@ class AttachmentController extends Controller
 
         Category::inheritColors($request->user(), $attachments->getCollection()->pluck("fileable.category"));
 
-        return inertia("attachments/index", [
+        return inertia("tracking/attachments/index", [
             "attachments" => $attachments,
             "tags" => Tag::optionsFor($request->user()),
             "defaults" => $defaults,

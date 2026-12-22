@@ -5,7 +5,7 @@ import { RiAddLine, RiFundsLine } from "@remixicon/react";
 import { AppLayout } from "@/components/layouts/app-layout";
 import { EmptyState } from "@/components/elements/empty-state";
 import { PageHeader } from "@/components/elements/page-header";
-import { BudgetRow } from "@/components/screens/budgets/row";
+import { BudgetRow } from "@/components/screens/tracking/budgets/row";
 import { Button } from "@/components/ui/button";
 
 const Budgets = ({ budgets }: { budgets: ComponentProps<typeof BudgetRow>["budget"][] }) => {

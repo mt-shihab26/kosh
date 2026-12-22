@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 import type { TCategory } from "@/types/models";
 
 import { AppLayout } from "@/components/layouts/app-layout";
-import { BudgetForm } from "@/components/screens/budgets/form";
+import { BudgetForm } from "@/components/screens/tracking/budgets/form";
 import { DeleteButton } from "@/components/elements/delete-button";
 
 type TFormProps = ComponentProps<typeof BudgetForm>;

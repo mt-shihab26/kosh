@@ -2,7 +2,7 @@ import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/components/layouts/app-layout";
 import { PageHeader } from "@/components/elements/page-header";
-import { ImportForm } from "@/components/screens/imports/import-form";
+import { ImportForm } from "@/components/screens/tracking/imports/import-form";
 
 const Import = ({
     accounts,

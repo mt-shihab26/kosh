@@ -43,7 +43,7 @@ class CurrencyController extends Controller
             ->values()
             ->all();
 
-        return inertia('currency/edit', [
+        return inertia('settings/currency/edit', [
             'base' => $base->value,
             'options' => array_map(
                 fn (Currency $currency): array => ['value' => $currency->value, 'label' => $currency->label()],

@@ -1,7 +1,7 @@
 import type { ComponentProps } from "react";
 
 import { AppLayout } from "@/components/layouts/app-layout";
-import { BudgetForm } from "@/components/screens/budgets/form";
+import { BudgetForm } from "@/components/screens/tracking/budgets/form";
 
 type TFormProps = ComponentProps<typeof BudgetForm>;
 

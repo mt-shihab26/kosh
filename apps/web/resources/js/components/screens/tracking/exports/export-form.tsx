@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { RiDownload2Line } from "@remixicon/react";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
-import { CategoryFilter } from "@/components/screens/transactions/filters/category-filter";
+import { CategoryFilter } from "@/components/screens/tracking/transactions/filters/category-filter";
 import { SelectInput } from "@/components/forms/select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { Button } from "@/components/ui/button";

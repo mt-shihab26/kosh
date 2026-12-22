@@ -40,7 +40,7 @@ class TrashController extends Controller
     {
         $user = $request->user();
 
-        return Inertia::render('trash/index', [
+        return Inertia::render('settings/trash/index', [
             'groups' => [
                 ['kind' => 'transactions', 'title' => __('Transactions'), 'items' => $this->transactions($user)],
                 ['kind' => 'accounts', 'title' => __('Accounts'), 'items' => $this->accounts($user)],

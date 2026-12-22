@@ -4,8 +4,8 @@ import type { TAccount, TCategory, TFile, TRecurringTransaction } from "@/types/
 import { formatDay, formatSchedule, formatTransactionTitle } from "@/lib/formats";
 
 import { Link } from "@inertiajs/react";
-import { TransactionAmount } from "@/components/screens/transactions/amount";
-import { TransactionIcon } from "@/components/screens/transactions/icon";
+import { TransactionAmount } from "@/components/screens/tracking/transactions/amount";
+import { TransactionIcon } from "@/components/screens/tracking/transactions/icon";
 import { Badge } from "@/components/ui/badge";
 
 export const RecurringTransactionRow = ({

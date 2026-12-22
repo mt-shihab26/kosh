@@ -6,7 +6,7 @@ import { Link } from "@inertiajs/react";
 import { RiEditLine } from "@remixicon/react";
 import { ActionsMenu } from "@/components/elements/actions-menu";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
-import { BudgetProgress } from "@/components/screens/budgets/progress";
+import { BudgetProgress } from "@/components/screens/tracking/budgets/progress";
 import { Badge } from "@/components/ui/badge";
 
 const PERIODS = { weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" };

@@ -24,7 +24,7 @@ class ExportController extends Controller
      */
     public function index(Request $request): Response
     {
-        return inertia("exports/index", [
+        return inertia("tracking/exports/index", [
             "accounts" => Account::optionsFor($request->user()),
             "categories" => Category::optionsFor($request->user()),
             "tags" => Tag::optionsFor($request->user()),

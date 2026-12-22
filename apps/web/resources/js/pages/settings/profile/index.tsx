@@ -8,7 +8,7 @@ import { PasswordInput } from "@/components/forms/password-input";
 import { Heading } from "@/components/screens/settings/shared/heading";
 import { Button } from "@/components/ui/button";
 
-import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
+import { AppearanceTabs } from "@/components/screens/settings/currency/appearance-tabs";
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 

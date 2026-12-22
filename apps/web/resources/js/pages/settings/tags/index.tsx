@@ -11,8 +11,8 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { EmptyState } from "@/components/elements/empty-state";
 import { Heading } from "@/components/screens/settings/shared/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
-import { Filters } from "@/components/screens/tags/filters";
-import { CategoryTotals } from "@/components/screens/categories/totals";
+import { Filters } from "@/components/screens/settings/tags/filters";
+import { CategoryTotals } from "@/components/screens/settings/categories/totals";
 import { Button } from "@/components/ui/button";
 
 const Tags = ({
