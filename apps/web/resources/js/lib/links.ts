@@ -67,14 +67,14 @@ export const pagesLinks: { label: string; links: { label: string; links: TLink[]
                         icon: RiArrowLeftRightLine,
                     },
                     {
-                        label: "Budgets",
-                        href: route("budgets.index"),
-                        icon: RiFundsLine,
-                    },
-                    {
                         label: "Recurring",
                         href: route("recurring-transactions.index"),
                         icon: RiRepeatLine,
+                    },
+                    {
+                        label: "Budgets",
+                        href: route("budgets.index"),
+                        icon: RiFundsLine,
                     },
                 ],
             },

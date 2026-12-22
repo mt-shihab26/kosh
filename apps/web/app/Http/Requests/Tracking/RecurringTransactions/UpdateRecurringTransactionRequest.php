@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\RecurringTransactions;
+namespace App\Http\Requests\Tracking\RecurringTransactions;
 
 use App\Enums\Frequency;
 use App\Enums\TransactionType;

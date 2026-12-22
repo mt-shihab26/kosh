@@ -1,12 +1,13 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Tracking;
 
 use App\Enums\AccountType;
 use App\Enums\Frequency;
 use App\Enums\TransactionType;
-use App\Http\Requests\RecurringTransactions\StoreRecurringTransactionRequest;
-use App\Http\Requests\RecurringTransactions\UpdateRecurringTransactionRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tracking\RecurringTransactions\StoreRecurringTransactionRequest;
+use App\Http\Requests\Tracking\RecurringTransactions\UpdateRecurringTransactionRequest;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\RecurringTransaction;

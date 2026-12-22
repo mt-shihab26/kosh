@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Transactions;
+namespace App\Http\Requests\Tracking\Transactions;
 
 use App\Rules\SplitsAddUp;
 use Illuminate\Contracts\Validation\ValidationRule;

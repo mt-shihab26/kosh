@@ -9,7 +9,6 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MoreController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\Reports\CategoryController as ReportCategoryController;
 use App\Http\Controllers\Reports\ComparisonController;
 use App\Http\Controllers\Reports\NetWorthController;
@@ -20,7 +19,8 @@ use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\TagController;
 use App\Http\Controllers\Settings\TrashController;
-use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\Tracking\RecurringTransactionController;
+use App\Http\Controllers\Tracking\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');

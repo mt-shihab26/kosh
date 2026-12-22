@@ -1,13 +1,14 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Tracking;
 
 use App\Enums\AccountType;
 use App\Enums\FileCollection;
 use App\Enums\TransactionType;
-use App\Http\Requests\Transactions\IndexTransactionRequest;
-use App\Http\Requests\Transactions\StoreTransactionRequest;
-use App\Http\Requests\Transactions\UpdateTransactionRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tracking\Transactions\IndexTransactionRequest;
+use App\Http\Requests\Tracking\Transactions\StoreTransactionRequest;
+use App\Http\Requests\Tracking\Transactions\UpdateTransactionRequest;
 use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Category;
