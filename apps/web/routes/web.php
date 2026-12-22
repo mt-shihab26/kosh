@@ -1,10 +1,8 @@
 <?php
 
 use App\Http\Controllers\DashboardController;
-use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FileController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MoreController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Reports\CategoryController as ReportCategoryController;
@@ -19,6 +17,8 @@ use App\Http\Controllers\Settings\TagController;
 use App\Http\Controllers\Settings\TrashController;
 use App\Http\Controllers\Tracking\AttachmentController;
 use App\Http\Controllers\Tracking\BudgetController;
+use App\Http\Controllers\Tracking\ExportController;
+use App\Http\Controllers\Tracking\ImportController;
 use App\Http\Controllers\Tracking\RecurringTransactionController;
 use App\Http\Controllers\Tracking\TransactionController;
 use Illuminate\Support\Facades\Route;
@@ -27,7 +27,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys'])->name('well-known.passkeys');
 
 Route::middleware(['auth', 'verified'])->group(function () {
-    Route::get('/dashboard/', [DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
     Route::get('/more', [MoreController::class, 'index'])->name('more.index');
 
     Route::post('/dashboard/dismiss-guide', [DashboardController::class, 'dismissGuide'])->name('dashboard.dismiss-guide');
