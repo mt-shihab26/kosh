@@ -1,7 +1,6 @@
 import type { TTag } from "@/types/models";
 import type { ComponentProps } from "react";
 
-
 import { formatCount } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 import { COLORS } from "@/lib/colors";
@@ -102,7 +101,11 @@ const ShowTag = ({
                     })
                 }
                 onClear={() =>
-                    router.get(route("tags.show", tag.id), {}, { preserveScroll: true, replace: true })
+                    router.get(
+                        route("tags.show", tag.id),
+                        {},
+                        { preserveScroll: true, replace: true },
+                    )
                 }
             />
 

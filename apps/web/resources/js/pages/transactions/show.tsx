@@ -133,7 +133,8 @@ const ShowTransaction = ({
                                 label: "Delete",
                                 icon: RiDeleteBinLine,
                                 isDestructive: true,
-                                onClick: () => router.delete(route("transactions.destroy", transaction.id)),
+                                onClick: () =>
+                                    router.delete(route("transactions.destroy", transaction.id)),
                             },
                         ]}
                     />
@@ -183,7 +184,10 @@ const ShowTransaction = ({
                                 </DetailRow>
                                 <DetailRow label="Rate" valueClassName="tabular-nums">
                                     1 {outgoing.account.currency} ={" "}
-                                    {formatNumber(Number(incoming.amount) / Number(outgoing.amount), 4)}{" "}
+                                    {formatNumber(
+                                        Number(incoming.amount) / Number(outgoing.amount),
+                                        4,
+                                    )}{" "}
                                     {incoming.account.currency}
                                 </DetailRow>
                             </>
@@ -206,13 +210,18 @@ const ShowTransaction = ({
                                         <li key={split.id} className="flex items-baseline gap-2">
                                             {split.category ? (
                                                 <Link
-                                                    href={route("categories.show", split.category.id)}
+                                                    href={route(
+                                                        "categories.show",
+                                                        split.category.id,
+                                                    )}
                                                     className="underline-offset-4 hover:underline"
                                                 >
                                                     {split.category.name}
                                                 </Link>
                                             ) : (
-                                                <span className="text-muted-foreground">No category</span>
+                                                <span className="text-muted-foreground">
+                                                    No category
+                                                </span>
                                             )}
                                             <span className="font-medium tabular-nums">
                                                 <Money

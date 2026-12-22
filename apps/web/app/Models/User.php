@@ -3,8 +3,8 @@
 namespace App\Models;
 
 use App\Enums\AccountType;
-use App\Enums\Currency;
 use App\Enums\Color;
+use App\Enums\Currency;
 use App\Enums\Icon;
 use App\Enums\TransactionType;
 use App\Support\Decimal;

@@ -58,7 +58,9 @@ export const RecurringTransactionForm = ({
         accountId ?? accounts.find((account) => !account.archived)?.value ?? "";
 
     const { data, setData, transform, post, processing, errors } = useForm({
-        type: (recurringTransaction?.type ?? template?.type ?? "expense") as TTransactionTypeOption["value"],
+        type: (recurringTransaction?.type ??
+            template?.type ??
+            "expense") as TTransactionTypeOption["value"],
         account_id: recurringTransaction?.account_id ?? template?.account_id ?? defaultAccountId,
         category_id: recurringTransaction?.category_id ?? template?.category_id ?? "",
         amount: recurringTransaction?.amount ?? template?.amount ?? "",

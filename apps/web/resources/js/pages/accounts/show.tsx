@@ -180,7 +180,11 @@ const ShowAccount = ({
                     })
                 }
                 onClear={() =>
-                    router.get(route("accounts.show", account.id), {}, { preserveScroll: true, replace: true })
+                    router.get(
+                        route("accounts.show", account.id),
+                        {},
+                        { preserveScroll: true, replace: true },
+                    )
                 }
             />
 

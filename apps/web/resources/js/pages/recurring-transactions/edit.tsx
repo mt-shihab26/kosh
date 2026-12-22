@@ -40,7 +40,9 @@ const EditRecurringTransaction = ({
                             they are.
                         </p>
                     </div>
-                    <DeleteButton url={route("recurring-transactions.destroy", recurringTransaction.id)} />
+                    <DeleteButton
+                        url={route("recurring-transactions.destroy", recurringTransaction.id)}
+                    />
                 </div>
 
                 <RecurringTransactionForm

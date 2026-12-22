@@ -609,7 +609,7 @@ class TransactionController extends Controller
             ->limit(2000)
             ->toBase()
             ->get(["transactions.description", "transactions.type", "transactions.category_id"])
-            ->unique(fn (object $row): string => $row->type . "|" . mb_strtolower(trim($row->description)))
+            ->unique(fn (object $row): string => $row->type."|".mb_strtolower(trim($row->description)))
             ->take(300)
             ->map(fn (object $row): array => [
                 "description" => mb_strtolower(trim($row->description)),

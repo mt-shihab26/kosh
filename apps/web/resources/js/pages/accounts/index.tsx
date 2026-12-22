@@ -87,7 +87,15 @@ const Accounts = ({
                                     ? "Try a different search or clear the filters"
                                     : "Add your first account to start tracking money"
                             }
-                            action={isFiltered ? { label: "Clear filters", href: route("accounts.index") } : { label: "New account", href: route("accounts.create"), icon: RiAddLine }}
+                            action={
+                                isFiltered
+                                    ? { label: "Clear filters", href: route("accounts.index") }
+                                    : {
+                                          label: "New account",
+                                          href: route("accounts.create"),
+                                          icon: RiAddLine,
+                                      }
+                            }
                         />
                     ) : (
                         <div className="flex flex-col divide-y border">

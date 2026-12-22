@@ -21,13 +21,7 @@ type TAction = {
     isDestructive?: boolean;
 };
 
-export const ActionsMenu = ({
-    actions,
-    className,
-}: {
-    actions: TAction[];
-    className?: string;
-}) => {
+export const ActionsMenu = ({ actions, className }: { actions: TAction[]; className?: string }) => {
     const items = actions.filter((action) => !action.isDestructive);
     const destructive = actions.filter((action) => action.isDestructive);
 

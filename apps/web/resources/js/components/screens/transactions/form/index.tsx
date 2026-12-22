@@ -81,10 +81,10 @@ export const TransactionForm = ({
     const [isDetailsOpen, setIsDetailsOpen] = useState(
         Boolean(
             transaction?.description ||
-                transaction?.tags.length ||
-                transaction?.files.length ||
-                template?.description ||
-                template?.tags.length,
+            transaction?.tags.length ||
+            transaction?.files.length ||
+            template?.description ||
+            template?.tags.length,
         ),
     );
     const other = transaction?.transaction ?? null;
@@ -95,7 +95,9 @@ export const TransactionForm = ({
     const { data, setData, transform, post, processing, errors } = useForm({
         type: (other
             ? "transfer"
-            : (transaction?.type ?? template?.type ?? "expense")) as TTransactionTypeOption["value"],
+            : (transaction?.type ??
+              template?.type ??
+              "expense")) as TTransactionTypeOption["value"],
         account_id: transaction
             ? isIncomingSide
                 ? other.account_id
@@ -187,7 +189,11 @@ export const TransactionForm = ({
         );
 
         setSuggestedCategoryId(match?.category_id ?? "");
-        setData((previous) => ({ ...previous, description, category_id: match?.category_id ?? "" }));
+        setData((previous) => ({
+            ...previous,
+            description,
+            category_id: match?.category_id ?? "",
+        }));
     };
 
     const submit = (): void => {
@@ -260,7 +266,10 @@ export const TransactionForm = ({
                                             type="button"
                                             aria-pressed={isSelected}
                                             onClick={() =>
-                                                setData("category_id", isSelected ? "" : category.value)
+                                                setData(
+                                                    "category_id",
+                                                    isSelected ? "" : category.value,
+                                                )
                                             }
                                             className={cn(
                                                 "flex h-9 cursor-pointer items-center gap-2 border px-2.5 text-sm transition-colors",
@@ -295,7 +304,9 @@ export const TransactionForm = ({
                     />
 
                     {suggestedCategoryId !== "" && data.category_id === suggestedCategoryId && (
-                        <p className="-mt-1 text-sm text-muted-foreground">Suggested from earlier</p>
+                        <p className="-mt-1 text-sm text-muted-foreground">
+                            Suggested from earlier
+                        </p>
                     )}
 
                     <Button

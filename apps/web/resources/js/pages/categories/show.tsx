@@ -169,7 +169,11 @@ const ShowCategory = ({
                     })
                 }
                 onClear={() =>
-                    router.get(route("categories.show", category.id), {}, { preserveScroll: true, replace: true })
+                    router.get(
+                        route("categories.show", category.id),
+                        {},
+                        { preserveScroll: true, replace: true },
+                    )
                 }
             />
 

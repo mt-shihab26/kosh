@@ -176,14 +176,24 @@ const Transactions = ({
                 <EmptyState
                     icon={RiArrowLeftRightLine}
                     title={
-                        isFiltered ? "No transactions match your filters" : "No transactions this month"
+                        isFiltered
+                            ? "No transactions match your filters"
+                            : "No transactions this month"
                     }
                     description={
                         isFiltered
                             ? "Try a different search or clear the filters"
                             : "Record this month's income, expenses and transfers, or pick another date range"
                     }
-                    action={isFiltered ? { label: "Clear filters", href: route("transactions.index") } : { label: "Import a CSV", href: route("imports.index"), icon: RiFileUploadLine }}
+                    action={
+                        isFiltered
+                            ? { label: "Clear filters", href: route("transactions.index") }
+                            : {
+                                  label: "Import a CSV",
+                                  href: route("imports.index"),
+                                  icon: RiFileUploadLine,
+                              }
+                    }
                 />
             ) : days ? (
                 <div className="-mx-4 flex flex-col gap-3 sm:mx-0 sm:gap-4">

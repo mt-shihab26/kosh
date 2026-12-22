@@ -52,7 +52,11 @@ const Attachments = ({
                             ? "Try a different search or clear the filters"
                             : "Attach receipts and other files when you add or edit a transaction"
                     }
-                    action={isFiltered ? { label: "Clear filters", href: route("attachments.index") } : undefined}
+                    action={
+                        isFiltered
+                            ? { label: "Clear filters", href: route("attachments.index") }
+                            : undefined
+                    }
                 />
             ) : (
                 <ul className="flex flex-col divide-y border">

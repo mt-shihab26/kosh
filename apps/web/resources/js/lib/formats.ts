@@ -130,7 +130,9 @@ export const formatMonth = (value: string, withYear = false): string => {
  * Format a date's month in full with its year, such as "December 2026".
  */
 export const formatMonthName = (value: TDateInput): string => {
-    return new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }).format(toDate(value));
+    return new Intl.DateTimeFormat(LOCALE, { month: "long", year: "numeric" }).format(
+        toDate(value),
+    );
 };
 
 /**
@@ -339,5 +341,7 @@ export const formatCurrentPeriod = (period: TBudgetPeriod): string => {
  * Format an account type for display, such as "MFS" or "Credit card".
  */
 export const formatAccountType = (type: TAccountType): string => {
-    return { cash: "Cash", bank: "Bank", mfs: "MFS", credit_card: "Credit card", loan: "Loan" }[type];
+    return { cash: "Cash", bank: "Bank", mfs: "MFS", credit_card: "Credit card", loan: "Loan" }[
+        type
+    ];
 };

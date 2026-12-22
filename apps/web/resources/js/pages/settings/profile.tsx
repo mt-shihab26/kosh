@@ -12,13 +12,7 @@ import { AppearanceTabs } from "@/components/screens/settings/appearance/appeara
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
-const Profile = ({
-    mustVerifyEmail,
-    status,
-}: {
-    mustVerifyEmail: boolean;
-    status?: string;
-}) => {
+const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) => {
     const { auth } = usePage().props.shared;
 
     const { data, setData, patch, processing, errors, reset } = useForm({
@@ -129,11 +123,7 @@ const Profile = ({
                 </div>
 
                 <div className="space-y-6">
-                    <Heading
-                        variant="small"
-                        title="Appearance"
-                        description="Choose a theme"
-                    />
+                    <Heading variant="small" title="Appearance" description="Choose a theme" />
                     <AppearanceTabs />
                 </div>
 

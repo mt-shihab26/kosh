@@ -54,11 +54,7 @@ export const MonthSwitcher = ({
         month.getFullYear() === now.getFullYear() &&
         month.getMonth() === now.getMonth();
 
-    const label = month
-        ? formatMonthName(month)
-        : !value.from && !value.to
-          ? emptyLabel
-          : "Custom";
+    const label = month ? formatMonthName(month) : !value.from && !value.to ? emptyLabel : "Custom";
 
     const move = (offset: number): void => {
         onChange(monthRange(anchor.getFullYear(), anchor.getMonth() + (month ? offset : 0)));

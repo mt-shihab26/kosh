@@ -70,7 +70,10 @@ const Trash = ({ groups }: { groups: TTrashGroup[] }) => {
                                                 size="sm"
                                                 onClick={() =>
                                                     router.post(
-                                                        route("trash.restore", [group.kind, item.id]),
+                                                        route("trash.restore", [
+                                                            group.kind,
+                                                            item.id,
+                                                        ]),
                                                         {},
                                                         { preserveScroll: true },
                                                     )

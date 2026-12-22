@@ -20,7 +20,9 @@ const CreateAccount = ({
         >
             <div>
                 <h1 className="sr-only">New account</h1>
-                <p className="text-sm text-muted-foreground">Add a cash, bank, MFS, credit card or loan account</p>
+                <p className="text-sm text-muted-foreground">
+                    Add a cash, bank, MFS, credit card or loan account
+                </p>
             </div>
 
             <AccountForm types={types} currencies={currencies} />

@@ -62,7 +62,9 @@ const Totals = ({
         <div className="flex flex-col gap-3">
             <div className="flex flex-col gap-1">
                 <span className="text-xs text-muted-foreground">Net</span>
-                <span className={cn("text-2xl font-semibold tabular-nums", net < 0 && "text-expense")}>
+                <span
+                    className={cn("text-2xl font-semibold tabular-nums", net < 0 && "text-expense")}
+                >
                     {net === 0 ? (
                         <Money amount={0} currency={currency} />
                     ) : (
