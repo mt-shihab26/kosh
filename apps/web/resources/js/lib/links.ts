@@ -1,11 +1,13 @@
 import {
     RiBarChartGroupedLine,
     RiDeleteBinLine,
+    RiArrowLeftRightLine,
     RiAttachment2,
     RiFileDownloadLine,
     RiFileUploadLine,
     RiGitRepositoryLine,
     RiExchangeDollarLine,
+    RiFundsLine,
     RiHashtag,
     RiLineChartLine,
     RiPieChartLine,
@@ -59,18 +61,23 @@ type TLinkSection = {
 
 export const mainMenuLinks: TLinkSection[] = [
     {
-        label: "Planning",
+        label: "Tracking",
         links: [
+            {
+                label: "Transactions",
+                href: route("transactions.index"),
+                icon: RiArrowLeftRightLine,
+            },
+            {
+                label: "Budgets",
+                href: route("budgets.index"),
+                icon: RiFundsLine,
+            },
             {
                 label: "Recurring",
                 href: route("recurring-transactions.index"),
                 icon: RiRepeatLine,
             },
-        ],
-    },
-    {
-        label: "Files",
-        links: [
             {
                 label: "Attachments",
                 href: route("attachments.index"),

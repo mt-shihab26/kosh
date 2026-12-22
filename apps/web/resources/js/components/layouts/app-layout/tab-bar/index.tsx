@@ -43,7 +43,10 @@ export const TabBar = () => {
     const isInMore = moreLinks
         .flatMap((group) => group.links)
         .flatMap((section) => section.links)
-        .some((link) => link.href !== budgets.href && isCurrentOrParentUrl(link.href));
+        .some(
+            (link) =>
+                link.href !== transactions.href && link.href !== budgets.href && isCurrentOrParentUrl(link.href),
+        );
     const tabs = [home, transactions, budgets].map((link) => ({
         ...link,
         isActive: isCurrentOrParentUrl(link.href),
