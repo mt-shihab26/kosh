@@ -1,6 +1,5 @@
 <?php
 
-use App\Http\Controllers\AccountController;
 use App\Http\Controllers\AttachmentController;
 use App\Http\Controllers\BudgetController;
 use App\Http\Controllers\CategoryController;
@@ -16,6 +15,7 @@ use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\Reports\CategoryReportController;
 use App\Http\Controllers\Reports\ComparisonReportController;
 use App\Http\Controllers\Reports\NetWorthReportController;
+use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\TagController;

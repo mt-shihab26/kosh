@@ -1,13 +1,11 @@
 <?php
 
-namespace App\Http\Requests\Accounts;
+namespace App\Http\Requests\Settings;
 
-use App\Enums\AccountType;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
 
-class IndexAccountRequest extends FormRequest
+class BalanceAdjustmentRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -20,15 +18,14 @@ class IndexAccountRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
+     * The balance is the account's actual balance, below zero for what is owed on a credit card or loan.
+     *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'search' => ['nullable', 'string', 'max:255'],
-            'type' => ['nullable', Rule::enum(AccountType::class)],
-            'status' => ['nullable', Rule::in(['all', 'active', 'archived'])],
-            'sort' => ['nullable', Rule::in(['latest', 'oldest', 'name_asc', 'name_desc'])],
+            'balance' => ['required', 'numeric', 'decimal:0,2', 'between:-9999999999999.99,9999999999999.99'],
         ];
     }
 }

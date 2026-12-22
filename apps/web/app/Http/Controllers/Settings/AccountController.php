@@ -1,16 +1,17 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Settings;
 
 use App\Enums\AccountType;
 use App\Enums\Currency;
 use App\Enums\FileCollection;
 use App\Enums\TransactionType;
-use App\Http\Requests\Accounts\BalanceAdjustmentRequest;
-use App\Http\Requests\Accounts\IndexAccountRequest;
-use App\Http\Requests\Accounts\StoreAccountRequest;
-use App\Http\Requests\Accounts\UpdateAccountRequest;
-use App\Http\Requests\PeriodRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\BalanceAdjustmentRequest;
+use App\Http\Requests\Settings\IndexAccountRequest;
+use App\Http\Requests\Settings\ShowAccountRequest;
+use App\Http\Requests\Settings\StoreAccountRequest;
+use App\Http\Requests\Settings\UpdateAccountRequest;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\File;
@@ -96,7 +97,7 @@ class AccountController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(PeriodRequest $request, Account $account): Response
+    public function show(ShowAccountRequest $request, Account $account): Response
     {
         abort_unless($account->user_id === $request->user()->id, 404);
 
