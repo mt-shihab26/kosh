@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { router } from "@inertiajs/react";
 
 import { RiKey2Line } from "@remixicon/react";
-import { Heading } from "@/components/screens/settings/heading";
+import { Heading } from "@/components/screens/settings/shared/heading";
 
 import { PasskeyItem } from "./passkey-item";
 import { PasskeyRegister } from "./passkey-register";

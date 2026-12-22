@@ -6,7 +6,7 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { DateTime } from "@/components/elements/date-time";
 import { DeleteDialog } from "@/components/elements/delete-dialog";
 import { EmptyState } from "@/components/elements/empty-state";
-import { Heading } from "@/components/screens/settings/heading";
+import { Heading } from "@/components/screens/settings/shared/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 import { Button } from "@/components/ui/button";
 

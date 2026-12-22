@@ -5,7 +5,7 @@ import { useForm } from "@inertiajs/react";
 
 import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
-import { Heading } from "@/components/screens/settings/heading";
+import { Heading } from "@/components/screens/settings/shared/heading";
 import { PasswordInput } from "@/components/forms/password-input";
 import { Button } from "@/components/ui/button";
 

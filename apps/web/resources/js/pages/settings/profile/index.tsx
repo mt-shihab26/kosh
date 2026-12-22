@@ -5,7 +5,7 @@ import { AppLayout } from "@/components/layouts/app-layout";
 import { Form } from "@/components/forms/form";
 import { TextInput } from "@/components/forms/text-input";
 import { PasswordInput } from "@/components/forms/password-input";
-import { Heading } from "@/components/screens/settings/heading";
+import { Heading } from "@/components/screens/settings/shared/heading";
 import { Button } from "@/components/ui/button";
 
 import { AppearanceTabs } from "@/components/screens/settings/appearance/appearance-tabs";
