@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Settings;
+namespace App\Http\Requests\Settings\Accounts;
 
 use App\Support\Timezone;
 use Illuminate\Contracts\Validation\ValidationRule;

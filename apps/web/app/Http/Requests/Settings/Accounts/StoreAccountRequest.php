@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Settings;
+namespace App\Http\Requests\Settings\Accounts;
 
 use App\Enums\AccountType;
 use App\Enums\Color;

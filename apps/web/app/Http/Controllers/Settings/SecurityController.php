@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Settings;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Settings\SecurityEditRequest;
-use App\Http\Requests\Settings\SecurityUpdateRequest;
+use App\Http\Requests\Settings\Security\SecurityEditRequest;
+use App\Http\Requests\Settings\Security\SecurityUpdateRequest;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Response;
