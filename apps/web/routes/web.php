@@ -16,7 +16,7 @@ use App\Http\Controllers\RecurringTransactionController;
 use App\Http\Controllers\Reports\CategoryReportController;
 use App\Http\Controllers\Reports\ComparisonReportController;
 use App\Http\Controllers\Reports\NetWorthReportController;
-use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\Settings\SettingsController;
 use App\Http\Controllers\TagController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TrashController;
