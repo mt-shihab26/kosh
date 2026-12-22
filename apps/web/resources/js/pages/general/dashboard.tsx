@@ -3,11 +3,13 @@ import type { ComponentProps } from "react";
 import { Link } from "@inertiajs/react";
 import { AppLayout } from "@/components/layouts/app-layout";
 import { TotalBalance } from "@/components/elements/total-balance";
-import { AccountBalances } from "@/components/screens/dashboard/account-balances";
-import { PeriodSummary } from "@/components/screens/dashboard/period-summary";
+
 import { RecentTransactions } from "@/components/screens/transactions/recent";
-import { TopCategories } from "@/components/screens/dashboard/top-categories";
-import { NeedsAttention } from "@/components/screens/dashboard/needs-attention";
+
+import { AccountBalances } from "@/components/screens/general/dashboard/account-balances";
+import { PeriodSummary } from "@/components/screens/general/dashboard/period-summary";
+import { TopCategories } from "@/components/screens/general/dashboard/top-categories";
+import { NeedsAttention } from "@/components/screens/general/dashboard/needs-attention";
 
 const Dashboard = ({
     balances,

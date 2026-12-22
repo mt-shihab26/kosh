@@ -1,8 +1,9 @@
 import type { TLink } from "@/types/utils";
 
+import { toUrl } from "@/lib/utils";
+
 import { Link } from "@inertiajs/react";
 import { RiArrowRightSLine } from "@remixicon/react";
-import { toUrl } from "@/lib/utils";
 
 export const LinkSection = ({
     title,

@@ -1,11 +1,12 @@
 import type { TAccount, TFile } from "@/types/models";
 
 import { cn } from "@/lib/utils";
-import { ACCOUNT_TYPE_ICONS } from "@/lib/icons";
 
 import { Link } from "@inertiajs/react";
 import { EntityAvatar } from "@/components/elements/entity-avatar";
 import { AccountBalance } from "@/components/elements/account-balance";
+
+import { ACCOUNT_TYPE_ICONS } from "@/lib/icons";
 
 export const AccountBalances = ({
     accounts,
