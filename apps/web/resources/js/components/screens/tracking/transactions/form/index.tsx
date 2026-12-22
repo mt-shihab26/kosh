@@ -33,7 +33,10 @@ import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
 import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
-import { SplitInput, type TSplitPart } from "@/components/screens/tracking/transactions/form/split-input";
+import {
+    SplitInput,
+    type TSplitPart,
+} from "@/components/screens/tracking/transactions/form/split-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
