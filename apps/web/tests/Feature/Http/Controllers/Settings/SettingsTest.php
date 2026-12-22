@@ -29,7 +29,7 @@ describe('settings.security.edit', function () {
             ->withSession(['auth.password_confirmed_at' => time()])
             ->get(route('settings.security.edit'))
             ->assertInertia(fn (Assert $page) => $page
-                ->component('settings/security')
+                ->component('settings/security/index')
                 ->where('canManagePasskeys', true)
                 ->where('passkeys', [])
                 ->where('canManageTwoFactor', true)
@@ -65,7 +65,7 @@ describe('settings.security.edit', function () {
             ->get(route('settings.security.edit'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->component('settings/security')
+                ->component('settings/security/index')
                 ->where('canManagePasskeys', false)
                 ->where('passkeys', [])
                 ->where('canManageTwoFactor', false)

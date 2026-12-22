@@ -166,7 +166,7 @@ describe('trash.index', function () {
 
         actingAs($from->user)->get(route('trash.index'))
             ->assertInertia(fn ($page) => $page
-                ->component('trash/index')
+                ->component('settings/trash/index')
                 ->where('groups.0.kind', 'transactions')
                 ->has('groups.0.items', 1)
                 ->where('groups.0.items.0.id', $outgoing->id));
