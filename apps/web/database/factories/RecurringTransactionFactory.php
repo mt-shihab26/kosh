@@ -2,7 +2,7 @@
 
 namespace Database\Factories;
 
-use App\Enums\Frequency;
+use App\Enums\RecurringTransactionFrequency;
 use App\Enums\TransactionType;
 use App\Models\Account;
 use App\Models\Category;
@@ -31,7 +31,7 @@ class RecurringTransactionFactory extends Factory
             'type' => TransactionType::Expense,
             'amount' => (string) fake()->randomFloat(2, 100, 20000),
             'description' => fake()->randomElement(['Rent', 'Internet', 'Netflix', 'Gym', 'Electricity bill']),
-            'frequency' => Frequency::Monthly,
+            'frequency' => RecurringTransactionFrequency::Monthly,
             'interval' => 1,
             'starts_on' => $nextOn,
             'next_on' => $nextOn,

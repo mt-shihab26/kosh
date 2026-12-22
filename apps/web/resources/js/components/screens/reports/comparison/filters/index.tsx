@@ -4,7 +4,7 @@ import { router } from "@inertiajs/react";
 
 import { RiArrowLeftSLine, RiArrowRightSLine } from "@remixicon/react";
 import { Button } from "@/components/ui/button";
-import { CategoryFilter } from "@/components/screens/transactions/filters/category-filter";
+import { CategoryFilter } from "@/components/screens/tracking/transactions/filters/category-filter";
 import { ClearFilter } from "@/components/filters/clear-filter";
 import { activeFilterClassName } from "@/components/forms/form-field";
 import { SelectInput } from "@/components/forms/select-input";

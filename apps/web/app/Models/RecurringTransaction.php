@@ -2,7 +2,7 @@
 
 namespace App\Models;
 
-use App\Enums\Frequency;
+use App\Enums\RecurringTransactionFrequency;
 use App\Enums\TransactionType;
 use App\Notifications\RecurringTransactionDueNotification;
 use Carbon\CarbonImmutable;
@@ -27,7 +27,7 @@ use Illuminate\Support\Facades\DB;
  * @property TransactionType $type
  * @property string $amount
  * @property string|null $description
- * @property Frequency $frequency
+ * @property RecurringTransactionFrequency $frequency
  * @property int $interval
  * @property CarbonImmutable $starts_on
  * @property CarbonImmutable $next_on
@@ -60,7 +60,7 @@ class RecurringTransaction extends Model
         return [
             'type' => TransactionType::class,
             'amount' => 'decimal:2',
-            'frequency' => Frequency::class,
+            'frequency' => RecurringTransactionFrequency::class,
             'interval' => 'integer',
             'starts_on' => 'date:Y-m-d',
             'next_on' => 'date:Y-m-d',
@@ -250,10 +250,10 @@ class RecurringTransaction extends Model
         $next = $this->next_on->copy();
 
         return match ($this->frequency) {
-            Frequency::Daily => $next->addDays($this->interval),
-            Frequency::Weekly => $next->addWeeks($this->interval),
-            Frequency::Monthly => $start->addMonthsNoOverflow(($next->year - $start->year) * 12 + $next->month - $start->month + $this->interval),
-            Frequency::Yearly => $start->addYearsNoOverflow($next->year - $start->year + $this->interval),
+            RecurringTransactionFrequency::Daily => $next->addDays($this->interval),
+            RecurringTransactionFrequency::Weekly => $next->addWeeks($this->interval),
+            RecurringTransactionFrequency::Monthly => $start->addMonthsNoOverflow(($next->year - $start->year) * 12 + $next->month - $start->month + $this->interval),
+            RecurringTransactionFrequency::Yearly => $start->addYearsNoOverflow($next->year - $start->year + $this->interval),
         };
     }
 

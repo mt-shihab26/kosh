@@ -76,6 +76,7 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
             <ThemeSwitch />
             <DropdownMenuSeparator />
             <DropdownMenuItem
+                nativeButton
                 render={
                     <Link
                         className="block w-full cursor-pointer"

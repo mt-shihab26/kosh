@@ -1,6 +1,6 @@
 <?php
 
-use App\Enums\Frequency;
+use App\Enums\RecurringTransactionFrequency;
 use App\Enums\TransactionType;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
@@ -23,7 +23,7 @@ return new class extends Migration
             $table->string("type")->default(TransactionType::Expense);
             $table->decimal("amount", 15, 2);
             $table->string("description")->nullable();
-            $table->string("frequency")->default(Frequency::Monthly);
+            $table->string("frequency")->default(RecurringTransactionFrequency::Monthly);
             $table->unsignedSmallInteger("interval")->default(1);
             $table->date("starts_on");
             $table->date("next_on");

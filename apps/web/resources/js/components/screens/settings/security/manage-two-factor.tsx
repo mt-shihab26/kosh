@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { RiShieldCheckLine } from "@remixicon/react";
 import { Form } from "@/components/forms/form";
-import { Heading } from "@/components/screens/settings/heading";
+import { Heading } from "@/components/screens/settings/shared/heading";
 import { Button } from "@/components/ui/button";
 
 import { TwoFactorRecoveryCodes } from "./two-factor-recovery-codes";

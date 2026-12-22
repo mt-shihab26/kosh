@@ -1,8 +1,10 @@
 import { useCurrentUrl } from "@/hooks/use-current-url";
 import { cn, toUrl } from "@/lib/utils";
-import { settingsLinks } from "@/lib/links";
+import { pagesLinks } from "@/lib/links";
 
 import { Link } from "@inertiajs/react";
+
+const settingsLinks = pagesLinks.find((group) => group.label === "Settings")?.links ?? [];
 
 export const SettingsSidebar = () => {
     const { isCurrentOrParentUrl } = useCurrentUrl();

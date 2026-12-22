@@ -8,7 +8,7 @@ export const useHiddenAmounts = (): {
 
     const setHidden = (isHidden: boolean): void => {
         router.patch(
-            route("settings.appearance.update"),
+            route("currency.appearance.update"),
             { hide_amounts: isHidden },
             { preserveScroll: true, preserveState: true },
         );
