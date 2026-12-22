@@ -1,25 +1,35 @@
-# Operating system
+/.phpunit.cache
+/bootstrap/ssr
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
 .DS_Store
-Thumbs.db
-desktop.ini
-
-# Editors and IDEs
-.idea/
-.vscode/
-.zed/
-.fleet/
-*.swp
-*.swo
-*~
-
-# Environment files
 .env
-.env.*
-!.env.example
-
-# Logs
-*.log
-
-# Dependencies
-node_modules/
-vendor/
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/auth.json
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+/.amp
+/.cursor
+/.factory
+/.grok
+/.junie
+/.kiro
+/.pi
+/opencode.json
+/opencode.jsonc
