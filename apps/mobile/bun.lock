@@ -41,6 +41,9 @@
       },
     },
   },
+  "trustedDependencies": [
+    "@tailwindcss/oxide",
+  ],
   "overrides": {
     "lightningcss": "1.30.1",
   },
