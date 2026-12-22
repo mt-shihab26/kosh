@@ -19,8 +19,8 @@ use App\Http\Controllers\Settings\CurrencyController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\TagController;
+use App\Http\Controllers\Settings\TrashController;
 use App\Http\Controllers\TransactionController;
-use App\Http\Controllers\TrashController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
