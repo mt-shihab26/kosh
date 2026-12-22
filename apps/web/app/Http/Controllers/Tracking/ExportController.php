@@ -1,8 +1,9 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Tracking;
 
-use App\Http\Requests\Exports\ExportRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tracking\Exports\ExportRequest;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Tag;

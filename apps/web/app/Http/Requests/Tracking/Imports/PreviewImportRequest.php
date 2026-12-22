@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Imports;
+namespace App\Http\Requests\Tracking\Imports;
 
 use App\Support\TransactionImport;
 use Illuminate\Contracts\Validation\ValidationRule;

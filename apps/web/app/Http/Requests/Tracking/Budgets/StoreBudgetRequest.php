@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Budgets;
+namespace App\Http\Requests\Tracking\Budgets;
 
 use App\Enums\BudgetPeriod;
 use App\Enums\Currency;
@@ -9,7 +9,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class UpdateBudgetRequest extends FormRequest
+class StoreBudgetRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -36,12 +36,11 @@ class UpdateBudgetRequest extends FormRequest
                     ->where('user_id', $this->user()->id)),
                 Rule::unique('budgets', 'category_id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)
-                    ->where('period', $this->input('period')))->ignore($this->route('budget')),
+                    ->where('period', $this->input('period'))),
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'period' => ['required', Rule::enum(BudgetPeriod::class)],
             'currency' => ['required', Rule::enum(Currency::class)],
-            'archived' => ['boolean'],
         ];
     }
 

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Attachments;
+namespace App\Http\Requests\Tracking\Attachments;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;

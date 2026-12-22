@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Imports;
+namespace App\Http\Requests\Tracking\Imports;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;

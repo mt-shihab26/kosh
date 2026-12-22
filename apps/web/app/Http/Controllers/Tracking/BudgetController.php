@@ -1,11 +1,12 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Tracking;
 
 use App\Enums\BudgetPeriod;
 use App\Enums\Currency;
-use App\Http\Requests\Budgets\StoreBudgetRequest;
-use App\Http\Requests\Budgets\UpdateBudgetRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tracking\Budgets\StoreBudgetRequest;
+use App\Http\Requests\Tracking\Budgets\UpdateBudgetRequest;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Support\Timezone;

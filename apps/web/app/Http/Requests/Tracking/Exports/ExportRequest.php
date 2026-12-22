@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests\Exports;
+namespace App\Http\Requests\Tracking\Exports;
 
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;

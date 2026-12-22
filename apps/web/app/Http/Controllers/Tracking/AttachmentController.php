@@ -1,9 +1,10 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Tracking;
 
 use App\Enums\FileCollection;
-use App\Http\Requests\Attachments\IndexAttachmentRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tracking\Attachments\IndexAttachmentRequest;
 use App\Models\Category;
 use App\Models\File;
 use App\Models\Tag;

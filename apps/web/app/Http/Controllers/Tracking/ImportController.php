@@ -1,10 +1,11 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Tracking;
 
-use App\Http\Requests\Imports\PreviewImportRequest;
-use App\Http\Requests\Imports\ReadImportColumnsRequest;
-use App\Http\Requests\Imports\StoreImportRequest;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Tracking\Imports\PreviewImportRequest;
+use App\Http\Requests\Tracking\Imports\ReadImportColumnsRequest;
+use App\Http\Requests\Tracking\Imports\StoreImportRequest;
 use App\Jobs\ImportTransactions;
 use App\Models\Account;
 use App\Models\Category;
