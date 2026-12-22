@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Reports\ComparisonReportRequest;
+use App\Http\Requests\Reports\ComparisonRequest;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
@@ -15,12 +15,12 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Inertia\Response;
 
-class ComparisonReportController extends Controller
+class ComparisonController extends Controller
 {
     /**
      * Show the spending or income of each category month by month, ending at the chosen month.
      */
-    public function index(ComparisonReportRequest $request): Response
+    public function index(ComparisonRequest $request): Response
     {
         $validated = $request->validated();
         $timezone = Timezone::of($request);

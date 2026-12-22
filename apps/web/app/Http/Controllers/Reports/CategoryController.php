@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Reports\CategoryReportRequest;
+use App\Http\Requests\Reports\CategoryRequest;
 use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\User;
@@ -15,12 +15,12 @@ use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Carbon;
 use Inertia\Response;
 
-class CategoryReportController extends Controller
+class CategoryController extends Controller
 {
     /**
      * Show the spending or income of each category over a date range, with the subcategories of the chosen category.
      */
-    public function index(CategoryReportRequest $request): Response
+    public function index(CategoryRequest $request): Response
     {
         $validated = $request->validated();
         $timezone = Timezone::of($request);

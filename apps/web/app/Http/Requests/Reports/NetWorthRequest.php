@@ -3,11 +3,10 @@
 namespace App\Http\Requests\Reports;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class CategoryReportRequest extends FormRequest
+class NetWorthRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -25,10 +24,9 @@ class CategoryReportRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'type' => ['nullable', Rule::in(['income', 'expense'])],
-            'category_id' => ['nullable', 'uuid', Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query->where('user_id', $this->user()->id))],
-            'from' => ['nullable', 'date_format:Y-m-d'],
-            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
+            'interval' => ['nullable', Rule::in(['daily', 'monthly'])],
+            'from' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1970-01-01'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from', 'before_or_equal:2100-12-31'],
         ];
     }
 }

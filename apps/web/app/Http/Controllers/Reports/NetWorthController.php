@@ -4,7 +4,7 @@ namespace App\Http\Controllers\Reports;
 
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Reports\NetWorthReportRequest;
+use App\Http\Requests\Reports\NetWorthRequest;
 use App\Models\User;
 use App\Support\Decimal;
 use App\Support\Timezone;
@@ -12,7 +12,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 use Inertia\Response;
 
-class NetWorthReportController extends Controller
+class NetWorthController extends Controller
 {
     /**
      * The longest range, in days, that is shown day by day. Longer ranges are shown by month, so the
@@ -26,7 +26,7 @@ class NetWorthReportController extends Controller
      * With no start date the range starts on the day of the first transaction. A daily range longer
      * than two years is shown by month instead.
      */
-    public function index(NetWorthReportRequest $request): Response
+    public function index(NetWorthRequest $request): Response
     {
         $validated = $request->validated();
         $timezone = Timezone::of($request);

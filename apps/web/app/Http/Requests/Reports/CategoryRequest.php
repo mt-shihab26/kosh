@@ -7,7 +7,7 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
-class ComparisonReportRequest extends FormRequest
+class CategoryRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -27,8 +27,8 @@ class ComparisonReportRequest extends FormRequest
         return [
             'type' => ['nullable', Rule::in(['income', 'expense'])],
             'category_id' => ['nullable', 'uuid', Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query->where('user_id', $this->user()->id))],
-            'months' => ['nullable', Rule::in(['3', '6', '12'])],
-            'to' => ['nullable', 'date_format:Y-m'],
+            'from' => ['nullable', 'date_format:Y-m-d'],
+            'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
         ];
     }
 }

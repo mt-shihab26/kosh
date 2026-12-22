@@ -10,9 +10,9 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\MoreController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\RecurringTransactionController;
-use App\Http\Controllers\Reports\CategoryReportController;
-use App\Http\Controllers\Reports\ComparisonReportController;
-use App\Http\Controllers\Reports\NetWorthReportController;
+use App\Http\Controllers\Reports\CategoryController as ReportCategoryController;
+use App\Http\Controllers\Reports\ComparisonController;
+use App\Http\Controllers\Reports\NetWorthController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\CategoryController;
 use App\Http\Controllers\Settings\CurrencyController;
@@ -85,15 +85,15 @@ Route::prefix('/tracking')->middleware(['auth', 'verified'])->group(function () 
 
 Route::prefix('/reports')->middleware(['auth', 'verified'])->group(function () {
     Route::prefix('/categories')->group(function () {
-        Route::get('/', [CategoryReportController::class, 'index'])->name('reports.categories.index');
+        Route::get('/', [ReportCategoryController::class, 'index'])->name('reports.categories.index');
     });
 
     Route::prefix('/net-worth')->group(function () {
-        Route::get('/', [NetWorthReportController::class, 'index'])->name('reports.net-worth.index');
+        Route::get('/', [NetWorthController::class, 'index'])->name('reports.net-worth.index');
     });
 
     Route::prefix('/comparison')->group(function () {
-        Route::get('/', [ComparisonReportController::class, 'index'])->name('reports.comparison.index');
+        Route::get('/', [ComparisonController::class, 'index'])->name('reports.comparison.index');
     });
 });
 
