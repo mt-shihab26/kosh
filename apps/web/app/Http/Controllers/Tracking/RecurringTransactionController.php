@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Tracking;
 
 use App\Enums\AccountType;
-use App\Enums\Frequency;
+use App\Enums\RecurringTransactionFrequency;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Tracking\RecurringTransactions\StoreRecurringTransactionRequest;
@@ -223,8 +223,8 @@ class RecurringTransactionController extends Controller
                 TransactionType::cases(),
             ),
             "frequencies" => array_map(
-                fn (Frequency $frequency): array => ["value" => $frequency->value, "label" => $frequency->label()],
-                Frequency::cases(),
+                fn (RecurringTransactionFrequency $frequency): array => ["value" => $frequency->value, "label" => $frequency->label()],
+                RecurringTransactionFrequency::cases(),
             ),
             "accounts" => Account::optionsFor($request->user()),
             "categories" => Category::optionsFor($request->user()),

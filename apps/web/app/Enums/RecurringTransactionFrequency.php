@@ -2,7 +2,7 @@
 
 namespace App\Enums;
 
-enum Frequency: string
+enum RecurringTransactionFrequency: string
 {
     case Daily = "daily";
     case Weekly = "weekly";

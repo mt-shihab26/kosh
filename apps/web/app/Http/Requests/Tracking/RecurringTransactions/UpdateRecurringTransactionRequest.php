@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Tracking\RecurringTransactions;
 
-use App\Enums\Frequency;
+use App\Enums\RecurringTransactionFrequency;
 use App\Enums\TransactionType;
 use App\Models\RecurringTransaction;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -51,7 +51,7 @@ class UpdateRecurringTransactionRequest extends FormRequest
             ],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'gt:0', 'max:9999999999999.99'],
             'description' => ['nullable', 'string', 'max:255'],
-            'frequency' => ['required', Rule::enum(Frequency::class)],
+            'frequency' => ['required', Rule::enum(RecurringTransactionFrequency::class)],
             'interval' => ['required', 'integer', 'min:1', 'max:365'],
             'next_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:-1 year'],
             'ends_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:next_on'],

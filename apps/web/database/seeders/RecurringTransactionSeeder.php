@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Frequency;
+use App\Enums\RecurringTransactionFrequency;
 use App\Models\Account;
 use App\Models\RecurringTransaction;
 use App\Models\User;
@@ -57,13 +57,13 @@ class RecurringTransactionSeeder extends Seeder
             $this->recurring($account)->due()->create([
                 'description' => 'Gym',
                 'amount' => '500.00',
-                'frequency' => Frequency::Weekly,
+                'frequency' => RecurringTransactionFrequency::Weekly,
             ]);
 
             $this->recurring($account)->create([
                 'description' => 'Domain renewal',
                 'amount' => '1500.00',
-                'frequency' => Frequency::Yearly,
+                'frequency' => RecurringTransactionFrequency::Yearly,
                 'starts_on' => Carbon::today()->addMonths(4),
                 'next_on' => Carbon::today()->addMonths(4),
             ]);
