@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\Color;
+use App\Enums\Currency;
 use App\Enums\Icon;
 use App\Models\Account;
 use App\Models\User;
@@ -33,6 +34,14 @@ class AccountSeeder extends Seeder
                 'color' => Color::Pink,
                 'icon' => Icon::Mobile,
                 'description' => 'Mobile wallet for everyday payments',
+            ]);
+
+            Account::factory()->for($user)->bank()->inCurrency(Currency::Usd)->create([
+                'name' => 'Payoneer',
+                'color' => Color::Orange,
+                'icon' => Icon::Bank,
+                'opening_balance' => '1500.00',
+                'description' => 'Dollar account for freelance work',
             ]);
 
             Account::factory(2)->for($user)->archived()->create();
