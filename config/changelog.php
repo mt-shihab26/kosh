@@ -14,6 +14,8 @@ return [
     */
 
     '2026-12-23' => [
+        ['title' => 'Automatic exchange rates', 'text' => 'Kosh now gets new exchange rates every day for your totals. Prefer your own? Turn automatic updates off in your currency settings.'],
+        ['title' => 'Quicker transfers between currencies', 'text' => 'Kosh suggests the amount that arrives, and keeps the exchange rate of each transfer.'],
         ['title' => 'Install Kosh as an app', 'text' => 'Add Kosh to your phone or computer from the More page, and open it from its own icon. On Android, hold the icon to add a transaction right away.'],
         ['title' => 'A clear message when you are offline', 'text' => 'If your connection drops, Kosh tells you and lets you try again. Your money data is never stored on the device.'],
         ['title' => 'Download all your data', 'text' => 'Your profile settings now have a button that gives you everything in one ZIP file: your records as CSV files, plus every file you uploaded.'],

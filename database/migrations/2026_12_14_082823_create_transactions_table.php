@@ -23,6 +23,7 @@ return new class extends Migration
 
             $table->string("type")->default(TransactionType::Expense);
             $table->decimal("amount", 15, 2);
+            $table->decimal("exchange_rate", 30, 10)->nullable();
             $table->dateTime("occurred_at");
             $table->string("description")->nullable();
 

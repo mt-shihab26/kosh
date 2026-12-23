@@ -35,6 +35,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $email_verified_at
  * @property bool $hide_amounts
  * @property Currency $currency
+ * @property bool $auto_exchange_rates
+ * @property array<string, array<string, numeric-string>>|null $exchange_rates
  * @property Carbon|null $guide_dismissed_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -52,8 +54,8 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, File> $files
  * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['name', 'email', 'password', 'hide_amounts', 'currency'])]
-#[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'hide_amounts', 'currency', 'auto_exchange_rates', 'exchange_rates'])]
+#[Hidden(['password', 'exchange_rates', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
@@ -67,6 +69,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'currency' => Currency::Bdt->value,
+        'auto_exchange_rates' => true,
     ];
 
     /**
@@ -80,6 +83,8 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'email_verified_at' => 'datetime',
             'hide_amounts' => 'boolean',
             'currency' => Currency::class,
+            'auto_exchange_rates' => 'boolean',
+            'exchange_rates' => 'array',
             'guide_dismissed_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
@@ -124,7 +129,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         Tag::withTrashed()->where('user_id', $this->id)->forceDelete();
         Account::withTrashed()->where('user_id', $this->id)->forceDelete();
         File::withTrashed()->where('user_id', $this->id)->forceDelete();
-        ExchangeRate::withTrashed()->where('user_id', $this->id)->forceDelete();
         $this->passkeys()->delete();
         $this->notifications()->delete();
         DB::table('password_reset_tokens')->where('email', $this->email)->delete();
@@ -182,16 +186,6 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function recurringTransactions(): HasMany
     {
         return $this->hasMany(RecurringTransaction::class);
-    }
-
-    /**
-     * Get the exchange rates the user has entered.
-     *
-     * @return HasMany<ExchangeRate, $this>
-     */
-    public function exchangeRates(): HasMany
-    {
-        return $this->hasMany(ExchangeRate::class);
     }
 
     /**
@@ -279,25 +273,32 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
-     * Get how much one unit of each currency is worth in the user's default currency, keyed by
-     * currency code, for the currencies they entered a rate for. For example:
+     * Get the rates that turn other currencies into the user's default currency (the "base"). Each
+     * rate is what 1 unit of that currency is worth in the default one, so an amount times its rate
+     * is the amount in the default currency. For example, with BDT as the default currency:
      *
-     *     $user->exchangeRatesToBase(); // ["USD" => "121.500000"]
+     *     $user->exchangeRatesToBase(); // ["USD" => "125.04", "EUR" => "133.7183188963"]
+     *     // 1 USD = 125.04 BDT, so 10 USD = 1,250.40 BDT
+     *
+     * With automatic updates on, the rates come from the newest day in daily_exchange_rates. Those are
+     * stored per 1 USD, so ratesTo() works them out for the default currency. With automatic updates
+     * off, they are the ones the user entered for their default currency.
+     *
+     * The default currency itself is not in the list, since it needs no conversion. Neither is a
+     * currency with no rate.
      *
      * @return array<string, numeric-string>
      */
     public function exchangeRatesToBase(): array
     {
-        return $this->exchangeRates()
-            ->where('base_currency', $this->currency)
-            ->toBase()
-            ->pluck('rate', 'currency')
-            ->all();
+        return $this->auto_exchange_rates
+            ? (DailyExchangeRate::newest()?->ratesTo($this->currency) ?? [])
+            : ($this->exchange_rates[$this->currency->value] ?? []);
     }
 
     /**
      * Add up amounts in several currencies as one amount in the user's default currency, using the
-     * rates they entered for it. A currency with no rate is left out of the total and listed as
+     * rates from exchangeRatesToBase(). A currency with no rate is left out of the total and listed as
      * missing, so the caller can show it separately. For example, with 1 USD = 121.50 BDT:
      *
      *     $user->toBaseCurrency(["BDT" => "1000.00", "USD" => "10.00", "EUR" => "5.00"]);

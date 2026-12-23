@@ -161,9 +161,9 @@ class NetWorthController extends Controller
     /**
      * Add up the per-currency net worth at each point in the user's default currency.
      *
-     * Every point uses today's rates, since the app keeps one rate per currency rather than a history,
-     * so the line shows the change in what the accounts hold, not in exchange rates. Currencies with
-     * no rate are left out and listed as missing.
+     * Every point uses the newest rates, not the ones of its own day, so the line shows the change in
+     * what the accounts hold, not in exchange rates. Currencies with no rate are left out and listed
+     * as missing.
      *
      * @param  array<string, list<array{date: string, balance: numeric-string}>>  $netWorth
      * @return array{currency: string, points: list<array{date: string, balance: numeric-string}>, missing: list<string>}

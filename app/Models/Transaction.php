@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\DB;
  * @property string|null $recurring_transaction_id
  * @property TransactionType $type
  * @property numeric-string $amount
+ * @property numeric-string|null $exchange_rate What 1 unit of the sending currency was worth in the receiving one, on both sides of a transfer between currencies
  * @property Carbon $occurred_at
  * @property string|null $description
  * @property Carbon|null $created_at
@@ -42,7 +43,7 @@ use Illuminate\Support\Facades\DB;
  * @property-read Collection<int, Tag> $tags
  * @property-read Collection<int, TransactionSplit> $splits
  */
-#[Fillable(['account_id', 'category_id', 'transaction_id', 'recurring_transaction_id', 'type', 'amount', 'occurred_at', 'description'])]
+#[Fillable(['account_id', 'category_id', 'transaction_id', 'recurring_transaction_id', 'type', 'amount', 'exchange_rate', 'occurred_at', 'description'])]
 class Transaction extends Model
 {
     /** @use HasFactory<TransactionFactory> */
@@ -68,6 +69,7 @@ class Transaction extends Model
         return [
             'type' => TransactionType::class,
             'amount' => 'decimal:2',
+            'exchange_rate' => 'decimal:10',
             'occurred_at' => 'datetime',
         ];
     }

@@ -184,10 +184,7 @@ const ShowTransaction = ({
                                 </DetailRow>
                                 <DetailRow label="Rate" valueClassName="tabular-nums">
                                     1 {outgoing.account.currency} ={" "}
-                                    {formatNumber(
-                                        Number(incoming.amount) / Number(outgoing.amount),
-                                        4,
-                                    )}{" "}
+                                    {formatNumber(Number(transaction.exchange_rate), 4)}{" "}
                                     {incoming.account.currency}
                                 </DetailRow>
                             </>

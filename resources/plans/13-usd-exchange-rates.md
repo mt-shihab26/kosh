@@ -26,9 +26,7 @@ Follows `12-multi-currency-totals.md`. Every rate Kosh keeps should answer the s
 ## [ ] 1. Stored rates
 
 - [ ] Change `users.exchange_rates` to one flat list against USD, with no grouping by default currency.
-- [ ] The migration that adds this column isn't committed or deployed yet, so change it instead of adding another. On the dev database, roll back the last two migrations and run them again. Rolling back restores the old rates.
-- [ ] Convert the old rates while moving them, starting from the ones for the user's default currency. 1 USD = 121.50 BDT stays 121.50 for BDT, and 1 EUR = 133.00 BDT becomes 121.50 ÷ 133.00 = 0.9135 for EUR.
-- [ ] If a user has rates but none for USD, they can't be converted. Start that user on automatic updates.
+- [ ] No migration is needed: the column stays JSON, in the create migration of `users`. Refresh the database again if it holds rates in the old shape.
 
 ## [ ] 2. Reading the rates
 

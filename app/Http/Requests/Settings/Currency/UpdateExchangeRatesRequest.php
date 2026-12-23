@@ -9,11 +9,12 @@ use Illuminate\Foundation\Http\FormRequest;
 class UpdateExchangeRatesRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * Determine if the user is authorized to make this request. Rates can't be changed by hand while
+     * they update automatically.
      */
     public function authorize(): bool
     {
-        return true;
+        return ! $this->user()->auto_exchange_rates;
     }
 
     /**
@@ -30,7 +31,7 @@ class UpdateExchangeRatesRequest extends FormRequest
 
         return [
             'rates' => ['present', 'array:'.implode(',', $currencies)],
-            'rates.*' => ['nullable', 'numeric', 'decimal:0,6', 'gt:0', 'max:999999999999'],
+            'rates.*' => ['nullable', 'numeric', 'decimal:0,10', 'gt:0', 'max:999999999999'],
         ];
     }
 

@@ -12,6 +12,7 @@ const CreateTransaction = ({
     topCategories,
     suggestions,
     template,
+    rates,
 }: {
     types: ComponentProps<typeof TransactionForm>["types"];
     accounts: ComponentProps<typeof TransactionForm>["accounts"];
@@ -21,6 +22,7 @@ const CreateTransaction = ({
     topCategories: ComponentProps<typeof TransactionForm>["topCategories"];
     suggestions: ComponentProps<typeof TransactionForm>["suggestions"];
     template: ComponentProps<typeof TransactionForm>["template"];
+    rates: ComponentProps<typeof TransactionForm>["rates"];
 }) => {
     return (
         <AppLayout
@@ -52,6 +54,7 @@ const CreateTransaction = ({
                         topCategories={topCategories}
                         suggestions={suggestions}
                         template={template}
+                        rates={rates}
                     />
                 )}
             </div>

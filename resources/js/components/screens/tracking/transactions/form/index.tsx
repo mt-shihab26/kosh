@@ -5,7 +5,7 @@ import {
     formatUtcOffset,
 } from "@/lib/formats";
 
-import type { TTransactionType } from "@/types/enums";
+import type { TCurrency, TTransactionType } from "@/types/enums";
 import type { TFile, TTag, TTransaction } from "@/types/models";
 import type {
     TAccountOption,
@@ -50,6 +50,7 @@ export const TransactionForm = ({
     topCategories,
     suggestions = [],
     template,
+    rates,
 }: {
     transaction?: TTransaction & {
         files: TFile[];
@@ -77,6 +78,7 @@ export const TransactionForm = ({
         tags: string[];
         splits: { category_id: string | null; amount: string }[];
     } | null;
+    rates: Partial<Record<TCurrency, string>>;
 }) => {
     const isMobile = useIsMobile();
     const defaultCurrency = usePage().props.shared.auth.user.currency;
@@ -129,6 +131,7 @@ export const TransactionForm = ({
         })) as TSplitPart[],
     });
 
+    const [isReceivedEdited, setIsReceivedEdited] = useState(data.to_amount !== "");
     const [suggestedCategoryId, setSuggestedCategoryId] = useState("");
 
     const isAddingAnother = useRef(false);
@@ -137,7 +140,7 @@ export const TransactionForm = ({
         ...data,
         category_id: isSplit ? null : data.category_id || null,
         splits: isSplit ? data.splits : [],
-        to_amount: isBetweenCurrencies ? data.to_amount : "",
+        to_amount: isBetweenCurrencies ? toAmount : "",
         occurred_at: formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
         ...(transaction && { _method: "patch" }),
         ...(isAddingAnother.current && { add_another: true }),
@@ -153,9 +156,18 @@ export const TransactionForm = ({
     const toCurrency =
         accounts.find((account) => account.value === data.to_account_id)?.currency ?? currency;
     const isBetweenCurrencies = isTransfer && toCurrency !== currency;
+    const currentRate =
+        Number(currency === defaultCurrency ? 1 : rates[currency]) /
+        Number(toCurrency === defaultCurrency ? 1 : rates[toCurrency]);
+    const suggestedToAmount = Number(data.amount) * currentRate;
+    const toAmount = isReceivedEdited
+        ? data.to_amount
+        : suggestedToAmount >= 0.01
+          ? suggestedToAmount.toFixed(2)
+          : "";
     const rate =
-        Number(data.amount) > 0 && Number(data.to_amount) > 0
-            ? Number(data.to_amount) / Number(data.amount)
+        Number(data.amount) > 0 && Number(toAmount) > 0
+            ? Number(toAmount) / Number(data.amount)
             : null;
 
     const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
@@ -339,14 +351,15 @@ export const TransactionForm = ({
                     name="account_id"
                     accounts={accounts}
                     value={data.account_id}
-                    onChange={(value) =>
+                    onChange={(value) => {
+                        setIsReceivedEdited(false);
                         setData((previous) => ({
                             ...previous,
                             account_id: value,
                             to_account_id:
                                 previous.to_account_id === value ? "" : previous.to_account_id,
-                        }))
-                    }
+                        }));
+                    }}
                     error={errors.account_id}
                 />
 
@@ -357,7 +370,10 @@ export const TransactionForm = ({
                         emptyLabel="Choose an account"
                         accounts={accounts.filter((account) => account.value !== data.account_id)}
                         value={data.to_account_id}
-                        onChange={(value) => setData("to_account_id", value)}
+                        onChange={(value) => {
+                            setIsReceivedEdited(false);
+                            setData("to_account_id", value);
+                        }}
                         error={errors.to_account_id}
                     />
                 )}
@@ -369,8 +385,15 @@ export const TransactionForm = ({
                         label="They receive"
                         name="to_amount"
                         currency={toCurrency}
-                        value={data.to_amount}
-                        onChange={(value) => setData("to_amount", value)}
+                        value={toAmount}
+                        onChange={(value) => {
+                            if (value === toAmount) {
+                                return;
+                            }
+
+                            setIsReceivedEdited(true);
+                            setData("to_amount", value);
+                        }}
                         error={errors.to_amount}
                         required
                         placeholder="e.g. 12,150.00"

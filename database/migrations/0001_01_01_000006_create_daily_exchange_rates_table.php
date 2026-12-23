@@ -11,19 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('exchange_rates', function (Blueprint $table) {
+        Schema::create('daily_exchange_rates', function (Blueprint $table) {
             $table->uuid('id')->primary();
 
-            $table->foreignUuid('user_id')->constrained('users')->cascadeOnDelete();
-
-            $table->string('currency', 3);
-            $table->string('base_currency', 3);
-            $table->decimal('rate', 18, 6);
+            $table->date('date')->unique();
+            $table->json('rates');
 
             $table->timestamps();
-            $table->softDeletes();
-
-            $table->index(['user_id', 'currency', 'base_currency']);
         });
     }
 
@@ -32,6 +26,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('exchange_rates');
+        Schema::dropIfExists('daily_exchange_rates');
     }
 };

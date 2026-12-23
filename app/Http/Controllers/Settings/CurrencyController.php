@@ -5,8 +5,11 @@ namespace App\Http\Controllers\Settings;
 use App\Enums\Currency;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\Currency\AppearanceUpdateRequest;
+use App\Http\Requests\Settings\Currency\UpdateAutoExchangeRatesRequest;
 use App\Http\Requests\Settings\Currency\UpdateCurrencyRequest;
 use App\Http\Requests\Settings\Currency\UpdateExchangeRatesRequest;
+use App\Models\DailyExchangeRate;
+use App\Support\Decimal;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Response;
@@ -50,6 +53,8 @@ class CurrencyController extends Controller
                 Currency::cases(),
             ),
             'currencies' => $currencies,
+            'isAutomatic' => $user->auto_exchange_rates,
+            'ratesDate' => $user->auto_exchange_rates ? DailyExchangeRate::newest()?->date->toDateString() : null,
         ]);
     }
 
@@ -69,26 +74,55 @@ class CurrencyController extends Controller
     public function updateRates(UpdateExchangeRatesRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $base = $user->currency;
+        $base = $user->currency->value;
+        $rates = $user->exchange_rates[$base] ?? [];
 
         foreach ($request->validated('rates') as $currency => $rate) {
-            if ($currency === $base->value) {
+            if ($currency === $base) {
                 continue;
             }
 
-            if ($rate === null) {
-                $user->exchangeRates()->where('currency', $currency)->where('base_currency', $base)->delete();
+            if (! is_numeric($rate)) {
+                unset($rates[$currency]);
 
                 continue;
             }
 
-            $user->exchangeRates()->updateOrCreate(
-                ['currency' => $currency, 'base_currency' => $base],
-                ['rate' => $rate],
-            );
+            $rates[$currency] = Decimal::trim(is_string($rate) ? $rate : number_format($rate, 10, '.', ''));
         }
 
+        $user->update(['exchange_rates' => [...($user->exchange_rates ?? []), $base => $rates]]);
+
         return to_route('currency.edit')->with('success', __('Exchange rates saved.'));
+    }
+
+    /**
+     * Turn automatic exchange rates on or off.
+     *
+     * Turning them off fills in the newest automatic rate for every currency the user has no rate of
+     * their own for, so no currency drops out of their totals. Turning them on keeps their own rates.
+     */
+    public function updateAutoRates(UpdateAutoExchangeRatesRequest $request): RedirectResponse
+    {
+        $user = $request->user();
+        $base = $user->currency->value;
+        $isAutomatic = $request->boolean('auto_exchange_rates');
+
+        if ($user->auto_exchange_rates && ! $isAutomatic) {
+            $rates = [
+                ...$user->exchangeRatesToBase(),
+                ...($user->exchange_rates[$base] ?? []),
+            ];
+
+            $user->exchange_rates = [...($user->exchange_rates ?? []), $base => $rates];
+        }
+
+        $user->auto_exchange_rates = $isAutomatic;
+        $user->save();
+
+        return to_route('currency.edit')->with('success', $isAutomatic
+            ? __('Exchange rates now update automatically.')
+            : __('Automatic updates are off. You can now set your own rates.'));
     }
 
     /**

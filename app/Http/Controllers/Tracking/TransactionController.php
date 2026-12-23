@@ -133,6 +133,7 @@ class TransactionController extends Controller
             "topCategories" => $this->topCategories($request->user()),
             "suggestions" => $this->categorySuggestions($request->user()),
             "template" => $this->template($request),
+            "rates" => $request->user()->exchangeRatesToBase(),
         ]);
     }
 
@@ -203,6 +204,7 @@ class TransactionController extends Controller
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
             "tags" => Tag::optionsFor($request->user()),
+            "rates" => $request->user()->exchangeRatesToBase(),
         ]);
     }
 
@@ -243,6 +245,7 @@ class TransactionController extends Controller
                 "account_id" => $validated["account_id"],
                 "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
                 "transaction_id" => null,
+                "exchange_rate" => null,
             ])->save();
 
             $this->saveSplits($transaction, $validated["splits"] ?? []);
@@ -285,13 +288,18 @@ class TransactionController extends Controller
      *
      * The outgoing side is an expense on the source account and the incoming
      * side is income on the destination account.
-     * Between currencies, the incoming side gets to_amount, what arrived in its currency.
+     * Between currencies, the incoming side gets to_amount, what arrived in its currency, and both
+     * sides get the rate the two amounts give.
      *
      * @param  array<string, mixed>  $validated
      */
     private function saveTransfer(User $user, array $validated, ?Transaction $outgoing = null, ?Transaction $incoming = null): Transaction
     {
-        $attributes = [...$this->sharedAttributes($validated), "category_id" => null];
+        $attributes = [
+            ...$this->sharedAttributes($validated),
+            "category_id" => null,
+            "exchange_rate" => isset($validated["to_amount"]) ? Decimal::rate(Decimal::from($validated["to_amount"]), Decimal::from($validated["amount"])) : null,
+        ];
 
         $outgoing ??= new Transaction;
         $outgoing->fill([...$attributes, "type" => TransactionType::Expense, "account_id" => $validated["account_id"]]);

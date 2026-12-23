@@ -23,7 +23,8 @@
                 <li>
                     <strong>Your money records:</strong> accounts, balances, transactions, categories, tags, budgets,
                     recurring transactions and exchange rates. You type these in or import them, and we use them to show
-                    your totals and reports. Kosh never connects to your bank.
+                    your totals and reports. Kosh can also get daily exchange rates from a public service, which
+                    receives nothing about you. Kosh never connects to your bank.
                 </li>
                 <li>
                     <strong>Your files:</strong> receipts, logos and other uploads. A receipt can show an address or

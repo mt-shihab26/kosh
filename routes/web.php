@@ -157,6 +157,7 @@ Route::prefix('/space')->middleware('auth')->group(function () {
             Route::get('/', [CurrencyController::class, 'edit'])->name('currency.edit');
             Route::patch('/', [CurrencyController::class, 'update'])->name('currency.update');
             Route::put('/rates', [CurrencyController::class, 'updateRates'])->name('currency.rates.update');
+            Route::patch('/auto-rates', [CurrencyController::class, 'updateAutoRates'])->name('currency.auto-rates.update');
             Route::patch('/appearance', [CurrencyController::class, 'updateAppearance'])->name('currency.appearance.update');
         });
 

@@ -54,4 +54,31 @@ class Decimal
 
         return bcadd(bcadd($product, $half, 6), '0', 2);
     }
+
+    /**
+     * Divide two amounts into a rate with up to ten places. For example:
+     *
+     *     Decimal::rate('12300.00', '100.00'); // "123"
+     *
+     * @param  numeric-string  $amount
+     * @param  numeric-string  $divisor
+     * @return numeric-string
+     */
+    public static function rate(string $amount, string $divisor): string
+    {
+        return self::trim(bcdiv($amount, $divisor, 10));
+    }
+
+    /**
+     * Remove the zeros at the end of a decimal string's places, so "125.0400" is "125.04".
+     *
+     * @param  numeric-string  $value
+     * @return numeric-string
+     */
+    public static function trim(string $value): string
+    {
+        $places = rtrim(explode('.', $value)[1] ?? '', '0');
+
+        return bcadd($value, '0', strlen($places));
+    }
 }

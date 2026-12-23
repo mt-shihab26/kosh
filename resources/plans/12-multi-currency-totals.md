@@ -13,79 +13,77 @@ Rates live in two places, and one setting decides which one a user's totals read
 
 The two are never mixed. To fix a single rate, the user turns automatic updates off and sets their own.
 
-## [ ] 1. The daily rates table
+## [x] 1. The daily rates table
 
-- [ ] Make a `DailyExchangeRate` model with a `daily_exchange_rates` table. One row holds all the rates for one day:
+- [x] Make a `DailyExchangeRate` model with a `daily_exchange_rates` table. One row holds all the rates for one day:
     - `id`: uuid.
     - `date`: unique, so a day can't have two rows.
     - `rates`: JSON, what 1 USD is worth in each other currency, such as `{"BDT": "125.04", "EUR": "0.9351"}`.
     - `created_at` and `updated_at`.
-- [ ] No `user_id` and no soft deletes: these rates belong to nobody.
-- [ ] Keep every row. It is one small row a day, and the history can be used later.
+- [x] No `user_id` and no soft deletes: these rates belong to nobody.
+- [x] Keep every row. It is one small row a day, and the history can be used later.
 
-## [ ] 2. The Frankfurter wrapper class
+## [x] 2. The Frankfurter wrapper class
 
-- [ ] Add `App\Support\Frankfurter`, made with `php artisan make:class`. It is the only place that knows the API's address and the shape of its answer.
-- [ ] One public method, `latest(): array`, returns what 1 USD is worth in every other currency in the `Currency` enum, such as `["BDT" => "125.04", "EUR" => "0.9351"]`.
-- [ ] Use Laravel's `Http` client, with a 10 second timeout and 3 tries. No new package.
-- [ ] Send only currency codes, never user data.
-- [ ] Throw an exception if the request fails, or if a currency is missing or its rate isn't above zero. It never returns part of the rates.
-- [ ] It only fetches. Saving is the command's job, so moving to the backup API later means changing one class.
-- [ ] Keep the address in `config/services.php`, so Kosh can point to its own copy of Frankfurter.
+- [x] Add `App\Support\Frankfurter`, made with `php artisan make:class`. It is the only place that knows the API's address and the shape of its answer.
+- [x] One public method, `latest(): array`, returns what 1 USD is worth in every other currency in the `Currency` enum, such as `["BDT" => "125.04", "EUR" => "0.9351"]`.
+- [x] Use Laravel's `Http` client, with a 10 second timeout and 3 tries. No new package.
+- [x] Send only currency codes, never user data.
+- [x] Throw an exception if the request fails, or if a currency is missing or its rate isn't above zero. It never returns part of the rates.
+- [x] It only fetches. Saving is the command's job, so moving to the backup API later means changing one class.
+- [x] Keep the address in `config/services.php`, so Kosh can point to its own copy of Frankfurter.
 
-## [ ] 3. The daily fetch
+## [x] 3. The daily fetch
 
-- [ ] Add an `exchange-rates:fetch` command and schedule it in `routes/console.php` for 18:00 UTC (midnight in Bangladesh), when most central banks have published.
-- [ ] Get the rates from `Frankfurter::latest()` and save them as that day's row. Running it twice in a day updates the same row.
-- [ ] If the wrapper throws, log the error and save nothing. Totals keep using the newest saved row.
+- [x] Add an `exchange-rates:fetch` command and schedule it in `routes/console.php` for 18:00 UTC (midnight in Bangladesh), when most central banks have published.
+- [x] Get the rates from `Frankfurter::latest()` and save them as that day's row. Running it twice in a day updates the same row.
+- [x] If the wrapper throws, log the error and save nothing. Totals keep using the newest saved row.
 - [ ] Run the command once by hand after deploying, so there are rates from the start.
 
-## [ ] 4. The setting and the user's own rates
+## [x] 4. The setting and the user's own rates
 
-- [ ] Add two columns to `users`:
+- [x] Add two columns to `users`, in its create migration:
     - `auto_exchange_rates`: a boolean that is on by default.
     - `exchange_rates`: JSON, empty by default, with the user's own rates grouped by default currency, such as `{"BDT": {"USD": "121.50", "EUR": "133.00"}}`. Grouping them means a change of default currency never uses a rate meant for another.
-- [ ] In the same migration, copy every rate that isn't deleted from the `exchange_rates` table into the new column, then drop the table.
-- [ ] Users who already entered rates start with automatic updates off, so their totals don't change without them asking.
-- [ ] Remove what the old table needed: the `ExchangeRate` model and its factory, `User::exchangeRates()`, and its line in the code that erases a user's data. The rates now go with the user's row.
-- [ ] Save rates from `CurrencyController::updateRates()` into the column. The form and its validation stay the same.
+- [x] Remove the migration that creates the `exchange_rates` table. The database is refreshed, so there are no old rates to move.
+- [x] Remove what the old table needed: the `ExchangeRate` model and its factory, `User::exchangeRates()`, and its line in the code that erases a user's data. The rates now go with the user's row.
+- [x] Save rates from `CurrencyController::updateRates()` into the column. The form and its validation stay the same.
 
-## [ ] 5. Reading the rates
+## [x] 5. Reading the rates
 
-- [ ] Change only `User::exchangeRatesToBase()`: pick the source from the setting and return the same array as now. The dashboard, the net worth report and the settings page all read rates through it.
-- [ ] Work out each automatic rate through USD: the default currency's rate divided by the other currency's rate. With BDT as the default, 1 EUR = 125.04 ÷ 0.9351 = 133.72 BDT.
-- [ ] Keep at least 10 decimals in that division. 1 BDT is about 0.008 USD, so 6 decimals would lose accuracy on large amounts.
-- [ ] If there is no saved row yet, or a currency isn't in it, show that currency separately as missing a rate, as now.
+- [x] Change only `User::exchangeRatesToBase()`: pick the source from the setting and return the same array as now. The dashboard, the net worth report and the settings page all read rates through it.
+- [x] Work out each automatic rate through USD: the default currency's rate divided by the other currency's rate. With BDT as the default, 1 EUR = 125.04 ÷ 0.9351 = 133.72 BDT.
+- [x] Keep at least 10 decimals in that division. 1 BDT is about 0.008 USD, so 6 decimals would lose accuracy on large amounts.
+- [x] If there is no saved row yet, or a currency isn't in it, show that currency separately as missing a rate, as now.
 
-## [ ] 6. The currency settings page
+## [x] 6. The currency settings page
 
-- [ ] Add an "Update rates automatically" switch above the exchange rates.
-- [ ] **On:** show the rates as plain text, with the date they are from.
-- [ ] **Off:** show the form as it is now.
-- [ ] When the user turns it off, copy the newest automatic rates into their own rates for the currencies they have no rate for. Totals stay the same until they change something.
-- [ ] When the user turns it back on, keep their own rates, ready for the next time.
-- [ ] Refuse to save rates while automatic updates are on.
+- [x] Add an "Update rates automatically" switch above the exchange rates.
+- [x] **On:** show the rates as plain text, with the date they are from.
+- [x] **Off:** show the form as it is now.
+- [x] When the user turns it off, copy the newest automatic rates into their own rates for the currencies they have no rate for. Totals stay the same until they change something.
+- [x] When the user turns it back on, keep their own rates, ready for the next time.
+- [x] Refuse to save rates while automatic updates are on.
 
-## [ ] 7. The rate on each transfer
+## [x] 7. The rate on each transfer
 
 A transfer between currencies already stores both amounts: what left and what arrived. It should also store its exchange rate, so the rate of that day stays on record.
 
-- [ ] Add `exchange_rate` to `transactions`: a decimal with 10 decimals, empty by default. Only transfers between two currencies have one.
-- [ ] Store the rate the user really got: the amount that arrived divided by the amount that left. 100 USD that arrives as 12,300 BDT has a rate of 123, even if the daily rate is 125.04, because banks add their own charge.
-- [ ] Put the same number on both sides of the transfer: what 1 unit of the sending currency was worth in the receiving one.
-- [ ] Work it out on the server in `TransactionController::saveTransfer()`, never from the form. Editing either amount works it out again, and it is emptied if the transfer becomes one currency or stops being a transfer.
-- [ ] It never changes when the daily rates or the user's own rates change. Balances keep using the two amounts, not the rate.
-- [ ] In the same migration, fill it in for existing transfers between currencies from their two amounts.
-- [ ] **Transfer form:** suggest the amount that arrives, using the user's current rate for the two currencies. The user can change it to what really arrived. With no rate, leave it empty, as now.
-- [ ] **Transaction page:** it already has a "Rate" row. Make it read the stored rate.
-- [ ] **Data download:** add the column to the transactions CSV in `UserDataArchive`.
+- [x] Add `exchange_rate` to `transactions`, in its create migration: a decimal with 10 decimals, empty by default. Only transfers between two currencies have one.
+- [x] Store the rate the user really got: the amount that arrived divided by the amount that left. 100 USD that arrives as 12,300 BDT has a rate of 123, even if the daily rate is 125.04, because banks add their own charge.
+- [x] Put the same number on both sides of the transfer: what 1 unit of the sending currency was worth in the receiving one.
+- [x] Work it out on the server in `TransactionController::saveTransfer()`, never from the form. Editing either amount works it out again, and it is emptied if the transfer becomes one currency or stops being a transfer.
+- [x] It never changes when the daily rates or the user's own rates change. Balances keep using the two amounts, not the rate.
+- [x] **Transfer form:** suggest the amount that arrives, using the user's current rate for the two currencies. The user can change it to what really arrived. With no rate, leave it empty, as now.
+- [x] **Transaction page:** it already has a "Rate" row. Make it read the stored rate.
+- [x] **Data download:** add the column to the transactions CSV in `UserDataArchive`.
 
-## [ ] 8. Texts to update
+## [x] 8. Texts to update
 
-- [ ] **Home page:** it says "Fix any rate yourself, or turn off automatic updates and set your own". Change it, since fixing a rate now means turning automatic updates off.
-- [ ] **Privacy page:** it says users type in or import their exchange rates. Add that Kosh can also get them from a public source, and that no user data is sent.
-- [ ] **Changelog:** add an entry to `config/changelog.php`.
-- [ ] **Data download:** in `UserDataArchive`, make the exchange rates CSV from the new column, and include the new setting.
+- [x] **Home page:** it says "Fix any rate yourself, or turn off automatic updates and set your own". Change it, since fixing a rate now means turning automatic updates off.
+- [x] **Privacy page:** it says users type in or import their exchange rates. Add that Kosh can also get them from a public source, and that no user data is sent.
+- [x] **Changelog:** add an entry to `config/changelog.php`.
+- [x] **Data download:** in `UserDataArchive`, make the exchange rates CSV from the new column, and include the new setting.
 
 ## Not now
 
