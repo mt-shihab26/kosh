@@ -17,7 +17,10 @@
             <p>Kosh is a tool for keeping records of your own money.</p>
             <ul>
                 <li>It is not a bank. It never holds or moves money, and never connects to your bank.</li>
-                <li>It does not give financial, tax, investment or legal advice. What you do with your money is your decision.</li>
+                <li>
+                    It does not give financial, tax, investment or legal advice. What you do with your money is your
+                    decision.
+                </li>
             </ul>
         </x-screens.legal.section>
 
@@ -33,7 +36,10 @@
             <ul>
                 <li>You must be at least 18.</li>
                 <li>Give an email address that is yours and that works.</li>
-                <li>Keep your password and devices safe. Tell us quickly if you think someone else got into your account.</li>
+                <li>
+                    Keep your password and devices safe. Tell us quickly if you think someone else got into your
+                    account.
+                </li>
             </ul>
         </x-screens.legal.section>
 
@@ -62,8 +68,8 @@
                 <a href="{{ route('privacy') }}#delete">Privacy Policy</a> describes.
             </p>
             <p>
-                We can suspend or close an account that breaks these terms or puts Kosh or its users at risk. Unless
-                the law or a safety risk prevents it, we tell you by email first and give you a chance to download your
+                We can suspend or close an account that breaks these terms or puts Kosh or its users at risk. Unless the
+                law or a safety risk prevents it, we tell you by email first and give you a chance to download your
                 data. If we ever shut Kosh down, we give you notice and time to do the same.
             </p>
         </x-screens.legal.section>
@@ -72,8 +78,8 @@
             <p>
                 Kosh is provided "as is" and "as available". As far as the law allows, we make no promise that it will
                 always work, be free of errors or never lose data, and we give no implied warranties, including
-                merchantability, fitness for a particular purpose and non-infringement. Download a copy of your data
-                now and then.
+                merchantability, fitness for a particular purpose and non-infringement. Download a copy of your data now
+                and then.
             </p>
         </x-screens.legal.section>
 

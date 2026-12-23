@@ -24,11 +24,11 @@
             <dt class="text-sm text-muted-foreground">Came in</dt>
             <dd class="text-2xl font-bold text-income tabular-nums sm:mt-1 sm:text-3xl lg:text-4xl">4,200</dd>
         </div>
-        <div class="flex items-baseline justify-between gap-4 border-t py-4 sm:block sm:border-t-0 sm:py-5 sm:border-l sm:px-6">
+        <div class="flex items-baseline justify-between gap-4 border-t py-4 sm:block sm:border-t-0 sm:border-l sm:px-6 sm:py-5">
             <dt class="text-sm text-muted-foreground">Went out</dt>
             <dd class="text-2xl font-bold text-expense tabular-nums sm:mt-1 sm:text-3xl lg:text-4xl">2,380</dd>
         </div>
-        <div class="flex items-baseline justify-between gap-4 border-t py-4 sm:block sm:border-t-0 sm:py-5 sm:border-l sm:pl-6">
+        <div class="flex items-baseline justify-between gap-4 border-t py-4 sm:block sm:border-t-0 sm:border-l sm:py-5 sm:pl-6">
             <dt class="text-sm text-muted-foreground">Left over</dt>
             <dd class="text-2xl font-bold tabular-nums sm:mt-1 sm:text-3xl lg:text-4xl">1,820</dd>
         </div>

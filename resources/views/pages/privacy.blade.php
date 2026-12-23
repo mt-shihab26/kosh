@@ -16,22 +16,47 @@
 
         <x-screens.legal.section id="collect" title="What we store, and why">
             <ul>
-                <li><strong>Your account:</strong> name, email address, password, and any two-factor codes or passkeys you set up. We use these to log you in and keep others out. Your password is stored only as a hash, which can't be read back.</li>
-                <li><strong>Your money records:</strong> accounts, balances, transactions, categories, tags, budgets, recurring transactions and exchange rates. You type these in or import them, and we use them to show your totals and reports. Kosh never connects to your bank.</li>
-                <li><strong>Your files:</strong> receipts, logos and other uploads. A receipt can show an address or part of a card number, so check a file before you upload it.</li>
-                <li><strong>Technical details:</strong> the IP address and browser of each login session, and your timezone. We use these to keep you logged in, protect your account and show the right dates.</li>
+                <li>
+                    <strong>Your account:</strong> name, email address, password, and any two-factor codes or passkeys
+                    you set up. We use these to log you in and keep others out. Your password is stored only as a hash,
+                    which can't be read back.
+                </li>
+                <li>
+                    <strong>Your money records:</strong> accounts, balances, transactions, categories, tags, budgets,
+                    recurring transactions and exchange rates. You type these in or import them, and we use them to show
+                    your totals and reports. Kosh never connects to your bank.
+                </li>
+                <li>
+                    <strong>Your files:</strong> receipts, logos and other uploads. A receipt can show an address or
+                    part of a card number, so check a file before you upload it.
+                </li>
+                <li>
+                    <strong>Technical details:</strong> the IP address and browser of each login session, and your
+                    timezone. We use these to keep you logged in, protect your account and show the right dates.
+                </li>
                 <li><strong>Your messages:</strong> what you write to us, so we can answer.</li>
             </ul>
-            <p>We use this information only to run Kosh, keep it secure and answer you. We don't use it for advertising.</p>
+            <p>
+                We use this information only to run Kosh, keep it secure and answer you. We don't use it for
+                advertising.
+            </p>
         </x-screens.legal.section>
 
         <x-screens.legal.section id="sharing" title="Who else handles it">
             <p>Other Kosh users can't see your records. These companies handle data for us so that Kosh can work:</p>
             <ul>
-                <li><strong>Hosting:</strong> <x-screens.legal.detail name="hosting_company" /> runs the servers that store your data.</li>
-                <li><strong>Email:</strong> <x-screens.legal.detail name="email_provider" /> delivers account emails, such as the ones that confirm your address or reset your password.</li>
+                <li>
+                    <strong>Hosting:</strong> <x-screens.legal.detail name="hosting_company" /> runs the servers that
+                    store your data.
+                </li>
+                <li>
+                    <strong>Email:</strong> <x-screens.legal.detail name="email_provider" /> delivers account emails,
+                    such as the ones that confirm your address or reset your password.
+                </li>
             </ul>
-            <p>We may also have to share information when the law requires it. We don't sell your personal information.</p>
+            <p>
+                We may also have to share information when the law requires it. We don't sell your personal information.
+            </p>
         </x-screens.legal.section>
 
         <x-screens.legal.section id="location" title="Where it is stored">
@@ -43,26 +68,41 @@
 
         <x-screens.legal.section id="keep" title="How long we keep it">
             <ul>
-                <li><strong>Your records and files:</strong> for as long as you have an account. Something you delete goes to the trash and stays there until you delete it for good.</li>
+                <li>
+                    <strong>Your records and files:</strong> for as long as you have an account. Something you delete
+                    goes to the trash and stays there until you delete it for good.
+                </li>
                 <li><strong>A deleted account:</strong> erased for good after 90 days.</li>
                 <li><strong>Notifications:</strong> removed 90 days after you read them.</li>
-                <li><strong>Backups:</strong> kept for up to <x-screens.legal.detail name="backup_days" /> days, so erased data can stay in a backup for that long.</li>
+                <li>
+                    <strong>Backups:</strong> kept for up to <x-screens.legal.detail name="backup_days" /> days, so
+                    erased data can stay in a backup for that long.
+                </li>
             </ul>
         </x-screens.legal.section>
 
         <x-screens.legal.section id="choices" title="See, correct and download your data">
             <ul>
-                <li><strong>See and correct it:</strong> your records can be edited in Kosh, and your name and email in your profile settings.</li>
-                <li><strong>Download it:</strong> your profile settings have a complete copy of your records and files in one ZIP file. You can also export only your transactions as a CSV file.</li>
-                <li><strong>Ask us:</strong> write to <x-screens.legal.detail name="email" /> if you can't do something yourself. We may ask you to prove the account is yours.</li>
+                <li>
+                    <strong>See and correct it:</strong> your records can be edited in Kosh, and your name and email in
+                    your profile settings.
+                </li>
+                <li>
+                    <strong>Download it:</strong> your profile settings have a complete copy of your records and files
+                    in one ZIP file. You can also export only your transactions as a CSV file.
+                </li>
+                <li>
+                    <strong>Ask us:</strong> write to <x-screens.legal.detail name="email" /> if you can't do something
+                    yourself. We may ask you to prove the account is yours.
+                </li>
             </ul>
         </x-screens.legal.section>
 
         <x-screens.legal.section id="delete" title="Delete your account and data">
             <p>
                 Choose "Delete account" in your profile settings and confirm with your password. You lose access right
-                away, and your records and files are erased for good after 90 days. Until then, your email address
-                can't be used for a new account.
+                away, and your records and files are erased for good after 90 days. Until then, your email address can't
+                be used for a new account.
             </p>
             <p>
                 To have it erased sooner, write to <x-screens.legal.detail name="email" /> from your account's email

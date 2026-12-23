@@ -11,7 +11,7 @@
             </h2>
             <a
                 href="{{ $appUrl }}"
-                class="inline-flex h-12 w-full shrink-0 items-center justify-center bg-[#fff1f2] px-6 text-sm font-semibold text-[#a3002c] sm:w-auto transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                class="inline-flex h-12 w-full shrink-0 items-center justify-center bg-[#fff1f2] px-6 text-sm font-semibold text-[#a3002c] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
             >
                 {{ $appLabel }}
             </a>

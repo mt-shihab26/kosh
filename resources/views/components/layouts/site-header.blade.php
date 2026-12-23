@@ -15,7 +15,7 @@
         <a
             href="{{ route('home') }}"
             aria-label="{{ config('app.name') }} home"
-            class="py-2 [&_g]:fill-current [&_svg]:h-7 [&_svg]:w-auto sm:[&_svg]:h-8"
+            class="[&_g]:fill-current [&_svg]:h-7 [&_svg]:w-auto sm:[&_svg]:h-8 py-2"
         >
             {!! $wideLogo !!}
         </a>
@@ -26,7 +26,8 @@
                 @endforeach
             </nav>
             @auth
-                <a href="{{ route('dashboard.index') }}" class="px-2 py-3 underline-offset-4 hover:underline md:px-0">Open Kosh</a>
+                <a href="{{ route('dashboard.index') }}" class="px-2 py-3 underline-offset-4 hover:underline md:px-0"
+                    >Open Kosh</a>
             @else
                 <a href="{{ route('login') }}" class="px-2 py-3 underline-offset-4 hover:underline md:px-0">Log in</a>
             @endauth
@@ -50,7 +51,7 @@
     class="fixed inset-x-0 top-0 bottom-auto m-0 max-h-dvh w-full max-w-none overflow-y-auto border-b-6 border-[#ff5c7f] bg-[#2b000c] text-[#fff1f2] backdrop:bg-black/50 md:hidden"
 >
     <div class="flex items-center justify-between px-4 py-3 sm:px-6">
-        <span class="py-2 [&_g]:fill-current [&_svg]:h-7 [&_svg]:w-auto sm:[&_svg]:h-8">{!! $wideLogo !!}</span>
+        <span class="[&_g]:fill-current [&_svg]:h-7 [&_svg]:w-auto sm:[&_svg]:h-8 py-2">{!! $wideLogo !!}</span>
         <button
             type="button"
             popovertarget="site-menu"

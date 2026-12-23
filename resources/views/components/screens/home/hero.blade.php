@@ -24,14 +24,14 @@
             <div class="mt-8 flex gap-3">
                 <a
                     href="{{ $appUrl }}"
-                    class="inline-flex h-12 flex-1 items-center justify-center whitespace-nowrap sm:flex-none bg-[#fff1f2] px-6 text-sm font-semibold text-[#a3002c] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    class="inline-flex h-12 flex-1 items-center justify-center bg-[#fff1f2] px-6 text-sm font-semibold whitespace-nowrap text-[#a3002c] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-none"
                 >
                     {{ $appLabel }}
                 </a>
                 @guest
                     <a
                         href="{{ route('login') }}"
-                        class="inline-flex h-12 flex-1 items-center justify-center whitespace-nowrap sm:flex-none border border-[#fff1f2]/60 px-6 text-sm font-semibold transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        class="inline-flex h-12 flex-1 items-center justify-center border border-[#fff1f2]/60 px-6 text-sm font-semibold whitespace-nowrap transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:flex-none"
                     >
                         Log in
                     </a>

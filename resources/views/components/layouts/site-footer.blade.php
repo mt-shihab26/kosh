@@ -60,7 +60,7 @@
                 <a
                     href="{{ route('home') }}"
                     aria-label="{{ config('app.name') }} home"
-                    class="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white [&_g]:fill-current [&_svg]:h-12 [&_svg]:w-auto sm:[&_svg]:h-14"
+                    class="[&_g]:fill-current [&_svg]:h-12 [&_svg]:w-auto sm:[&_svg]:h-14 inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
                 >
                     {!! $wideLogo !!}
                 </a>
@@ -78,7 +78,7 @@
                                 <li>
                                     <a
                                         href="{{ $url }}"
-                                        class="block py-3 text-[#f3bcc8] lg:inline-block lg:py-1.5 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white"
+                                        class="block py-3 text-[#f3bcc8] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white lg:inline-block lg:py-1.5"
                                     >{{ $label }}</a>
                                 </li>
                             @endforeach

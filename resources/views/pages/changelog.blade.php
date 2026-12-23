@@ -11,7 +11,7 @@
             <nav
                 id="changelog-dates"
                 aria-label="Changelog dates"
-                class="sticky top-0 z-10 -mx-4 overflow-x-auto border-b bg-background [scrollbar-width:none] sm:-mx-6 lg:top-8 lg:mx-0 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:border-b-0"
+                class="sticky top-0 z-10 -mx-4 [scrollbar-width:none] overflow-x-auto border-b bg-background sm:-mx-6 lg:top-8 lg:mx-0 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:border-b-0"
             >
                 <ul class="flex w-max gap-6 px-4 sm:px-6 lg:block lg:w-auto lg:border-l lg:px-0">
                     @foreach ($days as $date => $changes)
@@ -36,7 +36,7 @@
                         <h2 class="text-2xl font-bold tracking-tight">
                             <time datetime="{{ $date }}">{{ \Illuminate\Support\Carbon::parse($date)->format('F j, Y') }}</time>
                         </h2>
-                        <div class="mt-6 grid gap-x-12 gap-y-8 sm:grid-cols-2">
+                        <div class="mt-6 max-w-2xl space-y-8">
                             @foreach ($changes as $change)
                                 <div>
                                     <h3 class="text-lg font-semibold">{{ $change['title'] }}</h3>
