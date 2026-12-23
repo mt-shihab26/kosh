@@ -45,7 +45,7 @@ export const RatesForm = ({
                             <span className="flex items-center gap-2 text-sm font-medium">
                                 {currency.label}
                                 {currency.isDefault && <Badge>Default</Badge>}
-                                {currency.isUsed && (
+                                {currency.isUsed && !currency.isDefault && (
                                     <Badge variant="outline">In your accounts</Badge>
                                 )}
                             </span>
