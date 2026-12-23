@@ -20,11 +20,21 @@ class TransactionSeeder extends Seeder
         User::all()->each(function (User $user): void {
             $accounts = $user->accounts()->whereNull('archived_at')->get();
 
-            $accounts->each(function (Account $account): void {
-                Transaction::factory(700)->forAccount($account)->expense()->create();
-                Transaction::factory(20)->forAccount($account)->income()->create();
-                Transaction::factory(fake()->numberBetween(60, 80))->forAccount($account)->expense()->create([
-                    'occurred_at' => fn (): string => fake()->dateTimeBetween('today', 'now')->format('Y-m-d H:i:00'),
+            $categoryIds = $user->categories()->pluck('id')->all();
+
+            $accounts->each(function (Account $account) use ($categoryIds): void {
+                $factory = Transaction::factory()->state([
+                    'user_id' => $account->user_id,
+                    'account_id' => $account->id,
+                    'category_id' => fn (): ?string => $categoryIds === [] ? null : fake()->randomElement($categoryIds),
+                ]);
+
+                $this->insert([
+                    ...$factory->count(700)->expense()->raw(),
+                    ...$factory->count(20)->income()->raw(),
+                    ...$factory->count(fake()->numberBetween(60, 80))->expense()->raw([
+                        'occurred_at' => fn (): string => fake()->dateTimeBetween('today', 'now')->format('Y-m-d H:i:00'),
+                    ]),
                 ]);
             });
 
@@ -38,6 +48,18 @@ class TransactionSeeder extends Seeder
                 $this->createTransfer($from, $to, fake()->randomFloat(2, 500, 20000));
             }
         });
+    }
+
+    /**
+     * Insert the transactions many at a time, since saving them one by one is slow.
+     *
+     * @param  list<array<string, mixed>>  $transactions
+     */
+    private function insert(array $transactions): void
+    {
+        foreach (array_chunk($transactions, 500) as $chunk) {
+            Transaction::query()->fillAndInsert($chunk);
+        }
     }
 
     /**

@@ -22,7 +22,7 @@ class TransactionFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'account_id' => fn (array $attributes) => Account::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Account::factory()->state(['user_id' => $attributes['user_id']]),
             'category_id' => fn (array $attributes) => Category::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Category::factory()->state(['user_id' => $attributes['user_id']]),
             'transaction_id' => null,
