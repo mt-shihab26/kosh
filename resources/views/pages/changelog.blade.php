@@ -16,6 +16,15 @@
                 class="sticky top-0 z-10 -mx-4 [scrollbar-width:none] overflow-x-auto border-b bg-background sm:-mx-6 lg:top-8 lg:mx-0 lg:max-h-[calc(100dvh-4rem)] lg:self-start lg:overflow-y-auto lg:border-b-0"
             >
                 <ul class="flex w-max gap-6 px-4 sm:px-6 lg:block lg:w-auto lg:border-l lg:px-0">
+                    @if ($days->previousPageUrl())
+                        <li>
+                            <a
+                                href="{{ $days->previousPageUrl() }}"
+                                rel="prev"
+                                class="block py-4 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:py-2.5 lg:pl-4"
+                            >&larr; Newer</a>
+                        </li>
+                    @endif
                     @foreach ($days as $date => $changes)
                         <li>
                             <a
@@ -25,6 +34,15 @@
                             >{{ \Illuminate\Support\Carbon::parse($date)->format('M j, Y') }}</a>
                         </li>
                     @endforeach
+                    @if ($days->nextPageUrl())
+                        <li>
+                            <a
+                                href="{{ $days->nextPageUrl() }}"
+                                rel="next"
+                                class="block py-4 text-sm font-semibold whitespace-nowrap text-primary underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring lg:py-2.5 lg:pl-4"
+                            >More &rarr;</a>
+                        </li>
+                    @endif
                 </ul>
             </nav>
 
