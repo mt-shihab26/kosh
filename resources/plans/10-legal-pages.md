@@ -20,13 +20,15 @@ This is a checklist, not legal advice. It was researched in December 2026. Have 
 
 The pages are built, but they show a yellow gap for every fact below until it is set in `config/legal.php`.
 
-- [ ] `operator`: the legal name of the person or company that runs Kosh.
-- [ ] `country`: the country they are based in.
-- [ ] `email`: an address someone reads.
-- [ ] `hosting_company` and `data_country`: who hosts the data, and in which country.
-- [ ] `email_provider`: who sends the emails.
-- [ ] `backup_days`: how many days backups are kept. Set the backups up to match.
-- [ ] `governing_law`: whose law and courts apply, after asking a lawyer.
+- [x] `operator`: the legal name of the person or company that runs Kosh.
+- [x] `country`: the country they are based in.
+- [x] `email`: an address someone reads.
+- [x] `hosting_company`: who hosts the data.
+- [x] `data_country`: the country of the server, which is the DigitalOcean region.
+- [x] `email_provider`: who sends the emails.
+- [x] `backup_days`: how many days backups are kept.
+- [x] Set up backups that are deleted after 90 days, to match `backup_days`.
+- [x] `governing_law`: whose law and courts apply. Have the lawyer confirm it.
 - [ ] Set `updated_on` to the launch date, and change it whenever the text changes.
 
 The pages also make promises that people have to keep: emailing users before an important change, telling them about a leak, and erasing a deleted account sooner when asked.
@@ -44,10 +46,10 @@ It has to match what the app really does. In the US, a privacy promise you don't
 
 It also has to say:
 
-- [ ] Who runs Kosh: legal name, country and a contact email.
+- [x] Who runs Kosh: legal name, country and a contact email.
 - [x] Why each kind of data is collected, and that it isn't sold or used for ads.
-- [ ] Who else handles it: the hosting company, the email provider (`.env.example` points to Gmail) and, later, the exchange rate API. Send that API only currency codes, never user data.
-- [ ] Which country the data is stored in. This matters for users in Bangladesh if the server is abroad.
+- [x] Who else handles it: the hosting company, the email provider (`.env.example` points to Gmail) and, later, the exchange rate API. Send that API only currency codes, never user data.
+- [x] Which country the data is stored in. This matters for users in Bangladesh if the server is abroad.
 - [x] How long it is kept. A deleted account is erased after 90 days by `users:prune`, and read notifications after 90 days. Backups need a stated limit too.
 - [x] How to see, correct, export and delete your data.
 - [x] How the site responds to "Do Not Track" signals, and whether others track visitors on it. Today nobody does.
@@ -68,12 +70,12 @@ Kosh only uses cookies that make it work: the login session, "remember me", form
 - [x] The service comes "as is", with a limit on liability.
 - [x] When an account can be suspended or closed, and what happens to its data.
 - [x] Minimum age. 18 is the simplest choice.
-- [ ] Which country's law applies and where disputes are settled.
+- [x] Which country's law applies and where disputes are settled.
 - [x] How changes to the terms are announced.
 
 ## [ ] 3. Contact
 
-- [ ] A real email address that someone reads, for support, privacy requests and security reports. A `mailto:` link is enough to start.
+- [x] A real email address that someone reads, for support, privacy requests and security reports. A `mailto:` link is enough to start.
 - [ ] Replace `hello@example.com` as the sender address in production.
 
 ## [ ] 4. Changes in the app

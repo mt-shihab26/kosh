@@ -15,19 +15,19 @@ return [
 
     'operator' => 'Shihab Mahamud',
 
-    'country' => null,
+    'country' => 'Bangladesh',
 
     'email' => 'mt.shihab26@gmail.com',
 
-    'hosting_company' => null,
+    'hosting_company' => 'DigitalOcean',
 
-    'data_country' => null,
+    'data_country' => 'Singapore',
 
-    'email_provider' => null,
+    'email_provider' => 'Google',
 
-    'backup_days' => null,
+    'backup_days' => 90,
 
-    'governing_law' => null,
+    'governing_law' => 'Bangladesh',
 
     /*
     |--------------------------------------------------------------------------
