@@ -80,13 +80,13 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
     - Add the Open Graph and X card tags to `components/layouts/site.blade.php`, using each page's own title and description.
     - Make one 1200×630 image with the logo.
 - [ ] **Search basics:** help search engines find the public pages.
-    - Add a `sitemap.xml` with the home, privacy, terms, security and contact pages.
+    - Add a `sitemap.xml` with the home, changelog, privacy, terms, security and contact pages.
     - Add a canonical address to each page in `components/layouts/site.blade.php`.
     - Add a line to `public/robots.txt` that points to the sitemap.
-- [ ] **Changelog page:** show visitors and users what is new in Kosh, at `/changelog`.
+- [x] **Changelog page:** show visitors and users what is new in Kosh, at `/changelog`.
     - List changes newest first, each with a date, a title and a short text in plain English.
     - Use `<x-layouts.site>`, with its own route in `Site\HomeController`.
-    - Link it in the site footer, and add it to the sitemap.
+    - Linked in the site footer. New entries go at the top of `config/changelog.php`.
 
 ## Not now
 

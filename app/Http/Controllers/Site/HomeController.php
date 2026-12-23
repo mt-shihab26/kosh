@@ -17,6 +17,14 @@ class HomeController extends Controller
     }
 
     /**
+     * Show what is new in the app, newest first.
+     */
+    public function changelog(): View
+    {
+        return view('pages.changelog');
+    }
+
+    /**
      * Show the privacy policy.
      */
     public function privacy(): View
