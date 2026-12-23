@@ -1,4 +1,4 @@
-@props(['title', 'description'])
+@props(['title', 'description', 'canonical' => url()->current()])
 
 <!DOCTYPE html>
 <html
@@ -10,6 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content="{{ $description }}" />
     <meta name="theme-color" content="#c70036" />
+    <link rel="canonical" href="{{ $canonical }}" />
 
     <title>{{ config('app.name') }} - {{ $title }}</title>
 

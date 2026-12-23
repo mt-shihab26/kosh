@@ -79,10 +79,10 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 - [ ] **Link previews:** sharing Kosh on Facebook, WhatsApp or X shows no picture or proper card, because the preview tags are missing.
     - Add the Open Graph and X card tags to `components/layouts/site.blade.php`, using each page's own title and description.
     - Make one 1200×630 image with the logo.
-- [ ] **Search basics:** help search engines find the public pages.
-    - Add a `sitemap.xml` with the home, changelog, privacy, terms, security and contact pages.
-    - Add a canonical address to each page in `components/layouts/site.blade.php`.
-    - Add a line to `public/robots.txt` that points to the sitemap.
+- [x] **Search basics:** help search engines find the public pages.
+    - `/sitemap.xml` lists the home, changelog, privacy, terms, security and contact pages. Add new public pages to `HomeController::sitemap()`.
+    - Each page has a canonical address, set in `components/layouts/site.blade.php`.
+    - `/robots.txt` is a route that points to the sitemap, so it always uses the live domain.
 - [x] **Changelog page:** show visitors and users what is new in Kosh, at `/changelog`.
     - List changes newest first, each with a date, a title and a short text in plain English.
     - Use `<x-layouts.site>`, with its own route in `Site\HomeController`.

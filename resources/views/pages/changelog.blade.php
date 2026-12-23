@@ -1,4 +1,8 @@
-<x-layouts.site title="Changelog" description="What is new in Kosh: every feature and improvement, newest first.">
+<x-layouts.site
+    title="Changelog"
+    description="What is new in Kosh: every feature and improvement, newest first."
+    :canonical="$days->onFirstPage() ? route('changelog') : $days->url($days->currentPage())"
+>
     <div class="mx-auto max-w-6xl px-4 pt-16 pb-28 sm:px-6 sm:pb-36 lg:pt-24 lg:pb-44">
         <h1 class="text-4xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">What's new in Kosh</h1>
         <p class="mt-6 max-w-2xl text-lg leading-relaxed">New features and improvements, newest first.</p>

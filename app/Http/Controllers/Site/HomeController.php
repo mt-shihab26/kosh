@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class HomeController extends Controller
@@ -74,6 +75,30 @@ class HomeController extends Controller
     public function security(): View
     {
         return view('pages.security');
+    }
+
+    /**
+     * List the public pages for search engines.
+     */
+    public function sitemap(): Response
+    {
+        $urls = array_map(
+            fn (string $name): string => route($name),
+            ['home', 'changelog', 'privacy', 'terms', 'security', 'contact'],
+        );
+
+        return response()
+            ->view('sitemap', ['urls' => $urls])
+            ->header('Content-Type', 'application/xml');
+    }
+
+    /**
+     * Allow search engines on every page and point them to the sitemap.
+     */
+    public function robots(): Response
+    {
+        return response("User-agent: *\nDisallow:\n\nSitemap: ".route('sitemap')."\n")
+            ->header('Content-Type', 'text/plain');
     }
 
     /**

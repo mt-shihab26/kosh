@@ -88,8 +88,16 @@
             </div>
         </div>
 
-        <div class="mt-16 flex flex-col gap-3 border-t border-[#fff1f2]/20 pt-6 text-sm text-[#f3bcc8] sm:flex-row sm:justify-between sm:gap-8">
-            <p class="shrink-0">&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+        <div class="mt-16 flex flex-col gap-3 border-t border-[#fff1f2]/20 pt-6 text-sm text-[#f3bcc8] lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            <div class="flex shrink-0 flex-wrap items-center gap-x-6">
+                <p>&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+                @foreach (['Sitemap' => route('sitemap'), 'Robots' => route('robots')] as $label => $url)
+                    <a
+                        href="{{ $url }}"
+                        class="py-3 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white lg:py-1.5"
+                    >{{ $label }}</a>
+                @endforeach
+            </div>
             <p>Kosh keeps records only. It is not a bank and doesn't give financial advice.</p>
         </div>
     </div>
