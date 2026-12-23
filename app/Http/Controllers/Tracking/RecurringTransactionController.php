@@ -154,6 +154,10 @@ class RecurringTransactionController extends Controller
             return back()->with("error", __("This recurring transaction isn't due."));
         }
 
+        if ($recurringTransaction->account->archived_at !== null) {
+            return back()->with("error", __("Unarchive the account to confirm this."));
+        }
+
         if ($recurringTransaction->confirm() === null) {
             return back()->with("error", __("This occurrence was already confirmed or skipped."));
         }

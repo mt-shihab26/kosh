@@ -206,6 +206,10 @@ class CategoryController extends Controller
             return back()->with("error", __("Move its transactions to another category first."));
         }
 
+        if ($request->user()->recurringTransactions()->where("category_id", $category->id)->exists()) {
+            return back()->with("error", __("Move its recurring transactions to another category first."));
+        }
+
         $category->delete();
 
         return to_route("categories.index")
@@ -222,9 +226,10 @@ class CategoryController extends Controller
     private function saveLogo(Request $request, Category $category): void
     {
         if ($request->hasFile("logo")) {
-            $category->logo?->forceDelete();
+            $oldLogo = $category->logo;
 
             File::saveUpload($category, $request->file("logo"), FileCollection::CategoryLogos);
+            $oldLogo?->forceDelete();
 
             $category->update(["icon" => null]);
 

@@ -58,7 +58,8 @@ class ExportController extends Controller
             ->when($validated["from"] ?? null, fn (Builder $q, string $from) => $q->where("occurred_at", ">=", Carbon::parse($from, $timezone)->startOfDay()->utc()))
             ->when($validated["to"] ?? null, fn (Builder $q, string $to) => $q->where("occurred_at", "<", Carbon::parse($to, $timezone)->addDay()->startOfDay()->utc()))
             ->orderBy("occurred_at")
-            ->orderBy("created_at");
+            ->orderBy("created_at")
+            ->orderBy("id");
 
         $categoryPaths = array_column(Category::optionsFor($user), "label", "value");
 

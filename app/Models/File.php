@@ -19,6 +19,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Image;
 use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 /**
  * @property string $id
@@ -152,6 +153,8 @@ class File extends Model
      * Every upload is stored as its own copy, at "files/{user_id}/{collection}/{id}.{ext}". Logos are
      * squared to 256×256 WebP and stored instead of the original. Image attachments keep the
      * original and get a thumbnail from a queued job.
+     *
+     * @throws RuntimeException When the file can't be stored, so an upload is never lost without a word.
      */
     public static function saveUpload(Account|Category|Transaction $fileable, UploadedFile $upload, FileCollection $collection): File
     {
@@ -183,12 +186,14 @@ class File extends Model
         $file->size = strlen($contents);
         $file->checksum = hash('sha256', $contents);
 
-        Storage::disk($file->disk)->put($file->path, $contents);
+        if (! Storage::disk($file->disk)->put($file->path, $contents)) {
+            throw new RuntimeException('The uploaded file could not be stored.');
+        }
 
         $file->save();
 
         if ($collection === FileCollection::Attachments && $file->canHaveThumbnail()) {
-            GenerateFileThumbnail::dispatch($file);
+            GenerateFileThumbnail::dispatch($file)->afterCommit();
         }
 
         return $file;

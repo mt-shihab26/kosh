@@ -64,7 +64,7 @@ class Category extends Model
     /**
      * Take the category's budgets along when it is deleted, and bring back the ones deleted with it
      * when it is restored, matched by the same deleted_at. Its files stay until the category is
-     * deleted for good, and deleted transactions and subcategories in it then lose it.
+     * deleted for good, and transactions and deleted subcategories in it then lose it.
      */
     protected static function booted(): void
     {
@@ -78,7 +78,7 @@ class Category extends Model
 
         static::forceDeleting(function (Category $category): void {
             $category->files()->withTrashed()->get()->each->forceDelete();
-            $category->transactions()->onlyTrashed()->update(['category_id' => null]);
+            $category->transactions()->withTrashed()->update(['category_id' => null]);
             $category->categories()->onlyTrashed()->update(['category_id' => null]);
         });
     }

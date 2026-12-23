@@ -78,8 +78,8 @@ class TransactionController extends Controller
         $transactions = (clone $query)
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
             ->withCount("splits")
-            ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
-            ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
+            ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at")->orderByDesc("id"))
+            ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at")->orderBy("id"))
             ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount")->orderByDesc("occurred_at")->orderBy("id"))
             ->when($filters["sort"] === "amount_asc", fn (Builder $q) => $q->orderBy("amount")->orderByDesc("occurred_at")->orderBy("id"))
             ->paginate(50)
@@ -139,6 +139,9 @@ class TransactionController extends Controller
 
     /**
      * Store a newly created resource in storage.
+     *
+     * The attachments are saved together with the transaction, so when one can't be stored nothing
+     * is created and trying again doesn't make a second transaction.
      */
     public function store(StoreTransactionRequest $request): RedirectResponse
     {
@@ -146,22 +149,23 @@ class TransactionController extends Controller
 
         $transaction = DB::transaction(function () use ($request, $validated): Transaction {
             if ($validated["type"] === "transfer") {
-                return $this->saveTransfer($request->user(), $validated);
+                $transaction = $this->saveTransfer($request->user(), $validated);
+            } else {
+                $transaction = $request->user()->transactions()->create([
+                    ...$this->sharedAttributes($validated),
+                    "type" => $validated["type"],
+                    "account_id" => $validated["account_id"],
+                    "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
+                ]);
+
+                $this->saveSplits($transaction, $validated["splits"] ?? []);
             }
 
-            $transaction = $request->user()->transactions()->create([
-                ...$this->sharedAttributes($validated),
-                "type" => $validated["type"],
-                "account_id" => $validated["account_id"],
-                "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
-            ]);
-
-            $this->saveSplits($transaction, $validated["splits"] ?? []);
+            $this->saveAttachments($request, $transaction, []);
 
             return $transaction;
         });
 
-        $this->saveAttachments($request, $transaction, []);
         $this->saveTags($request, $transaction);
         Budget::notifyIfCrossed($request->user(), Carbon::today(Timezone::of($request)));
 

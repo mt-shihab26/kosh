@@ -111,8 +111,8 @@ Route::prefix('/space')->middleware('auth')->group(function () {
 
         Route::prefix('/profile')->group(function () {
             Route::get('/', [ProfileController::class, 'edit'])->name('settings.profile.edit');
-            Route::patch('/', [ProfileController::class, 'update'])->name('settings.profile.update');
-            Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('settings.profile.destroy');
+            Route::patch('/', [ProfileController::class, 'update'])->middleware('throttle:6,1')->name('settings.profile.update');
+            Route::delete('/', [ProfileController::class, 'destroy'])->middleware(['verified', 'throttle:6,1'])->name('settings.profile.destroy');
         });
 
         Route::get('/data-download', [DataDownloadController::class, 'show'])->middleware(['verified', 'throttle:6,1'])->name('settings.data-download');

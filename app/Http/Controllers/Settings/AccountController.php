@@ -221,9 +221,10 @@ class AccountController extends Controller
     private function saveLogo(Request $request, Account $account): void
     {
         if ($request->hasFile("logo")) {
-            $account->logo?->forceDelete();
+            $oldLogo = $account->logo;
 
             File::saveUpload($account, $request->file("logo"), FileCollection::AccountLogos);
+            $oldLogo?->forceDelete();
 
             $account->update(["icon" => null]);
 

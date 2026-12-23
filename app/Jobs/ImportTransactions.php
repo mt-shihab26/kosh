@@ -11,6 +11,7 @@ use App\Support\TransactionImport;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Throwable;
 
@@ -19,7 +20,7 @@ class ImportTransactions implements ShouldQueue
     use Queueable;
 
     /**
-     * Run once: a retry after a partial import would create the same transactions again.
+     * Run once: a retry after the transactions were saved would create them again.
      */
     public int $tries = 1;
 
@@ -46,6 +47,8 @@ class ImportTransactions implements ShouldQueue
 
     /**
      * Create the transactions, delete the file and tell the user how it went.
+     *
+     * Everything is saved together, so a failed import leaves nothing behind and can be tried again.
      */
     public function handle(): void
     {
@@ -53,13 +56,15 @@ class ImportTransactions implements ShouldQueue
         $rows = $import->parse(CsvFile::read(Storage::disk('local')->path($this->path)));
         $toCreate = array_filter($rows, fn (array $row): bool => ! in_array($row['row'], $this->skip, true));
 
-        $created = $import->create($toCreate);
+        DB::transaction(function () use ($import, $rows, $toCreate): void {
+            $created = $import->create($toCreate);
 
-        Budget::notifyIfCrossed($this->user, Carbon::today($this->timezone));
+            Budget::notifyIfCrossed($this->user, Carbon::today($this->timezone));
+
+            $this->user->notify(new ImportFinishedNotification($this->account, $created, count($rows) - $created));
+        });
 
         Storage::disk('local')->delete($this->path);
-
-        $this->user->notify(new ImportFinishedNotification($this->account, $created, count($rows) - $created));
     }
 
     /**
