@@ -9,9 +9,11 @@ use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Decimal;
 use Carbon\CarbonImmutable;
+use Faker\Generator;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 use IntlDateFormatter;
 
 /**
@@ -44,6 +46,11 @@ class TransactionSeeder extends Seeder
     private const string CARD_LIMIT = '150000';
 
     private const string SANCHAYAPATRA_PRICE = '200000';
+
+    /**
+     * Kept here because fake() looks it up again on every call, which is slow thousands of times.
+     */
+    private Generator $faker;
 
     /**
      * The user's accounts, keyed by name.
@@ -88,10 +95,41 @@ class TransactionSeeder extends Seeder
     private array $rows;
 
     /**
+     * The incoming side of each transfer, keyed by the id of its outgoing side.
+     *
+     * @var array<string, string>
+     */
+    private array $incomingIds;
+
+    private string $createdAt;
+
+    /**
+     * The month and day of the Islamic calendar, keyed by date.
+     *
+     * @var array<string, array{int, int}>
+     */
+    private array $hijriDates;
+
+    /**
+     * The name of each Eid, keyed by date.
+     *
+     * @var array<string, string>
+     */
+    private array $eids;
+
+    /**
+     * The days spent at the parents' home around the Eids, keyed by date.
+     *
+     * @var array<string, true>
+     */
+    private array $daysAway;
+
+    /**
      * Run the database seeds.
      */
     public function run(): void
     {
+        $this->faker = fake();
         $this->dollarRates = DailyExchangeRate::query()
             ->get()
             ->mapWithKeys(fn (DailyExchangeRate $day): array => [$day->date->toDateString() => $day->rates['BDT']])
@@ -116,9 +154,13 @@ class TransactionSeeder extends Seeder
         $this->balances = $this->accounts->map(fn (Account $account): string => $account->opening_balance)->all();
         $this->sanchayapatraMonths = [];
         $this->rows = [];
+        $this->incomingIds = [];
+        $this->createdAt = now()->toDateTimeString();
 
         $now = CarbonImmutable::now(self::TIMEZONE);
         $savedEvents = $this->savedEvents($user);
+
+        $this->prepareCalendar($now);
 
         for ($day = $now->startOfYear(); $day->lte($now); $day = $day->addDay()) {
             $events = [...$savedEvents[$day->toDateString()] ?? [], ...$this->eventsOf($day)];
@@ -133,9 +175,7 @@ class TransactionSeeder extends Seeder
             $this->settle($day, $now);
         }
 
-        foreach (array_chunk($this->rows, 500) as $chunk) {
-            Transaction::query()->fillAndInsert($chunk);
-        }
+        $this->insertRows();
     }
 
     /**
@@ -198,9 +238,9 @@ class TransactionSeeder extends Seeder
         }
 
         if ($day->day === 7 && ! in_array($day->month, [4, 8], true)) {
-            $project = fake()->randomElement(['Laravel API project', 'Dashboard for a client', 'Website maintenance', 'Payment integration']);
+            $project = $this->faker->randomElement(['Laravel API project', 'Dashboard for a client', 'Website maintenance', 'Payment integration']);
 
-            $events[] = $this->income($day, self::PAYONEER, 'Business', $project, (string) (fake()->numberBetween(12, 36) * 25));
+            $events[] = $this->income($day, self::PAYONEER, 'Business', $project, (string) ($this->faker->numberBetween(12, 36) * 25));
         }
 
         if ($day->day === 27) {
@@ -212,11 +252,11 @@ class TransactionSeeder extends Seeder
         }
 
         if (in_array($day->format('m-d'), ['06-30', '12-31'], true)) {
-            $events[] = $this->income($day, self::BANK, 'Returns', 'Savings account interest', (string) fake()->numberBetween(1800, 3600));
+            $events[] = $this->income($day, self::BANK, 'Returns', 'Savings account interest', (string) $this->faker->numberBetween(1800, 3600));
         }
 
         if (in_array($day->day, [6, 21], true)) {
-            $events[] = $this->income($day, self::BKASH, 'Other Income', 'bKash cashback', (string) fake()->numberBetween(20, 100));
+            $events[] = $this->income($day, self::BKASH, 'Other Income', 'bKash cashback', (string) $this->faker->numberBetween(20, 100));
         }
 
         return $events;
@@ -234,20 +274,20 @@ class TransactionSeeder extends Seeder
         if ($this->isWorkday($day)) {
             foreach ([[8, 10, 'to office'], [18, 20, 'from office']] as [$from, $to, $direction]) {
                 $events[] = match (true) {
-                    fake()->boolean(20) => $this->expense($day, $from, $to, self::BKASH, 'Ride Sharing', "Pathao {$direction}", 130, 260, 5),
-                    fake()->boolean(45) => $this->expense($day, $from, $to, self::WALLET, 'Bus & Metro', "Metro {$direction}", 40, 70, 10),
+                    $this->faker->boolean(20) => $this->expense($day, $from, $to, self::BKASH, 'Ride Sharing', "Pathao {$direction}", 130, 260, 5),
+                    $this->faker->boolean(45) => $this->expense($day, $from, $to, self::WALLET, 'Bus & Metro', "Metro {$direction}", 40, 70, 10),
                     default => $this->expense($day, $from, $to, self::WALLET, 'Rickshaw & CNG', "Rickshaw {$direction}", 50, 120, 10),
                 };
             }
-        } elseif (fake()->boolean(55)) {
-            $events[] = $this->expense($day, 11, 21, self::WALLET, 'Rickshaw & CNG', fake()->randomElement(['Rickshaw', 'CNG']), 60, 280, 10);
+        } elseif ($this->faker->boolean(55)) {
+            $events[] = $this->expense($day, 11, 21, self::WALLET, 'Rickshaw & CNG', $this->faker->randomElement(['Rickshaw', 'CNG']), 60, 280, 10);
         }
 
-        if (fake()->boolean(7)) {
-            $events[] = $this->expense($day, 18, 22, self::BKASH, 'Medicine', fake()->randomElement(['Lazz Pharma', 'Napa and antacid', 'Tamanna Pharmacy']), 60, 850, 5);
+        if ($this->faker->boolean(7)) {
+            $events[] = $this->expense($day, 18, 22, self::BKASH, 'Medicine', $this->faker->randomElement(['Lazz Pharma', 'Napa and antacid', 'Tamanna Pharmacy']), 60, 850, 5);
         }
 
-        if ($day->isFriday() && fake()->boolean(75)) {
+        if ($day->isFriday() && $this->faker->boolean(75)) {
             $events[] = $this->expense($day, 13, 14, self::WALLET, 'Sadaqah & Donations', 'Mosque donation after Jummah', 20, 200, 10);
         }
 
@@ -266,35 +306,35 @@ class TransactionSeeder extends Seeder
         $isWeekend = $day->isFriday() || $day->isSaturday();
 
         if ($isRamadan) {
-            if (fake()->boolean(70)) {
-                $events[] = $this->expense($day, 16, 18, self::WALLET, 'Snacks & Tea', fake()->randomElement(['Iftar items', 'Jilapi and piyaju for iftar', 'Fruits for iftar']), 120, 450, 10);
+            if ($this->faker->boolean(70)) {
+                $events[] = $this->expense($day, 16, 18, self::WALLET, 'Snacks & Tea', $this->faker->randomElement(['Iftar items', 'Jilapi and piyaju for iftar', 'Fruits for iftar']), 120, 450, 10);
             }
 
-            if ($isWeekend && fake()->boolean(35)) {
+            if ($isWeekend && $this->faker->boolean(35)) {
                 $events[] = $this->expense($day, 18, 19, self::CARD, 'Restaurants', 'Iftar with friends', 900, 2600, 50);
             }
 
             return $events;
         }
 
-        if ($this->isWorkday($day) && fake()->boolean(85)) {
-            $events[] = $this->expense($day, 13, 15, fake()->boolean(75) ? self::WALLET : self::BKASH, 'Restaurants', fake()->randomElement(['Office lunch', 'Office lunch', 'Bhuna khichuri near office', 'Tehari near office']), 120, 280, 10);
+        if ($this->isWorkday($day) && $this->faker->boolean(85)) {
+            $events[] = $this->expense($day, 13, 15, $this->faker->boolean(75) ? self::WALLET : self::BKASH, 'Restaurants', $this->faker->randomElement(['Office lunch', 'Office lunch', 'Bhuna khichuri near office', 'Tehari near office']), 120, 280, 10);
         }
 
-        if (fake()->boolean($this->isWorkday($day) ? 75 : 45)) {
-            $events[] = $this->expense($day, 16, 18, self::WALLET, 'Snacks & Tea', fake()->randomElement(['Tea', 'Tea and singara', 'Fuchka', 'Coffee', 'Tea with colleagues']), 15, 110, 5);
+        if ($this->faker->boolean($this->isWorkday($day) ? 75 : 45)) {
+            $events[] = $this->expense($day, 16, 18, self::WALLET, 'Snacks & Tea', $this->faker->randomElement(['Tea', 'Tea and singara', 'Fuchka', 'Coffee', 'Tea with colleagues']), 15, 110, 5);
         }
 
-        if (fake()->boolean(13)) {
-            $events[] = $this->expense($day, 20, 22, fake()->boolean(60) ? self::BKASH : self::CARD, 'Food Delivery', fake()->randomElement(['Foodpanda', 'Foodi', 'Pathao Food']), 250, 900, 1);
+        if ($this->faker->boolean(13)) {
+            $events[] = $this->expense($day, 20, 22, $this->faker->boolean(60) ? self::BKASH : self::CARD, 'Food Delivery', $this->faker->randomElement(['Foodpanda', 'Foodi', 'Pathao Food']), 250, 900, 1);
         }
 
-        if ($isWeekend && fake()->boolean(35)) {
-            $events[] = $this->expense($day, 19, 22, self::CARD, 'Restaurants', fake()->randomElement(['Kacchi Bhai', "Sultan's Dine", 'Star Kabab', 'Pizza Hut', 'Dinner in Dhanmondi']), 700, 2400, 10);
+        if ($isWeekend && $this->faker->boolean(35)) {
+            $events[] = $this->expense($day, 19, 22, self::CARD, 'Restaurants', $this->faker->randomElement(['Kacchi Bhai', "Sultan's Dine", 'Star Kabab', 'Pizza Hut', 'Dinner in Dhanmondi']), 700, 2400, 10);
         }
 
-        if ($isWeekend && fake()->boolean(12)) {
-            [$outing, $min, $max] = fake()->randomElement([['Star Cineplex', 800, 1600], ['Hatirjheel boat ride', 100, 300], ['Book fair', 300, 900], ['Badminton court', 200, 400]]);
+        if ($isWeekend && $this->faker->boolean(12)) {
+            [$outing, $min, $max] = $this->faker->randomElement([['Star Cineplex', 800, 1600], ['Hatirjheel boat ride', 100, 300], ['Book fair', 300, 900], ['Badminton court', 200, 400]]);
 
             $events[] = $this->expense($day, 15, 18, self::BKASH, 'Outings', $outing, $min, $max, 10);
         }
@@ -313,14 +353,14 @@ class TransactionSeeder extends Seeder
         $events = [];
 
         if ($day->isFriday()) {
-            $events[] = $this->expense($day, 8, 11, self::WALLET, 'Fish & Meat', fake()->randomElement(['Rui fish and chicken', 'Beef and chicken', 'Ilish', 'Chicken and prawns', 'Beef from the bazaar']), 750, 1900, 10);
+            $events[] = $this->expense($day, 8, 11, self::WALLET, 'Fish & Meat', $this->faker->randomElement(['Rui fish and chicken', 'Beef and chicken', 'Ilish', 'Chicken and prawns', 'Beef from the bazaar']), 750, 1900, 10);
             $events[] = $this->expense($day, 8, 11, self::WALLET, 'Vegetables & Fruits', 'Vegetables for the week', 300, 650, 10);
-        } elseif (fake()->boolean(25)) {
-            $events[] = $this->expense($day, 18, 21, self::WALLET, 'Vegetables & Fruits', fake()->randomElement(['Bananas and apples', 'Vegetables', $day->month >= 5 && $day->month <= 7 ? 'Mangoes and lychees' : 'Oranges and guava']), 100, 380, 10);
+        } elseif ($this->faker->boolean(25)) {
+            $events[] = $this->expense($day, 18, 21, self::WALLET, 'Vegetables & Fruits', $this->faker->randomElement(['Bananas and apples', 'Vegetables', $day->month >= 5 && $day->month <= 7 ? 'Mangoes and lychees' : 'Oranges and guava']), 100, 380, 10);
         }
 
-        if (fake()->boolean(28)) {
-            $events[] = $this->expense($day, 18, 21, self::WALLET, 'Dairy & Eggs', fake()->randomElement(['A dozen eggs', 'Milk', 'Milk and eggs', 'Yogurt']), 90, 260, 5);
+        if ($this->faker->boolean(28)) {
+            $events[] = $this->expense($day, 18, 21, self::WALLET, 'Dairy & Eggs', $this->faker->randomElement(['A dozen eggs', 'Milk', 'Milk and eggs', 'Yogurt']), 90, 260, 5);
         }
 
         if ($day->day === 2) {
@@ -328,7 +368,7 @@ class TransactionSeeder extends Seeder
         }
 
         if (in_array($day->day, [5, 14, 23], true)) {
-            $events[] = $this->expense($day, 17, 21, self::CARD, 'Groceries', fake()->randomElement(self::SUPERMARKETS), 1400, 3600, 1);
+            $events[] = $this->expense($day, 17, 21, self::CARD, 'Groceries', $this->faker->randomElement(self::SUPERMARKETS), 1400, 3600, 1);
         }
 
         return $events;
@@ -344,7 +384,7 @@ class TransactionSeeder extends Seeder
         $events = [];
 
         if (in_array($day->day, [4, 19], true)) {
-            $events[] = $this->expense($day, 9, 22, self::BKASH, 'Mobile Recharge', fake()->randomElement(['Grameenphone recharge', 'Grameenphone data pack']), 200, 500, 1);
+            $events[] = $this->expense($day, 9, 22, self::BKASH, 'Mobile Recharge', $this->faker->randomElement(['Grameenphone recharge', 'Grameenphone data pack']), 200, 500, 1);
         }
 
         if ($day->day === 11) {
@@ -355,8 +395,8 @@ class TransactionSeeder extends Seeder
             $events[] = $this->expense($day, 17, 20, self::BKASH, 'Personal Care', 'Shampoo, soap and toothpaste', 450, 950, 5);
         }
 
-        if ($day->isSaturday() && $day->day >= 8 && $day->day <= 14 && fake()->boolean(50)) {
-            $events[] = $this->expense($day, 15, 20, self::CARD, 'Clothing', fake()->randomElement(['Yellow', 'Sailor', 'Bata', 'Apex shoes', 'Ecstasy']), 1200, 4200, 10);
+        if ($day->isSaturday() && $day->day >= 8 && $day->day <= 14 && $this->faker->boolean(50)) {
+            $events[] = $this->expense($day, 15, 20, self::CARD, 'Clothing', $this->faker->randomElement(['Yellow', 'Sailor', 'Bata', 'Apex shoes', 'Ecstasy']), 1200, 4200, 10);
         }
 
         if ($day->day === 20 && $day->month % 2 === 1) {
@@ -397,10 +437,10 @@ class TransactionSeeder extends Seeder
     private function occasionsOf(CarbonImmutable $day): array
     {
         $events = [];
-        [$month, $dayOfMonth] = $this->hijriDate($day);
+        [$month, $dayOfMonth] = $this->hijriDates[$day->toDateString()];
 
         if ($month === 9 && in_array($dayOfMonth, [14, 18, 23], true)) {
-            $events[] = $this->expense($day, 19, 22, self::CARD, 'Eid', fake()->randomElement(['Panjabi from Aarong', 'Eid clothes for the family', 'Eid shoes from Bata', 'Saree for Ammu']), 3500, 9000, 50);
+            $events[] = $this->expense($day, 19, 22, self::CARD, 'Eid', $this->faker->randomElement(['Panjabi from Aarong', 'Eid clothes for the family', 'Eid shoes from Bata', 'Saree for Ammu']), 3500, 9000, 50);
         }
 
         if ($month === 9 && $dayOfMonth === 21) {
@@ -433,7 +473,7 @@ class TransactionSeeder extends Seeder
         }
 
         if (in_array($day->format('m-d'), ['01-16', '02-06', '12-11'], true)) {
-            $events[] = $this->expense($day, 12, 19, self::WALLET, 'Weddings', fake()->randomElement(['Wedding gift for a colleague', 'Wedding gift for a cousin']), 2000, 5000, 500);
+            $events[] = $this->expense($day, 12, 19, self::WALLET, 'Weddings', $this->faker->randomElement(['Wedding gift for a colleague', 'Wedding gift for a cousin']), 2000, 5000, 500);
         }
 
         return $events;
@@ -449,7 +489,7 @@ class TransactionSeeder extends Seeder
         $events = [
             $this->expense($day, 9, 11, self::WALLET, 'Travel', "Breakfast in Cox's Bazar", 200, 450, 10),
             $this->expense($day, 13, 15, self::BKASH, 'Travel', "Seafood lunch in Cox's Bazar", 700, 1600, 10),
-            $this->expense($day, 15, 18, self::WALLET, 'Travel', fake()->randomElement(["Beach bike in Cox's Bazar", "Jeep to Himchhari from Cox's Bazar", "Auto-rickshaw in Cox's Bazar"]), 150, 900, 10),
+            $this->expense($day, 15, 18, self::WALLET, 'Travel', $this->faker->randomElement(["Beach bike in Cox's Bazar", "Jeep to Himchhari from Cox's Bazar", "Auto-rickshaw in Cox's Bazar"]), 150, 900, 10),
             $this->expense($day, 19, 22, self::CARD, 'Travel', "Dinner in Cox's Bazar", 900, 2200, 10),
         ];
 
@@ -470,7 +510,7 @@ class TransactionSeeder extends Seeder
      */
     private function settle(CarbonImmutable $day, CarbonImmutable $now): void
     {
-        $at = $day->setTime(21, 30);
+        $at = $day->setTime(22, 30);
 
         if ($at->gt($now)) {
             return;
@@ -523,17 +563,14 @@ class TransactionSeeder extends Seeder
             return;
         }
 
-        $account = $this->accounts[$event['account']];
-
-        $this->rows[] = [
-            'user_id' => $account->user_id,
-            'account_id' => $account->id,
-            'category_id' => $this->categoryIds[$event['category']],
-            'type' => $event['type'],
-            'amount' => $event['amount'],
-            'occurred_at' => $event['at']->utc(),
-            'description' => $event['description'],
-        ];
+        $this->addRow(
+            $this->accounts[$event['account']],
+            $event['type'],
+            $event['amount'],
+            $event['at'],
+            $event['description'],
+            $this->categoryIds[$event['category']],
+        );
     }
 
     /**
@@ -583,24 +620,64 @@ class TransactionSeeder extends Seeder
         $from = $this->accounts[$fromName];
         $to = $this->accounts[$toName];
 
-        $shared = [
-            'exchange_rate' => $from->currency === $to->currency ? null : Decimal::rate($receivedAmount, $amount),
-            'occurred_at' => $at->utc(),
-            'description' => match ($toName) {
-                self::WALLET => 'ATM withdrawal',
-                self::BKASH => 'Add money to bKash',
-                self::CARD => 'Credit card payment',
-                default => "Transfer from {$fromName} to {$toName}",
-            },
-        ];
+        $exchangeRate = $from->currency === $to->currency ? null : Decimal::rate($receivedAmount, $amount);
+        $description = match ($toName) {
+            self::WALLET => 'ATM withdrawal',
+            self::BKASH => 'Add money to bKash',
+            self::CARD => 'Credit card payment',
+            default => "Transfer from {$fromName} to {$toName}",
+        };
 
-        $outgoing = Transaction::factory()->forAccount($from)->expense()->transfer()->create([...$shared, 'amount' => $amount]);
-        $incoming = Transaction::factory()->forAccount($to)->income()->transfer($outgoing)->create([...$shared, 'amount' => $receivedAmount]);
+        $outgoingId = $this->addRow($from, TransactionType::Expense, $amount, $at, $description, exchangeRate: $exchangeRate);
+        $incomingId = $this->addRow($to, TransactionType::Income, $receivedAmount, $at, $description, transactionId: $outgoingId, exchangeRate: $exchangeRate);
 
-        $outgoing->update(['transaction_id' => $incoming->id]);
+        $this->incomingIds[$outgoingId] = $incomingId;
 
         $this->balances[$fromName] = bcsub($this->balances[$fromName], $amount, 2);
         $this->balances[$toName] = bcadd($this->balances[$toName], $receivedAmount, 2);
+    }
+
+    /**
+     * Keep a transaction for inserting, with the values as the database stores them, and get its id.
+     *
+     * @param  numeric-string  $amount
+     * @param  numeric-string|null  $exchangeRate
+     */
+    private function addRow(Account $account, TransactionType $type, string $amount, CarbonImmutable $at, ?string $description, ?string $categoryId = null, ?string $transactionId = null, ?string $exchangeRate = null): string
+    {
+        $id = (string) Str::uuid7();
+
+        $this->rows[] = [
+            'id' => $id,
+            'user_id' => $account->user_id,
+            'account_id' => $account->id,
+            'category_id' => $categoryId,
+            'transaction_id' => $transactionId,
+            'type' => $type->value,
+            'amount' => $amount,
+            'exchange_rate' => $exchangeRate,
+            'occurred_at' => $at->utc()->toDateTimeString(),
+            'description' => $description,
+            'created_at' => $this->createdAt,
+            'updated_at' => $this->createdAt,
+        ];
+
+        return $id;
+    }
+
+    /**
+     * Insert the kept transactions many at a time, then point the outgoing side of each transfer at the
+     * incoming one, which has to exist first.
+     */
+    private function insertRows(): void
+    {
+        foreach (array_chunk($this->rows, 500) as $chunk) {
+            Transaction::query()->insert($chunk);
+        }
+
+        foreach ($this->incomingIds as $outgoingId => $incomingId) {
+            Transaction::query()->toBase()->where('id', $outgoingId)->update(['transaction_id' => $incomingId]);
+        }
     }
 
     /**
@@ -610,8 +687,8 @@ class TransactionSeeder extends Seeder
      */
     private function expense(CarbonImmutable $day, int $fromHour, int $toHour, string $account, string $category, string $description, int $min, int $max, int $step = 1): array
     {
-        $at = $day->setTime(fake()->numberBetween($fromHour, $toHour - 1), fake()->numberBetween(0, 59));
-        $amount = fake()->numberBetween(intdiv($min, $step), intdiv($max, $step)) * $step;
+        $at = $day->setTime($this->faker->numberBetween($fromHour, $toHour - 1), $this->faker->numberBetween(0, 59));
+        $amount = $this->faker->numberBetween(intdiv($min, $step), intdiv($max, $step)) * $step;
 
         return $this->event($at, $account, TransactionType::Expense, $category, $description, (string) $amount);
     }
@@ -624,7 +701,7 @@ class TransactionSeeder extends Seeder
      */
     private function income(CarbonImmutable $day, string $account, string $category, string $description, string $amount): array
     {
-        return $this->event($day->setTime(11, fake()->numberBetween(0, 59)), $account, TransactionType::Income, $category, $description, $amount);
+        return $this->event($day->setTime(11, $this->faker->numberBetween(0, 59)), $account, TransactionType::Income, $category, $description, $amount);
     }
 
     /**
@@ -661,7 +738,7 @@ class TransactionSeeder extends Seeder
      */
     private function isAwayForEid(CarbonImmutable $day): bool
     {
-        return collect(range(-3, 2))->contains(fn (int $days): bool => $this->eidOn($day->addDays($days)) !== null);
+        return isset($this->daysAway[$day->toDateString()]);
     }
 
     /**
@@ -669,6 +746,10 @@ class TransactionSeeder extends Seeder
      */
     private function isOnTrip(CarbonImmutable $day): bool
     {
+        if ($day->month !== 10) {
+            return false;
+        }
+
         $start = $day->setDate($day->year, 10, 1)->nthOfMonth(2, CarbonImmutable::THURSDAY);
 
         return $day->betweenIncluded($start, $start->addDays(3));
@@ -679,7 +760,7 @@ class TransactionSeeder extends Seeder
      */
     private function isRamadan(CarbonImmutable $day): bool
     {
-        return $this->hijriDate($day)[0] === 9;
+        return $this->hijriDates[$day->toDateString()][0] === 9;
     }
 
     /**
@@ -687,25 +768,45 @@ class TransactionSeeder extends Seeder
      */
     private function eidOn(CarbonImmutable $day): ?string
     {
-        return match ($this->hijriDate($day)) {
-            [10, 1] => 'Eid ul-Fitr',
-            [12, 10] => 'Eid ul-Adha',
-            default => null,
-        };
+        return $this->eids[$day->toDateString()] ?? null;
     }
 
     /**
-     * Get the month and day of the Islamic calendar. Bangladesh is usually a day behind the Saudi
-     * calendar that PHP has, so for example Eid ul-Fitr of 2026 is on March 21 instead of March 20.
+     * Work out the Islamic dates of the year once, along with the Eids and the days away for them, since
+     * every day asks for them several times.
      *
-     * @return array{int, int}
+     * Bangladesh is usually a day behind the Saudi calendar that PHP has, so for example Eid ul-Fitr of
+     * 2026 is on March 21 instead of March 20. Two weeks of the next year are included, for the Eids to
+     * prepare for.
      */
-    private function hijriDate(CarbonImmutable $day): array
+    private function prepareCalendar(CarbonImmutable $now): void
     {
-        static $formatter = new IntlDateFormatter('en@calendar=islamic-umalqura', IntlDateFormatter::NONE, IntlDateFormatter::NONE, self::TIMEZONE, IntlDateFormatter::TRADITIONAL, 'M-d');
+        $formatter = new IntlDateFormatter('en@calendar=islamic-umalqura', IntlDateFormatter::NONE, IntlDateFormatter::NONE, self::TIMEZONE, IntlDateFormatter::TRADITIONAL, 'M-d');
 
-        [$month, $dayOfMonth] = explode('-', $formatter->format($day->subDay()->setTime(12, 0)));
+        $this->hijriDates = [];
+        $this->eids = [];
+        $this->daysAway = [];
 
-        return [(int) $month, (int) $dayOfMonth];
+        $lastDay = $now->endOfYear()->addDays(14);
+
+        for ($day = $now->startOfYear(); $day->lte($lastDay); $day = $day->addDay()) {
+            [$month, $dayOfMonth] = array_map(intval(...), explode('-', (string) $formatter->format($day->subDay()->setTime(12, 0))));
+
+            $this->hijriDates[$day->toDateString()] = [$month, $dayOfMonth];
+
+            $eid = match ([$month, $dayOfMonth]) {
+                [10, 1] => 'Eid ul-Fitr',
+                [12, 10] => 'Eid ul-Adha',
+                default => null,
+            };
+
+            if ($eid !== null) {
+                $this->eids[$day->toDateString()] = $eid;
+
+                foreach (range(-2, 3) as $days) {
+                    $this->daysAway[$day->addDays($days)->toDateString()] = true;
+                }
+            }
+        }
     }
 }
