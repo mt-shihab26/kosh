@@ -15,11 +15,13 @@ use App\Http\Requests\Settings\Accounts\UpdateAccountRequest;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\File;
+use App\Models\RecurringTransaction;
 use App\Support\Decimal;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Inertia\Response;
 
 class AccountController extends Controller
@@ -145,6 +147,9 @@ class AccountController extends Controller
 
     /**
      * Update the specified resource in storage.
+     *
+     * Unarchiving the account skips the dates its recurring transactions missed in the meantime, so
+     * they go on from their next date instead of catching up.
      */
     public function update(UpdateAccountRequest $request, Account $account): RedirectResponse
     {
@@ -156,7 +161,15 @@ class AccountController extends Controller
             $account->archived_at = $request->boolean("archived") ? ($account->archived_at ?? Carbon::now()) : null;
         }
 
-        $account->save();
+        $isUnarchived = $account->isDirty("archived_at") && $account->archived_at === null;
+
+        DB::transaction(function () use ($account, $isUnarchived): void {
+            if ($isUnarchived) {
+                RecurringTransaction::query()->where("account_id", $account->id)->get()->each->skipMissed();
+            }
+
+            $account->save();
+        });
 
         $this->saveLogo($request, $account);
 

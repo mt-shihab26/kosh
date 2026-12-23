@@ -19,6 +19,7 @@ return [
         ['title' => 'Better CSV imports', 'text' => 'Imports now understand short years such as 31/12/26, amounts marked Dr or Cr, and category names with a slash or colon. If an import fails, nothing is saved, so you can safely try again.'],
         ['title' => 'Deleted transfers in the trash', 'text' => 'Transfers you delete now show on the Trash page, so you can restore them or delete them forever.'],
         ['title' => 'More reliable recurring transactions', 'text' => 'A problem with one recurring transaction no longer holds up the others. Kosh also asks you to move recurring transactions out of a category before you delete it.'],
+        ['title' => 'No catching up after unarchiving', 'text' => 'When you unarchive an account, its recurring transactions skip the dates they missed and go on from the next one.'],
         ['title' => 'The right day in more timezones', 'text' => 'Some browsers in places such as India, Vietnam and Ukraine were treated as UTC. Today, budgets and reports now follow your local day there too.'],
         ['title' => 'Safer uploads', 'text' => 'If a file cannot be saved, Kosh now tells you instead of losing it silently.'],
         ['title' => 'Safer profile changes', 'text' => 'Kosh now limits how many times someone can try your password when changing your profile.'],

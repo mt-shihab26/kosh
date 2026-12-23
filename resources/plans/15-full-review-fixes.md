@@ -24,7 +24,7 @@ I found no way for one user to read or change another's data. Items marked (R) w
 15. [x] `league/commonmark` has a medium memory-exhaustion advisory. I found no direct exposure. Fix: update to 2.11.1 or later.
 
 ## Your decisions
-- (R) Unarchiving an account backfills every missed auto-created transaction (101 in my test). I suggest skipping the missed dates; I'll leave it as is unless you say so.
+- [x] (R) Unarchiving an account backfilled every missed auto-created transaction (101 in my test). Now the missed dates are skipped, and recurring transactions go on from their next date, today included.
 - [x] Attachments had no count or storage limit per user. Now 10 per transaction, counting both sides of a transfer; a total quota can wait.
 
 ## Order and checks

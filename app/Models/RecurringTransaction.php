@@ -220,6 +220,24 @@ class RecurringTransaction extends Model
     }
 
     /**
+     * Move on to the first occurrence from today on, without creating the transactions of the ones
+     * before it, such as when the account comes back from the archive.
+     *
+     * An occurrence that falls on today stays. Stops once the end date is passed.
+     */
+    public function skipMissed(): void
+    {
+        $today = Carbon::today($this->timezone)->toDateString();
+
+        while (! $this->hasEnded() && $this->next_on->toDateString() < $today) {
+            $this->next_on = $this->occurrenceAfterNext();
+            $this->due_at = null;
+        }
+
+        $this->save();
+    }
+
+    /**
      * Mark the due occurrence as handled in the database, if it is still the one this model has.
      *
      * The update only changes a row that is still due on the same date, so when two requests
