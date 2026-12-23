@@ -6,15 +6,15 @@ This is a checklist, not legal advice. It was researched in December 2026. Have 
 
 **The short answer:** a Privacy Policy is the one page that is clearly required. Terms of Service aren't required by a law, but don't launch a money app without them. Everything else is either a small addition or can wait.
 
-| Page | Needed? | Address |
-| --- | --- | --- |
-| Privacy Policy | Required | `/privacy` |
-| Terms of Service | Strongly recommended | `/terms` |
-| Contact | Needed by the privacy page | `/contact` |
-| Cookies | A section in the Privacy Policy is enough | `/privacy#cookies` |
-| Delete your account and data | A section in the Privacy Policy is enough | `/privacy#delete` |
-| Security | Optional, good for trust | `/security` |
-| Refunds and billing | Only once Kosh charges money | `/refunds` |
+| Page                         | Needed?                                   | Address            |
+| ---------------------------- | ----------------------------------------- | ------------------ |
+| Privacy Policy               | Required                                  | `/privacy`         |
+| Terms of Service             | Strongly recommended                      | `/terms`           |
+| Contact                      | Needed by the privacy page                | `/contact`         |
+| Cookies                      | A section in the Privacy Policy is enough | `/privacy#cookies` |
+| Delete your account and data | A section in the Privacy Policy is enough | `/privacy#delete`  |
+| Security                     | Optional, good for trust                  | `/security`        |
+| Refunds and billing          | Only once Kosh charges money              | `/refunds`         |
 
 ## [ ] 1. Privacy Policy
 
@@ -68,13 +68,13 @@ The pages alone aren't enough. These make them true:
 - [ ] **Register page:** "By creating an account you agree to the Terms and Privacy Policy", with both linked. For stronger proof, use an unticked checkbox and save the date and version accepted on the user.
 - [ ] **Links:** Privacy, Terms and Contact in the site footer (`layouts/site.blade.php`), on the login and register pages, and in the app's settings.
 - [ ] **Delete account page:** say that data is erased for good after 90 days, and offer a way to ask for it sooner.
-- [ ] **Export everything:** today only transactions can be exported, as CSV. Accounts, budgets and files can't. Until they can, promise the rest by email on request.
+- [ ] **Download all your data:** a section in settings, right above "Delete account", that gives the user a complete copy: accounts, transactions, categories, tags, budgets, recurring transactions, exchange rates and uploaded files. Today only transactions can be exported, as CSV. The home page already promises the full download, so build it before launch.
 - [ ] **Home page:** it says exchange rates update automatically. Build that before launch, or change the text. Advertising has to be true.
 - [ ] **Data breach plan:** write down who does what if data leaks. Every US state has a law about telling the people affected.
 
 ## [ ] 5. Building the pages
 
-- [ ] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`) that extend `layouts.site`, each with its own route and outside the `/space` group.
+- [ ] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`) that use `<x-layouts::site>`, each with its own route and outside the `/space` group.
 - [ ] Plain English, short sections, a "Last updated" date at the top.
 - [ ] A Bangla translation is worth adding for users in Bangladesh. Say which version counts if they differ.
 

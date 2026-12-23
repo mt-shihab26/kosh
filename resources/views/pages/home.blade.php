@@ -1,8 +1,3 @@
-@extends('layouts.site')
-
-@section('title', 'Your personal treasury')
-@section('description', 'Kosh is a personal finance tracker. See where your money comes from, where it goes and how much you have.')
-
 @php
     $transactions = [
         ['name' => 'Salary', 'account' => 'Bank', 'amount' => '+4,200.00', 'color' => 'text-[#00734c]'],
@@ -32,7 +27,7 @@
         ['name' => 'Planned', 'text' => 'Set budgets, and schedule rent and salary once. Confirm or skip each one when it comes due.'],
         ['name' => 'Reported', 'text' => 'Break down your spending, compare one period with another and follow your net worth.'],
         ['name' => 'Protected', 'text' => 'Sign in with a passkey or two-factor authentication, and hide your balances when someone is near.'],
-        ['name' => 'Yours to take', 'text' => 'Import your bank history from CSV with a preview first, and export everything whenever you like.'],
+        ['name' => 'Yours to take', 'text' => 'Import your bank history from CSV with a preview first, and export your transactions whenever you like.'],
     ];
 
     $details = [
@@ -52,11 +47,25 @@
         ['name' => 'Privacy', 'text' => 'Hide every amount in the app with one setting, and protect your login with a passkey or two-factor authentication.', 'example' => 'Turn it on before you open Kosh on a crowded train.'],
     ];
 
+    $questions = [
+        ['question' => 'Does Kosh connect to my bank?', 'answer' => 'No. You add transactions yourself or import them from a CSV file, so Kosh never asks for your bank login. It keeps records only, and it never holds or moves your money.'],
+        ['question' => 'Can I bring in my old records?', 'answer' => 'Yes, from a CSV file with up to 5,000 rows at a time. You match the columns and check a preview before anything is saved.'],
+        ['question' => 'Which currencies can I use?', 'answer' => 'US dollar, Bangladeshi taka, euro, British pound, Indian rupee, Saudi riyal and UAE dirham. Each account can have its own.'],
+        ['question' => 'Does it work on my phone?', 'answer' => 'Yes, in your browser. You can also add Kosh to your home screen and open it like an app.'],
+        ['question' => 'Can other people see my money?', 'answer' => 'Other users can\'t see your records. Add a passkey or two-factor authentication to protect your login, and hide all amounts when someone is near.'],
+        ['question' => 'Can I take my data out?', 'answer' => 'Yes. Download a complete copy of your data from your settings at any time, or export just the transactions you need as a CSV file.'],
+        ['question' => 'What happens if I delete my account?', 'answer' => 'You can download a complete copy of your data first, then delete the account from your settings. You lose access right away, and your data is erased for good after 90 days.'],
+        ['question' => 'Does Kosh give financial advice?', 'answer' => 'No. It shows you where your money goes, and the decisions stay with you.'],
+    ];
+
     $appUrl = auth()->check() ? route('dashboard.index') : route('register');
     $appLabel = auth()->check() ? 'Open Kosh' : 'Create account';
 @endphp
 
-@section('content')
+<x-layouts::site
+    title="Your personal treasury"
+    description="Kosh is a personal finance tracker. See where your money comes from, where it goes and how much you have."
+>
     <section class="bg-[#c70036] text-[#fff1f2]">
         <div class="mx-auto grid max-w-6xl gap-12 px-4 pt-10 sm:px-6 lg:grid-cols-2 lg:gap-16 lg:pt-16">
             <div class="min-w-0 lg:pb-24">
@@ -219,6 +228,26 @@
         </div>
     </section>
 
+    <section id="questions" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6 lg:py-28">
+        <h2 class="max-w-2xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
+            Questions, answered.
+        </h2>
+        <div class="mt-10 border-b">
+            @foreach ($questions as $question)
+                <details name="questions" class="group border-t" @if ($loop->first) open @endif>
+                    <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold transition-colors group-open:text-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                        <h3>{{ $question['question'] }}</h3>
+                        <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-current" aria-hidden="true">
+                            <path d="M0 7H16V9H0Z" />
+                            <path d="M7 0H9V16H7Z" class="group-open:hidden" />
+                        </svg>
+                    </summary>
+                    <p class="max-w-3xl pb-8 leading-relaxed">{{ $question['answer'] }}</p>
+                </details>
+            @endforeach
+        </div>
+    </section>
+
     <section class="bg-[#c70036] text-[#fff1f2]">
         <div class="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
             <div class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
@@ -231,4 +260,4 @@
             </div>
         </div>
     </section>
-@endsection
+</x-layouts::site>

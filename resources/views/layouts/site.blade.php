@@ -1,3 +1,5 @@
+@props(['title', 'description'])
+
 @php
     $wideLogo = file_get_contents(resource_path('assets/logos/logo-wide.svg'));
 @endphp
@@ -6,10 +8,10 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-        <meta name="description" content="@yield('description')">
+        <meta name="description" content="{{ $description }}">
         <meta name="theme-color" content="#c70036">
 
-        <title>{{ config('app.name') }} - @yield('title')</title>
+        <title>{{ config('app.name') }} - {{ $title }}</title>
 
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -29,6 +31,7 @@
                     <a href="{{ route('home') }}#features" class="hidden underline-offset-4 hover:underline md:inline">Features</a>
                     <a href="{{ route('home') }}#details" class="hidden underline-offset-4 hover:underline md:inline">In detail</a>
                     <a href="{{ route('home') }}#name" class="hidden underline-offset-4 hover:underline md:inline">The name</a>
+                    <a href="{{ route('home') }}#questions" class="hidden underline-offset-4 hover:underline md:inline">Q&amp;A</a>
                     @auth
                         <a href="{{ route('dashboard.index') }}" class="py-2 underline-offset-4 hover:underline">Open Kosh</a>
                     @else
@@ -39,7 +42,7 @@
         </div>
 
         <main>
-            @yield('content')
+            {{ $slot }}
         </main>
 
         <footer class="bg-[#c70036] text-[#fff1f2]">
