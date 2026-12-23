@@ -87,9 +87,9 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
     - List changes newest first, each with a date, a title and a short text in plain English.
     - Use `<x-layouts.site>`, with its own route in `Site\HomeController`.
     - Linked in the site footer. New entries go at the top of `config/changelog.php`.
-- [ ] **Branded error pages:** a wrong link shows Laravel's plain "404 Not Found", with no logo and no way back.
-    - Make pages for 404 (not found), 419 (page expired), 429 (too many requests), 500 (server error) and 503 (maintenance).
-    - Show the logo, a short text in plain English and a button to go back or try again.
+- [x] **Branded error pages:** 404 (not found), 419 (page expired), 429 (too many requests), 500 (server error) and 503 (maintenance).
+    - The pages are in `resources/views/errors` and share `components/layouts/error.blade.php`, which needs no database, session or built assets.
+    - Inside the app, `App\Exceptions\RespondToInertiaErrors` shows a failed action as a message, and a failed page load as the full error page.
 - [ ] **Security headers:** Kosh sends none of the common ones, and a finance app should.
     - Stop other sites from showing Kosh inside a frame (`X-Frame-Options` and `frame-ancestors`).
     - Force `https` once the site is live (`Strict-Transport-Security`), in production only.
