@@ -69,7 +69,7 @@ Replace the five rose shades with five different hues, so stacked or side-by-sid
 
 ### Blade shell
 
-`resources/views/layouts/app.blade.php` hardcodes the first-paint background (`oklch(1 0 0)` / `oklch(0.145 0 0)`) and the `theme-color` meta (`#ffffff` / `#0a0a0a`). Update both to the new `--background` values, or the page flashes the old color before CSS loads and the phone status bar doesn't match.
+`resources/views/components/layouts/app.blade.php` hardcodes the first-paint background (`oklch(1 0 0)` / `oklch(0.145 0 0)`) and the `theme-color` meta (`#ffffff` / `#0a0a0a`). Update both to the new `--background` values, or the page flashes the old color before CSS loads and the phone status bar doesn't match.
 
 ## [x] 2. Money colors everywhere
 

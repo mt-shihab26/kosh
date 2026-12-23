@@ -15,7 +15,7 @@ class HandleInertiaRequests extends Middleware
      *
      * @var string
      */
-    protected $rootView = 'layouts.app';
+    protected $rootView = 'components.layouts.app';
 
     /**
      * Determines the current asset version.

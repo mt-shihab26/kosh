@@ -74,7 +74,7 @@ The pages alone aren't enough. These make them true:
 
 ## [ ] 5. Building the pages
 
-- [ ] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`) that use `<x-layouts::site>`, each with its own route and outside the `/space` group.
+- [ ] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`) that use `<x-layouts.site>`, each with its own route and outside the `/space` group.
 - [ ] Plain English, short sections, a "Last updated" date at the top.
 - [ ] A Bangla translation is worth adding for users in Bangladesh. Say which version counts if they differ.
 
