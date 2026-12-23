@@ -25,7 +25,13 @@ const CurrencyEdit = ({
 }: {
     base: TCurrency;
     options: TCurrencyOption[];
-    currencies: { value: TCurrency; label: string; rate: string | null; isDefault: boolean; isUsed: boolean }[];
+    currencies: {
+        value: TCurrency;
+        label: string;
+        rate: string | null;
+        isDefault: boolean;
+        isUsed: boolean;
+    }[];
     isAutomatic: boolean;
     ratesDate: string | null;
 }) => {

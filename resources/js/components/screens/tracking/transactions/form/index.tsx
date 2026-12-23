@@ -43,8 +43,7 @@ import { Spinner } from "@/components/ui/spinner";
 
 const MAX_ATTACHMENTS = 10;
 
-const formatRate = (rate: number): string =>
-    rate.toFixed(rate >= 1 ? 4 : 8).replace(/\.?0+$/, "");
+const formatRate = (rate: number): string => rate.toFixed(rate >= 1 ? 4 : 8).replace(/\.?0+$/, "");
 
 export const TransactionForm = ({
     transaction,

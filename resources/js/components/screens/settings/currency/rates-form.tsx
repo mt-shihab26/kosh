@@ -70,9 +70,7 @@ export const RatesForm = ({
                                 onChange={(value) =>
                                     setData("rates", { ...data.rates, [currency.value]: value })
                                 }
-                                error={
-                                    errors[`rates.${currency.value}` as keyof typeof errors]
-                                }
+                                error={errors[`rates.${currency.value}` as keyof typeof errors]}
                                 placeholder="No rate"
                             />
                         )}
