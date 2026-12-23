@@ -96,7 +96,7 @@ The four notifications (budget exceeded, recurring transaction due, import finis
 ## Out of scope
 
 - **Adding transactions offline.** It needs the data stored on the device and a sync queue that sorts out conflicts. A big job, and it would break the "no user data on the device" rule. Revisit if users need it.
-- **App store listing.** That's the Capacitor step, which can come after this and reuses all of it.
+- **A mobile or desktop app, or an app store listing.** Kosh is a web app only, installed from the browser.
 
 ## How to check
 

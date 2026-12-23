@@ -1,6 +1,6 @@
 # Improvements: logic and a simpler app
 
-What's still worth doing after plans 01–07, from a full pass over `apps/web` on 2026-12-19. Two halves: **logic** (the numbers and rules are right but incomplete) and **UX** (the app does a lot, but recording money and finding things takes too many taps).
+What's still worth doing after plans 01–07, from a full pass over the web app on 2026-12-19. Two halves: **logic** (the numbers and rules are right but incomplete) and **UX** (the app does a lot, but recording money and finding things takes too many taps).
 
 The goal for the UX half: recording an expense should be "+", the amount, a category and Save, and every page should be reachable without a nested menu.
 

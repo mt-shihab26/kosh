@@ -1,5 +1,7 @@
 # Next features
 
+Kosh is a web app only: there is no desktop or mobile app, and none is planned. Phones use the same web app, which can be installed from the browser (`09-pwa.md`).
+
 The order to build them in: dashboard → budgets → recurring transactions → CSV import/export → reports. Decide multi-currency before reports, because every total in a report depends on it.
 
 ## [x] 1. Dashboard
@@ -72,15 +74,7 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 - [x] **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports (once reports exist). Managed on their own pages under settings (`/settings/tags`: list, create, edit, delete, with a color, a description and income/expense totals), picked from a select in the transaction form, where a "New tag" button adds a new one, kept on both sides of a transfer, and matched by search. Deleting a tag keeps its transactions.
 - [x] **Attachments**: receipt photos or PDFs on a transaction, kept on the configured disk with a size and type limit. Show thumbnails on `transactions/show`.
 
-## 8. API for the desktop app
-
-`apps/desktop` (GPUI) is still a hello world. If it will be a client of the web app:
-
-- Token auth with Sanctum (a new dependency, which needs approval).
-- A versioned `/api/v1` with Eloquent API Resources for accounts, categories and transactions.
-- Later: offline support with sync, using `updated_at` and soft deletes to send only the changes.
-
-## 9. Public site
+## 8. Public site
 
 - [ ] **Link previews:** sharing Kosh on Facebook, WhatsApp or X shows no picture or proper card, because the preview tags are missing.
     - Add the Open Graph and X card tags to `components/layouts/site.blade.php`, using each page's own title and description.
@@ -97,4 +91,3 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 ## Not now
 
 - Bank syncing is bigger than everything here and doesn't block any of it.
-- Splitting one transaction across several categories is useful, but it changes how every total, budget and report adds things up. Decide it on its own.
