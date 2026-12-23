@@ -25,7 +25,7 @@ I found no way for one user to read or change another's data. Items marked (R) w
 
 ## Your decisions
 - (R) Unarchiving an account backfills every missed auto-created transaction (101 in my test). I suggest skipping the missed dates; I'll leave it as is unless you say so.
-- Attachments have no count or storage limit per user. I suggest 10 per transaction; a total quota can wait.
+- [x] Attachments had no count or storage limit per user. Now 10 per transaction, counting both sides of a transfer; a total quota can wait.
 
 ## Order and checks
 - [x] Added after the review: the transaction list, attachments and export end their sort with the row id, so paging stays right on MySQL and Postgres.

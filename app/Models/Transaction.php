@@ -60,6 +60,11 @@ class Transaction extends Model
     public const string LINE_AMOUNT = 'coalesce(transaction_splits.amount, transactions.amount)';
 
     /**
+     * How many attachments a transaction can have, counting both sides of a transfer together.
+     */
+    public const int MAX_ATTACHMENTS = 10;
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

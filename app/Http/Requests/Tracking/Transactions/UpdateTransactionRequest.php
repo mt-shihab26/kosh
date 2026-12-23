@@ -25,7 +25,8 @@ class UpdateTransactionRequest extends FormRequest
      * A transfer moves money from account_id to to_account_id and has no category. Between accounts in
      * different currencies it also needs to_amount, what arrives in the other currency.
      * Archived accounts and categories can't be chosen, except the ones the transaction already has.
-     * Attachments to remove can be on either side of a transfer.
+     * Attachments to remove can be on either side of a transfer. New ones have to fit next to the ones
+     * that stay, and a transaction that is already over the limit can still be saved without new ones.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
@@ -35,6 +36,10 @@ class UpdateTransactionRequest extends FormRequest
         $transaction = $this->route('transaction');
         $currentAccountIds = array_values(array_filter([$transaction->account_id, $transaction->transaction?->account_id]));
         $currentCategoryIds = array_values(array_filter([$transaction->category_id, ...$transaction->splits->pluck('category_id')]));
+        $keptAttachments = $transaction->files
+            ->concat($transaction->transaction->files ?? [])
+            ->whereNotIn('id', $this->array('remove_attachments'))
+            ->count();
 
         $activeAccount = Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
             ->where('user_id', $this->user()->id)
@@ -82,7 +87,7 @@ class UpdateTransactionRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'tags' => ['array', 'max:10'],
             'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
-            'attachments' => ['array'],
+            'attachments' => ['array', 'max:'.max(0, Transaction::MAX_ATTACHMENTS - $keptAttachments)],
             'attachments.*' => ['file', 'max:20480'],
             'remove_attachments' => ['array'],
             'remove_attachments.*' => [
@@ -107,6 +112,7 @@ class UpdateTransactionRequest extends FormRequest
             'to_amount.required' => __('Enter the amount that arrives in the other currency.'),
             'splits.*.category_id.required' => __('Pick a category for each part.'),
             'splits.*.category_id.distinct' => __('Each part needs a different category.'),
+            'attachments.max' => __('A transaction can have up to :count files.', ['count' => Transaction::MAX_ATTACHMENTS]),
         ];
     }
 

@@ -41,6 +41,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
+const MAX_ATTACHMENTS = 10;
+
 const formatRate = (rate: number): string =>
     rate.toFixed(rate >= 1 ? 4 : 8).replace(/\.?0+$/, "");
 
@@ -190,9 +192,14 @@ export const TransactionForm = ({
     const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
         (file) => !data.remove_attachments.includes(file.id),
     );
-    const attachmentsError = Object.entries(errors).find(
-        ([key]) => key === "attachments" || key.startsWith("attachments."),
-    )?.[1];
+    const hasTooManyAttachments =
+        data.attachments.length > 0 &&
+        storedAttachments.length + data.attachments.length > MAX_ATTACHMENTS;
+    const attachmentsError = hasTooManyAttachments
+        ? `A transaction can have up to ${MAX_ATTACHMENTS} files.`
+        : Object.entries(errors).find(
+              ([key]) => key === "attachments" || key.startsWith("attachments."),
+          )?.[1];
     const tagsError = Object.entries(errors).find(
         ([key]) => key === "tags" || key.startsWith("tags."),
     )?.[1];
@@ -229,6 +236,10 @@ export const TransactionForm = ({
     };
 
     const submit = (): void => {
+        if (hasTooManyAttachments) {
+            return;
+        }
+
         post(
             transaction
                 ? route("transactions.update", transaction.id)
@@ -508,7 +519,7 @@ export const TransactionForm = ({
                     />
 
                     <AttachmentsInput
-                        hint="Receipts, bills or any other file, up to 20 MB each"
+                        hint={`Receipts, bills or any other file. Up to ${MAX_ATTACHMENTS} files, 20 MB each`}
                         error={attachmentsError}
                         storedFiles={storedAttachments}
                         newFiles={data.attachments}
