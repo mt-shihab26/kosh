@@ -12,6 +12,12 @@
     <meta name="theme-color" content="#c70036" />
     <link rel="canonical" href="{{ $canonical }}" />
 
+    <x-screens.site.link-preview
+        :title="$title"
+        :description="$description"
+        :url="$canonical"
+    />
+
     <title>{{ config('app.name') }} - {{ $title }}</title>
 
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -22,10 +28,10 @@
     @vite('resources/css/app.css')
 </head>
 <body class="overflow-x-clip">
-    <x-layouts.site-header />
+    <x-screens.site.site-header />
 
     <main>{{ $slot }}</main>
 
-    <x-layouts.site-footer />
+    <x-screens.site.site-footer />
 </body>
 </html>

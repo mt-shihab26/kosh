@@ -31,6 +31,11 @@
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    <x-screens.site.link-preview
+        :title="config('app.name')"
+        description="A treasury for your own money: kept, counted and looked after."
+    />
+
     @routes
 
     @viteReactRefresh

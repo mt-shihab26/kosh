@@ -76,9 +76,9 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 
 ## 8. Public site
 
-- [ ] **Link previews:** sharing Kosh on Facebook, WhatsApp or X shows no picture or proper card, because the preview tags are missing.
-    - Add the Open Graph and X card tags to `components/layouts/site.blade.php`, using each page's own title and description.
-    - Make one 1200×630 image with the logo.
+- [x] **Link previews:** sharing Kosh on Facebook, WhatsApp or X shows a card with the logo.
+    - The tags are in `components/screens/site/link-preview.blade.php`, used by both the `site` and `app` layouts.
+    - Every page shares one 1200×630 image, `public/og-image.png`.
 - [x] **Search basics:** help search engines find the public pages.
     - `/sitemap.xml` lists the home, changelog, privacy, terms, security and contact pages. Add new public pages to `HomeController::sitemap()`.
     - Each page has a canonical address, set in `components/layouts/site.blade.php`.
