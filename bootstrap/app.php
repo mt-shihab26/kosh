@@ -1,6 +1,7 @@
 <?php
 
 use App\Exceptions\RespondToInertiaErrors;
+use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -16,6 +17,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(AddSecurityHeaders::class);
+
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'timezone']);
 
         $middleware->web(append: [

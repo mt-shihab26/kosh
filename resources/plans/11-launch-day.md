@@ -9,3 +9,5 @@ What to check once Kosh is live on its real domain over `https`. None of it can 
 - [ ] **Installed app:** install Kosh on a real iPhone and a real Android phone.
     - Check the icon, that it opens without browser bars, and that login stays after closing it.
     - Turn on airplane mode and open it: the "You're offline" page should show.
+- [ ] **Secure connection:** open the site with `http://` and check that it moves to `https://`.
+    - The web server has to do this redirect. The app's `Strict-Transport-Security` header only works after a first visit over `https`.

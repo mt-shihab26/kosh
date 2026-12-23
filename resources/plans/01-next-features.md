@@ -90,11 +90,10 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
 - [x] **Branded error pages:** 404 (not found), 419 (page expired), 429 (too many requests), 500 (server error) and 503 (maintenance).
     - The pages are in `resources/views/errors` and share `components/layouts/error.blade.php`, which needs no database, session or built assets.
     - Inside the app, `App\Exceptions\RespondToInertiaErrors` shows a failed action as a message, and a failed page load as the full error page.
-- [ ] **Security headers:** Kosh sends none of the common ones, and a finance app should.
-    - Stop other sites from showing Kosh inside a frame (`X-Frame-Options` and `frame-ancestors`).
-    - Force `https` once the site is live (`Strict-Transport-Security`), in production only.
-    - Add `X-Content-Type-Options: nosniff` and a `Referrer-Policy`, so links to other sites don't share the full page address.
-    - Set them in one middleware for every page, public and logged in.
+- [x] **Security headers:** set for every page, public and logged in, by the `AddSecurityHeaders` middleware.
+    - Other sites can't show Kosh inside a frame (`X-Frame-Options` and `frame-ancestors`).
+    - `X-Content-Type-Options: nosniff`, and a `Referrer-Policy` that gives other sites only the domain, not the full page address.
+    - In production only, `Strict-Transport-Security` makes browsers use `https` for a year.
 - [ ] **Real screenshots on the home page:** it shows no pictures of the app, and people want to see a finance app before they sign up.
     - Use the test account's data, never a real person's.
     - Show the main pages, such as the dashboard, transactions, budgets and reports, on a computer and on a phone.
