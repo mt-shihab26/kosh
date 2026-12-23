@@ -8,7 +8,6 @@
             'In detail' => route('home').'#details',
             'The name' => route('home').'#name',
             'Q&A' => route('home').'#questions',
-            'Changelog' => route('changelog'),
         ],
         'Your account' => auth()->check()
             ? [
@@ -27,6 +26,7 @@
             'Terms' => route('terms'),
             'Security' => route('security'),
             'Contact' => route('contact'),
+            'Changelog' => route('changelog'),
         ],
     ];
 @endphp
