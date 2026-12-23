@@ -62,6 +62,11 @@ Accounts have a `Currency` (BDT, USD, EUR, GBP, INR, SAR, AED), so totals across
 
 Recommendation: A for now, B once reports exist. Transfers between accounts in different currencies also need two amounts, one for each side.
 
+- [ ] **Automatic exchange rates:** the home page says exchange rates update automatically. Build that before launch, or change the text. Advertising has to be true.
+    - Get the rates from an API, and send it only currency codes, never user data.
+    - Users can set a rate themselves when the automatic one is wrong.
+    - Users can turn automatic updates on or off.
+
 ## [x] 7. Tags and attachments
 
 - [x] **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports (once reports exist). Managed on their own pages under settings (`/settings/tags`: list, create, edit, delete, with a color, a description and income/expense totals), picked from a select in the transaction form, where a "New tag" button adds a new one, kept on both sides of a transfer, and matched by search. Deleting a tag keeps its transactions.

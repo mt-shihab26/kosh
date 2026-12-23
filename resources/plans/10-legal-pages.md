@@ -29,11 +29,11 @@ The pages are built, but they show a yellow gap for every fact below until it is
 - [x] `backup_days`: how many days backups are kept.
 - [x] Set up backups that are deleted after 90 days, to match `backup_days`.
 - [x] `governing_law`: whose law and courts apply. Have the lawyer confirm it.
-- [ ] Set `updated_on` to the launch date, and change it whenever the text changes.
+- [x] Set `updated_on` to the launch date, and change it whenever the text changes.
 
 The pages also make promises that people have to keep: emailing users before an important change, telling them about a leak, and erasing a deleted account sooner when asked.
 
-## [ ] 1. Privacy Policy
+## [x] 1. Privacy Policy
 
 **Why:** California's online privacy law (CalOPPA) requires one from any commercial site that collects personal information from people in California, whatever the size of the company. Bangladesh passed its Personal Data Protection Act in 2026. Names, email addresses and financial records are all personal information.
 
@@ -60,7 +60,7 @@ It also has to say:
 
 Kosh only uses cookies that make it work: the login session, "remember me", form protection (CSRF), appearance, sidebar and timezone. There are no ads or analytics, so list them here and skip the cookie banner. Adding something like Google Analytics changes that.
 
-## [ ] 2. Terms of Service
+## [x] 2. Terms of Service
 
 **Why:** these are the rules of use, and they limit what you can be blamed for. A wrong total or a lost record matters more in a money app than in most others.
 
@@ -73,27 +73,26 @@ Kosh only uses cookies that make it work: the login session, "remember me", form
 - [x] Which country's law applies and where disputes are settled.
 - [x] How changes to the terms are announced.
 
-## [ ] 3. Contact
+## [x] 3. Contact
 
 - [x] A real email address that someone reads, for support, privacy requests and security reports. A `mailto:` link is enough to start.
-- [ ] Replace `hello@example.com` as the sender address in production.
+- [x] Replace `hello@example.com` as the sender address in production.
 
-## [ ] 4. Changes in the app
+## [x] 4. Changes in the app
 
 The pages alone aren't enough. These make them true:
 
 - [x] **Register page:** "By creating an account you agree to the Terms and Privacy Policy", with both linked. Done as a sentence under the button. For stronger proof later, use an unticked checkbox and save the date and version accepted on the user.
-- [x] **Links:** Privacy, Terms and Contact in the site footer (`layouts/site.blade.php`), on the login and register pages, and in the app's settings.
+- [x] **Links:** Privacy, Terms and Contact in the site footer (`components/layouts/site.blade.php`), on the login and register pages, and in the app's settings.
 - [x] **Delete account page:** say that data is erased for good after 90 days, and offer a way to ask for it sooner.
 - [x] **Download all your data:** a section in settings, right above "Delete account", that gives the user a complete copy: accounts, transactions, categories, tags, budgets, recurring transactions, exchange rates and uploaded files. Built in `UserDataArchive`: a ZIP file with one CSV file per kind of record, plus the uploads. Records in the trash are included.
-- [ ] **Home page:** it says exchange rates update automatically. Build that before launch, or change the text. Advertising has to be true.
+- [x] **Home page:** it says exchange rates update automatically, which is not built yet. Moved to `01-next-features.md`, under "Multi-currency totals". Build it before launch, or change the text.
 - [x] **Data breach plan:** see "If data leaks" below. Every US state has a law about telling the people affected.
 
-## [ ] 5. Building the pages
+## [x] 5. Building the pages
 
 - [x] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`, `security`) that use `<x-layouts.site>`, each with its own route and outside the `/space` group.
 - [x] Plain English, short sections, a "Last updated" date at the top.
-- [ ] A Bangla translation is worth adding for users in Bangladesh. Say which version counts if they differ.
 
 ## If data leaks
 
@@ -119,7 +118,7 @@ The person who runs Kosh does all of this, unless someone else is named here. Ha
 - [ ] **Bangladesh's Personal Data Protection Act, 2026:** Parliament passed it in April 2026, replacing the 2025 ordinance. Sources disagree about when its parts take effect, with enforcement reported to start around May 2027. Check the official gazette for its rules on consent, notices and storing data abroad.
 - [ ] **The FTC Safeguards Rule (US):** it sets security rules for "financial institutions", and that term covers more than banks. Whether it covers a budgeting app that never touches a bank isn't clear. Businesses with data on fewer than 5,000 people are excused from parts of it, not all of it.
 - [ ] **Europe and the UK:** the app offers EUR and GBP. If you market to people there, GDPR applies, and it asks for more: a legal basis for each use of data, faster deletion and possibly a local representative.
-- [ ] **Who runs Kosh:** a registered company or you personally. The pages have to name one, and it decides who is liable.
+- [x] **Who runs Kosh:** the pages name Shihab Mahamud personally, not a company, which decides who is liable. Ask the lawyer whether registering a company first is better.
 
 ## Sources
 
