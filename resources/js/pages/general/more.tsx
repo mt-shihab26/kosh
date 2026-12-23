@@ -3,6 +3,7 @@ import { pagesLinks } from "@/lib/links";
 import { LinkSection } from "@/components/elements/link-section";
 import { PageHeader } from "@/components/elements/page-header";
 import { AppLayout } from "@/components/layouts/app-layout";
+import { InstallApp } from "@/components/screens/general/more/install-app";
 
 const columns = [
     pagesLinks.filter((group) => group.label !== "Settings"),
@@ -34,6 +35,7 @@ const More = () => {
                                 </div>
                             </section>
                         ))}
+                        {index === columns.length - 1 && <InstallApp />}
                     </div>
                 ))}
             </div>

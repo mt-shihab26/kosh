@@ -14,6 +14,7 @@ export const PasskeyVerify = ({
     label,
     loadingLabel,
     separator,
+    remember,
 }: {
     routes?: {
         options: UrlMethodPair;
@@ -22,8 +23,10 @@ export const PasskeyVerify = ({
     label?: string;
     loadingLabel?: string;
     separator?: string;
+    remember?: boolean;
 } = {}) => {
     const { verify, isLoading, error, isSupported } = usePasskeyVerify({
+        remember,
         ...(routes && {
             routes: {
                 options: routes.options.url,
@@ -31,7 +34,7 @@ export const PasskeyVerify = ({
             },
         }),
         onSuccess: (response) => {
-            router.visit(response.redirect ?? "/dashboard");
+            router.visit(response.redirect ?? route("dashboard.index"));
         },
     });
 

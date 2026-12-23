@@ -8,18 +8,20 @@ import {
 import type { TUser } from "@/types/models";
 
 import { router } from "@inertiajs/react";
+import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useMobileNavigation } from "@/hooks/use-mobile-navigation";
 import { profileLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { RiLogoutBoxRLine } from "@remixicon/react";
+import { RiInstallLine, RiLogoutBoxRLine } from "@remixicon/react";
 
 import { ThemeSwitch } from "./theme-switch";
 import { UserInfo } from "./user-info";
 
 export const UserMenuContent = ({ user }: { user: TUser }) => {
     const cleanup = useMobileNavigation();
+    const { canInstall, install } = useInstallPrompt();
     const personalLinks = profileLinks.find((section) => section.label === "Internal")?.links ?? [];
     const externalLinks = profileLinks.find((section) => section.label === "External")?.links ?? [];
 
@@ -55,6 +57,12 @@ export const UserMenuContent = ({ user }: { user: TUser }) => {
                         {item.label}
                     </DropdownMenuItem>
                 ))}
+                {canInstall && (
+                    <DropdownMenuItem className="cursor-pointer" onClick={install}>
+                        <RiInstallLine className="mr-2 size-4" />
+                        Install app
+                    </DropdownMenuItem>
+                )}
                 {externalLinks.map((item) => (
                     <DropdownMenuItem
                         key={item.label}

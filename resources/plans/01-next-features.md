@@ -1,5 +1,7 @@
 # Next features
 
+Kosh is a web app only: there is no desktop or mobile app, and none is planned. Phones use the same web app, which can be installed from the browser (`09-pwa.md`).
+
 The order to build them in: dashboard → budgets → recurring transactions → CSV import/export → reports. Decide multi-currency before reports, because every total in a report depends on it.
 
 ## [x] 1. Dashboard
@@ -62,20 +64,43 @@ Accounts have a `Currency` (BDT, USD, EUR, GBP, INR, SAR, AED), so totals across
 
 Recommendation: A for now, B once reports exist. Transfers between accounts in different currencies also need two amounts, one for each side.
 
+- [ ] **Automatic exchange rates:** the home page says exchange rates update automatically. Build that before launch, or change the text. Advertising has to be true.
+    - Get the rates from an API, and send it only currency codes, never user data.
+    - Users can set a rate themselves when the automatic one is wrong.
+    - Users can turn automatic updates on or off.
+
 ## [x] 7. Tags and attachments
 
 - [x] **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports (once reports exist). Managed on their own pages under settings (`/settings/tags`: list, create, edit, delete, with a color, a description and income/expense totals), picked from a select in the transaction form, where a "New tag" button adds a new one, kept on both sides of a transfer, and matched by search. Deleting a tag keeps its transactions.
 - [x] **Attachments**: receipt photos or PDFs on a transaction, kept on the configured disk with a size and type limit. Show thumbnails on `transactions/show`.
 
-## 8. API for the desktop app
+## 8. Public site
 
-`apps/desktop` (GPUI) is still a hello world. If it will be a client of the web app:
-
-- Token auth with Sanctum (a new dependency, which needs approval).
-- A versioned `/api/v1` with Eloquent API Resources for accounts, categories and transactions.
-- Later: offline support with sync, using `updated_at` and soft deletes to send only the changes.
+- [x] **Link previews:** sharing Kosh on Facebook, WhatsApp or X shows a card with the logo.
+    - The tags are in `components/screens/site/link-preview.blade.php`, used by both the `site` and `app` layouts.
+    - Every page shares one 1200×630 image, `public/og-image.png`.
+- [x] **Search basics:** help search engines find the public pages.
+    - `/sitemap.xml` lists the home, changelog, privacy, terms, security and contact pages. Add new public pages to `HomeController::sitemap()`.
+    - Each page has a canonical address, set in `components/layouts/site.blade.php`.
+    - `/robots.txt` is a route that points to the sitemap, so it always uses the live domain.
+- [x] **Changelog page:** show visitors and users what is new in Kosh, at `/changelog`.
+    - List changes newest first, each with a date, a title and a short text in plain English.
+    - Use `<x-layouts.site>`, with its own route in `Site\HomeController`.
+    - Linked in the site footer. New entries go at the top of `config/changelog.php`.
+- [x] **Branded error pages:** 404 (not found), 419 (page expired), 429 (too many requests), 500 (server error) and 503 (maintenance).
+    - The pages are in `resources/views/errors` and share `components/layouts/error.blade.php`, which needs no database, session or built assets.
+    - Inside the app, `App\Exceptions\RespondToInertiaErrors` shows a failed action as a message, and a failed page load as the full error page.
+- [x] **Security headers:** set for every page, public and logged in, by the `AddSecurityHeaders` middleware.
+    - Other sites can't show Kosh inside a frame (`X-Frame-Options` and `frame-ancestors`).
+    - `X-Content-Type-Options: nosniff`, and a `Referrer-Policy` that gives other sites only the domain, not the full page address.
+    - In production only, `Strict-Transport-Security` makes browsers use `https` for a year.
+- [x] **Real screenshots on the home page:** the dashboard on a computer and a phone, and transactions, budgets and net worth on a phone.
+    - The section is `components/screens/home/screenshots.blade.php`, and the images are in `public/screenshots`.
+    - They show an example account called Test User with made-up figures, never a real person's data.
+    - Take them again when these pages change a lot.
+- [x] **Update the changelog:** the newest work from December 23, 2026 is listed.
+    - Installing Kosh as an app, and the offline page, are under that date in `config/changelog.php`.
 
 ## Not now
 
 - Bank syncing is bigger than everything here and doesn't block any of it.
-- Splitting one transaction across several categories is useful, but it changes how every total, budget and report adds things up. Decide it on its own.

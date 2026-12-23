@@ -10,10 +10,13 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
+use Inertia\Inertia;
+use Laravel\Fortify\Contracts\LogoutResponse;
 use Laravel\Fortify\Features;
 use Laravel\Fortify\Fortify;
 use Laravel\Passkeys\Contracts\PasskeyUser;
 use Laravel\Passkeys\Passkeys;
+use Symfony\Component\HttpFoundation\Response;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -32,6 +35,7 @@ class AuthServiceProvider extends ServiceProvider
     {
         $this->configureRegistration();
         $this->configureLogin();
+        $this->configureLogout();
         $this->configureTwoFactorChallenge();
         $this->configurePasskeys();
         $this->configurePasswordReset();
@@ -65,6 +69,21 @@ class AuthServiceProvider extends ServiceProvider
             $throttleKey = Str::transliterate(Str::lower($request->input(Fortify::username())).'|'.$request->ip());
 
             return Limit::perMinute(5)->by($throttleKey);
+        });
+    }
+
+    /**
+     * Send users to the home page after logging out with a full page load, since it is a Blade page
+     * that Inertia can't open.
+     */
+    private function configureLogout(): void
+    {
+        $this->app->instance(LogoutResponse::class, new class implements LogoutResponse
+        {
+            public function toResponse($request): Response
+            {
+                return Inertia::location(route('home'));
+            }
         });
     }
 

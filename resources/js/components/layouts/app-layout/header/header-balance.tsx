@@ -23,7 +23,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
     }, [isRevealed]);
 
     const className =
-        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-2 text-sm sm:px-3 transition-colors hover:bg-primary/15";
+        "flex h-full min-w-0 flex-1 cursor-pointer items-center justify-center gap-1.5 px-2 text-sm sm:px-3 hover:bg-primary/15";
 
     return (
         <div className="flex h-9 w-full max-w-40 items-stretch bg-primary/10 text-primary sm:w-48 sm:max-w-none">
@@ -36,7 +36,7 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
             >
                 <RiCoinsLine className="size-4 shrink-0" />
                 {isRevealed ? (
-                    <span className="animate-in truncate font-medium tabular-nums duration-300 fade-in slide-in-from-left-2">
+                    <span className="truncate font-medium tabular-nums">
                         <span className="sr-only">Cash: </span>
                         {entries.length === 0 ? (
                             <Money amount={0} />

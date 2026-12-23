@@ -1,6 +1,6 @@
 # Bug review
 
-Logic and security bugs found in a full review of `apps/web` on 2026-12-19, ordered by severity. Each item says where the bug is, how to trigger it, and the fix. Ticked items are fixed and were checked in the browser.
+Logic and security bugs found in a full review of the web app on 2026-12-19, ordered by severity. Each item says where the bug is, how to trigger it, and the fix. Ticked items are fixed and were checked in the browser.
 
 No cross-user data leak was found: every route model binding checks `user_id`, and every `exists` rule is scoped to the current user. The problems are data correctness, a broken account delete, and a few hardening gaps.
 

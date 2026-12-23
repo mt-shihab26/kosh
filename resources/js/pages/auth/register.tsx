@@ -91,6 +91,28 @@ const Register = ({ passwordRules }: { passwordRules: string }) => {
                         {processing && <Spinner />}
                         Create account
                     </Button>
+
+                    <p className="text-center text-sm text-muted-foreground">
+                        By creating an account you confirm that you are at least 18 and agree to the{" "}
+                        <a
+                            href={route("terms")}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary underline underline-offset-4"
+                        >
+                            Terms
+                        </a>{" "}
+                        and{" "}
+                        <a
+                            href={route("privacy")}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="text-primary underline underline-offset-4"
+                        >
+                            Privacy Policy
+                        </a>
+                        .
+                    </p>
                 </fieldset>
 
                 <div className="text-center text-sm text-muted-foreground">

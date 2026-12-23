@@ -6,6 +6,7 @@ import {
     RiCornerDownLeftLine,
     RiEyeLine,
     RiEyeOffLine,
+    RiInstallLine,
     RiLogoutBoxRLine,
     RiMoonLine,
     RiSearchLine,
@@ -29,6 +30,7 @@ import { useEffect, useState } from "react";
 import { router } from "@inertiajs/react";
 import { useAppearance } from "@/hooks/use-appearance";
 import { useHiddenAmounts } from "@/hooks/use-hidden-amounts";
+import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { pagesLinks, profileLinks } from "@/lib/links";
 import { cn, toUrl } from "@/lib/utils";
 import { useCurrentUrl } from "@/hooks/use-current-url";
@@ -122,6 +124,7 @@ export const CommandPalette = () => {
     const [search, setSearch] = useState("");
     const { updateAppearance } = useAppearance();
     const { isHidden, setHidden } = useHiddenAmounts();
+    const { canInstall, install } = useInstallPrompt();
 
     const optionsGroup: TCommandGroup = {
         heading: "Options",
@@ -148,6 +151,9 @@ export const CommandPalette = () => {
                         icon: isHidden ? RiEyeLine : RiEyeOffLine,
                         action: () => setHidden(!isHidden),
                     },
+                    ...(canInstall
+                        ? [{ title: "Install app", icon: RiInstallLine, action: install }]
+                        : []),
                     ...externalLinks.map((link) => ({
                         title: link.label,
                         icon: link.icon,

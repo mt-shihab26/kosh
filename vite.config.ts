@@ -10,7 +10,7 @@ export default defineConfig({
         tsconfigPaths: true,
     },
     plugins: lazyPlugins(() => [
-        laravel({ input: ["resources/js/app.tsx"], refresh: true }),
+        laravel({ input: ["resources/css/app.css", "resources/js/app.tsx"], refresh: true }),
         inertia({ ssr: false }),
         react({ compiler: true }),
         tailwindcss(),

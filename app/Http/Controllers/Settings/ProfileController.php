@@ -10,7 +10,9 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 use Inertia\Response;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class ProfileController extends Controller
 {
@@ -54,12 +56,12 @@ class ProfileController extends Controller
     }
 
     /**
-     * Delete the user's profile, then log them out.
+     * Delete the user's profile, then log them out and open the home page.
      *
      * The delete comes first, so a failed delete leaves them logged in, and the logout leaves the
      * user row alone, since Auth::logout() would save a new remember token and put the row back.
      */
-    public function destroy(ProfileDestroyRequest $request): RedirectResponse
+    public function destroy(ProfileDestroyRequest $request): SymfonyResponse
     {
         $user = $request->user();
 
@@ -70,6 +72,6 @@ class ProfileController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/');
+        return Inertia::location(route('home'));
     }
 }

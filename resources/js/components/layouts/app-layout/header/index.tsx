@@ -32,7 +32,7 @@ export const Header = ({
                             title={name}
                             className="flex aspect-square size-9 shrink-0 items-center justify-center bg-sidebar-primary text-sidebar-primary-foreground"
                         >
-                            <AppLogoIcon className="size-5 fill-current text-sidebar-primary-foreground" />
+                            <AppLogoIcon className="size-5 text-sidebar-primary-foreground" />
                         </Link>
                         <div className="flex min-w-0 flex-1 justify-center sm:flex-none">
                             <HeaderBalance balances={cashBalances} />

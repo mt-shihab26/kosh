@@ -44,12 +44,24 @@ export const DeleteUser = () => {
             <Heading
                 variant="small"
                 title="Delete account"
-                description="Delete your account and all of its resources"
+                description="Delete your account and all of its records and files"
             />
             <div className="space-y-4 border border-destructive/20 bg-destructive/5 p-4 dark:bg-destructive/10">
                 <div className="relative space-y-0.5 text-destructive">
                     <p className="font-medium">Warning</p>
-                    <p className="text-sm">Please proceed with caution, this cannot be undone.</p>
+                    <p className="text-sm">
+                        You lose access right away, and your data is erased for good after 90 days.
+                        To have it erased sooner,{" "}
+                        <a
+                            href={route("contact")}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="underline underline-offset-4"
+                        >
+                            contact us
+                        </a>
+                        .
+                    </p>
                 </div>
 
                 <Dialog>
@@ -67,9 +79,9 @@ export const DeleteUser = () => {
                     <DialogContent>
                         <DialogTitle>Are you sure you want to delete your account?</DialogTitle>
                         <DialogDescription>
-                            Once your account is deleted, all of its resources and data will also be
-                            permanently deleted. Please enter your password to confirm you would
-                            like to permanently delete your account.
+                            You will be logged out and can't log in again. Your data is erased for
+                            good after 90 days. Download a copy first if you want to keep it, then
+                            enter your password to confirm.
                         </DialogDescription>
 
                         <Form onSubmit={submit} className="space-y-6">

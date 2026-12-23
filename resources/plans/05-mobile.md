@@ -147,7 +147,7 @@ On Transactions the filter card is about 330px tall on a phone (date, search, so
 
 - The viewport meta has `viewport-fit=cover`, so the tab bar's `env(safe-area-inset-bottom)` padding now works on iPhones; the tab bar's spacer and the sticky form buttons account for it too. The header layout's root has left and right safe-area padding, so nothing slides under the notch in landscape.
 - One `<meta name="theme-color">`: the server writes it from the `appearance` cookie, and `applyTheme()` in `use-appearance.ts` updates it whenever the theme changes, so the browser bar matches the app's own light/dark setting (`#ffffff` / `#0a0a0a`, the `--background` colours), not just the system's.
-- `public/manifest.webmanifest` (name, `start_url: /dashboard`, `display: standalone`, colours, the SVG and 166px icons) is linked from `app.blade.php`, so Kosh can be added to the home screen and opens without browser bars.
+- `public/site.webmanifest` (name, `start_url: /space/dashboard`, `display: standalone`, colours, the SVG and 166px icons) is linked from `app.blade.php`, so Kosh can be added to the home screen and opens without browser bars.
 - The tab bar's tabs have `[-webkit-tap-highlight-color:transparent]`, since they show their own active state. `touch-action: manipulation` isn't needed: browsers already drop the tap delay for pages with `width=device-width`.
 - Sticky hover after a tap: Tailwind v4's `hover:` only applies on devices that can hover, so nothing to change; worth confirming on a real iPhone.
 - Not done: hiding the header while scrolling down. It's optional and changes how the app feels, so it's left for a separate decision.

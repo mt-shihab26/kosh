@@ -1,6 +1,6 @@
 # Improvements: logic and a simpler app
 
-What's still worth doing after plans 01–07, from a full pass over `apps/web` on 2026-12-19. Two halves: **logic** (the numbers and rules are right but incomplete) and **UX** (the app does a lot, but recording money and finding things takes too many taps).
+What's still worth doing after plans 01–07, from a full pass over the web app on 2026-12-19. Two halves: **logic** (the numbers and rules are right but incomplete) and **UX** (the app does a lot, but recording money and finding things takes too many taps).
 
 The goal for the UX half: recording an expense should be "+", the amount, a category and Save, and every page should be reachable without a nested menu.
 
@@ -90,7 +90,7 @@ Plan 04 #4 already lists this as "Next".
 Today the tab bar has two tabs and "+" (Dashboard, Transactions). Everything else (14 pages) sits in the avatar menu under four submenus: Planning, Reports, Files and Settings. Plan 04 #3 already says submenus are awkward on touch screens, and Accounts and Categories, which people open often, are three levels down under Settings → Finance.
 
 - **Tab bar**: Home · Transactions · **+** · Budgets · More. Five slots in the grid (`grid-cols-5`), "+" in the middle as today.
-- **More page** (`/more`, its own controller and page, no data): one plain list, grouped, one tap to everything:
+- **More page** (`/space/more`, its own controller and page, no data): one plain list, grouped, one tap to everything:
     - Money: Accounts, Categories, Tags
     - Planning: Budgets, Recurring
     - Reports: Categories, Net worth, Monthly comparison
