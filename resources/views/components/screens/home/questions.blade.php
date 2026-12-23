@@ -1,6 +1,7 @@
 @php
     $questions = [
         ['question' => 'Does Kosh connect to my bank?', 'answer' => 'No. You add transactions yourself or import them from a CSV file, so Kosh never asks for your bank login. It keeps records only, and it never holds or moves your money.'],
+        ['question' => 'How much does it cost?', 'answer' => 'Kosh is free to use right now, with every feature included. You don\'t need a card to create an account.'],
         ['question' => 'Can I bring in my old records?', 'answer' => 'Yes, from a CSV file with up to 5,000 rows at a time. You match the columns and check a preview before anything is saved.'],
         ['question' => 'Which currencies can I use?', 'answer' => 'US dollar, Bangladeshi taka, euro, British pound, Indian rupee, Saudi riyal and UAE dirham. Each account can have its own.'],
         ['question' => 'Does it work on my phone?', 'answer' => 'Yes, in your browser. You can also add Kosh to your home screen and open it like an app.'],
