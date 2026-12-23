@@ -2,7 +2,7 @@
 
 Turning Kosh into an installable app that opens from the home screen, survives a lost connection without a blank page, and (later) sends push notifications. No app store and no second codebase: the Laravel/Inertia app stays the only app, so every deploy updates the installed app straight away.
 
-What's there already: `public/manifest.webmanifest` (`display: standalone`, `start_url: /dashboard`) is linked from `app.blade.php`, the viewport has `viewport-fit=cover`, the tab bar and header respect the safe areas, and `theme-color` follows the light/dark setting. What's missing: proper icons, a service worker, an offline page, an install prompt, and push.
+What's there already: `public/site.webmanifest` (`display: standalone`, `start_url: /space/dashboard`) is linked from `app.blade.php`, the viewport has `viewport-fit=cover`, the tab bar and header respect the safe areas, and `theme-color` follows the light/dark setting. What's missing: proper icons, a service worker, an offline page, an install prompt, and push.
 
 The rule for the whole plan: **never cache user data on the device.** Pages and Inertia responses carry balances and transactions, and a phone can be shared or lost, so the service worker only caches the built JS/CSS/fonts and one static offline page. Every page still comes from the server, always fresh.
 
@@ -25,7 +25,7 @@ Android only offers to install with a 192px and a 512px PNG, and its launcher cr
 
 ## [ ] 2. Shortcuts and iOS meta tags
 
-- Manifest `"shortcuts"` (long-press the app icon on Android): New transaction (`/tracking/transactions/create`), Transactions (`/tracking/transactions`), Budgets (`/tracking/budgets`). Each with a 96px icon.
+- Manifest `"shortcuts"` (long-press the app icon on Android): New transaction (`/space/tracking/transactions/create`), Transactions (`/space/tracking/transactions`), Budgets (`/space/tracking/budgets`). Each with a 96px icon.
 - In `app.blade.php`:
     - `<meta name="apple-mobile-web-app-title" content="Kosh">`, so the home-screen label isn't the page title.
     - `<meta name="mobile-web-app-capable" content="yes">`, so iOS opens it full screen.
@@ -45,7 +45,7 @@ A small hand-written `public/sw.js`, not `vite-plugin-pwa` or Workbox: there's v
     1. Anything that isn't a `GET`, or is cross-origin: leave it to the network.
     2. `/build/assets/*`: cache-first. Vite puts a content hash in every file name, so a cached file can never be stale; a new deploy just has new names.
     3. Page loads (`request.mode === "navigate"`): network only, and on failure answer with the cached `/offline.html`.
-    4. Everything else, including Inertia visits (`X-Inertia` header), `/files/*` and JSON: network only, never cached.
+    4. Everything else, including Inertia visits (`X-Inertia` header), `/space/files/*` and JSON: network only, never cached.
 - Old asset files pile up across deploys. On activate, also drop `/build/assets/*` entries the current pages no longer use, or simply bump the cache version now and then.
 - Serve `sw.js` with `Cache-Control: no-cache` (in the web server config on the production host), so browsers pick up a new version at once. Browsers also check for one themselves at least once every 24 hours.
 

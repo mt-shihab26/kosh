@@ -1,7 +1,8 @@
 {
     "name": "Kosh",
     "short_name": "Kosh",
-    "start_url": "/dashboard",
+    "id": "/dashboard",
+    "start_url": "/space/dashboard",
     "scope": "/",
     "display": "standalone",
     "background_color": "#fdfcfc",
