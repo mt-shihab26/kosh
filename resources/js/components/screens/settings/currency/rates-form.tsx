@@ -11,12 +11,16 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
 export const RatesForm = ({
-    base,
     currencies,
     isAutomatic,
 }: {
-    base: TCurrency;
-    currencies: { value: TCurrency; label: string; rate: string | null; isUsed: boolean }[];
+    currencies: {
+        value: TCurrency;
+        label: string;
+        rate: string | null;
+        isDefault: boolean;
+        isUsed: boolean;
+    }[];
     isAutomatic: boolean;
 }) => {
     const { data, setData, put, processing, errors } = useForm({
@@ -40,12 +44,13 @@ export const RatesForm = ({
                         <div className="flex min-w-0 flex-col gap-1">
                             <span className="flex items-center gap-2 text-sm font-medium">
                                 {currency.label}
+                                {currency.isDefault && <Badge>Default</Badge>}
                                 {currency.isUsed && (
                                     <Badge variant="outline">In your accounts</Badge>
                                 )}
                             </span>
                             <span className="text-xs text-muted-foreground">
-                                1 {currency.value} in {base}
+                                1 USD in {currency.value}
                             </span>
                         </div>
                         {isAutomatic ? (
@@ -56,7 +61,7 @@ export const RatesForm = ({
                             </span>
                         ) : (
                             <NumberInput
-                                label={`1 ${currency.value} in ${base}`}
+                                label={`1 USD in ${currency.value}`}
                                 hideLabel
                                 name={`rates.${currency.value}`}
                                 className="sm:w-48"

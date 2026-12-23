@@ -8,6 +8,7 @@ use App\Enums\Currency;
 use App\Enums\Icon;
 use App\Enums\TransactionType;
 use App\Support\Decimal;
+use App\Support\ExchangeRates;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -36,7 +37,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property bool $hide_amounts
  * @property Currency $currency
  * @property bool $auto_exchange_rates
- * @property array<string, array<string, numeric-string>>|null $exchange_rates
+ * @property array<string, numeric-string>|null $exchange_rates What 1 USD is worth in each currency, entered by the user
  * @property Carbon|null $guide_dismissed_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -280,20 +281,20 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      *     $user->exchangeRatesToBase(); // ["USD" => "125.04", "EUR" => "133.7183188963"]
      *     // 1 USD = 125.04 BDT, so 10 USD = 1,250.40 BDT
      *
-     * With automatic updates on, the rates come from the newest day in daily_exchange_rates. Those are
-     * stored per 1 USD, so ratesTo() works them out for the default currency. With automatic updates
-     * off, they are the ones the user entered for their default currency.
+     * With automatic updates on, the rates come from the newest day in daily_exchange_rates. With them
+     * off, they are the ones the user entered. Both are stored per 1 USD, so ExchangeRates::toBase()
+     * works them out for the default currency.
      *
      * The default currency itself is not in the list, since it needs no conversion. Neither is a
-     * currency with no rate.
+     * currency with no rate. If the default currency has no rate, the list is empty.
      *
      * @return array<string, numeric-string>
      */
     public function exchangeRatesToBase(): array
     {
-        return $this->auto_exchange_rates
-            ? (DailyExchangeRate::newest()?->ratesTo($this->currency) ?? [])
-            : ($this->exchange_rates[$this->currency->value] ?? []);
+        $usdRates = $this->auto_exchange_rates ? DailyExchangeRate::newest()?->rates : $this->exchange_rates;
+
+        return ExchangeRates::toBase($usdRates ?? [], $this->currency);
     }
 
     /**

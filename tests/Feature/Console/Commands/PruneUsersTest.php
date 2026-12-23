@@ -3,7 +3,6 @@
 use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Category;
-use App\Models\ExchangeRate;
 use App\Models\File;
 use App\Models\RecurringTransaction;
 use App\Models\Tag;
@@ -39,7 +38,6 @@ function giveUserData(User $user): void
 
     RecurringTransaction::factory()->for($user)->create(['account_id' => $account->id, 'category_id' => $category->id]);
     Budget::factory()->for($user)->forCategory($category)->create();
-    ExchangeRate::factory()->for($user)->create();
     File::factory()->create(['fileable_type' => Transaction::class, 'fileable_id' => $transaction->id]);
     Storage::disk(File::DISK)->put("files/{$user->id}/attachments/receipt.pdf", 'pdf');
 
@@ -64,7 +62,7 @@ describe('users:prune', function () {
 
         expect(User::withTrashed()->find($user->id))->toBeNull();
 
-        foreach (['accounts', 'categories', 'tags', 'transactions', 'tag_transaction', 'transaction_splits', 'recurring_transactions', 'budgets', 'exchange_rates', 'files', 'passkeys', 'notifications', 'sessions', 'password_reset_tokens'] as $table) {
+        foreach (['accounts', 'categories', 'tags', 'transactions', 'tag_transaction', 'transaction_splits', 'recurring_transactions', 'budgets', 'files', 'passkeys', 'notifications', 'sessions', 'password_reset_tokens'] as $table) {
             assertDatabaseCount($table, 0);
         }
 

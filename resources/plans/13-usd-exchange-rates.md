@@ -23,31 +23,38 @@ Follows `12-multi-currency-totals.md`. Every rate Kosh keeps should answer the s
 - **The default currency makes no difference to a transfer.** USD to BDT needs a rate even when BDT is the default, because the two accounts use different currencies.
 - **For the combined totals** on the dashboard, the accounts page and the net worth report. With 5,000 BDT and 10 USD, Kosh also shows one total in BDT. This is only for display, changes no saved amount, and is skipped when all accounts use the same currency.
 
-## [ ] 1. Stored rates
+## [x] 1. Stored rates
 
-- [ ] Change `users.exchange_rates` to one flat list against USD, with no grouping by default currency.
-- [ ] No migration is needed: the column stays JSON, in the create migration of `users`. Refresh the database again if it holds rates in the old shape.
+- [x] Change `users.exchange_rates` to one flat list against USD, with no grouping by default currency.
+- [x] No migration is needed: the column stays JSON, in the create migration of `users`. Refresh the database again if it holds rates in the old shape.
 
-## [ ] 2. Reading the rates
+## [x] 2. Reading the rates
 
-- [ ] Move the calculation out of `DailyExchangeRate::ratesTo()` into one shared place, used for both the daily rates and the user's own.
-- [ ] Keep `User::exchangeRatesToBase()` returning what it does now, so the dashboard, the net worth report and the transfer form don't change.
-- [ ] If the default currency itself has no rate, nothing can be converted. Show every other currency as missing a rate.
+- [x] Move the calculation out of `DailyExchangeRate::ratesTo()` into one shared place, `ExchangeRates::toBase()`, used for both the daily rates and the user's own.
+- [x] Keep `User::exchangeRatesToBase()` returning what it does now, so the dashboard, the net worth report and the transfer form don't change.
+- [x] If the default currency itself has no rate, nothing can be converted. Show every other currency as missing a rate.
 
-## [ ] 3. The currency settings page
+## [x] 3. The currency settings page
 
-- [ ] Show each row as "1 USD in BDT", "1 USD in EUR" and so on, for every currency except USD. The default currency gets a row too, since totals need it.
-- [ ] Mark the default currency and the ones in the user's accounts, and list them first.
-- [ ] Change the description to say that rates are compared to the US dollar, and that totals are still shown in the default currency.
-- [ ] Turning automatic updates off copies the daily rates as they are, with nothing to work out.
+- [x] Show each row as "1 USD in BDT", "1 USD in EUR" and so on, for every currency except USD. The default currency gets a row too, since totals need it.
+- [x] Mark the default currency and the ones in the user's accounts, and list them first.
+- [x] Change the description to say that rates are compared to the US dollar, and that totals are still shown in the default currency.
+- [x] Turning automatic updates off copies the daily rates as they are, with nothing to work out.
 
-## [ ] 4. Data download
+## [x] 4. Data download
 
-- [ ] In the exchange rates CSV, drop the `base_currency` column and name the rate column so it is clear that it is per 1 USD.
+- [x] In the exchange rates CSV, drop the `base_currency` column and name the rate column so it is clear that it is per 1 USD.
 
-## [ ] 5. Tests
+## [x] 5. Tests
 
-- [ ] Update the 11 tests that fail since plan 12, in `CurrencyControllerTest`, `UserTest` and `PruneUsersTest`. They use the removed `ExchangeRate` model or table, or expect rates to be saved while automatic updates are on.
+- [x] Update the 11 tests that fail since plan 12, in `CurrencyControllerTest`, `UserTest` and `PruneUsersTest`. They use the removed `ExchangeRate` model or table, or expect rates to be saved while automatic updates are on.
+
+## [x] 6. Setting the rate on a transfer
+
+- [x] Between two different currencies, the transfer form shows the exchange rate in its own field, filled in with the user's current rate.
+- [x] Changing the rate works out the amount that arrives, and changing that amount works out the rate.
+- [x] When editing an old transfer, the form shows the rate it was saved with. A "Use current rate" button replaces it with today's.
+- [x] The rate stored on the transfer is still worked out on the server from the two saved amounts, so the three always agree.
 
 ## Not changing
 

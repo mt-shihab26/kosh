@@ -17,15 +17,16 @@ use Inertia\Response;
 class CurrencyController extends Controller
 {
     /**
-     * Show the user's default currency and the rates of every other currency in it, with the
-     * currencies their active accounts use first, since those are the ones totals need.
+     * Show the user's default currency and what 1 USD is worth in every other currency, with the
+     * default currency and the ones their active accounts use first, since totals need those.
      */
     public function edit(Request $request): Response
     {
         $user = $request->user();
         $base = $user->currency;
 
-        $rates = $user->exchangeRatesToBase();
+        $day = $user->auto_exchange_rates ? DailyExchangeRate::newest() : null;
+        $rates = $user->auto_exchange_rates ? $day?->rates : $user->exchange_rates;
 
         $used = $user->accounts()
             ->whereNull('archived_at')
@@ -35,12 +36,17 @@ class CurrencyController extends Controller
             ->all();
 
         $currencies = collect(Currency::cases())
-            ->reject(fn (Currency $currency): bool => $currency === $base)
-            ->sortBy(fn (Currency $currency): int => in_array($currency->value, $used, true) ? 0 : 1)
+            ->reject(fn (Currency $currency): bool => $currency === Currency::Usd)
+            ->sortBy(fn (Currency $currency): int => match (true) {
+                $currency === $base => 0,
+                in_array($currency->value, $used, true) => 1,
+                default => 2,
+            })
             ->map(fn (Currency $currency): array => [
                 'value' => $currency->value,
                 'label' => $currency->label(),
                 'rate' => $rates[$currency->value] ?? null,
+                'isDefault' => $currency === $base,
                 'isUsed' => in_array($currency->value, $used, true),
             ])
             ->values()
@@ -54,7 +60,7 @@ class CurrencyController extends Controller
             ),
             'currencies' => $currencies,
             'isAutomatic' => $user->auto_exchange_rates,
-            'ratesDate' => $user->auto_exchange_rates ? DailyExchangeRate::newest()?->date->toDateString() : null,
+            'ratesDate' => $day?->date->toDateString(),
         ]);
     }
 
@@ -69,19 +75,14 @@ class CurrencyController extends Controller
     }
 
     /**
-     * Save the rates against the user's default currency, removing any left empty.
+     * Save what 1 USD is worth in each currency, removing any left empty.
      */
     public function updateRates(UpdateExchangeRatesRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $base = $user->currency->value;
-        $rates = $user->exchange_rates[$base] ?? [];
+        $rates = $user->exchange_rates ?? [];
 
         foreach ($request->validated('rates') as $currency => $rate) {
-            if ($currency === $base) {
-                continue;
-            }
-
             if (! is_numeric($rate)) {
                 unset($rates[$currency]);
 
@@ -91,7 +92,7 @@ class CurrencyController extends Controller
             $rates[$currency] = Decimal::trim(is_string($rate) ? $rate : number_format($rate, 10, '.', ''));
         }
 
-        $user->update(['exchange_rates' => [...($user->exchange_rates ?? []), $base => $rates]]);
+        $user->update(['exchange_rates' => $rates]);
 
         return to_route('currency.edit')->with('success', __('Exchange rates saved.'));
     }
@@ -105,16 +106,13 @@ class CurrencyController extends Controller
     public function updateAutoRates(UpdateAutoExchangeRatesRequest $request): RedirectResponse
     {
         $user = $request->user();
-        $base = $user->currency->value;
         $isAutomatic = $request->boolean('auto_exchange_rates');
 
         if ($user->auto_exchange_rates && ! $isAutomatic) {
-            $rates = [
-                ...$user->exchangeRatesToBase(),
-                ...($user->exchange_rates[$base] ?? []),
+            $user->exchange_rates = [
+                ...(DailyExchangeRate::newest()->rates ?? []),
+                ...($user->exchange_rates ?? []),
             ];
-
-            $user->exchange_rates = [...($user->exchange_rates ?? []), $base => $rates];
         }
 
         $user->auto_exchange_rates = $isAutomatic;

@@ -31,6 +31,7 @@ import { AttachmentsInput } from "@/components/forms/attachments-input";
 import { TagsInput } from "@/components/forms/tags-input";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
+import { NumberInput } from "@/components/forms/number-input";
 import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import {
@@ -39,6 +40,9 @@ import {
 } from "@/components/screens/tracking/transactions/form/split-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+
+const formatRate = (rate: number): string =>
+    rate.toFixed(rate >= 1 ? 4 : 8).replace(/\.?0+$/, "");
 
 export const TransactionForm = ({
     transaction,
@@ -132,6 +136,7 @@ export const TransactionForm = ({
     });
 
     const [isReceivedEdited, setIsReceivedEdited] = useState(data.to_amount !== "");
+    const [customRate, setCustomRate] = useState<string | null>(null);
     const [suggestedCategoryId, setSuggestedCategoryId] = useState("");
 
     const isAddingAnother = useRef(false);
@@ -159,16 +164,28 @@ export const TransactionForm = ({
     const currentRate =
         Number(currency === defaultCurrency ? 1 : rates[currency]) /
         Number(toCurrency === defaultCurrency ? 1 : rates[toCurrency]);
-    const suggestedToAmount = Number(data.amount) * currentRate;
+    const hasCurrentRate = Number.isFinite(currentRate) && currentRate > 0;
+    const suggestedToAmount =
+        Number(data.amount) * (customRate === null ? currentRate : Number(customRate));
     const toAmount = isReceivedEdited
         ? data.to_amount
         : suggestedToAmount >= 0.01
           ? suggestedToAmount.toFixed(2)
           : "";
-    const rate =
-        Number(data.amount) > 0 && Number(toAmount) > 0
+    const transferRate = isReceivedEdited
+        ? Number(data.amount) > 0
             ? Number(toAmount) / Number(data.amount)
-            : null;
+            : 0
+        : hasCurrentRate
+          ? currentRate
+          : 0;
+    const rate = customRate ?? (transferRate > 0 ? formatRate(transferRate) : "");
+    const isCurrentRate = hasCurrentRate && rate === formatRate(currentRate);
+
+    const resetToCurrentRate = (): void => {
+        setCustomRate(null);
+        setIsReceivedEdited(false);
+    };
 
     const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
         (file) => !data.remove_attachments.includes(file.id),
@@ -352,7 +369,7 @@ export const TransactionForm = ({
                     accounts={accounts}
                     value={data.account_id}
                     onChange={(value) => {
-                        setIsReceivedEdited(false);
+                        resetToCurrentRate();
                         setData((previous) => ({
                             ...previous,
                             account_id: value,
@@ -371,7 +388,7 @@ export const TransactionForm = ({
                         accounts={accounts.filter((account) => account.value !== data.account_id)}
                         value={data.to_account_id}
                         onChange={(value) => {
-                            setIsReceivedEdited(false);
+                            resetToCurrentRate();
                             setData("to_account_id", value);
                         }}
                         error={errors.to_account_id}
@@ -380,7 +397,33 @@ export const TransactionForm = ({
             </div>
 
             {isBetweenCurrencies && (
-                <div className="flex flex-col gap-2">
+                <div className="grid gap-6 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                        <NumberInput
+                            label={`Exchange rate (1 ${currency} in ${toCurrency})`}
+                            name="exchange_rate"
+                            decimalScale={10}
+                            value={rate}
+                            onChange={(value) => {
+                                if (value === rate) {
+                                    return;
+                                }
+
+                                setCustomRate(value);
+                                setIsReceivedEdited(false);
+                            }}
+                            placeholder="No rate"
+                        />
+                        {hasCurrentRate && !isCurrentRate && (
+                            <button
+                                type="button"
+                                onClick={resetToCurrentRate}
+                                className="cursor-pointer self-start text-sm text-primary tabular-nums underline-offset-4 hover:underline"
+                            >
+                                Use current rate ({formatNumber(currentRate, currentRate >= 1 ? 4 : 8)})
+                            </button>
+                        )}
+                    </div>
                     <AmountInput
                         label="They receive"
                         name="to_amount"
@@ -391,6 +434,7 @@ export const TransactionForm = ({
                                 return;
                             }
 
+                            setCustomRate(null);
                             setIsReceivedEdited(true);
                             setData("to_amount", value);
                         }}
@@ -398,11 +442,6 @@ export const TransactionForm = ({
                         required
                         placeholder="e.g. 12,150.00"
                     />
-                    {rate !== null && (
-                        <p className="text-sm text-muted-foreground tabular-nums">
-                            1 {currency} = {formatNumber(rate, 4)} {toCurrency}
-                        </p>
-                    )}
                 </div>
             )}
 

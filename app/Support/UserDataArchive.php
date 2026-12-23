@@ -124,16 +124,14 @@ class UserDataArchive
     /**
      * Get the exchange rates the user entered, one row for each.
      *
-     * @return list<array{currency: string, base_currency: string, rate: string}>
+     * @return list<array{currency: string, rate_per_usd: string}>
      */
     private function exchangeRates(): array
     {
         $rows = [];
 
-        foreach ($this->user->exchange_rates ?? [] as $base => $rates) {
-            foreach ($rates as $currency => $rate) {
-                $rows[] = ['currency' => $currency, 'base_currency' => $base, 'rate' => $rate];
-            }
+        foreach ($this->user->exchange_rates ?? [] as $currency => $rate) {
+            $rows[] = ['currency' => $currency, 'rate_per_usd' => $rate];
         }
 
         return $rows;

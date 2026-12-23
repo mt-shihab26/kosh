@@ -25,7 +25,7 @@ const CurrencyEdit = ({
 }: {
     base: TCurrency;
     options: TCurrencyOption[];
-    currencies: { value: TCurrency; label: string; rate: string | null; isUsed: boolean }[];
+    currencies: { value: TCurrency; label: string; rate: string | null; isDefault: boolean; isUsed: boolean }[];
     isAutomatic: boolean;
     ratesDate: string | null;
 }) => {
@@ -84,7 +84,7 @@ const CurrencyEdit = ({
                     <Heading
                         variant="small"
                         title="Exchange rates"
-                        description={`What one unit of each currency is worth in ${base}, your default currency. Net worth and other totals use them to add everything up in ${base}.${isAutomatic ? "" : " Leave a rate empty to keep that currency separate."}`}
+                        description={`What 1 US dollar is worth in each currency. Net worth and other totals use these rates to add everything up in ${base}, your default currency.${isAutomatic ? "" : " Leave a rate empty to keep that currency separate."}`}
                     />
 
                     <AutoRatesInput isAutomatic={isAutomatic} />
@@ -96,8 +96,7 @@ const CurrencyEdit = ({
                     )}
 
                     <RatesForm
-                        key={`${base}-${isAutomatic}`}
-                        base={base}
+                        key={String(isAutomatic)}
                         currencies={currencies}
                         isAutomatic={isAutomatic}
                     />

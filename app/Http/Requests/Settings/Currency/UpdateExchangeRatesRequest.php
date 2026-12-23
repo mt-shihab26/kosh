@@ -20,14 +20,17 @@ class UpdateExchangeRatesRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * The rates are keyed by currency code, each how much one unit is worth in the user's default
-     * currency. An empty rate removes it.
+     * The rates are keyed by currency code, each what 1 USD is worth in that currency, so USD itself
+     * has none. An empty rate removes it.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
-        $currencies = array_map(fn (Currency $currency): string => $currency->value, Currency::cases());
+        $currencies = collect(Currency::cases())
+            ->reject(fn (Currency $currency): bool => $currency === Currency::Usd)
+            ->map(fn (Currency $currency): string => $currency->value)
+            ->all();
 
         return [
             'rates' => ['present', 'array:'.implode(',', $currencies)],
@@ -36,7 +39,7 @@ class UpdateExchangeRatesRequest extends FormRequest
     }
 
     /**
-     * Get the validation attribute names that read well in messages, such as "the USD rate".
+     * Get the validation attribute names that read well in messages, such as "the EUR rate".
      *
      * @return array<string, string>
      */
