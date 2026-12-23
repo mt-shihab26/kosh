@@ -397,7 +397,7 @@ export const TransactionForm = ({
             </div>
 
             {isBetweenCurrencies && (
-                <div className="grid gap-6 sm:grid-cols-2">
+                <div className="grid items-start gap-6 sm:grid-cols-2">
                     <div className="flex flex-col gap-2">
                         <NumberInput
                             label={`Exchange rate (1 ${currency} in ${toCurrency})`}
@@ -420,7 +420,8 @@ export const TransactionForm = ({
                                 onClick={resetToCurrentRate}
                                 className="cursor-pointer self-start text-sm text-primary tabular-nums underline-offset-4 hover:underline"
                             >
-                                Use current rate ({formatNumber(currentRate, currentRate >= 1 ? 4 : 8)})
+                                Reset to 1 {currency} ={" "}
+                                {formatNumber(currentRate, currentRate >= 1 ? 4 : 8)} {toCurrency}
                             </button>
                         )}
                     </div>

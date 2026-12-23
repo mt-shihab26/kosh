@@ -53,7 +53,7 @@ Follows `12-multi-currency-totals.md`. Every rate Kosh keeps should answer the s
 
 - [x] Between two different currencies, the transfer form shows the exchange rate in its own field, filled in with the user's current rate.
 - [x] Changing the rate works out the amount that arrives, and changing that amount works out the rate.
-- [x] When editing an old transfer, the form shows the rate it was saved with. A "Use current rate" button replaces it with today's.
+- [x] When editing an old transfer, the form shows the rate it was saved with. A "Reset to 1 USD = 123.9647 BDT" button replaces it with today's.
 - [x] The rate stored on the transfer is still worked out on the server from the two saved amounts, so the three always agree.
 
 ## Not changing
