@@ -19,6 +19,7 @@
             : [
                 'Log in' => route('login'),
                 'Create account' => route('register'),
+                'Forgot password' => route('password.request'),
             ],
         'Trust and help' => [
             'Privacy' => route('privacy'),
