@@ -4,6 +4,7 @@
 >
     <x-screens.home.hero />
     <x-screens.home.month />
+    <x-screens.home.screenshots />
     <x-screens.home.features />
     <x-screens.home.details />
     <x-screens.home.name />

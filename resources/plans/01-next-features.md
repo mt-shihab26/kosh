@@ -94,10 +94,10 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
     - Other sites can't show Kosh inside a frame (`X-Frame-Options` and `frame-ancestors`).
     - `X-Content-Type-Options: nosniff`, and a `Referrer-Policy` that gives other sites only the domain, not the full page address.
     - In production only, `Strict-Transport-Security` makes browsers use `https` for a year.
-- [ ] **Real screenshots on the home page:** it shows no pictures of the app, and people want to see a finance app before they sign up.
-    - Use the test account's data, never a real person's.
-    - Show the main pages, such as the dashboard, transactions, budgets and reports, on a computer and on a phone.
-    - Keep the images small so the page stays fast, and describe each one in its alt text.
+- [x] **Real screenshots on the home page:** the dashboard on a computer and a phone, and transactions, budgets and net worth on a phone.
+    - The section is `components/screens/home/screenshots.blade.php`, and the images are in `public/screenshots`.
+    - They show an example account called Test User with made-up figures, never a real person's data.
+    - Take them again when these pages change a lot.
 - [x] **Update the changelog:** the newest work from December 23, 2026 is listed.
     - Installing Kosh as an app, and the offline page, are under that date in `config/changelog.php`.
 
