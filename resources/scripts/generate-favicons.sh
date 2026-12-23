@@ -14,8 +14,17 @@ public="$root/public"
 background="#C70036"
 foreground="#FFF1F2"
 logo_percent=62
+required_tools=(rsvg-convert magick)
 
-for tool in rsvg-convert magick; do
+favicon_ico="favicon.ico"
+favicon_16="favicon-16x16.png"
+favicon_32="favicon-32x32.png"
+favicon_48="favicon-48x48.png"
+apple_touch_icon="apple-touch-icon.png"
+android_chrome_192="android-chrome-192x192.png"
+android_chrome_512="android-chrome-512x512.png"
+
+for tool in "${required_tools[@]}"; do
     if ! command -v "$tool" >/dev/null; then
         echo "Missing required tool: $tool" >&2
         exit 1
@@ -30,7 +39,7 @@ fi
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-render() {
+create_png() {
     local size="$1" output="$2"
     # An even logo size keeps it centred on whole pixels.
     local inner=$(((size * logo_percent / 100 + 1) / 2 * 2))
@@ -41,16 +50,22 @@ render() {
         -gravity center -composite -strip "PNG32:$output"
 }
 
-render 16 "$work/favicon-16x16.png"
-render 32 "$work/favicon-32x32.png"
-render 48 "$work/favicon-48x48.png"
-render 180 "$work/apple-touch-icon.png"
-render 192 "$work/android-chrome-192x192.png"
-render 512 "$work/android-chrome-512x512.png"
-magick "$work"/favicon-{16x16,32x32,48x48}.png "$work/favicon.ico"
+bundle_ico() {
+    local output="$1"
+    shift
 
-for icon in favicon.ico favicon-16x16.png favicon-32x32.png apple-touch-icon.png \
-    android-chrome-192x192.png android-chrome-512x512.png; do
+    magick "$@" "$output"
+}
+
+create_png 16 "$work/$favicon_16"
+create_png 32 "$work/$favicon_32"
+create_png 48 "$work/$favicon_48"
+create_png 180 "$work/$apple_touch_icon"
+create_png 192 "$work/$android_chrome_192"
+create_png 512 "$work/$android_chrome_512"
+bundle_ico "$work/$favicon_ico" "$work/$favicon_16" "$work/$favicon_32" "$work/$favicon_48"
+
+for icon in "$favicon_ico" "$favicon_16" "$favicon_32" "$apple_touch_icon" "$android_chrome_192" "$android_chrome_512"; do
     cp "$work/$icon" "$public/$icon"
     echo "public/$icon"
 done
