@@ -9,6 +9,7 @@ import {
     RiExchangeDollarLine,
     RiFundsLine,
     RiHashtag,
+    RiHomeLine,
     RiLineChartLine,
     RiPieChartLine,
     RiPriceTag3Line,
@@ -45,6 +46,11 @@ export const profileLinks = [
     {
         label: "External",
         links: [
+            {
+                label: "Home page",
+                href: route("home"),
+                icon: RiHomeLine,
+            },
             {
                 label: "Repository",
                 href: "https://github.com/mt-shihab26/kosh",
