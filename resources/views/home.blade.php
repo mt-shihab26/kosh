@@ -30,17 +30,11 @@
         ['name' => 'Yours to take', 'text' => 'Import your bank history from CSV with a preview first, and export everything whenever you like.'],
     ];
 
-    $trip = [
-        ['name' => 'Flights', 'where' => 'Transport, credit card', 'amount' => '320'],
-        ['name' => 'Hotel', 'where' => 'Travel, bank', 'amount' => '410'],
-        ['name' => 'Dinners', 'where' => 'Food, cash', 'amount' => '135'],
-        ['name' => 'Gifts', 'where' => 'Shopping, credit card', 'amount' => '60'],
-    ];
-
     $details = [
         ['name' => 'Accounts', 'text' => 'Add each place you keep money: cash, bank, mobile wallet, credit card or loan. Each one has its own balance, currency, color and icon or logo.', 'example' => 'Counted your cash and it is off by 5? Adjust the balance and carry on.'],
         ['name' => 'Transfers', 'text' => 'Move money between your own accounts without it counting as income or spending, so your totals stay honest.', 'example' => 'Put 500 into savings. Your bank goes down, your savings go up, and your spending stays the same.'],
         ['name' => 'Categories', 'text' => 'Sort your income and spending, and nest categories inside each other to see the big picture or the detail.', 'example' => 'Food holds Groceries and Eating out. Open Food to see which one grew.'],
+        ['name' => 'Tags', 'text' => 'Group anything that cuts across categories and accounts: a trip, a wedding, a new baby or a home repair. Give each tag a color, see its total, then filter or export by it.', 'example' => 'Tag the flights, hotel, dinners and gifts "Beach trip", and one page tells you the whole trip cost 925.'],
         ['name' => 'Split transactions', 'text' => 'Divide one payment between several categories, so each part lands in the right place.', 'example' => 'One supermarket bill of 90 becomes 70 for groceries and 20 for the home.'],
         ['name' => 'Receipts', 'text' => 'Attach photos, PDFs or any other file to a transaction, and browse them all on one page.', 'example' => 'Your laptop breaks after ten months. The warranty is right there on the purchase.'],
         ['name' => 'Recurring transactions', 'text' => 'Repeat a transaction by day, week, month or year. Let Kosh add it for you, or confirm or skip it yourself each time.', 'example' => 'Rent on the 31st? In shorter months it moves to the last day.'],
@@ -58,7 +52,7 @@
     $wideLogo = file_get_contents(resource_path('assets/logos/logo-wide.svg'));
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" @class(['scroll-smooth motion-reduce:scroll-auto', 'dark' => ($appearance ?? 'system') === 'dark'])>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth scheme-light motion-reduce:scroll-auto">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -66,18 +60,6 @@
         <meta name="theme-color" content="#c70036">
 
         <title>{{ config('app.name') }} - Your personal treasury</title>
-
-        <script>
-            (function() {
-                const appearance = '{{ $appearance ?? "system" }}';
-                if (appearance === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    if (prefersDark) {
-                        document.documentElement.classList.add('dark');
-                    }
-                }
-            })();
-        </script>
 
         <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
@@ -231,53 +213,26 @@
         </section>
 
         <section id="details" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6 lg:py-28">
-            <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
-                <div class="min-w-0">
-                    <h2 class="text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
-                        One tag tells you what the whole trip cost.
-                    </h2>
-                    <p class="mt-5 max-w-lg leading-relaxed text-muted-foreground">
-                        A trip is flights, a hotel, dinners and gifts, paid from different accounts and filed under different categories. Give them all the same tag, and Kosh adds them up in one place.
-                    </p>
-                    <p class="mt-4 max-w-lg leading-relaxed text-muted-foreground">
-                        Tags work for anything that cuts across categories: a wedding, a new baby, a home repair or a side project. Give each one a color, then filter your transactions or export them by tag.
-                    </p>
-                </div>
-                <div class="min-w-0 border-2 border-foreground bg-card p-5 sm:p-7">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="bg-primary px-3 py-1.5 text-sm font-semibold text-primary-foreground">Beach trip</span>
-                        <span class="text-sm text-muted-foreground">4 transactions</span>
-                    </div>
-                    <ul class="mt-5">
-                        @foreach ($trip as $item)
-                            <li class="flex items-center justify-between gap-4 border-t py-3">
-                                <span class="min-w-0">
-                                    <span class="block font-medium">{{ $item['name'] }}</span>
-                                    <span class="block text-sm text-muted-foreground">{{ $item['where'] }}</span>
-                                </span>
-                                <span class="font-medium text-expense tabular-nums">{{ $item['amount'] }}</span>
-                            </li>
-                        @endforeach
-                    </ul>
-                    <div class="flex items-baseline justify-between gap-4 border-t-2 border-foreground pt-4">
-                        <span class="font-semibold">Whole trip</span>
-                        <span class="text-3xl font-bold tabular-nums">925</span>
-                    </div>
-                </div>
-            </div>
-
-            <h2 class="mt-24 max-w-2xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl lg:mt-32">
+            <h2 class="max-w-2xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
                 Every feature, and when you would use it.
             </h2>
-            <ul class="mt-10 border-b">
+            <div class="mt-10 border-b">
                 @foreach ($details as $detail)
-                    <li class="grid gap-x-10 gap-y-3 border-t py-6 md:grid-cols-2 lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,1fr)]">
-                        <h3 class="text-lg leading-snug font-semibold md:col-span-2 lg:col-span-1">{{ $detail['name'] }}</h3>
-                        <p class="leading-relaxed">{{ $detail['text'] }}</p>
-                        <p class="leading-relaxed text-muted-foreground"><span class="sr-only">Example: </span>{{ $detail['example'] }}</p>
-                    </li>
+                    <details name="features" class="group border-t" @if ($loop->first) open @endif>
+                        <summary class="flex cursor-pointer list-none items-center justify-between gap-4 py-5 text-lg font-semibold transition-colors group-open:text-primary hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+                            <h3>{{ $detail['name'] }}</h3>
+                            <svg viewBox="0 0 16 16" class="size-4 shrink-0 fill-current" aria-hidden="true">
+                                <path d="M0 7H16V9H0Z" />
+                                <path d="M7 0H9V16H7Z" class="group-open:hidden" />
+                            </svg>
+                        </summary>
+                        <div class="grid items-start gap-4 pb-8 leading-relaxed lg:grid-cols-2 lg:gap-12">
+                            <p>{{ $detail['text'] }}</p>
+                            <p class="bg-muted p-4 text-muted-foreground"><span class="font-medium text-foreground">Example:</span> {{ $detail['example'] }}</p>
+                        </div>
+                    </details>
                 @endforeach
-            </ul>
+            </div>
         </section>
 
         <section id="name" class="scroll-mt-0 overflow-hidden bg-[#2b000c] text-[#fff1f2]">
