@@ -3,7 +3,9 @@ import "@css/app.css";
 import { createInertiaApp } from "@inertiajs/react";
 import { env } from "./lib/env";
 import { initializeTheme } from "@/hooks/use-appearance";
+import { initializeInstallPrompt } from "@/hooks/use-install-prompt";
 import { initializeTimezone } from "@/lib/timezone";
+import { registerServiceWorker } from "@/lib/service-worker";
 
 import { RootLayout } from "@/components/layouts/root-layout";
 
@@ -30,3 +32,5 @@ if (env.DEV && env.IS_BROWSER) {
 
 initializeTheme();
 initializeTimezone();
+initializeInstallPrompt();
+registerServiceWorker();

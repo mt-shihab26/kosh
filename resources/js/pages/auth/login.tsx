@@ -1,4 +1,5 @@
 import { useForm } from "@inertiajs/react";
+import { isStandalone } from "@/hooks/use-install-prompt";
 
 import { AuthLayout } from "@/components/layouts/auth-layout";
 import { Form } from "@/components/forms/form";
@@ -15,7 +16,7 @@ const Login = ({ status, canResetPassword }: { status?: string; canResetPassword
     const { data, setData, post, processing, errors, reset } = useForm({
         email: "",
         password: "",
-        remember: false,
+        remember: isStandalone(),
     });
 
     const submit = (): void => {
@@ -29,7 +30,7 @@ const Login = ({ status, canResetPassword }: { status?: string; canResetPassword
             title="Log in to your account"
             description="Enter your email and password below to log in"
         >
-            <PasskeyVerify />
+            <PasskeyVerify remember={data.remember} />
 
             <Form onSubmit={submit} className="flex flex-col gap-6">
                 <div className="grid gap-6">

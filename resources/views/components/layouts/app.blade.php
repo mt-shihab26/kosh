@@ -24,6 +24,12 @@
         html.dark {
             background-color: oklch(0.16 0.008 17);
         }
+        @media (display-mode: standalone) {
+            html,
+            body {
+                overscroll-behavior-y: none;
+            }
+        }
     </style>
 
     <x-screens.site.favicons />

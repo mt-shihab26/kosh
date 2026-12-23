@@ -9,12 +9,18 @@ import type { TUser } from "@/types/models";
 import { useState } from "react";
 import { router } from "@inertiajs/react";
 import { useInitials } from "@/hooks/use-initials";
+import { useInstallPrompt } from "@/hooks/use-install-prompt";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { pagesLinks, profileLinks } from "@/lib/links";
 import { toUrl } from "@/lib/utils";
 
 import { Link } from "@inertiajs/react";
-import { RiArrowRightSLine, RiExternalLinkLine, RiLogoutBoxRLine } from "@remixicon/react";
+import {
+    RiArrowRightSLine,
+    RiExternalLinkLine,
+    RiInstallLine,
+    RiLogoutBoxRLine,
+} from "@remixicon/react";
 import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { LinkSection } from "@/components/elements/link-section";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -31,6 +37,7 @@ export const UserMenu = ({ user }: { user: TUser }) => {
         settingsLinks.find((section) => section.label === "Personal")?.links ?? [];
     const isMobile = useIsMobile();
     const getInitials = useInitials();
+    const { canInstall, install } = useInstallPrompt();
     const [isOpen, setIsOpen] = useState(false);
 
     const avatar = (size: string) => (
@@ -111,6 +118,19 @@ export const UserMenu = ({ user }: { user: TUser }) => {
                 </section>
 
                 <div className="flex flex-col divide-y bg-muted/50">
+                    {canInstall && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                close();
+                                install();
+                            }}
+                            className="flex h-12 w-full cursor-pointer items-center gap-3 px-3 text-left text-sm transition-colors active:bg-muted"
+                        >
+                            <RiInstallLine className="size-5 shrink-0 text-muted-foreground" />
+                            <span className="flex-1">Install app</span>
+                        </button>
+                    )}
                     {externalLinks.map((item) => (
                         <a
                             key={item.label}
