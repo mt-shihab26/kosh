@@ -10,7 +10,7 @@
 @endphp
 
 <section id="features" class="scroll-mt-0 bg-muted">
-    <div class="mx-auto max-w-6xl px-4 py-20 sm:px-6 lg:py-28">
+    <div class="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20 lg:py-28">
         <h2 class="max-w-2xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
             What a treasury does, for your own money.
         </h2>

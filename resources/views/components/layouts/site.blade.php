@@ -1,8 +1,5 @@
 @props(['title', 'description'])
 
-@php
-    $wideLogo = file_get_contents(resource_path('assets/logos/logo-wide.svg'));
-@endphp
 <!DOCTYPE html>
 <html
     lang="{{ str_replace('_', '-', app()->getLocale()) }}"
@@ -24,31 +21,7 @@
     @vite('resources/css/app.css')
 </head>
 <body class="overflow-x-clip">
-    <div class="bg-[#c70036] text-[#fff1f2]">
-        <header class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-5 sm:px-6">
-            <a href="{{ route('home') }}" class="[&_g]:fill-current [&_svg]:h-7 [&_svg]:w-auto sm:[&_svg]:h-8">
-                {!! $wideLogo !!}
-            </a>
-            <nav class="flex items-center gap-5 text-sm font-medium sm:gap-8">
-                <a href="{{ route('home') }}#month" class="hidden underline-offset-4 hover:underline md:inline"
-                    >Your month</a>
-                <a href="{{ route('home') }}#features" class="hidden underline-offset-4 hover:underline md:inline"
-                    >Features</a>
-                <a href="{{ route('home') }}#details" class="hidden underline-offset-4 hover:underline md:inline"
-                    >In detail</a>
-                <a href="{{ route('home') }}#name" class="hidden underline-offset-4 hover:underline md:inline"
-                    >The name</a>
-                <a href="{{ route('home') }}#questions" class="hidden underline-offset-4 hover:underline md:inline"
-                    >Q&amp;A</a>
-                @auth
-                    <a href="{{ route('dashboard.index') }}" class="py-2 underline-offset-4 hover:underline"
-                        >Open Kosh</a>
-                @else
-                    <a href="{{ route('login') }}" class="py-2 underline-offset-4 hover:underline">Log in</a>
-                @endauth
-            </nav>
-        </header>
-    </div>
+    <x-layouts.site-header />
 
     <main>{{ $slot }}</main>
 

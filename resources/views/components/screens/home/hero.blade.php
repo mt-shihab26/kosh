@@ -21,17 +21,17 @@
                 Kosh is a personal finance tracker. Write down your money as it moves, and it keeps the balances,
                 budgets and reports for you.
             </p>
-            <div class="mt-8 flex flex-wrap gap-3">
+            <div class="mt-8 flex gap-3">
                 <a
                     href="{{ $appUrl }}"
-                    class="inline-flex h-12 items-center bg-[#fff1f2] px-6 text-sm font-semibold text-[#a3002c] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    class="inline-flex h-12 flex-1 items-center justify-center whitespace-nowrap sm:flex-none bg-[#fff1f2] px-6 text-sm font-semibold text-[#a3002c] transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
                     {{ $appLabel }}
                 </a>
                 @guest
                     <a
                         href="{{ route('login') }}"
-                        class="inline-flex h-12 items-center border border-[#fff1f2]/60 px-6 text-sm font-semibold transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                        class="inline-flex h-12 flex-1 items-center justify-center whitespace-nowrap sm:flex-none border border-[#fff1f2]/60 px-6 text-sm font-semibold transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                     >
                         Log in
                     </a>

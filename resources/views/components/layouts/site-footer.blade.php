@@ -67,16 +67,16 @@
                 </p>
             </div>
 
-            <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+            <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
                 @foreach ($groups as $heading => $links)
                     <nav aria-label="{{ $heading }}">
                         <h2 class="font-semibold">{{ $heading }}</h2>
-                        <ul class="mt-3 text-sm">
+                        <ul class="mt-2 text-sm">
                             @foreach ($links as $label => $url)
                                 <li>
                                     <a
                                         href="{{ $url }}"
-                                        class="inline-block py-1.5 text-[#f3bcc8] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white"
+                                        class="block py-3 text-[#f3bcc8] lg:inline-block lg:py-1.5 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white"
                                     >{{ $label }}</a>
                                 </li>
                             @endforeach

@@ -14,23 +14,23 @@
     ];
 @endphp
 
-<section id="month" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6 lg:py-28">
+<section id="month" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-16 sm:px-6 sm:py-20 lg:py-28">
     <h2 class="max-w-2xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
         See where the month went before the next one starts.
     </h2>
 
     <dl class="mt-12 grid border-y-2 border-foreground sm:grid-cols-3">
-        <div class="py-5 sm:pr-6">
+        <div class="flex items-baseline justify-between gap-4 py-4 sm:block sm:py-5 sm:pr-6">
             <dt class="text-sm text-muted-foreground">Came in</dt>
-            <dd class="mt-1 text-3xl font-bold text-income tabular-nums lg:text-4xl">4,200</dd>
+            <dd class="text-2xl font-bold text-income tabular-nums sm:mt-1 sm:text-3xl lg:text-4xl">4,200</dd>
         </div>
-        <div class="border-t py-5 sm:border-t-0 sm:border-l sm:px-6">
+        <div class="flex items-baseline justify-between gap-4 border-t py-4 sm:block sm:border-t-0 sm:py-5 sm:border-l sm:px-6">
             <dt class="text-sm text-muted-foreground">Went out</dt>
-            <dd class="mt-1 text-3xl font-bold text-expense tabular-nums lg:text-4xl">2,380</dd>
+            <dd class="text-2xl font-bold text-expense tabular-nums sm:mt-1 sm:text-3xl lg:text-4xl">2,380</dd>
         </div>
-        <div class="border-t py-5 sm:border-t-0 sm:border-l sm:pl-6">
+        <div class="flex items-baseline justify-between gap-4 border-t py-4 sm:block sm:border-t-0 sm:py-5 sm:border-l sm:pl-6">
             <dt class="text-sm text-muted-foreground">Left over</dt>
-            <dd class="mt-1 text-3xl font-bold tabular-nums lg:text-4xl">1,820</dd>
+            <dd class="text-2xl font-bold tabular-nums sm:mt-1 sm:text-3xl lg:text-4xl">1,820</dd>
         </div>
     </dl>
 

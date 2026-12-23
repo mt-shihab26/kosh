@@ -17,7 +17,7 @@
     ];
 @endphp
 
-<section id="details" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-20 sm:px-6 lg:py-28">
+<section id="details" class="mx-auto max-w-6xl scroll-mt-6 px-4 py-16 sm:px-6 sm:py-20 lg:py-28">
     <h2 class="max-w-2xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
         Every feature, and when you would use it.
     </h2>
