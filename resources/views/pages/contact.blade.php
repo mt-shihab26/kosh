@@ -5,10 +5,10 @@
         :updated="false"
     >
         <x-screens.legal.section title="Email">
-            <p class="text-xl font-semibold"><x-screens.legal.detail name="email" /></p>
+            <p class="text-xl font-semibold"><a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a></p>
             <p>
-                Kosh is run by <x-screens.legal.detail name="operator" />, based in
-                <x-screens.legal.detail name="country" />.
+                Kosh is run by {{ config('legal.operator') }}, based in
+                {{ config('legal.country') }}.
             </p>
         </x-screens.legal.section>
 

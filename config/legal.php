@@ -8,8 +8,8 @@ return [
     |--------------------------------------------------------------------------
     |
     | Facts about who runs the site, shown on the privacy, terms, contact and
-    | security pages. A value that is not set shows as a marked gap on the page,
-    | so set all of them before opening the site to the public.
+    | security pages. Every value has to be set, since an empty one leaves a
+    | gap in the text.
     |
     */
 

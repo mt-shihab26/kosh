@@ -18,7 +18,7 @@ This is a checklist, not legal advice. It was researched in December 2026. Have 
 
 ## Before launch
 
-The pages are built, but they show a yellow gap for every fact below until it is set in `config/legal.php`.
+The pages are built and take every fact below from `config/legal.php`.
 
 - [x] `operator`: the legal name of the person or company that runs Kosh.
 - [x] `country`: the country they are based in.

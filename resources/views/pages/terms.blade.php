@@ -8,8 +8,8 @@
     >
         <x-screens.legal.section title="Who you are agreeing with">
             <p>
-                Kosh is run by <x-screens.legal.detail name="operator" />, based in
-                <x-screens.legal.detail name="country" />. "We" and "us" on this page mean them.
+                Kosh is run by {{ config('legal.operator') }}, based in
+                {{ config('legal.country') }}. "We" and "us" on this page mean them.
             </p>
         </x-screens.legal.section>
 
@@ -94,7 +94,7 @@
 
         <x-screens.legal.section id="law" title="Law and disputes">
             <p>
-                These terms follow the law of <x-screens.legal.detail name="governing_law" />, and its courts settle
+                These terms follow the law of {{ config('legal.governing_law') }}, and its courts settle
                 disputes. You keep any consumer rights that the law where you live gives you. Please write to us first,
                 since most problems can be solved that way.
             </p>
@@ -108,7 +108,7 @@
         </x-screens.legal.section>
 
         <x-screens.legal.section title="Contact">
-            <p>Questions about these terms? Write to <x-screens.legal.detail name="email" />.</p>
+            <p>Questions about these terms? Write to <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a>.</p>
         </x-screens.legal.section>
     </x-screens.legal.page>
 </x-layouts.site>
