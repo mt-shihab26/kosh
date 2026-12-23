@@ -23,14 +23,21 @@ class RecurringTransactionFactory extends Factory
     public function definition(): array
     {
         $nextOn = fake()->dateTimeBetween('now', '+1 month')->format('Y-m-d');
+        [$description, $amount] = fake()->randomElement([
+            ['House rent', '28000.00'],
+            ['Internet bill', '1200.00'],
+            ['Netflix', '990.00'],
+            ['Gym membership', '2000.00'],
+            ['DPS instalment', '10000.00'],
+        ]);
 
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'account_id' => fn (array $attributes) => Account::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Account::factory()->state(['user_id' => $attributes['user_id']]),
             'category_id' => fn (array $attributes) => Category::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Category::factory()->state(['user_id' => $attributes['user_id']]),
             'type' => TransactionType::Expense,
-            'amount' => (string) fake()->randomFloat(2, 100, 20000),
-            'description' => fake()->randomElement(['Rent', 'Internet', 'Netflix', 'Gym', 'Electricity bill']),
+            'amount' => $amount,
+            'description' => $description,
             'frequency' => RecurringTransactionFrequency::Monthly,
             'interval' => 1,
             'starts_on' => $nextOn,
@@ -99,7 +106,7 @@ class RecurringTransactionFactory extends Factory
         return $this->state(fn (array $attributes) => [
             'type' => TransactionType::Income,
             'description' => 'Salary',
-            'amount' => (string) fake()->randomFloat(2, 20000, 150000),
+            'amount' => fake()->numberBetween(60, 180).'000.00',
         ]);
     }
 }

@@ -171,7 +171,7 @@ class RecurringTransaction extends Model
         }
 
         if ($created > 0) {
-            Budget::notifyIfCrossed($this->user, Carbon::today());
+            Budget::notifyIfCrossed($this->user, Carbon::today($this->timezone));
         }
 
         return $created;
@@ -189,7 +189,7 @@ class RecurringTransaction extends Model
 
         if ($transaction !== null) {
             $this->process();
-            Budget::notifyIfCrossed($this->user, Carbon::today());
+            Budget::notifyIfCrossed($this->user, Carbon::today($this->timezone));
         }
 
         return $transaction;
@@ -217,6 +217,24 @@ class RecurringTransaction extends Model
         }
 
         return $isSkipped;
+    }
+
+    /**
+     * Move on to the first occurrence from today on, without creating the transactions of the ones
+     * before it, such as when the account comes back from the archive.
+     *
+     * An occurrence that falls on today stays. Stops once the end date is passed.
+     */
+    public function skipMissed(): void
+    {
+        $today = Carbon::today($this->timezone)->toDateString();
+
+        while (! $this->hasEnded() && $this->next_on->toDateString() < $today) {
+            $this->next_on = $this->occurrenceAfterNext();
+            $this->due_at = null;
+        }
+
+        $this->save();
     }
 
     /**

@@ -51,7 +51,7 @@ class TransactionImport
      */
     private const INCOME_WORDS = ['income', 'credit', 'cr', 'deposit', 'in', 'received', 'receive', '+'];
 
-    private const EXPENSE_WORDS = ['expense', 'debit', 'dr', 'withdrawal', 'withdraw', 'out', 'paid', 'payment', 'spent', '-'];
+    private const EXPENSE_WORDS = ['expense', 'debit', 'dr', 'withdrawal', 'withdraw', 'out', 'paid', 'payment', 'spent', '-', '−', '–'];
 
     /**
      * Create a new class instance.
@@ -161,35 +161,31 @@ class TransactionImport
     }
 
     /**
-     * Create the transactions of the rows that have no error, 500 at a time.
+     * Create the transactions of the rows that have no error, all of them or none.
      *
      * @param  array<int, TRow>  $rows
      * @return int How many were created.
      */
     public function create(array $rows): int
     {
-        $created = 0;
+        $valid = collect($rows)->whereNull('error');
 
-        collect($rows)->whereNull('error')->chunk(500)->each(function (Collection $chunk) use (&$created): void {
-            DB::transaction(function () use ($chunk, &$created): void {
-                foreach ($chunk as $row) {
-                    $transaction = new Transaction([
-                        'account_id' => $this->account->id,
-                        'category_id' => $row['category_id'],
-                        'type' => $row['type'],
-                        'amount' => $row['amount'],
-                        'occurred_at' => $row['occurred_at']->copy()->utc(),
-                        'description' => $row['description'],
-                    ]);
-                    $transaction->user()->associate($this->user);
-                    $transaction->save();
-
-                    $created++;
-                }
-            });
+        DB::transaction(function () use ($valid): void {
+            foreach ($valid as $row) {
+                $transaction = new Transaction([
+                    'account_id' => $this->account->id,
+                    'category_id' => $row['category_id'],
+                    'type' => $row['type'],
+                    'amount' => $row['amount'],
+                    'occurred_at' => $row['occurred_at']->copy()->utc(),
+                    'description' => $row['description'],
+                ]);
+                $transaction->user()->associate($this->user);
+                $transaction->save();
+            }
         });
 
-        return $created;
+        return $valid->count();
     }
 
     /**
@@ -225,13 +221,13 @@ class TransactionImport
             return [...$row, 'error' => $error];
         }
 
-        $category = Str::lower($this->normalizePath($value($this->mapping['category'])));
+        $category = Str::lower($value($this->mapping['category']));
 
         return [
             ...$row,
             'type' => $type,
             'amount' => $amount,
-            'category_id' => $category === '' ? null : ($categories[$category] ?? null),
+            'category_id' => $category === '' ? null : ($categories[$category] ?? $categories[$this->normalizePath($category)] ?? null),
         ];
     }
 
@@ -322,13 +318,16 @@ class TransactionImport
      * A comma or dot followed by exactly three digits and nothing else is a thousands separator,
      * unless only zeros come before it, so "0.125" is a decimal. A minus sign only counts before
      * the first digit or after the last one, so a hyphen inside the value doesn't make it negative.
+     * Banks also write it as "−" or "–", or mark money out with "Dr", such as "500.00 Dr".
      *
      * @return numeric-string|null The amount with two decimals, negative for money out.
      */
     private function parseAmount(string $value): ?string
     {
-        $value = trim($value);
-        $isNegative = preg_match('/^\D*-|-\D*$/u', $value) === 1 || (str_starts_with($value, '(') && str_ends_with($value, ')'));
+        $value = str_replace(['−', '–'], '-', trim($value));
+        $isNegative = preg_match('/^\D*-|-\D*$/u', $value) === 1
+            || preg_match('/^dr\b|(?<!\pL)dr\.?$/iu', $value) === 1
+            || (str_starts_with($value, '(') && str_ends_with($value, ')'));
         $number = preg_replace('/[^0-9.,]/', '', $value) ?? '';
 
         if (preg_match('/\d/', $number) !== 1) {
@@ -404,19 +403,27 @@ class TransactionImport
 
     /**
      * Read a date in the given format, with or without a time.
+     *
+     * The year can have two digits, so "31/12/26" is in 2026, except in the year-first format, where
+     * "31-12-26" would be mistaken for 2031. PHP's "Y" reads "26" as the year 26, so years before
+     * 1000 are refused and tried again as "y".
      */
     private function parseDateInFormat(string $value, string $format): ?Carbon
     {
-        foreach (["{$format} H:i:s", "{$format} H:i", "{$format} g:i A", "!{$format}"] as $candidate) {
-            try {
-                $date = Carbon::createFromFormat($candidate, $value, $this->timezone);
-                $errors = DateTime::getLastErrors();
+        $formats = str_starts_with($format, 'Y') ? [$format] : [$format, str_replace('Y', 'y', $format)];
 
-                if ($date !== null && ($errors === false || $errors['warning_count'] === 0)) {
-                    return $date;
+        foreach ($formats as $format) {
+            foreach (["{$format} H:i:s", "{$format} H:i", "{$format} g:i A", "!{$format}"] as $candidate) {
+                try {
+                    $date = Carbon::createFromFormat($candidate, $value, $this->timezone);
+                    $errors = DateTime::getLastErrors();
+
+                    if ($date !== null && $date->year >= 1000 && ($errors === false || $errors['warning_count'] === 0)) {
+                        return $date;
+                    }
+                } catch (InvalidFormatException) {
+                    continue;
                 }
-            } catch (InvalidFormatException) {
-                continue;
             }
         }
 
@@ -454,7 +461,9 @@ class TransactionImport
      * Get the user's category ids keyed by their lowercase name and full path, such as
      * "snacks & tea" and "lifestyle › eating out › snacks & tea".
      *
-     * A name shared by two categories leads to the first one.
+     * A name shared by two categories leads to the first one. A name with one of the characters
+     * normalizePath() splits on, such as "food/drink", is also keyed the way it comes out of there,
+     * unless another category really has that path.
      *
      * @return array<string, string>
      */
@@ -462,6 +471,7 @@ class TransactionImport
     {
         $all = $this->user->categories()->get(['id', 'name', 'category_id'])->keyBy('id');
         $lookup = [];
+        $normalized = [];
 
         foreach ($all as $category) {
             $names = [$category->name];
@@ -472,11 +482,13 @@ class TransactionImport
                 $parentId = $all[$parentId]->category_id;
             }
 
-            $lookup[Str::lower(implode(' › ', $names))] ??= $category->id;
-            $lookup[Str::lower($category->name)] ??= $category->id;
+            foreach ([implode(' › ', $names), $category->name] as $name) {
+                $lookup[Str::lower($name)] ??= $category->id;
+                $normalized[$this->normalizePath(Str::lower($name))] ??= $category->id;
+            }
         }
 
-        return $lookup;
+        return $lookup + $normalized;
     }
 
     /**

@@ -5,7 +5,7 @@ import {
     formatUtcOffset,
 } from "@/lib/formats";
 
-import type { TTransactionType } from "@/types/enums";
+import type { TCurrency, TTransactionType } from "@/types/enums";
 import type { TFile, TTag, TTransaction } from "@/types/models";
 import type {
     TAccountOption,
@@ -31,6 +31,7 @@ import { AttachmentsInput } from "@/components/forms/attachments-input";
 import { TagsInput } from "@/components/forms/tags-input";
 import { AccountSelectInput } from "@/components/forms/account-select-input";
 import { TextInput } from "@/components/forms/text-input";
+import { NumberInput } from "@/components/forms/number-input";
 import { AmountInput } from "@/components/forms/amount-input";
 import { TextareaInput } from "@/components/forms/textarea-input";
 import {
@@ -39,6 +40,10 @@ import {
 } from "@/components/screens/tracking/transactions/form/split-input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+
+const MAX_ATTACHMENTS = 10;
+
+const formatRate = (rate: number): string => rate.toFixed(rate >= 1 ? 4 : 8).replace(/\.?0+$/, "");
 
 export const TransactionForm = ({
     transaction,
@@ -50,6 +55,7 @@ export const TransactionForm = ({
     topCategories,
     suggestions = [],
     template,
+    rates,
 }: {
     transaction?: TTransaction & {
         files: TFile[];
@@ -77,6 +83,7 @@ export const TransactionForm = ({
         tags: string[];
         splits: { category_id: string | null; amount: string }[];
     } | null;
+    rates: Partial<Record<TCurrency, string>>;
 }) => {
     const isMobile = useIsMobile();
     const defaultCurrency = usePage().props.shared.auth.user.currency;
@@ -129,6 +136,8 @@ export const TransactionForm = ({
         })) as TSplitPart[],
     });
 
+    const [isReceivedEdited, setIsReceivedEdited] = useState(data.to_amount !== "");
+    const [customRate, setCustomRate] = useState<string | null>(null);
     const [suggestedCategoryId, setSuggestedCategoryId] = useState("");
 
     const isAddingAnother = useRef(false);
@@ -137,7 +146,7 @@ export const TransactionForm = ({
         ...data,
         category_id: isSplit ? null : data.category_id || null,
         splits: isSplit ? data.splits : [],
-        to_amount: isBetweenCurrencies ? data.to_amount : "",
+        to_amount: isBetweenCurrencies ? toAmount : "",
         occurred_at: formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
         ...(transaction && { _method: "patch" }),
         ...(isAddingAnother.current && { add_another: true }),
@@ -153,17 +162,43 @@ export const TransactionForm = ({
     const toCurrency =
         accounts.find((account) => account.value === data.to_account_id)?.currency ?? currency;
     const isBetweenCurrencies = isTransfer && toCurrency !== currency;
-    const rate =
-        Number(data.amount) > 0 && Number(data.to_amount) > 0
-            ? Number(data.to_amount) / Number(data.amount)
-            : null;
+    const currentRate =
+        Number(currency === defaultCurrency ? 1 : rates[currency]) /
+        Number(toCurrency === defaultCurrency ? 1 : rates[toCurrency]);
+    const hasCurrentRate = Number.isFinite(currentRate) && currentRate > 0;
+    const suggestedToAmount =
+        Number(data.amount) * (customRate === null ? currentRate : Number(customRate));
+    const toAmount = isReceivedEdited
+        ? data.to_amount
+        : suggestedToAmount >= 0.01
+          ? suggestedToAmount.toFixed(2)
+          : "";
+    const transferRate = isReceivedEdited
+        ? Number(data.amount) > 0
+            ? Number(toAmount) / Number(data.amount)
+            : 0
+        : hasCurrentRate
+          ? currentRate
+          : 0;
+    const rate = customRate ?? (transferRate > 0 ? formatRate(transferRate) : "");
+    const isCurrentRate = hasCurrentRate && rate === formatRate(currentRate);
+
+    const resetToCurrentRate = (): void => {
+        setCustomRate(null);
+        setIsReceivedEdited(false);
+    };
 
     const storedAttachments = [...(transaction?.files ?? []), ...(other?.files ?? [])].filter(
         (file) => !data.remove_attachments.includes(file.id),
     );
-    const attachmentsError = Object.entries(errors).find(
-        ([key]) => key === "attachments" || key.startsWith("attachments."),
-    )?.[1];
+    const hasTooManyAttachments =
+        data.attachments.length > 0 &&
+        storedAttachments.length + data.attachments.length > MAX_ATTACHMENTS;
+    const attachmentsError = hasTooManyAttachments
+        ? `A transaction can have up to ${MAX_ATTACHMENTS} files.`
+        : Object.entries(errors).find(
+              ([key]) => key === "attachments" || key.startsWith("attachments."),
+          )?.[1];
     const tagsError = Object.entries(errors).find(
         ([key]) => key === "tags" || key.startsWith("tags."),
     )?.[1];
@@ -200,6 +235,10 @@ export const TransactionForm = ({
     };
 
     const submit = (): void => {
+        if (hasTooManyAttachments) {
+            return;
+        }
+
         post(
             transaction
                 ? route("transactions.update", transaction.id)
@@ -339,14 +378,15 @@ export const TransactionForm = ({
                     name="account_id"
                     accounts={accounts}
                     value={data.account_id}
-                    onChange={(value) =>
+                    onChange={(value) => {
+                        resetToCurrentRate();
                         setData((previous) => ({
                             ...previous,
                             account_id: value,
                             to_account_id:
                                 previous.to_account_id === value ? "" : previous.to_account_id,
-                        }))
-                    }
+                        }));
+                    }}
                     error={errors.account_id}
                 />
 
@@ -357,29 +397,62 @@ export const TransactionForm = ({
                         emptyLabel="Choose an account"
                         accounts={accounts.filter((account) => account.value !== data.account_id)}
                         value={data.to_account_id}
-                        onChange={(value) => setData("to_account_id", value)}
+                        onChange={(value) => {
+                            resetToCurrentRate();
+                            setData("to_account_id", value);
+                        }}
                         error={errors.to_account_id}
                     />
                 )}
             </div>
 
             {isBetweenCurrencies && (
-                <div className="flex flex-col gap-2">
+                <div className="grid items-start gap-6 sm:grid-cols-2">
+                    <div className="flex flex-col gap-2">
+                        <NumberInput
+                            label={`Exchange rate (1 ${currency} in ${toCurrency})`}
+                            name="exchange_rate"
+                            decimalScale={10}
+                            value={rate}
+                            onChange={(value) => {
+                                if (value === rate) {
+                                    return;
+                                }
+
+                                setCustomRate(value);
+                                setIsReceivedEdited(false);
+                            }}
+                            placeholder="No rate"
+                        />
+                        {hasCurrentRate && !isCurrentRate && (
+                            <button
+                                type="button"
+                                onClick={resetToCurrentRate}
+                                className="cursor-pointer self-start text-sm text-primary tabular-nums underline-offset-4 hover:underline"
+                            >
+                                Reset to 1 {currency} ={" "}
+                                {formatNumber(currentRate, currentRate >= 1 ? 4 : 8)} {toCurrency}
+                            </button>
+                        )}
+                    </div>
                     <AmountInput
                         label="They receive"
                         name="to_amount"
                         currency={toCurrency}
-                        value={data.to_amount}
-                        onChange={(value) => setData("to_amount", value)}
+                        value={toAmount}
+                        onChange={(value) => {
+                            if (value === toAmount) {
+                                return;
+                            }
+
+                            setCustomRate(null);
+                            setIsReceivedEdited(true);
+                            setData("to_amount", value);
+                        }}
                         error={errors.to_amount}
                         required
                         placeholder="e.g. 12,150.00"
                     />
-                    {rate !== null && (
-                        <p className="text-sm text-muted-foreground tabular-nums">
-                            1 {currency} = {formatNumber(rate, 4)} {toCurrency}
-                        </p>
-                    )}
                 </div>
             )}
 
@@ -445,7 +518,7 @@ export const TransactionForm = ({
                     />
 
                     <AttachmentsInput
-                        hint="Receipts, bills or any other file, up to 20 MB each"
+                        hint={`Receipts, bills or any other file. Up to ${MAX_ATTACHMENTS} files, 20 MB each`}
                         error={attachmentsError}
                         storedFiles={storedAttachments}
                         newFiles={data.attachments}

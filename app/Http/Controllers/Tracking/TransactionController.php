@@ -78,8 +78,8 @@ class TransactionController extends Controller
         $transactions = (clone $query)
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])
             ->withCount("splits")
-            ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at"))
-            ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at"))
+            ->when($filters["sort"] === "latest", fn (Builder $q) => $q->orderByDesc("occurred_at")->orderByDesc("created_at")->orderByDesc("id"))
+            ->when($filters["sort"] === "oldest", fn (Builder $q) => $q->orderBy("occurred_at")->orderBy("created_at")->orderBy("id"))
             ->when($filters["sort"] === "amount_desc", fn (Builder $q) => $q->orderByDesc("amount")->orderByDesc("occurred_at")->orderBy("id"))
             ->when($filters["sort"] === "amount_asc", fn (Builder $q) => $q->orderBy("amount")->orderByDesc("occurred_at")->orderBy("id"))
             ->paginate(50)
@@ -133,11 +133,15 @@ class TransactionController extends Controller
             "topCategories" => $this->topCategories($request->user()),
             "suggestions" => $this->categorySuggestions($request->user()),
             "template" => $this->template($request),
+            "rates" => $request->user()->exchangeRatesToBase(),
         ]);
     }
 
     /**
      * Store a newly created resource in storage.
+     *
+     * The attachments are saved together with the transaction, so when one can't be stored nothing
+     * is created and trying again doesn't make a second transaction.
      */
     public function store(StoreTransactionRequest $request): RedirectResponse
     {
@@ -145,22 +149,23 @@ class TransactionController extends Controller
 
         $transaction = DB::transaction(function () use ($request, $validated): Transaction {
             if ($validated["type"] === "transfer") {
-                return $this->saveTransfer($request->user(), $validated);
+                $transaction = $this->saveTransfer($request->user(), $validated);
+            } else {
+                $transaction = $request->user()->transactions()->create([
+                    ...$this->sharedAttributes($validated),
+                    "type" => $validated["type"],
+                    "account_id" => $validated["account_id"],
+                    "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
+                ]);
+
+                $this->saveSplits($transaction, $validated["splits"] ?? []);
             }
 
-            $transaction = $request->user()->transactions()->create([
-                ...$this->sharedAttributes($validated),
-                "type" => $validated["type"],
-                "account_id" => $validated["account_id"],
-                "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
-            ]);
-
-            $this->saveSplits($transaction, $validated["splits"] ?? []);
+            $this->saveAttachments($request, $transaction, []);
 
             return $transaction;
         });
 
-        $this->saveAttachments($request, $transaction, []);
         $this->saveTags($request, $transaction);
         Budget::notifyIfCrossed($request->user(), Carbon::today(Timezone::of($request)));
 
@@ -203,6 +208,7 @@ class TransactionController extends Controller
             "accounts" => $this->accountOptions($request->user()),
             "categories" => $this->categoryOptions($request->user()),
             "tags" => Tag::optionsFor($request->user()),
+            "rates" => $request->user()->exchangeRatesToBase(),
         ]);
     }
 
@@ -243,6 +249,7 @@ class TransactionController extends Controller
                 "account_id" => $validated["account_id"],
                 "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
                 "transaction_id" => null,
+                "exchange_rate" => null,
             ])->save();
 
             $this->saveSplits($transaction, $validated["splits"] ?? []);
@@ -285,13 +292,18 @@ class TransactionController extends Controller
      *
      * The outgoing side is an expense on the source account and the incoming
      * side is income on the destination account.
-     * Between currencies, the incoming side gets to_amount, what arrived in its currency.
+     * Between currencies, the incoming side gets to_amount, what arrived in its currency, and both
+     * sides get the rate the two amounts give.
      *
      * @param  array<string, mixed>  $validated
      */
     private function saveTransfer(User $user, array $validated, ?Transaction $outgoing = null, ?Transaction $incoming = null): Transaction
     {
-        $attributes = [...$this->sharedAttributes($validated), "category_id" => null];
+        $attributes = [
+            ...$this->sharedAttributes($validated),
+            "category_id" => null,
+            "exchange_rate" => isset($validated["to_amount"]) ? Decimal::rate(Decimal::from($validated["to_amount"]), Decimal::from($validated["amount"])) : null,
+        ];
 
         $outgoing ??= new Transaction;
         $outgoing->fill([...$attributes, "type" => TransactionType::Expense, "account_id" => $validated["account_id"]]);

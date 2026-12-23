@@ -38,9 +38,9 @@ class UserDataArchive
                 throw new RuntimeException('The data archive could not be created.');
             }
 
-            foreach ($this->records() as $name => $query) {
+            foreach ($this->records() as $name => $records) {
                 $csvPaths[] = $csvPath = $this->temporaryPath();
-                $this->writeCsv($csvPath, $query);
+                $this->writeCsv($csvPath, $records);
                 $this->add($zip, $csvPath, "{$name}.csv");
             }
 
@@ -61,11 +61,11 @@ class UserDataArchive
     }
 
     /**
-     * Get the query behind each CSV file, keyed by the file's name.
+     * Get the query or rows behind each CSV file, keyed by the file's name.
      *
      * Columns are listed one by one, so a secret such as a password hash is never included by accident.
      *
-     * @return array<string, Builder>
+     * @return array<string, Builder|list<array<string, string>>>
      */
     private function records(): array
     {
@@ -73,7 +73,7 @@ class UserDataArchive
 
         return [
             'profile' => DB::table('users')->where('id', $this->user->id)
-                ->select(['id', 'name', 'email', 'email_verified_at', 'currency', 'hide_amounts', 'two_factor_confirmed_at', 'created_at', 'updated_at']),
+                ->select(['id', 'name', 'email', 'email_verified_at', 'currency', 'hide_amounts', 'auto_exchange_rates', 'two_factor_confirmed_at', 'created_at', 'updated_at']),
             'accounts' => $this->owned('accounts')
                 ->select(['id', 'name', 'type', 'currency', 'opening_balance', 'description', 'color', 'icon', 'archived_at', ...$dates]),
             'categories' => $this->owned('categories')
@@ -81,7 +81,7 @@ class UserDataArchive
             'tags' => $this->owned('tags')
                 ->select(['id', 'name', 'description', 'color', ...$dates]),
             'transactions' => $this->withNames($this->owned('transactions'), 'transactions')
-                ->addSelect($this->columns('transactions', ['transaction_id as transfer_transaction_id', 'recurring_transaction_id', 'type', 'amount', 'occurred_at', 'description', ...$dates])),
+                ->addSelect($this->columns('transactions', ['transaction_id as transfer_transaction_id', 'recurring_transaction_id', 'type', 'amount', 'exchange_rate', 'occurred_at', 'description', ...$dates])),
             'transaction-splits' => DB::table('transaction_splits')
                 ->join('transactions', 'transactions.id', '=', 'transaction_splits.transaction_id')
                 ->leftJoin('categories', 'categories.id', '=', 'transaction_splits.category_id')
@@ -101,8 +101,7 @@ class UserDataArchive
                 ->addSelect($this->columns('budgets', ['amount', 'currency', 'period', 'starts_on', 'archived_at', ...$dates])),
             'recurring-transactions' => $this->withNames($this->owned('recurring_transactions'), 'recurring_transactions')
                 ->addSelect($this->columns('recurring_transactions', ['type', 'amount', 'description', 'frequency', 'interval', 'starts_on', 'next_on', 'ends_on', 'timezone', 'auto_create', 'due_at', 'archived_at', ...$dates])),
-            'exchange-rates' => $this->owned('exchange_rates')
-                ->select(['id', 'currency', 'base_currency', 'rate', ...$dates]),
+            'exchange-rates' => $this->exchangeRates(),
             'files' => $this->owned('files')
                 ->select(['id', 'name', 'collection'])
                 ->selectRaw("replace(fileable_type, ?, '') as attached_to", ['App\\Models\\'])
@@ -120,6 +119,22 @@ class UserDataArchive
                 ->where('user_id', $this->user->id)
                 ->select(['ip_address', 'user_agent', 'last_activity']),
         ];
+    }
+
+    /**
+     * Get the exchange rates the user entered, one row for each.
+     *
+     * @return list<array{currency: string, rate_per_usd: string}>
+     */
+    private function exchangeRates(): array
+    {
+        $rows = [];
+
+        foreach ($this->user->exchange_rates ?? [] as $currency => $rate) {
+            $rows[] = ['currency' => $currency, 'rate_per_usd' => $rate];
+        }
+
+        return $rows;
     }
 
     /**
@@ -153,10 +168,11 @@ class UserDataArchive
     }
 
     /**
-     * Write the rows of a query to a CSV file, reading them one at a time. A query without rows gives
-     * an empty file.
+     * Write rows to a CSV file, reading the ones of a query one at a time. No rows gives an empty file.
+     *
+     * @param  Builder|list<array<string, string>>  $records
      */
-    private function writeCsv(string $path, Builder $query): void
+    private function writeCsv(string $path, Builder|array $records): void
     {
         $output = fopen($path, 'w');
 
@@ -166,7 +182,7 @@ class UserDataArchive
 
         $hasHeader = false;
 
-        foreach ($query->cursor() as $row) {
+        foreach ($records instanceof Builder ? $records->cursor() : $records as $row) {
             $values = (array) $row;
 
             if (! $hasHeader) {

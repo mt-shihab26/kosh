@@ -17,6 +17,7 @@ export type TUser = {
     email_verified_at: string | null;
     hide_amounts: boolean;
     currency: TCurrency;
+    auto_exchange_rates: boolean;
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
@@ -59,6 +60,7 @@ export type TTransaction = {
     recurring_transaction_id: string | null;
     type: TTransactionType;
     amount: string;
+    exchange_rate: string | null;
     occurred_at: string;
     description: string | null;
     created_at: string;

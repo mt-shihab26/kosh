@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\Account;
 use App\Models\Budget;
@@ -10,6 +11,7 @@ use App\Models\RecurringTransaction;
 use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -106,13 +108,18 @@ class TrashController extends Controller
         return match (true) {
             $model instanceof Transaction => $this->deletedAccount($model->account_id)
                 ?? $this->deletedCategory($model->category_id)
+                ?? $this->deletedCategory($model->splits()->whereIn('category_id', Category::onlyTrashed()->select('id'))->value('category_id'))
                 ?? $this->deletedAccount(Transaction::onlyTrashed()->where('transaction_id', $model->id)->value('account_id')),
             $model instanceof RecurringTransaction => $this->deletedAccount($model->account_id)
                 ?? $this->deletedCategory($model->category_id),
+            $model instanceof Account => $this->deletedCategory(RecurringTransaction::onlyTrashed()
+                ->where('account_id', $model->id)
+                ->where('deleted_at', $model->deleted_at)
+                ->whereIn('category_id', Category::onlyTrashed()->select('id'))
+                ->value('category_id')),
             $model instanceof Category => $this->deletedCategory($model->category_id),
             $model instanceof Budget => $this->deletedCategory($model->category_id) ?? $this->takenBudget($model),
-            $model instanceof Tag => $this->takenTagName($model),
-            default => null,
+            default => $this->takenTagName($model),
         };
     }
 
@@ -163,8 +170,8 @@ class TrashController extends Controller
     }
 
     /**
-     * Get the user's deleted transactions. The other side of a transfer goes and comes back with the
-     * side it was entered on, so only that side is listed.
+     * Get the user's deleted transactions. Both sides of a transfer go and come back together, so
+     * only the side the money left is listed.
      *
      * @return array<int, array{id: string, title: string, detail: string, deleted_at: string}>
      */
@@ -172,13 +179,25 @@ class TrashController extends Controller
     {
         return Transaction::onlyTrashed()
             ->where('user_id', $user->id)
-            ->whereNull('transaction_id')
-            ->with(['account' => fn ($query) => $query->withTrashed(), 'category' => fn ($query) => $query->withTrashed()])
+            ->where(fn (Builder $query) => $query
+                ->whereNull('transaction_id')
+                ->orWhere(fn (Builder $query) => $query
+                    ->where('type', TransactionType::Expense)
+                    ->whereHas('transaction', fn (Builder $query) => $query->withTrashed()->whereNotNull('transaction_id'))))
+            ->with([
+                'account' => fn ($query) => $query->withTrashed(),
+                'category' => fn ($query) => $query->withTrashed(),
+                'transaction' => fn ($query) => $query->withTrashed(),
+                'transaction.account' => fn ($query) => $query->withTrashed(),
+            ])
             ->latest('deleted_at')
             ->get()
             ->map(fn (Transaction $transaction): array => $this->item(
                 $transaction,
-                $transaction->description ?? $transaction->category->name ?? $transaction->type->label(),
+                $transaction->description
+                    ?? ($transaction->transaction !== null ? "Transfer to {$transaction->transaction->account->name}" : null)
+                    ?? $transaction->category->name
+                    ?? $transaction->type->label(),
                 "{$transaction->account->currency->value} {$transaction->amount} · {$transaction->account->name} · {$transaction->occurred_at->toFormattedDateString()}",
             ))
             ->all();

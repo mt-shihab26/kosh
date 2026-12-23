@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Enums\Currency;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
@@ -28,8 +29,11 @@ class UserFactory extends Factory
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => static::$password ??= Hash::make('password'),
+            'password' => static::$password ??= Hash::make('password', ['rounds' => 4]),
             'remember_token' => Str::random(10),
+            'currency' => Currency::Bdt,
+            'auto_exchange_rates' => true,
+            'exchange_rates' => null,
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
@@ -43,6 +47,20 @@ class UserFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'email_verified_at' => null,
+        ]);
+    }
+
+    /**
+     * Indicate that the user turned automatic exchange rates off and entered their own, each what 1 USD
+     * is worth in that currency.
+     *
+     * @param  array<string, numeric-string>  $rates
+     */
+    public function withOwnExchangeRates(array $rates = ['BDT' => '121.5']): static
+    {
+        return $this->state(fn (array $attributes) => [
+            'auto_exchange_rates' => false,
+            'exchange_rates' => $rates,
         ]);
     }
 

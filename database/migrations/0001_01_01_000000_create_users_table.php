@@ -21,6 +21,8 @@ return new class extends Migration
             $table->string('password');
             $table->boolean('hide_amounts')->default(false);
             $table->string('currency', 3)->default(Currency::Bdt->value);
+            $table->boolean('auto_exchange_rates')->default(true);
+            $table->json('exchange_rates')->nullable();
             $table->timestamp('guide_dismissed_at')->nullable();
             $table->text('two_factor_secret')->nullable();
             $table->text('two_factor_recovery_codes')->nullable();

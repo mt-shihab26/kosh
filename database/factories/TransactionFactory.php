@@ -22,14 +22,14 @@ class TransactionFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'account_id' => fn (array $attributes) => Account::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Account::factory()->state(['user_id' => $attributes['user_id']]),
             'category_id' => fn (array $attributes) => Category::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Category::factory()->state(['user_id' => $attributes['user_id']]),
             'transaction_id' => null,
             'type' => TransactionType::Expense,
-            'amount' => $this->amountFor(TransactionType::Expense),
+            'exchange_rate' => null,
             'occurred_at' => fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d H:i:00'),
-            'description' => fake()->optional()->sentence(3),
+            ...$this->detailsFor(TransactionType::Expense),
         ];
     }
 
@@ -85,24 +85,46 @@ class TransactionFactory extends Factory
     }
 
     /**
-     * Set the transaction type along with a realistic amount for it.
+     * Set the transaction type along with a description and a realistic amount for it.
      */
     private function ofType(TransactionType $type): static
     {
         return $this->state(fn (array $attributes) => [
             'type' => $type,
-            'amount' => $this->amountFor($type),
+            ...$this->detailsFor($type),
         ]);
     }
 
     /**
-     * Get a realistic amount for the type.
+     * Get a description and an amount that suit each other.
+     *
+     * @return array{description: string, amount: string}
      */
-    private function amountFor(TransactionType $type): string
+    private function detailsFor(TransactionType $type): array
     {
-        return match ($type) {
-            TransactionType::Income => (string) fake()->randomFloat(2, 5000, 80000),
-            TransactionType::Expense => (string) fake()->randomFloat(2, 50, 5000),
-        };
+        [$description, $min, $max] = fake()->randomElement(match ($type) {
+            TransactionType::Income => [
+                ['Salary', 60000, 180000],
+                ['Eid bonus', 30000, 90000],
+                ['Freelance project', 15000, 80000],
+                ['Savings interest', 500, 5000],
+            ],
+            TransactionType::Expense => [
+                ['Rickshaw fare', 30, 120],
+                ['Pathao ride', 90, 350],
+                ['Lunch', 120, 300],
+                ['Foodpanda', 250, 900],
+                ['Kacha bazar', 300, 1500],
+                ['Shwapno', 800, 4500],
+                ['Mobile recharge', 100, 500],
+                ['Medicine', 80, 900],
+                ['Electricity bill', 1200, 4000],
+            ],
+        });
+
+        return [
+            'description' => $description,
+            'amount' => fake()->numberBetween($min, $max).'.00',
+        ];
     }
 }

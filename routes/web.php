@@ -111,8 +111,8 @@ Route::prefix('/space')->middleware('auth')->group(function () {
 
         Route::prefix('/profile')->group(function () {
             Route::get('/', [ProfileController::class, 'edit'])->name('settings.profile.edit');
-            Route::patch('/', [ProfileController::class, 'update'])->name('settings.profile.update');
-            Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('settings.profile.destroy');
+            Route::patch('/', [ProfileController::class, 'update'])->middleware('throttle:6,1')->name('settings.profile.update');
+            Route::delete('/', [ProfileController::class, 'destroy'])->middleware(['verified', 'throttle:6,1'])->name('settings.profile.destroy');
         });
 
         Route::get('/data-download', [DataDownloadController::class, 'show'])->middleware(['verified', 'throttle:6,1'])->name('settings.data-download');
@@ -157,6 +157,7 @@ Route::prefix('/space')->middleware('auth')->group(function () {
             Route::get('/', [CurrencyController::class, 'edit'])->name('currency.edit');
             Route::patch('/', [CurrencyController::class, 'update'])->name('currency.update');
             Route::put('/rates', [CurrencyController::class, 'updateRates'])->name('currency.rates.update');
+            Route::patch('/auto-rates', [CurrencyController::class, 'updateAutoRates'])->name('currency.auto-rates.update');
             Route::patch('/appearance', [CurrencyController::class, 'updateAppearance'])->name('currency.appearance.update');
         });
 

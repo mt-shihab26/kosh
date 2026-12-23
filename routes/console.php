@@ -1,14 +1,9 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
-
-Schedule::command('files:prune')->daily();
-Schedule::command('notifications:prune')->daily();
-Schedule::command('recurring-transactions:process')->hourly();
-Schedule::command('users:prune')->daily();
+Schedule::command('exchange-rates:fetch')->everyTwoHours(); // Every 2 hours, on the hour
+Schedule::command('recurring-transactions:process')->hourlyAt(5); // Every hour, at 5 minutes past
+Schedule::command('files:prune')->dailyAt('20:30'); // Every day at 20:30, in the app's configured timezone
+Schedule::command('notifications:prune')->dailyAt('21:30'); // Every day at 21:30, in the app's configured timezone
+Schedule::command('users:prune')->dailyAt('22:30'); // Every day at 22:30, in the app's configured timezone

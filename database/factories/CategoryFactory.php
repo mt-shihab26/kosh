@@ -21,7 +21,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'category_id' => null,
             'name' => $this->randomName(),
             'color' => fake()->optional()->randomElement(Color::cases()),
@@ -58,9 +58,9 @@ class CategoryFactory extends Factory
     private function randomName(): string
     {
         return fake()->randomElement([
-            'Food', 'Groceries', 'Transport', 'Rent', 'Utilities', 'Internet',
-            'Mobile Recharge', 'Healthcare', 'Education', 'Shopping',
-            'Entertainment', 'Travel', 'Salary', 'Freelance', 'Gifts',
+            'Tiffin', 'House Help', 'Drinking Water', 'Bike Servicing', 'Pet Care',
+            'Gardening', 'Photography', 'Cricket', 'Online Courses', 'Mosque Fund',
+            'Village Home', 'Office Snacks', 'Laundry', 'Newspaper', 'Tuition Income',
         ]);
     }
 }

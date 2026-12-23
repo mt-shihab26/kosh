@@ -1,13 +1,11 @@
 <?php
 
 use App\Enums\Currency;
-use App\Models\ExchangeRate;
 use App\Models\User;
 
 describe('User::toBaseCurrency', function () {
     it('adds up amounts in the default currency using the user\'s rates', function () {
-        $user = User::factory()->create();
-        ExchangeRate::factory()->for($user)->create(['currency' => Currency::Usd, 'rate' => '121.5']);
+        $user = User::factory()->create(['auto_exchange_rates' => false, 'exchange_rates' => ['BDT' => '121.5']]);
 
         $total = $user->toBaseCurrency(['BDT' => '1000.00', 'USD' => '10.00']);
 
@@ -22,18 +20,17 @@ describe('User::toBaseCurrency', function () {
         expect($total)->toBe(['currency' => 'BDT', 'amount' => '1000.00', 'missing' => ['EUR']]);
     });
 
-    it('ignores rates entered against another default currency', function () {
-        $user = User::factory()->create(['currency' => Currency::Eur]);
-        ExchangeRate::factory()->for($user)->create(['currency' => Currency::Usd, 'base_currency' => Currency::Bdt, 'rate' => '121.5']);
+    it('uses the same rates with another default currency', function () {
+        $user = User::factory()->create(['currency' => Currency::Eur, 'auto_exchange_rates' => false, 'exchange_rates' => ['BDT' => '120', 'EUR' => '0.8']]);
 
-        $total = $user->toBaseCurrency(['EUR' => '10.00', 'USD' => '10.00']);
+        $total = $user->toBaseCurrency(['EUR' => '10.00', 'USD' => '10.00', 'BDT' => '300.00']);
 
-        expect($total)->toBe(['currency' => 'EUR', 'amount' => '10.00', 'missing' => ['USD']]);
+        expect($total)->toBe(['currency' => 'EUR', 'amount' => '20.00', 'missing' => []]);
     });
 
     it('does not use another user\'s rates', function () {
         $user = User::factory()->create();
-        ExchangeRate::factory()->create(['currency' => Currency::Usd, 'rate' => '121.5']);
+        User::factory()->create(['auto_exchange_rates' => false, 'exchange_rates' => ['BDT' => '121.5']]);
 
         $total = $user->toBaseCurrency(['USD' => '10.00']);
 
@@ -49,8 +46,7 @@ describe('User::combinedBalance', function () {
     });
 
     it('combines balances and what is owed in the default currency', function () {
-        $user = User::factory()->create();
-        ExchangeRate::factory()->for($user)->create(['currency' => Currency::Usd, 'rate' => '121.5']);
+        $user = User::factory()->create(['auto_exchange_rates' => false, 'exchange_rates' => ['BDT' => '121.5']]);
 
         $combined = $user->combinedBalance(['BDT' => '5000.00', 'USD' => '10.00'], ['BDT' => '-1000.00']);
 

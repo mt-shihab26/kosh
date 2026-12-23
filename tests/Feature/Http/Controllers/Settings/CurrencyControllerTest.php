@@ -1,13 +1,9 @@
 <?php
 
 use App\Enums\Currency;
-use App\Models\ExchangeRate;
 use App\Models\User;
 
 use function Pest\Laravel\actingAs;
-use function Pest\Laravel\assertDatabaseCount;
-use function Pest\Laravel\assertDatabaseHas;
-use function Pest\Laravel\assertSoftDeleted;
 
 describe('currency.update', function () {
     it('saves the default currency', function () {
@@ -30,47 +26,44 @@ describe('currency.update', function () {
 });
 
 describe('currency.rates.update', function () {
-    it('saves rates against the user\'s default currency', function () {
-        $user = User::factory()->create();
+    it('saves what 1 USD is worth in each currency', function () {
+        $user = User::factory()->create(['auto_exchange_rates' => false]);
 
-        $response = actingAs($user)->put(route('currency.rates.update'), ['rates' => ['USD' => '121.5', 'EUR' => '']]);
+        $response = actingAs($user)->put(route('currency.rates.update'), ['rates' => ['BDT' => '121.50', 'EUR' => '']]);
 
         $response->assertRedirect(route('currency.edit'))->assertSessionHas('success', 'Exchange rates saved.');
-        assertDatabaseHas('exchange_rates', ['user_id' => $user->id, 'currency' => 'USD', 'base_currency' => 'BDT', 'rate' => '121.500000']);
-        assertDatabaseCount('exchange_rates', 1);
+        expect($user->refresh()->exchange_rates)->toBe(['BDT' => '121.5']);
     });
 
     it('removes a rate left empty', function () {
-        $user = User::factory()->create();
-        $rate = ExchangeRate::factory()->for($user)->create(['currency' => Currency::Usd]);
+        $user = User::factory()->create(['auto_exchange_rates' => false, 'exchange_rates' => ['BDT' => '121.5', 'EUR' => '0.9']]);
 
-        actingAs($user)->put(route('currency.rates.update'), ['rates' => ['USD' => '']]);
+        actingAs($user)->put(route('currency.rates.update'), ['rates' => ['EUR' => '']]);
 
-        assertSoftDeleted($rate);
+        expect($user->refresh()->exchange_rates)->toBe(['BDT' => '121.5']);
     });
 
     it('rejects a currency the app does not support', function () {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['auto_exchange_rates' => false]);
 
         $response = actingAs($user)->put(route('currency.rates.update'), ['rates' => ['XYZ' => '2']]);
 
         $response->assertSessionHasErrors('rates');
-        assertDatabaseCount('exchange_rates', 0);
+        expect($user->refresh()->exchange_rates)->toBeNull();
     });
 
     it('rejects a rate of zero', function () {
-        $user = User::factory()->create();
+        $user = User::factory()->create(['auto_exchange_rates' => false]);
 
-        $response = actingAs($user)->put(route('currency.rates.update'), ['rates' => ['USD' => '0']]);
+        $response = actingAs($user)->put(route('currency.rates.update'), ['rates' => ['BDT' => '0']]);
 
-        $response->assertSessionHasErrors('rates.USD');
-        assertDatabaseCount('exchange_rates', 0);
+        $response->assertSessionHasErrors('rates.BDT');
+        expect($user->refresh()->exchange_rates)->toBeNull();
     });
 
     it('redirects guests to the login page', function () {
-        $response = $this->put(route('currency.rates.update'), ['rates' => ['USD' => '121.5']]);
+        $response = $this->put(route('currency.rates.update'), ['rates' => ['BDT' => '121.5']]);
 
         $response->assertRedirect(route('login'));
-        assertDatabaseCount('exchange_rates', 0);
     });
 });
