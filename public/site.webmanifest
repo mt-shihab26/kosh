@@ -34,12 +34,16 @@
         {
             "name": "New transaction",
             "url": "/space/tracking/transactions/create",
-            "icons": [{ "src": "/shortcut-new-transaction.png", "sizes": "96x96", "type": "image/png" }]
+            "icons": [
+                { "src": "/shortcut-new-transaction.png", "sizes": "96x96", "type": "image/png" }
+            ]
         },
         {
             "name": "Transactions",
             "url": "/space/tracking/transactions",
-            "icons": [{ "src": "/shortcut-transactions.png", "sizes": "96x96", "type": "image/png" }]
+            "icons": [
+                { "src": "/shortcut-transactions.png", "sizes": "96x96", "type": "image/png" }
+            ]
         }
     ]
 }

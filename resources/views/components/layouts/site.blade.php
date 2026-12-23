@@ -12,11 +12,7 @@
     <meta name="theme-color" content="#c70036" />
     <link rel="canonical" href="{{ $canonical }}" />
 
-    <x-screens.site.link-preview
-        :title="$title"
-        :description="$description"
-        :url="$canonical"
-    />
+    <x-screens.site.link-preview :title="$title" :description="$description" :url="$canonical" />
 
     <title>{{ config('app.name') }} - {{ $title }}</title>
 

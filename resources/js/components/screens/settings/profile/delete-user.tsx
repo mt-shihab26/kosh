@@ -50,8 +50,8 @@ export const DeleteUser = () => {
                 <div className="relative space-y-0.5 text-destructive">
                     <p className="font-medium">Warning</p>
                     <p className="text-sm">
-                        You lose access right away, and your data is erased for good after 90
-                        days. To have it erased sooner,{" "}
+                        You lose access right away, and your data is erased for good after 90 days.
+                        To have it erased sooner,{" "}
                         <a
                             href={route("contact")}
                             target="_blank"

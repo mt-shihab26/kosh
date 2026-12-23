@@ -10,7 +10,10 @@ export const LegalLinks = ({ className }: { className?: string }) => {
     return (
         <nav
             aria-label="Legal"
-            className={cn("flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground", className)}
+            className={cn(
+                "flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground",
+                className,
+            )}
         >
             {links.map((link) => (
                 <a

@@ -19,7 +19,9 @@ self.addEventListener("activate", (event) => {
         caches
             .keys()
             .then((names) =>
-                Promise.all(names.filter((name) => name !== CACHE).map((name) => caches.delete(name))),
+                Promise.all(
+                    names.filter((name) => name !== CACHE).map((name) => caches.delete(name)),
+                ),
             )
             .then(() => self.clients.claim()),
     );
@@ -31,7 +33,9 @@ const trimAssets = async (cache) => {
     );
 
     await Promise.all(
-        assets.slice(0, Math.max(0, assets.length - MAX_ASSETS)).map((request) => cache.delete(request)),
+        assets
+            .slice(0, Math.max(0, assets.length - MAX_ASSETS))
+            .map((request) => cache.delete(request)),
     );
 };
 

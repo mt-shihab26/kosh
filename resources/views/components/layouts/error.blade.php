@@ -41,7 +41,7 @@
             justify-content: center;
             background: var(--background);
             color: var(--foreground);
-            font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+            font-family: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
             text-align: center;
         }
         svg {

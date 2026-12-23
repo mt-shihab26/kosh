@@ -35,8 +35,8 @@
 
         <x-screens.legal.section id="report" title="Report a security problem">
             <p>
-                Write to <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a> with "Security" in the subject. Say what you found and
-                how to repeat it.
+                Write to <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a> with "Security" in
+                the subject. Say what you found and how to repeat it.
             </p>
             <p>
                 Please test only with your own account, don't open or change other people's data, and give us time to

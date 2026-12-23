@@ -115,7 +115,9 @@
             let currentId = days[0]?.id;
 
             const update = () => {
-                const isAtBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+                const isAtBottom =
+                    window.scrollY > 0 &&
+                    window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
                 const day = isAtBottom
                     ? days.at(-1)
                     : (days.findLast((section) => section.getBoundingClientRect().top <= 120) ?? days[0]);

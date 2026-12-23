@@ -8,9 +8,8 @@
     >
         <x-screens.legal.section title="Who runs Kosh">
             <p>
-                Kosh is run by {{ config('legal.operator') }}, based in
-                {{ config('legal.country') }}. For any question about your data, write to
-                <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a>.
+                Kosh is run by {{ config('legal.operator') }}, based in {{ config('legal.country') }}. For any question
+                about your data, write to <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a>.
             </p>
         </x-screens.legal.section>
 
@@ -46,12 +45,12 @@
             <p>Other Kosh users can't see your records. These companies handle data for us so that Kosh can work:</p>
             <ul>
                 <li>
-                    <strong>Hosting:</strong> {{ config('legal.hosting_company') }} runs the servers that
-                    store your data.
+                    <strong>Hosting:</strong> {{ config('legal.hosting_company') }} runs the servers that store your
+                    data.
                 </li>
                 <li>
-                    <strong>Email:</strong> {{ config('legal.email_provider') }} delivers account emails,
-                    such as the ones that confirm your address or reset your password.
+                    <strong>Email:</strong> {{ config('legal.email_provider') }} delivers account emails, such as the
+                    ones that confirm your address or reset your password.
                 </li>
             </ul>
             <p>
@@ -61,8 +60,8 @@
 
         <x-screens.legal.section id="location" title="Where it is stored">
             <p>
-                Your data is stored in {{ config('legal.data_country') }}. If you live somewhere else, it is
-                kept outside your own country.
+                Your data is stored in {{ config('legal.data_country') }}. If you live somewhere else, it is kept
+                outside your own country.
             </p>
         </x-screens.legal.section>
 
@@ -75,8 +74,8 @@
                 <li><strong>A deleted account:</strong> erased for good after 90 days.</li>
                 <li><strong>Notifications:</strong> removed 90 days after you read them.</li>
                 <li>
-                    <strong>Backups:</strong> kept for up to {{ config('legal.backup_days') }} days, so
-                    erased data can stay in a backup for that long.
+                    <strong>Backups:</strong> kept for up to {{ config('legal.backup_days') }} days, so erased data can
+                    stay in a backup for that long.
                 </li>
             </ul>
         </x-screens.legal.section>
@@ -92,8 +91,9 @@
                     in one ZIP file. You can also export only your transactions as a CSV file.
                 </li>
                 <li>
-                    <strong>Ask us:</strong> write to <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a> if you can't do something
-                    yourself. We may ask you to prove the account is yours.
+                    <strong>Ask us:</strong> write to
+                    <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a> if you can't do
+                    something yourself. We may ask you to prove the account is yours.
                 </li>
             </ul>
         </x-screens.legal.section>
@@ -105,7 +105,8 @@
                 be used for a new account.
             </p>
             <p>
-                To have it erased sooner, write to <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a> from your account's email
+                To have it erased sooner, write to
+                <a href="mailto:{{ config('legal.email') }}">{{ config('legal.email') }}</a> from your account's email
                 address. Download a copy first if you want to keep your records.
             </p>
         </x-screens.legal.section>

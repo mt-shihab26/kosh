@@ -3,5 +3,5 @@
     <x-slot:actions>
         <button type="button" class="action primary" onclick="history.back()">Go back</button>
         <a href="{{ url('/') }}" class="action">Home page</a>
-    </x-slot>
+    </x-slot:actions>
 </x-layouts.error>
