@@ -1,7 +1,3 @@
-@php
-    $days = config('changelog');
-@endphp
-
 <x-layouts.site title="Changelog" description="What is new in Kosh: every feature and improvement, newest first.">
     <div class="mx-auto max-w-6xl px-4 pt-16 pb-28 sm:px-6 sm:pb-36 lg:pt-24 lg:pb-44">
         <h1 class="text-4xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">What's new in Kosh</h1>
@@ -46,6 +42,44 @@
                         </div>
                     </section>
                 @endforeach
+
+                @if ($days->hasPages())
+                    <nav
+                        aria-label="Changelog pages"
+                        class="mt-4 flex flex-wrap items-center gap-2 border-t-2 border-foreground pt-8 text-sm font-semibold"
+                    >
+                        @if ($days->previousPageUrl())
+                            <a
+                                href="{{ $days->previousPageUrl() }}"
+                                rel="prev"
+                                class="flex h-11 items-center border px-4 transition-colors hover:bg-muted"
+                            >Newer</a>
+                        @endif
+                        @foreach ($days->onEachSide(1)->linkCollection()->slice(1, -1) as $link)
+                            @if ($link['active'])
+                                <span
+                                    aria-current="page"
+                                    class="flex size-11 items-center justify-center bg-primary text-primary-foreground"
+                                >{{ $link['label'] }}</span>
+                            @elseif ($link['url'])
+                                <a
+                                    href="{{ $link['url'] }}"
+                                    aria-label="Page {{ $link['label'] }}"
+                                    class="flex size-11 items-center justify-center border transition-colors hover:bg-muted"
+                                >{{ $link['label'] }}</a>
+                            @else
+                                <span class="flex h-11 items-center px-1 text-muted-foreground">{{ $link['label'] }}</span>
+                            @endif
+                        @endforeach
+                        @if ($days->nextPageUrl())
+                            <a
+                                href="{{ $days->nextPageUrl() }}"
+                                rel="next"
+                                class="flex h-11 items-center border px-4 transition-colors hover:bg-muted"
+                            >Older</a>
+                        @endif
+                    </nav>
+                @endif
             </div>
         </div>
     </div>
@@ -57,7 +91,7 @@
             let currentId = days[0]?.id;
 
             const update = () => {
-                const isAtBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+                const isAtBottom = window.scrollY > 0 && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
                 const day = isAtBottom
                     ? days.at(-1)
                     : (days.findLast((section) => section.getBoundingClientRect().top <= 120) ?? days[0]);

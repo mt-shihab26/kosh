@@ -5,9 +5,16 @@ namespace App\Http\Controllers\Site;
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class HomeController extends Controller
 {
+    /**
+     * How many dates the changelog shows on one page.
+     */
+    private const int CHANGELOG_DATES_PER_PAGE = 5;
+
     /**
      * Show the public home page.
      */
@@ -17,11 +24,24 @@ class HomeController extends Controller
     }
 
     /**
-     * Show what is new in the app, newest first.
+     * Show what is new in the app, newest first, a few dates at a time.
      */
-    public function changelog(): View
+    public function changelog(Request $request): View
     {
-        return view('pages.changelog');
+        $days = collect(config()->array('changelog'));
+        $page = max(1, $request->integer('page', 1));
+
+        $paginator = new LengthAwarePaginator(
+            $days->forPage($page, self::CHANGELOG_DATES_PER_PAGE),
+            $days->count(),
+            self::CHANGELOG_DATES_PER_PAGE,
+            $page,
+            ['path' => route('changelog')],
+        );
+
+        abort_if($page > $paginator->lastPage(), 404);
+
+        return view('pages.changelog', ['days' => $paginator]);
     }
 
     /**
