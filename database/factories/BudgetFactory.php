@@ -22,7 +22,7 @@ class BudgetFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'category_id' => fn (array $attributes) => Category::where('user_id', $attributes['user_id'])->inRandomOrder()->first()->id ?? Category::factory()->state(['user_id' => $attributes['user_id']]),
             'amount' => (string) fake()->randomFloat(2, 1000, 30000),
             'period' => BudgetPeriod::Monthly,

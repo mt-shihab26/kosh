@@ -21,7 +21,7 @@ class CategoryFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'category_id' => null,
             'name' => $this->randomName(),
             'color' => fake()->optional()->randomElement(Color::cases()),

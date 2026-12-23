@@ -25,7 +25,7 @@ class AccountFactory extends Factory
         $type = fake()->randomElement([AccountType::Cash, AccountType::Bank, AccountType::Mfs]);
 
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'name' => $this->nameFor($type),
             'color' => fake()->optional()->randomElement(Color::cases()),
             'icon' => fake()->optional()->randomElement(Icon::cases()),

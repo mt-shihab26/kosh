@@ -20,7 +20,7 @@ class TagFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::inRandomOrder()->first()->id ?? User::factory(),
+            'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
             'name' => fake()->unique()->randomElement(['trip-2026', 'eid', 'wedding', 'office', 'reimbursable', 'gift', 'renovation', 'tax', 'shared', 'subscription']),
             'color' => fake()->optional()->randomElement(Color::cases()),
             'description' => fake()->optional()->sentence(),
