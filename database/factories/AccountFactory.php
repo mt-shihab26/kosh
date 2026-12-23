@@ -30,7 +30,7 @@ class AccountFactory extends Factory
             'color' => fake()->optional()->randomElement(Color::cases()),
             'icon' => fake()->optional()->randomElement(Icon::cases()),
             'type' => $type,
-            'opening_balance' => fake()->randomFloat(2, 0, 100000),
+            'opening_balance' => (string) (fake()->numberBetween(5, 500) * 100),
             'currency' => Currency::Bdt,
             'description' => fake()->optional()->sentence(),
             'archived_at' => null,
@@ -107,7 +107,7 @@ class AccountFactory extends Factory
     {
         return match ($type) {
             AccountType::Cash => fake()->randomElement(['Cash', 'Wallet', 'Petty Cash']),
-            AccountType::Bank => fake()->randomElement(['DBBL', 'BRAC Bank', 'City Bank', 'Eastern Bank']).' '.fake()->randomElement(['Savings', 'Current']),
+            AccountType::Bank => fake()->randomElement(['DBBL', 'BRAC Bank', 'City Bank', 'Eastern Bank', 'Islami Bank', 'Prime Bank']).' '.fake()->randomElement(['Savings', 'Current']),
             AccountType::Mfs => fake()->randomElement(['bKash', 'Nagad', 'Rocket', 'Upay']),
             AccountType::CreditCard => fake()->randomElement(['City Bank', 'EBL', 'BRAC Bank']).' Credit Card',
             AccountType::Loan => fake()->randomElement(['Home Loan', 'Car Loan', 'Personal Loan']),

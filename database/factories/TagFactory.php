@@ -21,7 +21,7 @@ class TagFactory extends Factory
     {
         return [
             'user_id' => fn () => User::inRandomOrder()->first()->id ?? User::factory(),
-            'name' => fake()->unique()->randomElement(['trip-2026', 'eid', 'wedding', 'office', 'reimbursable', 'gift', 'renovation', 'tax', 'shared', 'subscription']),
+            'name' => fake()->unique()->randomElement(['trip', 'eid', 'wedding', 'office', 'reimbursable', 'gift', 'renovation', 'tax', 'shared', 'subscription', 'freelance', 'village']),
             'color' => fake()->optional()->randomElement(Color::cases()),
             'description' => fake()->optional()->sentence(),
         ];

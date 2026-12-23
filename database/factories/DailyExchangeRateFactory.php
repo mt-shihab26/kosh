@@ -25,6 +25,17 @@ class DailyExchangeRateFactory extends Factory
     ];
 
     /**
+     * How much lower each rate was a year ago, as a share of it. SAR and AED are not here, since they are
+     * fixed to the US dollar.
+     */
+    private const array YEARLY_RISE = [
+        'BDT' => 0.024,
+        'EUR' => -0.015,
+        'GBP' => -0.01,
+        'INR' => 0.03,
+    ];
+
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -38,17 +49,19 @@ class DailyExchangeRateFactory extends Factory
     }
 
     /**
-     * Indicate that the rates are for the given day, each up to 1% away from the default ones. SAR and
-     * AED stay the same, since they are fixed to the US dollar.
+     * Indicate that the rates are for the given day. They drift slowly from day to day, and reach the
+     * default ones today. For example, 1 USD is about 122 BDT a year ago and 125.04 BDT today.
      */
     public function forDate(CarbonInterface $date): static
     {
+        $daysAgo = (int) $date->diffInDays(Carbon::today());
+
         return $this->state(fn (array $attributes) => [
             'date' => $date,
             'rates' => collect(self::RATES)
-                ->map(fn (string $rate, string $currency): string => in_array($currency, ['SAR', 'AED'], true)
-                    ? $rate
-                    : (string) round((float) $rate * fake()->randomFloat(4, 0.99, 1.01), 5))
+                ->map(fn (string $rate, string $currency): string => isset(self::YEARLY_RISE[$currency])
+                    ? (string) round((float) $rate * (1 - self::YEARLY_RISE[$currency] * $daysAgo / 365 + 0.002 * sin($daysAgo / 6)), 5)
+                    : $rate)
                 ->all(),
         ]);
     }

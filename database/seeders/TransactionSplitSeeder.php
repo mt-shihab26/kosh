@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Enums\TransactionType;
 use App\Models\Transaction;
 use App\Models\TransactionSplit;
 use App\Models\User;
@@ -16,33 +15,31 @@ class TransactionSplitSeeder extends Seeder
     /**
      * Run the database seeds.
      *
-     * Splits some of each user's expenses between two categories. The parts add up to the amount, and
-     * the transaction itself no longer has a category.
+     * Splits most supermarket trips between groceries and things for the home. The parts add up to the
+     * amount, and the transaction itself no longer has a category.
      */
     public function run(): void
     {
         User::all()->each(function (User $user): void {
-            $categoryIds = $user->categories()->whereNull('archived_at')->pluck('id');
+            $categoryIds = $user->categories()->whereNull('archived_at')->pluck('id', 'name');
 
-            if ($categoryIds->count() < 2) {
+            if (! $categoryIds->has(['Groceries', 'Home'])) {
                 return;
             }
 
             $user->transactions()
-                ->where('type', TransactionType::Expense)
-                ->whereNull('transaction_id')
-                ->inRandomOrder()
-                ->limit(20)
+                ->whereIn('description', TransactionSeeder::SUPERMARKETS)
+                ->oldest('occurred_at')
                 ->get()
+                ->filter(fn (): bool => fake()->boolean(70))
                 ->each(function (Transaction $transaction) use ($categoryIds): void {
-                    $firstAmount = bcdiv($transaction->amount, '3', 2);
-                    [$firstCategoryId, $secondCategoryId] = $categoryIds->random(2)->all();
+                    $homeAmount = bcdiv(bcmul($transaction->amount, (string) fake()->numberBetween(15, 35)), '100', 0);
 
                     $transaction->update(['category_id' => null]);
 
                     TransactionSplit::factory()->for($transaction)->createMany([
-                        ['category_id' => $firstCategoryId, 'amount' => $firstAmount],
-                        ['category_id' => $secondCategoryId, 'amount' => bcsub($transaction->amount, $firstAmount, 2)],
+                        ['category_id' => $categoryIds['Groceries'], 'amount' => bcsub($transaction->amount, $homeAmount, 2)],
+                        ['category_id' => $categoryIds['Home'], 'amount' => $homeAmount],
                     ]);
                 });
         });

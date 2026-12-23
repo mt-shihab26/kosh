@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\FileCollection;
+use App\Enums\TransactionType;
 use App\Models\File;
 use App\Models\Transaction;
 use App\Models\User;
@@ -17,16 +18,19 @@ class FileSeeder extends Seeder
     /**
      * Run the database seeds.
      *
-     * Attaches a receipt image to some of each user's latest transactions. The images are really
+     * Attaches a receipt image to each user's latest larger purchases by card. The images are really
      * stored, so they open in the app.
      */
     public function run(): void
     {
         User::all()->each(function (User $user): void {
             $user->transactions()
+                ->whereRelation('account', 'name', 'City Bank Credit Card')
+                ->where('type', TransactionType::Expense)
                 ->whereNull('transaction_id')
+                ->where('amount', '>=', 2500)
                 ->latest('occurred_at')
-                ->limit(5)
+                ->limit(8)
                 ->get()
                 ->each(fn (Transaction $transaction): File => File::saveUpload(
                     $transaction,

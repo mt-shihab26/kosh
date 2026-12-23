@@ -2,125 +2,573 @@
 
 namespace Database\Seeders;
 
-use App\Enums\Currency;
+use App\Enums\TransactionType;
 use App\Models\Account;
+use App\Models\DailyExchangeRate;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Support\Decimal;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Seeder;
+use IntlDateFormatter;
 
+/**
+ * The year so far of a software engineer in Dhaka: a salary, some freelance work in dollars, and
+ * everyday spending that follows the working week, Ramadan and the two Eids.
+ *
+ * @phpstan-type TEvent array{account: string, type: TransactionType, amount: numeric-string, category: string|null, description: string|null, at: CarbonImmutable, isSaved: bool}
+ */
 class TransactionSeeder extends Seeder
 {
     use WithoutModelEvents;
+
+    /**
+     * The supermarkets, whose trips TransactionSplitSeeder splits between categories.
+     */
+    public const array SUPERMARKETS = ['Shwapno', 'Agora', 'Meena Bazar', 'Unimart'];
+
+    private const string TIMEZONE = 'Asia/Dhaka';
+
+    private const string WALLET = 'Wallet';
+
+    private const string BANK = 'BRAC Bank Savings';
+
+    private const string BKASH = 'bKash';
+
+    private const string CARD = 'City Bank Credit Card';
+
+    private const string PAYONEER = 'Payoneer';
+
+    private const string CARD_LIMIT = '150000';
+
+    private const string SANCHAYAPATRA_PRICE = '200000';
+
+    /**
+     * The user's accounts, keyed by name.
+     *
+     * @var Collection<string, Account>
+     */
+    private Collection $accounts;
+
+    /**
+     * The ids of the user's categories, keyed by name.
+     *
+     * @var array<string, string>
+     */
+    private array $categoryIds;
+
+    /**
+     * What each account holds at the point the year has been built up to, keyed by name.
+     *
+     * @var array<string, numeric-string>
+     */
+    private array $balances;
+
+    /**
+     * What 1 USD was worth in taka on each day, keyed by date.
+     *
+     * @var array<string, numeric-string>
+     */
+    private array $dollarRates;
+
+    /**
+     * The months in which savings certificates were bought. Each pays profit every three months.
+     *
+     * @var list<int>
+     */
+    private array $sanchayapatraMonths;
+
+    /**
+     * The transactions waiting to be inserted together.
+     *
+     * @var list<array<string, mixed>>
+     */
+    private array $rows;
 
     /**
      * Run the database seeds.
      */
     public function run(): void
     {
-        User::all()->each(function (User $user): void {
-            $accounts = $user->accounts()->whereNull('archived_at')->get();
-            $categoryIds = $user->categories()->pluck('id')->all();
+        $this->dollarRates = DailyExchangeRate::query()
+            ->get()
+            ->mapWithKeys(fn (DailyExchangeRate $day): array => [$day->date->toDateString() => $day->rates['BDT']])
+            ->all();
 
-            [$takaAccounts, $foreignAccounts] = $accounts->partition(fn (Account $account): bool => $account->currency === Currency::Bdt);
-
-            $takaAccounts->each(fn (Account $account) => $this->createEveryday($account, $categoryIds));
-            $foreignAccounts->each(fn (Account $account) => $this->createForeign($account, $categoryIds));
-
-            if ($takaAccounts->count() >= 2) {
-                foreach (range(1, 3) as $ignored) {
-                    [$from, $to] = $takaAccounts->random(2)->all();
-                    $amount = Decimal::from(fake()->randomFloat(2, 500, 20000));
-
-                    $this->createTransfer($from, $to, $amount, $amount);
-                }
-            }
-
-            if ($takaAccounts->isNotEmpty()) {
-                $foreignAccounts->each(fn (Account $account) => $this->createForeignTransfers($account, $takaAccounts->first()));
-            }
-        });
+        User::all()->each(fn (User $user) => $this->createYear($user));
     }
 
     /**
-     * Create three months of everyday spending on an account, some income, and a busy today.
-     *
-     * @param  array<mixed>  $categoryIds
+     * Create the user's transactions day by day, from January 1 to now, keeping track of what each
+     * account holds so money is moved before it runs out.
      */
-    private function createEveryday(Account $account, array $categoryIds): void
+    private function createYear(User $user): void
     {
-        $factory = Transaction::factory()->state($this->ownedBy($account, $categoryIds));
+        $this->accounts = $user->accounts()->whereNull('archived_at')->get()->keyBy('name');
+        $this->categoryIds = $user->categories()->whereNull('archived_at')->pluck('id', 'name')->all();
 
-        $this->insert([
-            ...$factory->count(700)->expense()->raw(),
-            ...$factory->count(20)->income()->raw(),
-            ...$factory->count(fake()->numberBetween(60, 80))->expense()->raw([
-                'occurred_at' => fn (): string => fake()->dateTimeBetween('today', 'now')->format('Y-m-d H:i:00'),
-            ]),
-        ]);
-    }
-
-    /**
-     * Create a few smaller transactions on an account in another currency, with amounts that suit dollars.
-     *
-     * @param  array<mixed>  $categoryIds
-     */
-    private function createForeign(Account $account, array $categoryIds): void
-    {
-        $factory = Transaction::factory()->state($this->ownedBy($account, $categoryIds));
-
-        $this->insert([
-            ...$factory->count(40)->expense()->raw(['amount' => fn (): string => (string) fake()->randomFloat(2, 2, 60)]),
-            ...$factory->count(8)->income()->raw(['amount' => fn (): string => (string) fake()->randomFloat(2, 200, 900)]),
-        ]);
-    }
-
-    /**
-     * Move money from an account in another currency to one in the default currency, at close to the
-     * current rate, since banks add their own charge.
-     */
-    private function createForeignTransfers(Account $from, Account $to): void
-    {
-        $currentRate = $from->user->exchangeRatesToBase()[$from->currency->value] ?? null;
-
-        if ($currentRate === null) {
+        if (! $this->accounts->has([self::WALLET, self::BANK, self::BKASH, self::CARD, self::PAYONEER]) || ! isset($this->categoryIds['Living'])) {
             return;
         }
 
-        foreach (range(1, 4) as $ignored) {
-            $amount = Decimal::from(fake()->randomFloat(2, 50, 500));
-            $rate = bcmul($currentRate, Decimal::from(fake()->randomFloat(2, 0.96, 0.99)), 4);
+        $this->balances = $this->accounts->map(fn (Account $account): string => $account->opening_balance)->all();
+        $this->sanchayapatraMonths = [];
+        $this->rows = [];
 
-            $this->createTransfer($from, $to, $amount, Decimal::multiply($amount, $rate));
+        $now = CarbonImmutable::now(self::TIMEZONE);
+        $savedEvents = $this->savedEvents($user);
+
+        for ($day = $now->startOfYear(); $day->lte($now); $day = $day->addDay()) {
+            $events = [...$savedEvents[$day->toDateString()] ?? [], ...$this->eventsOf($day)];
+            usort($events, fn (array $first, array $second): int => $first['at'] <=> $second['at']);
+
+            foreach ($events as $event) {
+                if ($event['at']->lte($now)) {
+                    $this->record($event);
+                }
+            }
+
+            $this->settle($day, $now);
+        }
+
+        foreach (array_chunk($this->rows, 500) as $chunk) {
+            Transaction::query()->fillAndInsert($chunk);
         }
     }
 
     /**
-     * Get the attributes that put a transaction on the account, in one of the user's categories.
+     * Get the transactions the recurring ones already created, as events keyed by date.
      *
-     * @param  array<mixed>  $categoryIds
-     * @return array<string, mixed>
+     * @return array<string, list<TEvent>>
      */
-    private function ownedBy(Account $account, array $categoryIds): array
+    private function savedEvents(User $user): array
     {
+        $accountNames = $this->accounts->pluck('name', 'id');
+
+        return $user->transactions()
+            ->oldest('occurred_at')
+            ->get()
+            ->map(fn (Transaction $transaction): array => [
+                'account' => $accountNames[$transaction->account_id],
+                'type' => $transaction->type,
+                'amount' => $transaction->amount,
+                'category' => null,
+                'description' => $transaction->description,
+                'at' => $transaction->occurred_at->toImmutable()->setTimezone(self::TIMEZONE),
+                'isSaved' => true,
+            ])
+            ->groupBy(fn (array $event): string => $event['at']->toDateString())
+            ->toArray();
+    }
+
+    /**
+     * Get everything that happens on a day, except transfers and what recurring transactions create.
+     *
+     * @return list<TEvent>
+     */
+    private function eventsOf(CarbonImmutable $day): array
+    {
+        $isAway = $this->isAwayForEid($day) || $this->isOnTrip($day);
+
         return [
-            'user_id' => $account->user_id,
-            'account_id' => $account->id,
-            'category_id' => fn (): ?string => $categoryIds === [] ? null : fake()->randomElement($categoryIds),
+            ...$this->incomeOf($day),
+            ...$this->occasionsOf($day),
+            ...$this->isOnTrip($day) ? $this->tripOf($day) : [],
+            ...$isAway ? [] : $this->everydayOf($day),
+            ...$isAway ? [] : $this->mealsOf($day),
+            ...$isAway ? [] : $this->bazaarOf($day),
+            ...$this->monthlyOf($day),
         ];
     }
 
     /**
-     * Insert the transactions many at a time, since saving them one by one is slow.
+     * Get the bonuses, freelance payments, profit and other money coming in.
      *
-     * @param  array<mixed>  $transactions
+     * @return list<TEvent>
      */
-    private function insert(array $transactions): void
+    private function incomeOf(CarbonImmutable $day): array
     {
-        foreach (array_chunk($transactions, 500) as $chunk) {
-            Transaction::query()->fillAndInsert($chunk);
+        $events = [];
+        $festival = $this->eidOn($day->addDays(10));
+
+        if ($festival !== null) {
+            $events[] = $this->income($day, self::BANK, 'Bonus', "{$festival} bonus", '75000');
         }
+
+        if ($day->day === 7 && ! in_array($day->month, [4, 8], true)) {
+            $project = fake()->randomElement(['Laravel API project', 'Dashboard for a client', 'Website maintenance', 'Payment integration']);
+
+            $events[] = $this->income($day, self::PAYONEER, 'Business', $project, (string) (fake()->numberBetween(12, 36) * 25));
+        }
+
+        if ($day->day === 27) {
+            foreach ($this->sanchayapatraMonths as $month) {
+                if ($day->month > $month && ($day->month - $month) % 3 === 0) {
+                    $events[] = $this->income($day, self::BANK, 'Returns', 'Sanchayapatra profit', '5250');
+                }
+            }
+        }
+
+        if (in_array($day->format('m-d'), ['06-30', '12-31'], true)) {
+            $events[] = $this->income($day, self::BANK, 'Returns', 'Savings account interest', (string) fake()->numberBetween(1800, 3600));
+        }
+
+        if (in_array($day->day, [6, 21], true)) {
+            $events[] = $this->income($day, self::BKASH, 'Other Income', 'bKash cashback', (string) fake()->numberBetween(20, 100));
+        }
+
+        return $events;
+    }
+
+    /**
+     * Get the commute, rides and small things of an ordinary day.
+     *
+     * @return list<TEvent>
+     */
+    private function everydayOf(CarbonImmutable $day): array
+    {
+        $events = [];
+
+        if ($this->isWorkday($day)) {
+            foreach ([[8, 10, 'to office'], [18, 20, 'from office']] as [$from, $to, $direction]) {
+                $events[] = match (true) {
+                    fake()->boolean(20) => $this->expense($day, $from, $to, self::BKASH, 'Ride Sharing', "Pathao {$direction}", 130, 260, 5),
+                    fake()->boolean(45) => $this->expense($day, $from, $to, self::WALLET, 'Bus & Metro', "Metro {$direction}", 40, 70, 10),
+                    default => $this->expense($day, $from, $to, self::WALLET, 'Rickshaw & CNG', "Rickshaw {$direction}", 50, 120, 10),
+                };
+            }
+        } elseif (fake()->boolean(55)) {
+            $events[] = $this->expense($day, 11, 21, self::WALLET, 'Rickshaw & CNG', fake()->randomElement(['Rickshaw', 'CNG']), 60, 280, 10);
+        }
+
+        if (fake()->boolean(7)) {
+            $events[] = $this->expense($day, 18, 22, self::BKASH, 'Medicine', fake()->randomElement(['Lazz Pharma', 'Napa and antacid', 'Tamanna Pharmacy']), 60, 850, 5);
+        }
+
+        if ($day->isFriday() && fake()->boolean(75)) {
+            $events[] = $this->expense($day, 13, 14, self::WALLET, 'Sadaqah & Donations', 'Mosque donation after Jummah', 20, 200, 10);
+        }
+
+        return $events;
+    }
+
+    /**
+     * Get the food bought ready to eat. In Ramadan there is iftar instead of lunch and daytime tea.
+     *
+     * @return list<TEvent>
+     */
+    private function mealsOf(CarbonImmutable $day): array
+    {
+        $events = [];
+        $isRamadan = $this->isRamadan($day);
+        $isWeekend = $day->isFriday() || $day->isSaturday();
+
+        if ($isRamadan) {
+            if (fake()->boolean(70)) {
+                $events[] = $this->expense($day, 16, 18, self::WALLET, 'Snacks & Tea', fake()->randomElement(['Iftar items', 'Jilapi and piyaju for iftar', 'Fruits for iftar']), 120, 450, 10);
+            }
+
+            if ($isWeekend && fake()->boolean(35)) {
+                $events[] = $this->expense($day, 18, 19, self::CARD, 'Restaurants', 'Iftar with friends', 900, 2600, 50);
+            }
+
+            return $events;
+        }
+
+        if ($this->isWorkday($day) && fake()->boolean(85)) {
+            $events[] = $this->expense($day, 13, 15, fake()->boolean(75) ? self::WALLET : self::BKASH, 'Restaurants', fake()->randomElement(['Office lunch', 'Office lunch', 'Bhuna khichuri near office', 'Tehari near office']), 120, 280, 10);
+        }
+
+        if (fake()->boolean($this->isWorkday($day) ? 75 : 45)) {
+            $events[] = $this->expense($day, 16, 18, self::WALLET, 'Snacks & Tea', fake()->randomElement(['Tea', 'Tea and singara', 'Fuchka', 'Coffee', 'Tea with colleagues']), 15, 110, 5);
+        }
+
+        if (fake()->boolean(13)) {
+            $events[] = $this->expense($day, 20, 22, fake()->boolean(60) ? self::BKASH : self::CARD, 'Food Delivery', fake()->randomElement(['Foodpanda', 'Foodi', 'Pathao Food']), 250, 900, 1);
+        }
+
+        if ($isWeekend && fake()->boolean(35)) {
+            $events[] = $this->expense($day, 19, 22, self::CARD, 'Restaurants', fake()->randomElement(['Kacchi Bhai', "Sultan's Dine", 'Star Kabab', 'Pizza Hut', 'Dinner in Dhanmondi']), 700, 2400, 10);
+        }
+
+        if ($isWeekend && fake()->boolean(12)) {
+            [$outing, $min, $max] = fake()->randomElement([['Star Cineplex', 800, 1600], ['Hatirjheel boat ride', 100, 300], ['Book fair', 300, 900], ['Badminton court', 200, 400]]);
+
+            $events[] = $this->expense($day, 15, 18, self::BKASH, 'Outings', $outing, $min, $max, 10);
+        }
+
+        return $events;
+    }
+
+    /**
+     * Get the food bought to cook at home: the big bazaar on Fridays, small top-ups on other days, and the
+     * supermarket three times a month.
+     *
+     * @return list<TEvent>
+     */
+    private function bazaarOf(CarbonImmutable $day): array
+    {
+        $events = [];
+
+        if ($day->isFriday()) {
+            $events[] = $this->expense($day, 8, 11, self::WALLET, 'Fish & Meat', fake()->randomElement(['Rui fish and chicken', 'Beef and chicken', 'Ilish', 'Chicken and prawns', 'Beef from the bazaar']), 750, 1900, 10);
+            $events[] = $this->expense($day, 8, 11, self::WALLET, 'Vegetables & Fruits', 'Vegetables for the week', 300, 650, 10);
+        } elseif (fake()->boolean(25)) {
+            $events[] = $this->expense($day, 18, 21, self::WALLET, 'Vegetables & Fruits', fake()->randomElement(['Bananas and apples', 'Vegetables', $day->month >= 5 && $day->month <= 7 ? 'Mangoes and lychees' : 'Oranges and guava']), 100, 380, 10);
+        }
+
+        if (fake()->boolean(28)) {
+            $events[] = $this->expense($day, 18, 21, self::WALLET, 'Dairy & Eggs', fake()->randomElement(['A dozen eggs', 'Milk', 'Milk and eggs', 'Yogurt']), 90, 260, 5);
+        }
+
+        if ($day->day === 2) {
+            $events[] = $this->expense($day, 18, 21, self::BKASH, 'Staples', 'Rice, dal, oil and spices', 2800, 4200, 10);
+        }
+
+        if (in_array($day->day, [5, 14, 23], true)) {
+            $events[] = $this->expense($day, 17, 21, self::CARD, 'Groceries', fake()->randomElement(self::SUPERMARKETS), 1400, 3600, 1);
+        }
+
+        return $events;
+    }
+
+    /**
+     * Get what comes up once or twice a month, and the larger purchases on fixed days of the year.
+     *
+     * @return list<TEvent>
+     */
+    private function monthlyOf(CarbonImmutable $day): array
+    {
+        $events = [];
+
+        if (in_array($day->day, [4, 19], true)) {
+            $events[] = $this->expense($day, 9, 22, self::BKASH, 'Mobile Recharge', fake()->randomElement(['Grameenphone recharge', 'Grameenphone data pack']), 200, 500, 1);
+        }
+
+        if ($day->day === 11) {
+            $events[] = $this->expense($day, 17, 20, self::WALLET, 'Personal Care', 'Haircut', 200, 350, 50);
+        }
+
+        if ($day->day === 16) {
+            $events[] = $this->expense($day, 17, 20, self::BKASH, 'Personal Care', 'Shampoo, soap and toothpaste', 450, 950, 5);
+        }
+
+        if ($day->isSaturday() && $day->day >= 8 && $day->day <= 14 && fake()->boolean(50)) {
+            $events[] = $this->expense($day, 15, 20, self::CARD, 'Clothing', fake()->randomElement(['Yellow', 'Sailor', 'Bata', 'Apex shoes', 'Ecstasy']), 1200, 4200, 10);
+        }
+
+        if ($day->day === 20 && $day->month % 2 === 1) {
+            $events[] = $this->expense($day, 12, 22, self::BKASH, 'Books & Supplies', 'Books from Rokomari', 450, 1400, 5);
+        }
+
+        $purchase = match ($day->format('m-d')) {
+            '01-22' => [self::CARD, 'Home', 'Room heater', 3200],
+            '02-08' => [self::CARD, 'Electronics', 'Mechanical keyboard from Star Tech', 8500],
+            '02-09', '07-09', '10-10' => [self::BKASH, 'Doctor & Tests', 'Doctor visit', 1200],
+            '04-05' => [self::CARD, 'Home', 'Ceiling fan', 4350],
+            '05-09' => [self::BKASH, 'Gifts', "Ammu's birthday present", 3500],
+            '06-13' => [self::CARD, 'Electronics', 'New phone', 42000],
+            '07-10' => [self::BKASH, 'Doctor & Tests', 'Blood tests at Popular Diagnostic', 3850],
+            '08-22' => [self::BKASH, 'Gifts', "Friend's birthday present", 1500],
+            '09-12' => [self::CARD, 'Electronics', 'Headphones from Ryans', 6900],
+            '11-24' => [self::BANK, 'Taxes & Fees', 'Income tax with return', 18500],
+            '11-28' => [self::CARD, 'Electronics', 'Monitor from Star Tech', 24500],
+            '12-05' => [self::CARD, 'Clothing', 'Winter jacket', 3800],
+            '12-30' => [self::BANK, 'Taxes & Fees', 'Excise duty on savings account', 3000],
+            default => null,
+        };
+
+        if ($purchase !== null) {
+            [$account, $category, $description, $amount] = $purchase;
+
+            $events[] = $this->expense($day, 12, 19, $account, $category, $description, $amount, $amount);
+        }
+
+        return $events;
+    }
+
+    /**
+     * Get the spending on Ramadan, the two Eids, Pohela Boishakh and weddings.
+     *
+     * @return list<TEvent>
+     */
+    private function occasionsOf(CarbonImmutable $day): array
+    {
+        $events = [];
+        [$month, $dayOfMonth] = $this->hijriDate($day);
+
+        if ($month === 9 && in_array($dayOfMonth, [14, 18, 23], true)) {
+            $events[] = $this->expense($day, 19, 22, self::CARD, 'Eid', fake()->randomElement(['Panjabi from Aarong', 'Eid clothes for the family', 'Eid shoes from Bata', 'Saree for Ammu']), 3500, 9000, 50);
+        }
+
+        if ($month === 9 && $dayOfMonth === 21) {
+            $events[] = $this->expense($day, 12, 19, self::BANK, 'Zakat', 'Zakat', 24000, 24000);
+        }
+
+        if ($this->eidOn($day->addDays(8)) !== null) {
+            $events[] = $this->expense($day, 9, 12, self::BKASH, 'Intercity', 'Train tickets home for Eid', 1400, 2200, 10);
+        }
+
+        if ($this->eidOn($day->addDays(4)) === 'Eid ul-Adha') {
+            $events[] = $this->expense($day, 10, 18, self::BANK, 'Eid', 'Share of the Qurbani cow', 26000, 32000, 500);
+        }
+
+        $eid = $this->eidOn($day);
+
+        if ($eid !== null) {
+            foreach (['Salami for cousins', 'Salami for nephews and nieces', 'Eid sweets'] as $description) {
+                $events[] = $this->expense($day, 9, 14, self::WALLET, 'Eid', $description, 500, 1800, 100);
+            }
+
+            if ($eid === 'Eid ul-Adha') {
+                $events[] = $this->expense($day, 12, 15, self::WALLET, 'Eid', 'Butcher for Qurbani', 2500, 3500, 100);
+            }
+        }
+
+        if ($day->format('m-d') === '04-14') {
+            $events[] = $this->expense($day, 9, 12, self::CARD, 'Restaurants', 'Panta ilish on Pohela Boishakh', 1800, 2600, 50);
+            $events[] = $this->expense($day, 16, 19, self::WALLET, 'Outings', 'Boishakhi mela', 300, 800, 10);
+        }
+
+        if (in_array($day->format('m-d'), ['01-16', '02-06', '12-11'], true)) {
+            $events[] = $this->expense($day, 12, 19, self::WALLET, 'Weddings', fake()->randomElement(['Wedding gift for a colleague', 'Wedding gift for a cousin']), 2000, 5000, 500);
+        }
+
+        return $events;
+    }
+
+    /**
+     * Get the spending of a day in Cox's Bazar.
+     *
+     * @return list<TEvent>
+     */
+    private function tripOf(CarbonImmutable $day): array
+    {
+        $events = [
+            $this->expense($day, 9, 11, self::WALLET, 'Travel', "Breakfast in Cox's Bazar", 200, 450, 10),
+            $this->expense($day, 13, 15, self::BKASH, 'Travel', "Seafood lunch in Cox's Bazar", 700, 1600, 10),
+            $this->expense($day, 15, 18, self::WALLET, 'Travel', fake()->randomElement(["Beach bike in Cox's Bazar", "Jeep to Himchhari from Cox's Bazar", "Auto-rickshaw in Cox's Bazar"]), 150, 900, 10),
+            $this->expense($day, 19, 22, self::CARD, 'Travel', "Dinner in Cox's Bazar", 900, 2200, 10),
+        ];
+
+        if (! $this->isOnTrip($day->subDay())) {
+            $events[] = $this->expense($day, 12, 13, self::CARD, 'Travel', "Flights to Cox's Bazar", 11800, 11800);
+        }
+
+        if (! $this->isOnTrip($day->addDay())) {
+            $events[] = $this->expense($day, 11, 12, self::CARD, 'Travel', "Hotel in Cox's Bazar", 13500, 13500);
+        }
+
+        return $events;
+    }
+
+    /**
+     * Move money at the end of the day: withdraw the freelance pay on the 10th, pay off the credit card on
+     * the 18th, and put spare savings into a savings certificate on the 26th.
+     */
+    private function settle(CarbonImmutable $day, CarbonImmutable $now): void
+    {
+        $at = $day->setTime(21, 30);
+
+        if ($at->gt($now)) {
+            return;
+        }
+
+        if ($day->day === 10) {
+            $dollars = bcmul(bcdiv(bcsub($this->balances[self::PAYONEER], '80', 2), '50', 0), '50', 2);
+
+            if (bccomp($dollars, '100', 2) >= 0) {
+                $marketRate = $this->dollarRates[$day->toDateString()] ?? '122';
+                $received = Decimal::multiply($dollars, bcmul($marketRate, '0.98', 4));
+
+                $this->transfer(self::PAYONEER, self::BANK, $dollars, $received, $at);
+            }
+        }
+
+        if ($day->day === 18 && bccomp($this->balances[self::CARD], '0', 2) === -1) {
+            $owed = bcmul($this->balances[self::CARD], '-1', 2);
+
+            if (bccomp($this->balances[self::BANK], $owed, 2) >= 0) {
+                $this->transfer(self::BANK, self::CARD, $owed, $owed, $at);
+            }
+        }
+
+        if ($day->day === 26 && bccomp($this->balances[self::BANK], bcmul(self::SANCHAYAPATRA_PRICE, '2'), 2) >= 0) {
+            $this->record($this->event($at, self::BANK, TransactionType::Expense, 'Investments', 'Sanchayapatra', self::SANCHAYAPATRA_PRICE));
+            $this->sanchayapatraMonths[] = $day->month;
+        }
+    }
+
+    /**
+     * Keep an event for inserting and update its account's balance, after making sure the account can
+     * pay for it. One it can't pay for is left out, unless it is already saved.
+     *
+     * @param  TEvent  $event
+     */
+    private function record(array $event): void
+    {
+        $isExpense = $event['type'] === TransactionType::Expense;
+
+        if ($isExpense && ! $this->canPay($event) && ! $event['isSaved']) {
+            return;
+        }
+
+        $this->balances[$event['account']] = $isExpense
+            ? bcsub($this->balances[$event['account']], $event['amount'], 2)
+            : bcadd($this->balances[$event['account']], $event['amount'], 2);
+
+        if ($event['isSaved']) {
+            return;
+        }
+
+        $account = $this->accounts[$event['account']];
+
+        $this->rows[] = [
+            'user_id' => $account->user_id,
+            'account_id' => $account->id,
+            'category_id' => $this->categoryIds[$event['category']],
+            'type' => $event['type'],
+            'amount' => $event['amount'],
+            'occurred_at' => $event['at']->utc(),
+            'description' => $event['description'],
+        ];
+    }
+
+    /**
+     * Determine if the event's account can pay for it, topping up the wallet from an ATM and bKash from the
+     * bank when they are short.
+     *
+     * @param  TEvent  $event
+     */
+    private function canPay(array $event): bool
+    {
+        $balance = $this->balances[$event['account']];
+
+        if ($event['account'] === self::CARD) {
+            return bccomp(bcadd($balance, self::CARD_LIMIT, 2), $event['amount'], 2) >= 0;
+        }
+
+        if (bccomp($balance, $event['amount'], 2) >= 0) {
+            return true;
+        }
+
+        if (! in_array($event['account'], [self::WALLET, self::BKASH], true)) {
+            return false;
+        }
+
+        $smallest = $event['account'] === self::WALLET ? 5000 : 3000;
+        $short = (float) bcsub($event['amount'], $balance, 2);
+        $topUp = (string) max($smallest, (int) ceil($short / 1000) * 1000 + 1000);
+
+        if (bccomp($this->balances[self::BANK], $topUp, 2) === -1) {
+            return false;
+        }
+
+        $this->transfer(self::BANK, $event['account'], $topUp, $topUp, $event['at']->subMinutes(10));
+
+        return true;
     }
 
     /**
@@ -130,17 +578,134 @@ class TransactionSeeder extends Seeder
      * @param  numeric-string  $amount
      * @param  numeric-string  $receivedAmount
      */
-    private function createTransfer(Account $from, Account $to, string $amount, string $receivedAmount): void
+    private function transfer(string $fromName, string $toName, string $amount, string $receivedAmount, CarbonImmutable $at): void
     {
+        $from = $this->accounts[$fromName];
+        $to = $this->accounts[$toName];
+
         $shared = [
             'exchange_rate' => $from->currency === $to->currency ? null : Decimal::rate($receivedAmount, $amount),
-            'occurred_at' => fake()->dateTimeBetween('-3 months', 'now')->format('Y-m-d H:i:00'),
-            'description' => "Transfer from {$from->name} to {$to->name}",
+            'occurred_at' => $at->utc(),
+            'description' => match ($toName) {
+                self::WALLET => 'ATM withdrawal',
+                self::BKASH => 'Add money to bKash',
+                self::CARD => 'Credit card payment',
+                default => "Transfer from {$fromName} to {$toName}",
+            },
         ];
 
         $outgoing = Transaction::factory()->forAccount($from)->expense()->transfer()->create([...$shared, 'amount' => $amount]);
         $incoming = Transaction::factory()->forAccount($to)->income()->transfer($outgoing)->create([...$shared, 'amount' => $receivedAmount]);
 
         $outgoing->update(['transaction_id' => $incoming->id]);
+
+        $this->balances[$fromName] = bcsub($this->balances[$fromName], $amount, 2);
+        $this->balances[$toName] = bcadd($this->balances[$toName], $receivedAmount, 2);
+    }
+
+    /**
+     * Get an expense at a random time between two hours, with an amount between two others in the given steps.
+     *
+     * @return TEvent
+     */
+    private function expense(CarbonImmutable $day, int $fromHour, int $toHour, string $account, string $category, string $description, int $min, int $max, int $step = 1): array
+    {
+        $at = $day->setTime(fake()->numberBetween($fromHour, $toHour - 1), fake()->numberBetween(0, 59));
+        $amount = fake()->numberBetween(intdiv($min, $step), intdiv($max, $step)) * $step;
+
+        return $this->event($at, $account, TransactionType::Expense, $category, $description, (string) $amount);
+    }
+
+    /**
+     * Get an income in the middle of the day.
+     *
+     * @param  numeric-string  $amount
+     * @return TEvent
+     */
+    private function income(CarbonImmutable $day, string $account, string $category, string $description, string $amount): array
+    {
+        return $this->event($day->setTime(11, fake()->numberBetween(0, 59)), $account, TransactionType::Income, $category, $description, $amount);
+    }
+
+    /**
+     * Get an event that is not saved yet.
+     *
+     * @param  numeric-string  $amount
+     * @return TEvent
+     */
+    private function event(CarbonImmutable $at, string $account, TransactionType $type, string $category, string $description, string $amount): array
+    {
+        return [
+            'account' => $account,
+            'type' => $type,
+            'amount' => $amount,
+            'category' => $category,
+            'description' => $description,
+            'at' => $at,
+            'isSaved' => false,
+        ];
+    }
+
+    /**
+     * Determine if the user goes to the office on the day. The weekend is Friday and Saturday.
+     */
+    private function isWorkday(CarbonImmutable $day): bool
+    {
+        return ! $day->isFriday()
+            && ! $day->isSaturday()
+            && ! in_array($day->format('m-d'), ['02-21', '03-26', '04-14', '05-01', '12-16'], true);
+    }
+
+    /**
+     * Determine if the user is at their parents' home, from two days before an Eid to three days after it.
+     */
+    private function isAwayForEid(CarbonImmutable $day): bool
+    {
+        return collect(range(-3, 2))->contains(fn (int $days): bool => $this->eidOn($day->addDays($days)) !== null);
+    }
+
+    /**
+     * Determine if the day is in the trip to Cox's Bazar, from the second Thursday of October to Sunday.
+     */
+    private function isOnTrip(CarbonImmutable $day): bool
+    {
+        $start = $day->setDate($day->year, 10, 1)->nthOfMonth(2, CarbonImmutable::THURSDAY);
+
+        return $day->betweenIncluded($start, $start->addDays(3));
+    }
+
+    /**
+     * Determine if the day is in Ramadan.
+     */
+    private function isRamadan(CarbonImmutable $day): bool
+    {
+        return $this->hijriDate($day)[0] === 9;
+    }
+
+    /**
+     * Get the name of the Eid that falls on the day, if one does.
+     */
+    private function eidOn(CarbonImmutable $day): ?string
+    {
+        return match ($this->hijriDate($day)) {
+            [10, 1] => 'Eid ul-Fitr',
+            [12, 10] => 'Eid ul-Adha',
+            default => null,
+        };
+    }
+
+    /**
+     * Get the month and day of the Islamic calendar. Bangladesh is usually a day behind the Saudi
+     * calendar that PHP has, so for example Eid ul-Fitr of 2026 is on March 21 instead of March 20.
+     *
+     * @return array{int, int}
+     */
+    private function hijriDate(CarbonImmutable $day): array
+    {
+        static $formatter = new IntlDateFormatter('en@calendar=islamic-umalqura', IntlDateFormatter::NONE, IntlDateFormatter::NONE, self::TIMEZONE, IntlDateFormatter::TRADITIONAL, 'M-d');
+
+        [$month, $dayOfMonth] = explode('-', $formatter->format($day->subDay()->setTime(12, 0)));
+
+        return [(int) $month, (int) $dayOfMonth];
     }
 }

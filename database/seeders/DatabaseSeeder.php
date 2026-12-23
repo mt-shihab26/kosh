@@ -11,9 +11,13 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Seed the application's database.
+     *
+     * The fixed random seed gives nearly the same data on every run.
      */
     public function run(): void
     {
+        fake()->seed(2026);
+
         $this->call([
             DailyExchangeRateSeeder::class,
             UserSeeder::class,

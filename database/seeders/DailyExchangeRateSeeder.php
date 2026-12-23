@@ -14,12 +14,12 @@ class DailyExchangeRateSeeder extends Seeder
     /**
      * Run the database seeds.
      *
-     * Fills in made-up rates for the last 90 days, without asking the exchange rate API. Days that
-     * already have rates keep them.
+     * Fills in made-up rates for every day since January 1, without asking the exchange rate API. Days
+     * that already have rates keep them.
      */
     public function run(): void
     {
-        $days = collect(range(0, 89))
+        $days = collect(range(0, Carbon::today()->dayOfYear - 1))
             ->map(fn (int $daysAgo): array => DailyExchangeRate::factory()->forDate(Carbon::today()->subDays($daysAgo))->raw())
             ->all();
 
