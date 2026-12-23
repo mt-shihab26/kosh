@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 
 import { AppearanceTabs } from "@/components/screens/settings/currency/appearance-tabs";
 import { DeleteUser } from "@/components/screens/settings/profile/delete-user";
+import { DownloadData } from "@/components/screens/settings/profile/download-data";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
 const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) => {
@@ -126,6 +127,8 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                     <Heading variant="small" title="Appearance" description="Choose a theme" />
                     <AppearanceTabs />
                 </div>
+
+                <DownloadData />
 
                 <DeleteUser />
             </SettingsLayout>

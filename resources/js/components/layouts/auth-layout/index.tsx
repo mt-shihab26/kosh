@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 
-import { Head, Link } from "@inertiajs/react";
+import { Head } from "@inertiajs/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
+import { LegalLinks } from "@/components/elements/legal-links";
 
 export const AuthLayout = ({
     title,
@@ -18,7 +19,7 @@ export const AuthLayout = ({
             <div className="w-full max-w-sm">
                 <div className="flex flex-col gap-6">
                     <div className="flex flex-col items-center gap-3">
-                        <Link
+                        <a
                             href={route("home")}
                             className="flex flex-col items-center gap-2 font-medium"
                         >
@@ -26,7 +27,7 @@ export const AuthLayout = ({
                                 <AppLogoIcon className="size-9 text-primary" />
                             </div>
                             <span className="sr-only">{title}</span>
-                        </Link>
+                        </a>
                         <div className="flex flex-col gap-1 text-center">
                             <h1 className="text-xl font-medium">{title}</h1>
                             <p className="text-center text-sm text-muted-foreground">
@@ -35,6 +36,7 @@ export const AuthLayout = ({
                         </div>
                     </div>
                     {children}
+                    <LegalLinks className="justify-center" />
                 </div>
             </div>
         </div>

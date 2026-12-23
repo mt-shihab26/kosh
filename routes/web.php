@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\General\DashboardController;
 use App\Http\Controllers\General\FileController;
-use App\Http\Controllers\General\HomeController;
 use App\Http\Controllers\General\MoreController;
 use App\Http\Controllers\General\NotificationController;
 use App\Http\Controllers\Reports\CategoryController as ReportCategoryController;
@@ -11,10 +10,12 @@ use App\Http\Controllers\Reports\NetWorthController;
 use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\CategoryController;
 use App\Http\Controllers\Settings\CurrencyController;
+use App\Http\Controllers\Settings\DataDownloadController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\TagController;
 use App\Http\Controllers\Settings\TrashController;
+use App\Http\Controllers\Site\HomeController;
 use App\Http\Controllers\Tracking\AttachmentController;
 use App\Http\Controllers\Tracking\BudgetController;
 use App\Http\Controllers\Tracking\ExportController;
@@ -24,6 +25,10 @@ use App\Http\Controllers\Tracking\TransactionController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/privacy', [HomeController::class, 'privacy'])->name('privacy');
+Route::get('/terms', [HomeController::class, 'terms'])->name('terms');
+Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
+Route::get('/security', [HomeController::class, 'security'])->name('security');
 Route::get('/.well-known/passkey-endpoints', [HomeController::class, 'passkeys'])->name('well-known.passkeys');
 
 Route::prefix('/space')->middleware('auth')->group(function () {
@@ -106,6 +111,8 @@ Route::prefix('/space')->middleware('auth')->group(function () {
             Route::patch('/', [ProfileController::class, 'update'])->name('settings.profile.update');
             Route::delete('/', [ProfileController::class, 'destroy'])->middleware('verified')->name('settings.profile.destroy');
         });
+
+        Route::get('/data-download', [DataDownloadController::class, 'show'])->middleware(['verified', 'throttle:6,1'])->name('settings.data-download');
 
         Route::prefix('/security')->middleware('verified')->group(function () {
             Route::get('/', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('settings.security.edit');

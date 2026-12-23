@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { LegalLinks } from "@/components/elements/legal-links";
 import { SettingsMenu } from "./settings-menu";
 import { SettingsSidebar } from "./settings-sidebar";
 
@@ -10,7 +11,10 @@ export const SettingsLayout = ({ children }: { children: ReactNode }) => {
                 <SettingsSidebar />
                 <SettingsMenu />
             </aside>
-            <section className="min-w-0 space-y-12">{children}</section>
+            <section className="min-w-0 space-y-12">
+                {children}
+                <LegalLinks className="border-t pt-6" />
+            </section>
         </div>
     );
 };

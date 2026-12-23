@@ -16,6 +16,21 @@ This is a checklist, not legal advice. It was researched in December 2026. Have 
 | Security                     | Optional, good for trust                  | `/security`        |
 | Refunds and billing          | Only once Kosh charges money              | `/refunds`         |
 
+## Before launch
+
+The pages are built, but they show a yellow gap for every fact below until it is set in `config/legal.php`.
+
+- [ ] `operator`: the legal name of the person or company that runs Kosh.
+- [ ] `country`: the country they are based in.
+- [ ] `email`: an address someone reads.
+- [ ] `hosting_company` and `data_country`: who hosts the data, and in which country.
+- [ ] `email_provider`: who sends the emails.
+- [ ] `backup_days`: how many days backups are kept. Set the backups up to match.
+- [ ] `governing_law`: whose law and courts apply, after asking a lawyer.
+- [ ] Set `updated_on` to the launch date, and change it whenever the text changes.
+
+The pages also make promises that people have to keep: emailing users before an important change, telling them about a leak, and erasing a deleted account sooner when asked.
+
 ## [ ] 1. Privacy Policy
 
 **Why:** California's online privacy law (CalOPPA) requires one from any commercial site that collects personal information from people in California, whatever the size of the company. Bangladesh passed its Personal Data Protection Act in 2026. Names, email addresses and financial records are all personal information.
@@ -30,14 +45,14 @@ It has to match what the app really does. In the US, a privacy promise you don't
 It also has to say:
 
 - [ ] Who runs Kosh: legal name, country and a contact email.
-- [ ] Why each kind of data is collected, and that it isn't sold or used for ads.
+- [x] Why each kind of data is collected, and that it isn't sold or used for ads.
 - [ ] Who else handles it: the hosting company, the email provider (`.env.example` points to Gmail) and, later, the exchange rate API. Send that API only currency codes, never user data.
 - [ ] Which country the data is stored in. This matters for users in Bangladesh if the server is abroad.
-- [ ] How long it is kept. A deleted account is erased after 90 days by `users:prune`, and read notifications after 90 days. Backups need a stated limit too.
-- [ ] How to see, correct, export and delete your data.
-- [ ] How the site responds to "Do Not Track" signals, and whether others track visitors on it. Today nobody does.
-- [ ] That Kosh isn't for children under 13.
-- [ ] The date it took effect, and how users hear about changes.
+- [x] How long it is kept. A deleted account is erased after 90 days by `users:prune`, and read notifications after 90 days. Backups need a stated limit too.
+- [x] How to see, correct, export and delete your data.
+- [x] How the site responds to "Do Not Track" signals, and whether others track visitors on it. Today nobody does.
+- [x] That Kosh is for adults (18 and over), and never knowingly for children under 13.
+- [x] The date it took effect, and how users hear about changes.
 
 ### Cookies section
 
@@ -47,14 +62,14 @@ Kosh only uses cookies that make it work: the login session, "remember me", form
 
 **Why:** these are the rules of use, and they limit what you can be blamed for. A wrong total or a lost record matters more in a money app than in most others.
 
-- [ ] Kosh is a record-keeping tool. It is **not financial, tax, investment or legal advice**, and not a bank. It never holds or moves money.
-- [ ] Balances, reports and exchange rates can be wrong or out of date. Users should check them before relying on them.
-- [ ] Users are responsible for what they enter and upload, and for keeping their login safe.
-- [ ] The service comes "as is", with a limit on liability.
-- [ ] When an account can be suspended or closed, and what happens to its data.
-- [ ] Minimum age. 18 is the simplest choice.
+- [x] Kosh is a record-keeping tool. It is **not financial, tax, investment or legal advice**, and not a bank. It never holds or moves money.
+- [x] Balances, reports and exchange rates can be wrong or out of date. Users should check them before relying on them.
+- [x] Users are responsible for what they enter and upload, and for keeping their login safe.
+- [x] The service comes "as is", with a limit on liability.
+- [x] When an account can be suspended or closed, and what happens to its data.
+- [x] Minimum age. 18 is the simplest choice.
 - [ ] Which country's law applies and where disputes are settled.
-- [ ] How changes to the terms are announced.
+- [x] How changes to the terms are announced.
 
 ## [ ] 3. Contact
 
@@ -65,18 +80,30 @@ Kosh only uses cookies that make it work: the login session, "remember me", form
 
 The pages alone aren't enough. These make them true:
 
-- [ ] **Register page:** "By creating an account you agree to the Terms and Privacy Policy", with both linked. For stronger proof, use an unticked checkbox and save the date and version accepted on the user.
-- [ ] **Links:** Privacy, Terms and Contact in the site footer (`layouts/site.blade.php`), on the login and register pages, and in the app's settings.
-- [ ] **Delete account page:** say that data is erased for good after 90 days, and offer a way to ask for it sooner.
-- [ ] **Download all your data:** a section in settings, right above "Delete account", that gives the user a complete copy: accounts, transactions, categories, tags, budgets, recurring transactions, exchange rates and uploaded files. Today only transactions can be exported, as CSV. The home page already promises the full download, so build it before launch.
+- [x] **Register page:** "By creating an account you agree to the Terms and Privacy Policy", with both linked. Done as a sentence under the button. For stronger proof later, use an unticked checkbox and save the date and version accepted on the user.
+- [x] **Links:** Privacy, Terms and Contact in the site footer (`layouts/site.blade.php`), on the login and register pages, and in the app's settings.
+- [x] **Delete account page:** say that data is erased for good after 90 days, and offer a way to ask for it sooner.
+- [x] **Download all your data:** a section in settings, right above "Delete account", that gives the user a complete copy: accounts, transactions, categories, tags, budgets, recurring transactions, exchange rates and uploaded files. Built in `UserDataArchive`: a ZIP file with one CSV file per kind of record, plus the uploads. Records in the trash are included.
 - [ ] **Home page:** it says exchange rates update automatically. Build that before launch, or change the text. Advertising has to be true.
-- [ ] **Data breach plan:** write down who does what if data leaks. Every US state has a law about telling the people affected.
+- [x] **Data breach plan:** see "If data leaks" below. Every US state has a law about telling the people affected.
 
 ## [ ] 5. Building the pages
 
-- [ ] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`) that use `<x-layouts.site>`, each with its own route and outside the `/space` group.
-- [ ] Plain English, short sections, a "Last updated" date at the top.
+- [x] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`, `security`) that use `<x-layouts.site>`, each with its own route and outside the `/space` group.
+- [x] Plain English, short sections, a "Last updated" date at the top.
 - [ ] A Bangla translation is worth adding for users in Bangladesh. Say which version counts if they differ.
+
+## If data leaks
+
+The person who runs Kosh does all of this, unless someone else is named here. Have a lawyer confirm the deadlines.
+
+1. **Stop it.** Close the hole, or take the site offline. Change the database, email and hosting passwords.
+2. **Log everyone out.** Empty the `sessions` table and replace the users' remember tokens. If `APP_KEY` leaked, two-factor secrets are at risk too, so get help before changing it.
+3. **Keep the evidence.** Save the logs before anything clears them. Write down what happened and when you found out.
+4. **Work out who is affected,** what data got out and where those people live.
+5. **Call a lawyer the same day.** Deadlines for telling people and regulators depend on where users live, and some are only a few days.
+6. **Tell the people affected** by email: what happened, which data, what you did and what they should do.
+7. **Fix the cause,** then write down what changes so it can't happen again.
 
 ## Not needed now
 
