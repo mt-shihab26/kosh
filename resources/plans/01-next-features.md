@@ -98,8 +98,8 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
     - Use the test account's data, never a real person's.
     - Show the main pages, such as the dashboard, transactions, budgets and reports, on a computer and on a phone.
     - Keep the images small so the page stays fast, and describe each one in its alt text.
-- [ ] **Update the changelog:** the newest work from December 23, 2026 isn't listed yet.
-    - Add installing Kosh as an app, and the offline page, to that date in `config/changelog.php`.
+- [x] **Update the changelog:** the newest work from December 23, 2026 is listed.
+    - Installing Kosh as an app, and the offline page, are under that date in `config/changelog.php`.
 
 ## Not now
 
