@@ -87,6 +87,20 @@ Recommendation: A for now, B once reports exist. Transfers between accounts in d
     - List changes newest first, each with a date, a title and a short text in plain English.
     - Use `<x-layouts.site>`, with its own route in `Site\HomeController`.
     - Linked in the site footer. New entries go at the top of `config/changelog.php`.
+- [ ] **Branded error pages:** a wrong link shows Laravel's plain "404 Not Found", with no logo and no way back.
+    - Make pages for 404 (not found), 419 (page expired), 429 (too many requests), 500 (server error) and 503 (maintenance).
+    - Show the logo, a short text in plain English and a button to go back or try again.
+- [ ] **Security headers:** Kosh sends none of the common ones, and a finance app should.
+    - Stop other sites from showing Kosh inside a frame (`X-Frame-Options` and `frame-ancestors`).
+    - Force `https` once the site is live (`Strict-Transport-Security`), in production only.
+    - Add `X-Content-Type-Options: nosniff` and a `Referrer-Policy`, so links to other sites don't share the full page address.
+    - Set them in one middleware for every page, public and logged in.
+- [ ] **Real screenshots on the home page:** it shows no pictures of the app, and people want to see a finance app before they sign up.
+    - Use the test account's data, never a real person's.
+    - Show the main pages, such as the dashboard, transactions, budgets and reports, on a computer and on a phone.
+    - Keep the images small so the page stays fast, and describe each one in its alt text.
+- [ ] **Update the changelog:** the newest work from December 23, 2026 isn't listed yet.
+    - Add installing Kosh as an app, and the offline page, to that date in `config/changelog.php`.
 
 ## Not now
 
