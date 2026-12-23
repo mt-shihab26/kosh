@@ -86,7 +86,7 @@ The pages alone aren't enough. These make them true:
 - [x] **Links:** Privacy, Terms and Contact in the site footer (`components/layouts/site.blade.php`), on the login and register pages, and in the app's settings.
 - [x] **Delete account page:** say that data is erased for good after 90 days, and offer a way to ask for it sooner.
 - [x] **Download all your data:** a section in settings, right above "Delete account", that gives the user a complete copy: accounts, transactions, categories, tags, budgets, recurring transactions, exchange rates and uploaded files. Built in `UserDataArchive`: a ZIP file with one CSV file per kind of record, plus the uploads. Records in the trash are included.
-- [x] **Home page:** it says exchange rates update automatically, which is not built yet. Moved to `01-next-features.md`, under "Multi-currency totals". Build it before launch, or change the text.
+- [x] **Home page:** it says exchange rates update automatically, which is not built yet. Moved to `12-multi-currency-totals.md`. Build it before launch, or change the text.
 - [x] **Data breach plan:** see "If data leaks" below. Every US state has a law about telling the people affected.
 
 ## [x] 5. Building the pages

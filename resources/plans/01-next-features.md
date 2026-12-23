@@ -2,7 +2,7 @@
 
 Kosh is a web app only: there is no desktop or mobile app, and none is planned. Phones use the same web app, which can be installed from the browser (`09-pwa.md`).
 
-The order to build them in: dashboard → budgets → recurring transactions → CSV import/export → reports. Decide multi-currency before reports, because every total in a report depends on it.
+The order to build them in: dashboard → budgets → recurring transactions → CSV import/export → reports. Decide multi-currency before reports, because every total in a report depends on it (`12-multi-currency-totals.md`).
 
 ## [x] 1. Dashboard
 
@@ -55,26 +55,12 @@ Both live on one page, `/import-export` (`ImportExportController`), linked from 
 - [x] A month-by-month comparison table for categories.
 - [x] Each report has its own controller (`Reports\CategoryReportController`, `NetWorthReportController`, `ComparisonReportController`), page folder (`pages/reports/categories`, `net-worth`, `comparison`) and components folder, and is linked from a "Reports" submenu in the profile menu and the command palette. Each controller keeps its own queries as private methods (`categoryTotals()`, `monthlyCategoryTotals()`, `netWorth()`), along with its date-range filters.
 
-## 6. Multi-currency totals
-
-Accounts have a `Currency` (BDT, USD, EUR, GBP, INR, SAR, AED), so totals across accounts need one of two rules:
-
-- **A:** keep every total split by currency (what `balances()` effectively does now). Simple and exact.
-- **B:** add a base currency in the user's settings and an `exchange_rates` table (manual entry or a daily fetch), then convert totals into it.
-
-Recommendation: A for now, B once reports exist. Transfers between accounts in different currencies also need two amounts, one for each side.
-
-- [ ] **Automatic exchange rates:** the home page says exchange rates update automatically. Build that before launch, or change the text. Advertising has to be true.
-    - Get the rates from an API, and send it only currency codes, never user data.
-    - Users can set a rate themselves when the automatic one is wrong.
-    - Users can turn automatic updates on or off.
-
-## [x] 7. Tags and attachments
+## [x] 6. Tags and attachments
 
 - [x] **Tags**: a `tags` table plus a `tag_transaction` pivot. Tags group things across categories (e.g. "trip-2026"), can be filtered on `transactions/index`, and can be shown in reports (once reports exist). Managed on their own pages under settings (`/settings/tags`: list, create, edit, delete, with a color, a description and income/expense totals), picked from a select in the transaction form, where a "New tag" button adds a new one, kept on both sides of a transfer, and matched by search. Deleting a tag keeps its transactions.
 - [x] **Attachments**: receipt photos or PDFs on a transaction, kept on the configured disk with a size and type limit. Show thumbnails on `transactions/show`.
 
-## 8. Public site
+## 7. Public site
 
 - [x] **Link previews:** sharing Kosh on Facebook, WhatsApp or X shows a card with the logo.
     - The tags are in `components/screens/site/link-preview.blade.php`, used by both the `site` and `app` layouts.
