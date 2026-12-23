@@ -1,0 +1,102 @@
+# Legal pages
+
+Which pages Kosh needs before it opens to the public, in Bangladesh and the US, and what each one has to say.
+
+This is a checklist, not legal advice. It was researched in December 2026. Have a lawyer check the finished pages, and above all the points under "Ask a lawyer".
+
+**The short answer:** a Privacy Policy is the one page that is clearly required. Terms of Service aren't required by a law, but don't launch a money app without them. Everything else is either a small addition or can wait.
+
+| Page | Needed? | Address |
+| --- | --- | --- |
+| Privacy Policy | Required | `/privacy` |
+| Terms of Service | Strongly recommended | `/terms` |
+| Contact | Needed by the privacy page | `/contact` |
+| Cookies | A section in the Privacy Policy is enough | `/privacy#cookies` |
+| Delete your account and data | A section in the Privacy Policy is enough | `/privacy#delete` |
+| Security | Optional, good for trust | `/security` |
+| Refunds and billing | Only once Kosh charges money | `/refunds` |
+
+## [ ] 1. Privacy Policy
+
+**Why:** California's online privacy law (CalOPPA) requires one from any commercial site that collects personal information from people in California, whatever the size of the company. Bangladesh passed its Personal Data Protection Act in 2026. Names, email addresses and financial records are all personal information.
+
+It has to match what the app really does. In the US, a privacy promise you don't keep can be treated as deceiving customers. Today the app stores:
+
+- **Account:** name, email, a hashed password, two-factor secrets and passkeys.
+- **Money:** accounts, balances, transactions, categories, tags, budgets, recurring transactions and exchange rates, all typed in or imported by the user. Kosh never connects to a bank.
+- **Files:** receipts, logos and other uploads, which can hold sensitive details such as addresses or card digits.
+- **Technical:** IP address and browser for each login session, kept in the `sessions` table, and the timezone.
+
+It also has to say:
+
+- [ ] Who runs Kosh: legal name, country and a contact email.
+- [ ] Why each kind of data is collected, and that it isn't sold or used for ads.
+- [ ] Who else handles it: the hosting company, the email provider (`.env.example` points to Gmail) and, later, the exchange rate API. Send that API only currency codes, never user data.
+- [ ] Which country the data is stored in. This matters for users in Bangladesh if the server is abroad.
+- [ ] How long it is kept. A deleted account is erased after 90 days by `users:prune`, and read notifications after 90 days. Backups need a stated limit too.
+- [ ] How to see, correct, export and delete your data.
+- [ ] How the site responds to "Do Not Track" signals, and whether others track visitors on it. Today nobody does.
+- [ ] That Kosh isn't for children under 13.
+- [ ] The date it took effect, and how users hear about changes.
+
+### Cookies section
+
+Kosh only uses cookies that make it work: the login session, "remember me", form protection (CSRF), appearance, sidebar and timezone. There are no ads or analytics, so list them here and skip the cookie banner. Adding something like Google Analytics changes that.
+
+## [ ] 2. Terms of Service
+
+**Why:** these are the rules of use, and they limit what you can be blamed for. A wrong total or a lost record matters more in a money app than in most others.
+
+- [ ] Kosh is a record-keeping tool. It is **not financial, tax, investment or legal advice**, and not a bank. It never holds or moves money.
+- [ ] Balances, reports and exchange rates can be wrong or out of date. Users should check them before relying on them.
+- [ ] Users are responsible for what they enter and upload, and for keeping their login safe.
+- [ ] The service comes "as is", with a limit on liability.
+- [ ] When an account can be suspended or closed, and what happens to its data.
+- [ ] Minimum age. 18 is the simplest choice.
+- [ ] Which country's law applies and where disputes are settled.
+- [ ] How changes to the terms are announced.
+
+## [ ] 3. Contact
+
+- [ ] A real email address that someone reads, for support, privacy requests and security reports. A `mailto:` link is enough to start.
+- [ ] Replace `hello@example.com` as the sender address in production.
+
+## [ ] 4. Changes in the app
+
+The pages alone aren't enough. These make them true:
+
+- [ ] **Register page:** "By creating an account you agree to the Terms and Privacy Policy", with both linked. For stronger proof, use an unticked checkbox and save the date and version accepted on the user.
+- [ ] **Links:** Privacy, Terms and Contact in the site footer (`layouts/site.blade.php`), on the login and register pages, and in the app's settings.
+- [ ] **Delete account page:** say that data is erased for good after 90 days, and offer a way to ask for it sooner.
+- [ ] **Export everything:** today only transactions can be exported, as CSV. Accounts, budgets and files can't. Until they can, promise the rest by email on request.
+- [ ] **Home page:** it says exchange rates update automatically. Build that before launch, or change the text. Advertising has to be true.
+- [ ] **Data breach plan:** write down who does what if data leaks. Every US state has a law about telling the people affected.
+
+## [ ] 5. Building the pages
+
+- [ ] Blade pages in `resources/views/pages` (`privacy`, `terms`, `contact`) that extend `layouts.site`, each with its own route and outside the `/space` group.
+- [ ] Plain English, short sections, a "Last updated" date at the top.
+- [ ] A Bangla translation is worth adding for users in Bangladesh. Say which version counts if they differ.
+
+## Not needed now
+
+- **CCPA:** California's bigger privacy law covers businesses with more than about $26.6 million in yearly revenue ($28.5 million from January 2027), or that buy, sell or share the data of 100,000 or more Californians, or that earn half their revenue from selling or sharing data.
+- **Cookie banner:** see the cookies section above.
+- **Unsubscribe links and a postal address in emails:** US law asks for these in marketing emails. Kosh only sends emails about the account. A newsletter would need both.
+- **Refund policy:** only once there is something to pay for.
+
+## Ask a lawyer
+
+- [ ] **Bangladesh's Personal Data Protection Act, 2026:** Parliament passed it in April 2026, replacing the 2025 ordinance. Sources disagree about when its parts take effect, with enforcement reported to start around May 2027. Check the official gazette for its rules on consent, notices and storing data abroad.
+- [ ] **The FTC Safeguards Rule (US):** it sets security rules for "financial institutions", and that term covers more than banks. Whether it covers a budgeting app that never touches a bank isn't clear. Businesses with data on fewer than 5,000 people are excused from parts of it, not all of it.
+- [ ] **Europe and the UK:** the app offers EUR and GBP. If you market to people there, GDPR applies, and it asks for more: a legal basis for each use of data, faster deletion and possibly a local representative.
+- [ ] **Who runs Kosh:** a registered company or you personally. The pages have to name one, and it decides who is liable.
+
+## Sources
+
+- [California Business and Professions Code § 22575 (CalOPPA)](https://law.justia.com/codes/california/code-bpc/division-8/chapter-22/section-22575/)
+- [California Attorney General: how to read a privacy policy](https://oag.ca.gov/privacy/facts/online-privacy/privacy-policy)
+- [CCPA thresholds from 2027](https://www.acainternational.org/news/california-raises-ccpa-fines-and-revenue-threshold-for-2027/)
+- [FTC: what your business needs to know about the Safeguards Rule](https://www.ftc.gov/business-guidance/resources/safeguards-rule-what-your-business-needs-know)
+- [Overview of Bangladesh's Personal Data Protection Act, 2026](https://securiti.ai/bangladesh-personal-data-protection-act-overview/)
+- [Is Bangladesh's data protection law already in force?](https://www.omnistra.io/blog/bangladesh-data-protection-law-in-force)
