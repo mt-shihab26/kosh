@@ -3,17 +3,17 @@
 namespace App\Http\Controllers\General;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\RedirectResponse;
 
 class HomeController extends Controller
 {
     /**
-     * Send visitors to the dashboard, which asks guests to log in first.
+     * Show the public home page.
      */
-    public function index(): RedirectResponse
+    public function index(): View
     {
-        return to_route('dashboard.index');
+        return view('home');
     }
 
     /**
