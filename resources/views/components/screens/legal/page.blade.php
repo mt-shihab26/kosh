@@ -2,7 +2,7 @@
 
 <x-screens.legal.nav />
 
-<article class="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:py-24">
+<article class="mx-auto max-w-3xl px-4 pt-16 pb-28 sm:px-6 sm:pb-36 lg:pt-24 lg:pb-44">
     <h1 class="text-4xl leading-tight font-bold tracking-tight text-balance sm:text-5xl">{{ $title }}</h1>
     @if ($updated)
         <p class="mt-4 text-sm text-muted-foreground">

@@ -1,0 +1,94 @@
+@php
+    $wideLogo = file_get_contents(resource_path('assets/logos/logo-wide.svg'));
+
+    $groups = [
+        'Explore' => [
+            'Your month' => route('home').'#month',
+            'Features' => route('home').'#features',
+            'In detail' => route('home').'#details',
+            'The name' => route('home').'#name',
+            'Q&A' => route('home').'#questions',
+        ],
+        'Your account' => auth()->check()
+            ? [
+                'Dashboard' => route('dashboard.index'),
+                'Transactions' => route('transactions.index'),
+                'Budgets' => route('budgets.index'),
+                'Settings' => route('settings.profile.edit'),
+            ]
+            : [
+                'Log in' => route('login'),
+                'Create account' => route('register'),
+            ],
+        'Trust and help' => [
+            'Privacy' => route('privacy'),
+            'Terms' => route('terms'),
+            'Security' => route('security'),
+            'Contact' => route('contact'),
+        ],
+    ];
+@endphp
+
+<footer class="relative bg-[#2b000c] text-[#fff1f2]">
+    <svg
+        viewBox="0 0 30 7"
+        preserveAspectRatio="none"
+        class="absolute bottom-full left-0 h-10 w-3/4 fill-[#2b000c] sm:h-16 lg:h-20"
+        aria-hidden="true"
+    >
+        <path d="M0 7L30 0V7Z" />
+    </svg>
+    <div class="h-1.5 bg-[#ff5c7f] sm:h-2" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 top-0 mx-auto max-w-6xl px-4 sm:px-6">
+        <a
+            href="#top"
+            aria-label="Back to top"
+            title="Back to top"
+            class="absolute top-1 right-4 flex size-12 -translate-y-1/2 items-center justify-center rounded-full bg-[#ff5c7f] text-[#2b000c] transition-colors hover:bg-[#fff1f2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#ff5c7f] sm:right-6 sm:size-14"
+        >
+            <svg viewBox="0 0 16 16" class="size-5 fill-none stroke-current stroke-2" aria-hidden="true">
+                <path d="M8 14V3M3 8L8 3L13 8" />
+            </svg>
+        </a>
+    </div>
+
+    <div class="mx-auto max-w-6xl px-4 pt-16 pb-8 sm:px-6 lg:pt-20">
+        <div class="grid gap-12 lg:grid-cols-[1.4fr_2fr] lg:gap-16">
+            <div>
+                <a
+                    href="{{ route('home') }}"
+                    aria-label="{{ config('app.name') }} home"
+                    class="inline-block focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white [&_g]:fill-current [&_svg]:h-12 [&_svg]:w-auto sm:[&_svg]:h-14"
+                >
+                    {!! $wideLogo !!}
+                </a>
+                <p class="mt-6 max-w-xs leading-relaxed text-[#f3bcc8]">
+                    A treasury for your own money: kept, counted and looked after.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3">
+                @foreach ($groups as $heading => $links)
+                    <nav aria-label="{{ $heading }}">
+                        <h2 class="font-semibold">{{ $heading }}</h2>
+                        <ul class="mt-3 text-sm">
+                            @foreach ($links as $label => $url)
+                                <li>
+                                    <a
+                                        href="{{ $url }}"
+                                        class="inline-block py-1.5 text-[#f3bcc8] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white"
+                                    >{{ $label }}</a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </nav>
+                @endforeach
+            </div>
+        </div>
+
+        <div class="mt-16 flex flex-col gap-3 border-t border-[#fff1f2]/20 pt-6 text-sm text-[#f3bcc8] sm:flex-row sm:justify-between sm:gap-8">
+            <p class="shrink-0">&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+            <p>Kosh keeps records only. It is not a bank and doesn't give financial advice.</p>
+        </div>
+    </div>
+</footer>

@@ -52,19 +52,6 @@
 
     <main>{{ $slot }}</main>
 
-    <footer class="bg-[#c70036] text-[#fff1f2]">
-        <div class="mx-auto max-w-6xl px-4 pt-20 pb-8 sm:px-6">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-t border-[#fff1f2]/40 pt-6 text-sm">
-                <span class="[&_g]:fill-current [&_svg]:h-6 [&_svg]:w-auto">{!! $wideLogo !!}</span>
-                <nav aria-label="Legal" class="flex flex-wrap gap-x-6 gap-y-2">
-                    <a href="{{ route('privacy') }}" class="py-1 underline-offset-4 hover:underline">Privacy</a>
-                    <a href="{{ route('terms') }}" class="py-1 underline-offset-4 hover:underline">Terms</a>
-                    <a href="{{ route('security') }}" class="py-1 underline-offset-4 hover:underline">Security</a>
-                    <a href="{{ route('contact') }}" class="py-1 underline-offset-4 hover:underline">Contact</a>
-                </nav>
-                <span>&copy; {{ date('Y') }} {{ config('app.name') }}</span>
-            </div>
-        </div>
-    </footer>
+    <x-layouts.site-footer />
 </body>
 </html>

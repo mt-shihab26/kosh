@@ -4,7 +4,7 @@
 @endphp
 
 <section class="bg-[#c70036] text-[#fff1f2]">
-    <div class="mx-auto max-w-6xl px-4 pt-20 sm:px-6">
+    <div class="mx-auto max-w-6xl px-4 pt-20 pb-28 sm:px-6 sm:pb-36 lg:pb-44">
         <div class="flex flex-col items-start justify-between gap-8 md:flex-row md:items-end">
             <h2 class="max-w-xl text-3xl leading-tight font-bold tracking-tight text-balance sm:text-4xl">
                 Start with one account and today's spending.
