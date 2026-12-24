@@ -27,6 +27,7 @@
             'Security' => route('security'),
             'Contact' => route('contact'),
             'Changelog' => route('changelog'),
+            'GitHub' => 'https://github.com/mt-shihab26/kosh',
         ],
     ];
 @endphp
@@ -67,6 +68,15 @@
                 <p class="mt-6 max-w-xs leading-relaxed text-[#f3bcc8]">
                     A treasury for your own money: kept, counted and looked after.
                 </p>
+                <p class="mt-4 text-sm text-[#f3bcc8]">
+                    Developed by
+                    <a
+                        href="https://developershihab.com/"
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-block py-3 font-semibold text-[#fff1f2] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white lg:py-1.5"
+                    >Shihab Mahamud</a>
+                </p>
             </div>
 
             <div class="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-3">
@@ -78,6 +88,7 @@
                                 <li>
                                     <a
                                         href="{{ $url }}"
+                                        @if ($label === 'GitHub') target="_blank" rel="noopener" @endif
                                         class="block py-3 text-[#f3bcc8] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white lg:inline-block lg:py-1.5"
                                     >{{ $label }}</a>
                                 </li>
@@ -90,7 +101,15 @@
 
         <div class="mt-16 flex flex-col gap-3 border-t border-[#fff1f2]/20 pt-6 text-sm text-[#f3bcc8] lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <div class="flex shrink-0 flex-wrap items-center gap-x-6">
-                <p>&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+                <p>
+                    &copy; {{ date('Y') }}
+                    <a
+                        href="https://developershihab.com/"
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-block py-3 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white lg:py-1.5"
+                    >Shihab Mahamud</a>
+                </p>
                 @foreach (['Sitemap' => route('sitemap'), 'Robots' => route('robots')] as $label => $url)
                     <a
                         href="{{ $url }}"
