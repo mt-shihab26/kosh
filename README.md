@@ -2,7 +2,7 @@
 
 **Know what comes in, what goes out and what you have.**
 
-Kosh is a personal finance tracker. Write down your money as it moves, and it keeps the balances, budgets and reports for you.
+Kosh is a personal finance tracker. Write down your money as it moves, and it keeps the balances, budgets, reports, etc. for you.
 
 **Open the app:** [kosh.developershihab.com](https://kosh.developershihab.com)
 
