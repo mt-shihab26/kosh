@@ -97,4 +97,4 @@ Developed by [Shihab Mahamud](https://developershihab.com).
 
 ## License
 
-Kosh is open source under the MIT License.
+Kosh is open source under the [MIT License](LICENSE).
