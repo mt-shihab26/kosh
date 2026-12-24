@@ -71,7 +71,7 @@
                 <p class="mt-4 text-sm text-[#f3bcc8]">
                     Developed by
                     <a
-                        href="https://developershihab.com/"
+                        href="https://developershihab.com"
                         target="_blank"
                         rel="noopener"
                         class="inline-block py-3 font-semibold text-[#fff1f2] underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white lg:py-1.5"
@@ -104,7 +104,7 @@
                 <p>
                     &copy; {{ date('Y') }}
                     <a
-                        href="https://developershihab.com/"
+                        href="https://developershihab.com"
                         target="_blank"
                         rel="noopener"
                         class="inline-block py-3 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-white lg:py-1.5"

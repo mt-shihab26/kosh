@@ -60,13 +60,30 @@ No. It shows you where your money goes, and the decisions stay with you.
 
 ## Development
 
+### Prerequisites
+
+- [Git](https://git-scm.com)
+- [PHP](https://www.php.net) 8.5 with the `pdo_sqlite` and `gd` extensions
+- [Composer](https://getcomposer.org) 2
+- [Node.js](https://nodejs.org) 26
+- [Bun](https://bun.sh) 1.4
+
+### Clone and install
+
+```bash
+git clone https://github.com/mt-shihab26/kosh.git
+cd kosh
+```
+
+Then install everything:
+
 ```bash
 composer run setup
 ```
 
 `setup` installs the PHP and JavaScript dependencies, creates `.env` from `.env.example`, generates the app key, runs the migrations and builds the frontend.
 
-Then start the development server:
+### Start the development server
 
 ```bash
 composer run dev
@@ -77,3 +94,7 @@ This runs the Laravel server and Vite together. The app is served at the `APP_UR
 ## Author
 
 Developed by [Shihab Mahamud](https://developershihab.com).
+
+## License
+
+Kosh is open source under the MIT License.
