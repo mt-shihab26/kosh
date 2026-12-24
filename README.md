@@ -6,11 +6,7 @@ Kosh is a personal finance tracker. Write down your money as it moves, and it ke
 
 ![The dashboard on a computer, with net worth, the balance of each account and this month's income and expenses.](public/screenshots/dashboard-computer.webp)
 
-| Transactions                                                                                                                             | Budgets                                                                                                                       | Net worth                                                                                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| ![The transactions page on a phone, listing transactions by day with the total of each day.](public/screenshots/transactions-phone.webp) | ![The budgets page on a phone, with a bar for each category showing how much is left.](public/screenshots/budgets-phone.webp) | ![The net worth report on a phone, with a line that rises from January to December.](public/screenshots/net-worth-phone.webp) |
-
-The account in these pictures is an example.
+The account in this picture is an example.
 
 ## Features
 
