@@ -4,7 +4,7 @@
 
 Kosh is a personal finance tracker. Write down your money as it moves, and it keeps the balances, budgets and reports for you.
 
-**Website:** [kosh.developershihab.com](https://kosh.developershihab.com)
+**Open the app:** [kosh.developershihab.com](https://kosh.developershihab.com)
 
 ![The dashboard on a computer, with net worth, the balance of each account and this month's income and expenses.](public/screenshots/dashboard-computer.webp)
 
