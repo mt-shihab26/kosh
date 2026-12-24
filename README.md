@@ -33,20 +33,40 @@ Kosh comes from Bangla, where kosh (কোষ) is a treasury: the place where mo
 
 ## Questions
 
-**Does Kosh connect to my bank?**
+<details>
+<summary><strong>Does Kosh connect to my bank?</strong></summary>
+
 No. You add transactions yourself or import them from a CSV file. Kosh keeps records only, and it never holds or moves your money.
 
-**Which currencies can I use?**
+</details>
+
+<details>
+<summary><strong>Which currencies can I use?</strong></summary>
+
 US dollar, Bangladeshi taka, euro, British pound, Indian rupee, Saudi riyal and UAE dirham. Each account can have its own.
 
-**Does it work on my phone?**
+</details>
+
+<details>
+<summary><strong>Does it work on my phone?</strong></summary>
+
 Yes, in your browser. You can also add Kosh to your home screen and open it like an app.
 
-**Can I take my data out?**
+</details>
+
+<details>
+<summary><strong>Can I take my data out?</strong></summary>
+
 Yes. Download a complete copy of your data from your settings at any time, or export just the transactions you need as a CSV file.
 
-**Does Kosh give financial advice?**
+</details>
+
+<details>
+<summary><strong>Does Kosh give financial advice?</strong></summary>
+
 No. It shows you where your money goes, and the decisions stay with you.
+
+</details>
 
 ## Stack
 
