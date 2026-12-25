@@ -1,6 +1,6 @@
 <?php
 
-use App\Exceptions\RespondToInertiaErrors;
+use App\Exceptions\RespondToErrors;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -38,5 +38,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->respond(new RespondToInertiaErrors);
-    })->create();
+        $exceptions->respond(new RespondToErrors);
+    })
+    ->create();
