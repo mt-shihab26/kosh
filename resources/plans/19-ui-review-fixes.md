@@ -32,18 +32,25 @@ I read the pages, forms, filters, layouts and hooks in `resources/js`, then test
 ## Found while fixing
 
 19. [x] (R) **Import preview went blank on a missing column.** Pressing Preview without choosing the date column crashed the page, because `useHttp` returns nothing on a validation error instead of throwing. Now the page stays and shows "Choose the date column."
-20. [ ] (R) **The report tabs show a small vertical scrollbar on desktop**, at the right end of the row (`report-links.tsx`). Not fixed yet.
+20. [x] (R) **The report tabs show a small vertical scrollbar on desktop**, at the right end of the row (`report-links.tsx`).
+21. [x] (R) **The two-factor QR code was inverted in dark mode**, which some authenticator apps can't scan. It is now dark on white in both themes (`two-factor-setup-modal.tsx`).
+22. [x] **The cursor left the code field after a wrong two-factor code**, so you had to click it before trying again. It now goes back, at setup (R) and at login (`otp-input.tsx`).
+23. [x] (R) **Push was refused in some Chromium browsers.** Their address is on `jmt17.google.com`, which wasn't on the allowed list (`PushServiceEndpoint.php`).
 
 ## Checked and fine
 
 - No console errors on any page opened. Apart from 3 and 14, the only overflow was the transaction count on an account page at 320 px, by 5 px.
 - Going back to a list after adding a tag shows the new tag.
+- Firefox: 22 pages at 390 and 1280 px, login, creating a tag and search.
+- Dark mode, the public site and the error pages.
+- Passkeys (add, log in, confirm, cancel, remove) and two-factor (setup, wrong code, recovery code, turning it off).
 - Type check and lint pass.
 
 ## Not tested
 
-- Firefox, Safari and real phones; push notifications, passkeys and two-factor setup. Dark mode was only checked for item 13.
-- The public site and error pages were not reviewed.
+- Safari and real phones.
+- A push sent from the server to a real device. Turning push on and off, and showing a message, were tested.
+- Passkeys were tested with a simulated device, not a real fingerprint or security key.
 
 ## Order and checks
 
