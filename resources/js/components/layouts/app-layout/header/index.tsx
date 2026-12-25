@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 
-import { usePage } from "@inertiajs/react";
+import { useShared } from "@/hooks/use-shared";
 
 import { Link } from "@inertiajs/react";
 import { AppLogoIcon } from "@/components/elements/app-logo-icon";
@@ -17,7 +17,7 @@ export const Header = ({
 }: {
     breadcrumbs?: ComponentProps<typeof Breadcrumbs>["breadcrumbs"];
 }) => {
-    const { auth, cashBalances, name } = usePage().props.shared;
+    const { balance, name, user } = useShared();
 
     return (
         <header className="sticky top-0 z-50 bg-background">
@@ -35,13 +35,13 @@ export const Header = ({
                             <AppLogoIcon className="size-5 text-sidebar-primary-foreground" />
                         </Link>
                         <div className="flex min-w-0 flex-1 justify-center sm:flex-none">
-                            <HeaderBalance balances={cashBalances} />
+                            <HeaderBalance balance={balance} />
                         </div>
                     </div>
                     <div className="flex shrink-0 items-center justify-end sm:gap-1">
                         <CommandPalette />
                         <NotificationBell />
-                        {auth.user && <UserMenu user={auth.user} />}
+                        {user && <UserMenu user={user} />}
                     </div>
                 </div>
             </div>

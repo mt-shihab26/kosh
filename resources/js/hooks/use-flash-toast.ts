@@ -1,9 +1,10 @@
-import { router, usePage } from "@inertiajs/react";
+import { router } from "@inertiajs/react";
 import { useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { useShared } from "@/hooks/use-shared";
 
 export const useFlashToast = (): void => {
-    const { flash } = usePage().props.shared;
+    const { flash } = useShared();
 
     const lastFlash = useRef<typeof flash | null>(null);
 

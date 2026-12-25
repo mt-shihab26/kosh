@@ -2,8 +2,9 @@ import type { TAccountType, TColor, TCurrency, TIcon } from "@/types/enums";
 import type { TAccount, TFile } from "@/types/models";
 import type { TAccountTypeOption, TCurrencyOption } from "@/types/options";
 
-import { useForm, usePage } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useShared } from "@/hooks/use-shared";
 
 import { Link } from "@inertiajs/react";
 import { isLiability, negate } from "@/components/elements/account-balance";
@@ -29,7 +30,7 @@ export const AccountForm = ({
     currencies: TCurrencyOption[];
     currencyLocked?: boolean;
 }) => {
-    const defaultCurrency = usePage().props.shared.auth.user.currency;
+    const defaultCurrency = useShared().user.currency;
     const isMobile = useIsMobile();
     const { data, setData, transform, post, processing, errors } = useForm({
         name: account?.name ?? "",

@@ -21,7 +21,7 @@ On every page that isn't one of the four tabs (an account, category or transacti
 
 A setting that masks every amount in the app, for when someone can see your screen, such as "৳ ••••" instead of "৳12,450.00".
 
-- The choice is saved on the user, in a `hide_amounts` column (default off), so it follows them to every device. `useHiddenAmounts()` reads it from `shared.auth.user` and saves it with `PATCH settings.appearance.update` (`AppearanceUpdateRequest`).
+- The choice is saved on the user, in a `hide_amounts` column (default off), so it follows them to every device. `useHiddenAmounts()` reads it from `shared.user` and saves it with `PATCH settings.appearance.update` (`AppearanceUpdateRequest`).
 - It's a "Hide amounts" checkbox in Settings → Appearance, below the theme, not a button in the header.
 - Amounts are formatted in 34 places across 12 files (`formatCurrency`, `formatSignedCurrency`, `formatCompactNumber`). Add a `<Money>` element in `components/elements` that formats an amount and masks it when hidden, and replace the direct calls in JSX with it.
 - Chart axes and tooltips in `cash-flow-chart.tsx` and `top-categories.tsx` mask their numbers too. The bars and shares can stay, since they show proportions, not amounts.

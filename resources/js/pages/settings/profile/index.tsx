@@ -1,4 +1,5 @@
-import { useForm, usePage } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
+import { useShared } from "@/hooks/use-shared";
 
 import { Link } from "@inertiajs/react";
 import { AppLayout } from "@/components/layouts/app-layout";
@@ -14,15 +15,15 @@ import { DownloadData } from "@/components/screens/settings/profile/download-dat
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
 const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status?: string }) => {
-    const { auth } = usePage().props.shared;
+    const { user } = useShared();
 
     const { data, setData, patch, processing, errors, reset } = useForm({
-        name: auth.user.name,
-        email: auth.user.email,
+        name: user.name,
+        email: user.email,
         current_password: "",
     });
 
-    const isChangingEmail = data.email.toLowerCase() !== auth.user.email.toLowerCase();
+    const isChangingEmail = data.email.toLowerCase() !== user.email.toLowerCase();
 
     const submit = (): void => {
         patch(route("settings.profile.update"), {
@@ -88,7 +89,7 @@ const Profile = ({ mustVerifyEmail, status }: { mustVerifyEmail: boolean; status
                             />
                         )}
 
-                        {mustVerifyEmail && auth.user.email_verified_at === null && (
+                        {mustVerifyEmail && user.email_verified_at === null && (
                             <div>
                                 <p className="-mt-4 text-sm text-muted-foreground">
                                     Your email address is unverified.{" "}

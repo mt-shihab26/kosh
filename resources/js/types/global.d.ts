@@ -18,14 +18,9 @@ declare module "@inertiajs/core" {
             shared: {
                 name: string;
                 sidebarOpen: boolean;
-                cashBalances: Partial<Record<TCurrency, string>>;
-                notifications: {
-                    unread: number;
-                    latest: TNotification[];
-                };
-                auth: {
-                    user: TUser;
-                };
+                balance: Partial<Record<TCurrency, string>>;
+                notifications: { unread: number; latest: TNotification[] };
+                user: TUser;
                 flash: Record<"success" | "error" | "warning" | "info" | "undo", string | null>;
             };
         };

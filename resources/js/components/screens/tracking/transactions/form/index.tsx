@@ -15,8 +15,9 @@ import type {
 } from "@/types/options";
 
 import { useRef, useState } from "react";
-import { useForm, usePage } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useShared } from "@/hooks/use-shared";
 
 import { cn } from "@/lib/utils";
 
@@ -86,7 +87,7 @@ export const TransactionForm = ({
     rates: Partial<Record<TCurrency, string>>;
 }) => {
     const isMobile = useIsMobile();
-    const defaultCurrency = usePage().props.shared.auth.user.currency;
+    const defaultCurrency = useShared().user.currency;
     const [isDateOpen, setIsDateOpen] = useState(Boolean(transaction));
     const [isDetailsOpen, setIsDetailsOpen] = useState(
         Boolean(

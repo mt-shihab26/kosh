@@ -7,8 +7,8 @@ import { Money } from "@/components/elements/money";
 
 const REVEAL_SECONDS = 5;
 
-export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency, string>> }) => {
-    const entries = Object.entries(balances) as [TCurrency, string][];
+export const HeaderBalance = ({ balance }: { balance: Partial<Record<TCurrency, string>> }) => {
+    const entries = Object.entries(balance) as [TCurrency, string][];
 
     const [isRevealed, setIsRevealed] = useState(false);
 
@@ -41,10 +41,10 @@ export const HeaderBalance = ({ balances }: { balances: Partial<Record<TCurrency
                         {entries.length === 0 ? (
                             <Money amount={0} />
                         ) : (
-                            entries.map(([currency, balance], index) => (
+                            entries.map(([currency, amount], index) => (
                                 <span key={currency}>
                                     {index > 0 && " · "}
-                                    <Money amount={Number(balance)} currency={currency} />
+                                    <Money amount={Number(amount)} currency={currency} />
                                 </span>
                             ))
                         )}
