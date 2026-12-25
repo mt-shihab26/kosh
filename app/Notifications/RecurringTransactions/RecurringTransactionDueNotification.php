@@ -2,12 +2,12 @@
 
 namespace App\Notifications\RecurringTransactions;
 
+use App\Abstracts\Notifications\AbstractPreferredNotification;
 use App\Models\RecurringTransaction;
 use App\Models\User;
-use App\Notifications\Shared\PreferredNotification;
 use Carbon\CarbonImmutable;
 
-class RecurringTransactionDueNotification extends PreferredNotification
+class RecurringTransactionDueNotification extends AbstractPreferredNotification
 {
     /**
      * The date of the occurrence that is due.

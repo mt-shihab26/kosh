@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Notifications\Shared;
+namespace App\Abstracts\Notifications;
 
 use App\Models\User;
 use Carbon\CarbonInterface;
@@ -19,7 +19,7 @@ use NotificationChannels\WebPush\WebPushMessage;
  * It goes out once the open database transaction is saved. The bell is filled in right away, and the
  * push and the email are sent by the queue.
  */
-abstract class PreferredNotification extends Notification implements ShouldQueueAfterCommit
+abstract class AbstractPreferredNotification extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
 

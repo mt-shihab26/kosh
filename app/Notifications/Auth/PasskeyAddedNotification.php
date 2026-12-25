@@ -2,6 +2,8 @@
 
 namespace App\Notifications\Auth;
 
+use App\Abstracts\Notifications\AbstractSecurityNotification;
+
 class PasskeyAddedNotification extends AbstractSecurityNotification
 {
     /**

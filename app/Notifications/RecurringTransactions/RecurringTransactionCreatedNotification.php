@@ -2,12 +2,12 @@
 
 namespace App\Notifications\RecurringTransactions;
 
+use App\Abstracts\Notifications\AbstractPreferredNotification;
 use App\Models\RecurringTransaction;
 use App\Models\User;
-use App\Notifications\Shared\PreferredNotification;
 use Carbon\CarbonImmutable;
 
-class RecurringTransactionCreatedNotification extends PreferredNotification
+class RecurringTransactionCreatedNotification extends AbstractPreferredNotification
 {
     /**
      * Create a new notification instance.

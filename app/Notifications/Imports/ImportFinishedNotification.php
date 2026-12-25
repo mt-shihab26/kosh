@@ -2,11 +2,11 @@
 
 namespace App\Notifications\Imports;
 
+use App\Abstracts\Notifications\AbstractPreferredNotification;
 use App\Models\Account;
 use App\Models\User;
-use App\Notifications\Shared\PreferredNotification;
 
-class ImportFinishedNotification extends PreferredNotification
+class ImportFinishedNotification extends AbstractPreferredNotification
 {
     /**
      * Create a new notification instance.

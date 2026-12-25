@@ -2,11 +2,11 @@
 
 namespace App\Notifications\RecurringTransactions;
 
+use App\Abstracts\Notifications\AbstractPreferredNotification;
 use App\Models\RecurringTransaction;
 use App\Models\User;
-use App\Notifications\Shared\PreferredNotification;
 
-class RecurringTransactionReminderNotification extends PreferredNotification
+class RecurringTransactionReminderNotification extends AbstractPreferredNotification
 {
     /**
      * The date of the occurrence that comes tomorrow.

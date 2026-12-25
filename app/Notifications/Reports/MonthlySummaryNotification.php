@@ -2,11 +2,11 @@
 
 namespace App\Notifications\Reports;
 
+use App\Abstracts\Notifications\AbstractPreferredNotification;
 use App\Models\User;
-use App\Notifications\Shared\PreferredNotification;
 use Carbon\CarbonImmutable;
 
-class MonthlySummaryNotification extends PreferredNotification
+class MonthlySummaryNotification extends AbstractPreferredNotification
 {
     /**
      * Create a new notification instance.

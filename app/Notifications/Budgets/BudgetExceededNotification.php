@@ -2,11 +2,11 @@
 
 namespace App\Notifications\Budgets;
 
+use App\Abstracts\Notifications\AbstractPreferredNotification;
 use App\Models\Budget;
 use App\Models\User;
-use App\Notifications\Shared\PreferredNotification;
 
-class BudgetExceededNotification extends PreferredNotification
+class BudgetExceededNotification extends AbstractPreferredNotification
 {
     /**
      * Create a new notification instance.
