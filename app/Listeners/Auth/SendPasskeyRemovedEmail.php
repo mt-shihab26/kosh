@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Listeners\Passkeys;
+namespace App\Listeners\Auth;
 
 use App\Models\User;
-use App\Notifications\Passkeys\PasskeyRemovedNotification;
+use App\Notifications\Auth\PasskeyRemovedNotification;
 use Laravel\Passkeys\Events\PasskeyDeleted;
 
 class SendPasskeyRemovedEmail

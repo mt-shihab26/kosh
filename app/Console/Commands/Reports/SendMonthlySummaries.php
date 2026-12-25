@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Reports;
 
 use App\Models\User;
 use App\Notifications\Reports\MonthlySummaryNotification;

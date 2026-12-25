@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Listeners\TwoFactor;
+namespace App\Listeners\Auth;
 
-use App\Notifications\TwoFactor\TwoFactorEnabledNotification;
+use App\Notifications\Auth\TwoFactorEnabledNotification;
 use Laravel\Fortify\Events\TwoFactorAuthenticationConfirmed;
 
 class SendTwoFactorEnabledEmail

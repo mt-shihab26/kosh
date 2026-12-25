@@ -1,10 +1,8 @@
 <?php
 
-namespace App\Notifications\TwoFactor;
+namespace App\Notifications\Auth;
 
-use App\Notifications\Shared\SecurityNotification;
-
-class RecoveryCodesReplacedNotification extends SecurityNotification
+class RecoveryCodesReplacedNotification extends SecurityAlertNotification
 {
     /**
      * Get the subject of the email.

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Notifications\Shared;
+namespace App\Notifications\Auth;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueueAfterCommit;
@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * An email about a change to how the user logs in. It can't be turned off, since it is how they find
  * out about a change someone else made.
  */
-abstract class SecurityNotification extends Notification implements ShouldQueueAfterCommit
+abstract class SecurityAlertNotification extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
 

@@ -1,8 +1,8 @@
 <?php
 
-namespace App\Listeners\TwoFactor;
+namespace App\Listeners\Auth;
 
-use App\Notifications\TwoFactor\RecoveryCodesReplacedNotification;
+use App\Notifications\Auth\RecoveryCodesReplacedNotification;
 use Laravel\Fortify\Events\RecoveryCodesGenerated;
 
 class SendRecoveryCodesReplacedEmail

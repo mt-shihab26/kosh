@@ -1,10 +1,8 @@
 <?php
 
-namespace App\Notifications\Passkeys;
+namespace App\Notifications\Auth;
 
-use App\Notifications\Shared\SecurityNotification;
-
-class PasskeyRemovedNotification extends SecurityNotification
+class PasskeyAddedNotification extends SecurityAlertNotification
 {
     /**
      * Create a new notification instance.
@@ -19,7 +17,7 @@ class PasskeyRemovedNotification extends SecurityNotification
      */
     protected function subject(): string
     {
-        return __('A passkey was removed from your account');
+        return __('A passkey was added to your account');
     }
 
     /**
@@ -27,6 +25,6 @@ class PasskeyRemovedNotification extends SecurityNotification
      */
     protected function description(): string
     {
-        return __('The passkey ":name" can no longer be used to log in to your account.', ['name' => $this->name]);
+        return __('The passkey ":name" can now be used to log in to your account.', ['name' => $this->name]);
     }
 }

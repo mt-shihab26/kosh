@@ -1,9 +1,9 @@
 <?php
 
-namespace App\Listeners\Passkeys;
+namespace App\Listeners\Auth;
 
 use App\Models\User;
-use App\Notifications\Passkeys\PasskeyAddedNotification;
+use App\Notifications\Auth\PasskeyAddedNotification;
 use Laravel\Passkeys\Events\PasskeyRegistered;
 
 class SendPasskeyAddedEmail
