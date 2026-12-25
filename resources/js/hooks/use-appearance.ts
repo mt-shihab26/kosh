@@ -71,7 +71,10 @@ const mediaQuery = (): MediaQueryList | null => {
     return window.matchMedia("(prefers-color-scheme: dark)");
 };
 
-const handleSystemThemeChange = (): void => applyTheme(currentAppearance);
+const handleSystemThemeChange = (): void => {
+    applyTheme(currentAppearance);
+    notify();
+};
 
 export const initializeTheme = (): void => {
     if (typeof window === "undefined") {
@@ -97,7 +100,11 @@ export const useAppearance = (): TUseAppearanceReturn => {
         () => "system",
     );
 
-    const resolvedAppearance: TResolvedAppearance = isDarkMode(appearance) ? "dark" : "light";
+    const resolvedAppearance: TResolvedAppearance = useSyncExternalStore(
+        subscribe,
+        () => (isDarkMode(currentAppearance) ? "dark" : "light"),
+        () => "light",
+    );
 
     const updateAppearance = (mode: TAppearance): void => {
         currentAppearance = mode;

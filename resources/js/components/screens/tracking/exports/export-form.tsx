@@ -42,6 +42,8 @@ export const ExportForm = ({
         value: (typeof filters)[TKey],
     ): void => setFilters((current) => ({ ...current, [key]: value }));
 
+    const isReversed = filters.from !== "" && filters.to !== "" && filters.from > filters.to;
+
     const href = route(
         "exports.download",
         Object.fromEntries(Object.entries(filters).filter(([, value]) => value !== "")),
@@ -102,18 +104,26 @@ export const ExportForm = ({
                     value={filters.to}
                     min={filters.from || undefined}
                     onChange={(value) => change("to", value)}
+                    error={isReversed ? "Choose a date on or after the from date." : undefined}
                 />
             </div>
 
             <div>
-                <Button
-                    className="cursor-pointer"
-                    nativeButton={false}
-                    render={<a href={href} download />}
-                >
-                    <RiDownload2Line className="size-4" />
-                    Download CSV
-                </Button>
+                {isReversed ? (
+                    <Button disabled>
+                        <RiDownload2Line className="size-4" />
+                        Download CSV
+                    </Button>
+                ) : (
+                    <Button
+                        className="cursor-pointer"
+                        nativeButton={false}
+                        render={<a href={href} download />}
+                    >
+                        <RiDownload2Line className="size-4" />
+                        Download CSV
+                    </Button>
+                )}
             </div>
         </div>
     );

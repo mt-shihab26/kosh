@@ -39,7 +39,7 @@ class UpdateCategoryRequest extends FormRequest
                 Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
                     ->where('user_id', $this->user()->id)),
             ],
-            'name' => ['required', 'string', 'max:255'],
+            'name' => ['sometimes', 'required', 'string', 'max:255'],
             'color' => ['nullable', Rule::enum(Color::class)],
             'icon' => ['nullable', Rule::enum(Icon::class)],
             'description' => ['nullable', 'string', 'max:255'],

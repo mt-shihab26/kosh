@@ -3,8 +3,8 @@
 namespace App\Http\Requests\Tracking\Transactions;
 
 use Illuminate\Contracts\Validation\ValidationRule;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class IndexTransactionRequest extends FormRequest
@@ -18,6 +18,25 @@ class IndexTransactionRequest extends FormRequest
     }
 
     /**
+     * Drop the account, category and tag filters whose record is gone.
+     *
+     * The app remembers the last filters, so refusing them would keep the page from opening after
+     * one of these is deleted.
+     */
+    protected function prepareForValidation(): void
+    {
+        $user = $this->user();
+
+        foreach (['account_id' => $user->accounts(), 'category_id' => $user->categories(), 'tag_id' => $user->tags()] as $key => $records) {
+            $id = $this->input($key);
+
+            if (is_string($id) && Str::isUuid($id) && $records->whereKey($id)->doesntExist()) {
+                $this->merge([$key => null]);
+            }
+        }
+    }
+
+    /**
      * Get the validation rules that apply to the request.
      *
      * @return array<string, ValidationRule|array<mixed>|string>
@@ -27,24 +46,9 @@ class IndexTransactionRequest extends FormRequest
         return [
             'search' => ['nullable', 'string', 'max:255'],
             'type' => ['nullable', Rule::in(['income', 'expense', 'transfer'])],
-            'account_id' => [
-                'nullable',
-                'uuid',
-                Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
-            ],
-            'category_id' => [
-                'nullable',
-                'uuid',
-                Rule::exists('categories', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
-            ],
-            'tag_id' => [
-                'nullable',
-                'uuid',
-                Rule::exists('tags', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
-                    ->where('user_id', $this->user()->id)),
-            ],
+            'account_id' => ['nullable', 'uuid'],
+            'category_id' => ['nullable', 'uuid'],
+            'tag_id' => ['nullable', 'uuid'],
             'from' => ['nullable', 'date_format:Y-m-d'],
             'to' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:from'],
             'sort' => ['nullable', Rule::in(['latest', 'oldest', 'amount_desc', 'amount_asc'])],

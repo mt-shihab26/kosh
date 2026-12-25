@@ -3,8 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Enums\AccountType;
+use Closure;
 use Illuminate\Http\Request;
+use Inertia\Inertia;
 use Inertia\Middleware;
+use Symfony\Component\HttpFoundation\Response;
 
 class HandleInertiaRequests extends Middleware
 {
@@ -16,6 +19,26 @@ class HandleInertiaRequests extends Middleware
      * @var string
      */
     protected $rootView = 'components.layouts.app';
+
+    /**
+     * Pass the session's messages on as Inertia flash data, which the browser doesn't keep in its history.
+     *
+     * As normal props they would show again when the user goes back to the page.
+     *
+     * @param  Closure(Request): (Response)  $next
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        if ($request->hasSession()) {
+            $messages = array_filter($request->session()->only(['info', 'warning', 'success', 'error']));
+
+            if ($messages !== []) {
+                Inertia::flash($messages);
+            }
+        }
+
+        return parent::handle($request, $next);
+    }
 
     /**
      * Determines the current asset version.
@@ -44,25 +67,8 @@ class HandleInertiaRequests extends Middleware
                 'user' => $request->user(),
                 'balance' => fn () => $request->user()?->balances(AccountType::Cash) ?? [],
                 'notifications' => fn () => $request->user()?->notificationFeed() ?? ['unread' => 0, 'latest' => []],
-                'flash' => fn () => $this->flash($request),
             ],
 
-        ];
-    }
-
-    /**
-     * Get the session flash messages.
-     *
-     * @return array{info: string|null, warning: string|null, success: string|null, error: string|null, undo: string|null}
-     */
-    private function flash(Request $request): array
-    {
-        return [
-            'info' => $request->session()->get('info'),
-            'warning' => $request->session()->get('warning'),
-            'success' => $request->session()->get('success'),
-            'error' => $request->session()->get('error'),
-            'undo' => $request->session()->get('undo'),
         ];
     }
 }

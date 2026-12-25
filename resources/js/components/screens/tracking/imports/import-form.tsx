@@ -3,6 +3,7 @@ import type { TAccountOption } from "@/types/options";
 
 import { useForm, useHttp } from "@inertiajs/react";
 import { useState } from "react";
+import { toast } from "sonner";
 
 import { formatCount } from "@/lib/formats";
 import { cn } from "@/lib/utils";
@@ -99,6 +100,15 @@ const PreviewRow = ({ row, currency }: { row: TPreviewRow; currency: TCurrency }
     </div>
 );
 
+const showErrors = {
+    onHttpException: (): void => {
+        toast.error("Something went wrong. Please try again.");
+    },
+    onNetworkError: (): void => {
+        toast.error("Couldn't connect. Check your connection and try again.", { id: "connection" });
+    },
+};
+
 export const ImportForm = ({
     accounts,
     dateFormats,
@@ -145,7 +155,11 @@ export const ImportForm = ({
         columnsHttp.transform(() => ({ file }));
 
         try {
-            const result = await columnsHttp.post(route("imports.columns"));
+            const result = await columnsHttp.post(route("imports.columns"), showErrors);
+
+            if (!result) {
+                return;
+            }
 
             setColumns(result);
             form.setData((data) => ({
@@ -168,7 +182,11 @@ export const ImportForm = ({
 
     const showPreview = async (): Promise<void> => {
         try {
-            const result = await previewHttp.post(route("imports.preview"));
+            const result = await previewHttp.post(route("imports.preview"), showErrors);
+
+            if (!result) {
+                return;
+            }
 
             setPreview(result);
             setIncluded([]);

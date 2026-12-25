@@ -144,7 +144,7 @@ export const NetWorthChart = ({
                 {points
                     .map(
                         (point) =>
-                            `${formatPoint(point.date, true)}: ${formatNumber(Number(point.balance))}`,
+                            `${formatPoint(point.date, true)}: ${isHidden ? "hidden" : formatNumber(Number(point.balance))}`,
                     )
                     .join("; ")}
             </span>

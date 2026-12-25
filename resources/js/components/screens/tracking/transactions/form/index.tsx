@@ -148,7 +148,10 @@ export const TransactionForm = ({
         category_id: isSplit ? null : data.category_id || null,
         splits: isSplit ? data.splits : [],
         to_amount: isBetweenCurrencies ? toAmount : "",
-        occurred_at: formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
+        occurred_at:
+            transaction && data.occurred_at === formatDateTimeInput(transaction.occurred_at)
+                ? transaction.occurred_at
+                : formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
         ...(transaction && { _method: "patch" }),
         ...(isAddingAnother.current && { add_another: true }),
     }));
@@ -244,7 +247,7 @@ export const TransactionForm = ({
             transaction
                 ? route("transactions.update", transaction.id)
                 : route("transactions.store"),
-            { forceFormData: true },
+            { forceFormData: true, preserveState: "errors" },
         );
     };
 

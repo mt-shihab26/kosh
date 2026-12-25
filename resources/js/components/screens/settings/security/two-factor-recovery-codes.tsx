@@ -136,7 +136,7 @@ export const TwoFactorRecoveryCodes = ({
                                 <div className="text-xs text-muted-foreground select-none">
                                     <p id="regenerate-warning">
                                         Each recovery code can be used once to access your account
-                                        and will be removed after use. If you need more, click{""}
+                                        and will be removed after use. If you need more, click{" "}
                                         <span className="font-bold">Regenerate codes</span> above.
                                     </p>
                                 </div>

@@ -64,7 +64,9 @@ export const Filters = ({
 }) => {
     const months = Number(filters.months);
     const from = shiftMonth(filters.to, 1 - months);
-    const isLatest = filters.to >= formatDateInput().slice(0, 7);
+    const thisMonth = formatDateInput().slice(0, 7);
+    const isLatest = filters.to >= thisMonth;
+    const later = shiftMonth(filters.to, months);
 
     return (
         <div className="flex flex-col gap-3 border p-4 md:flex-row md:flex-wrap md:items-center">
@@ -99,7 +101,10 @@ export const Filters = ({
                     aria-label="Later months"
                     disabled={isLatest}
                     onClick={() =>
-                        applyFilters({ ...filters, to: shiftMonth(filters.to, months) }, defaults)
+                        applyFilters(
+                            { ...filters, to: later > thisMonth ? thisMonth : later },
+                            defaults,
+                        )
                     }
                 >
                     <RiArrowRightSLine className="size-4" />
