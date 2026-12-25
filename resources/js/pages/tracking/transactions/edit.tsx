@@ -10,6 +10,7 @@ const EditTransaction = ({
     categories,
     tags,
     rates,
+    attachmentLimits,
 }: {
     transaction: NonNullable<ComponentProps<typeof TransactionForm>["transaction"]>;
     types: ComponentProps<typeof TransactionForm>["types"];
@@ -17,6 +18,7 @@ const EditTransaction = ({
     categories: ComponentProps<typeof TransactionForm>["categories"];
     tags: ComponentProps<typeof TransactionForm>["tags"];
     rates: ComponentProps<typeof TransactionForm>["rates"];
+    attachmentLimits: ComponentProps<typeof TransactionForm>["attachmentLimits"];
 }) => {
     return (
         <AppLayout
@@ -43,6 +45,7 @@ const EditTransaction = ({
                 categories={categories}
                 tags={tags}
                 rates={rates}
+                attachmentLimits={attachmentLimits}
             />
         </AppLayout>
     );

@@ -24,6 +24,14 @@ class BudgetExceededNotification extends AbstractPreferredNotification
     }
 
     /**
+     * Determine if the record the notification is about is in the trash.
+     */
+    protected function isAboutDeletedRecord(): bool
+    {
+        return $this->budget->trashed();
+    }
+
+    /**
      * Get the text of the notification and the page it opens, with or without amounts in it.
      *
      * @return array{title: string, body: string, url: string}

@@ -35,7 +35,17 @@ class RecurringTransactionDueNotification extends AbstractPreferredNotification
      */
     public function shouldSend(User $notifiable, string $channel): bool
     {
-        return $this->recurring->due_at !== null && $this->recurring->next_on->toDateString() === $this->date;
+        return parent::shouldSend($notifiable, $channel)
+            && $this->recurring->due_at !== null
+            && $this->recurring->next_on->toDateString() === $this->date;
+    }
+
+    /**
+     * Determine if the record the notification is about is in the trash.
+     */
+    protected function isAboutDeletedRecord(): bool
+    {
+        return $this->recurring->trashed();
     }
 
     /**

@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests\Tracking\Transactions;
 
+use App\Models\File;
 use App\Models\Transaction;
+use App\Rules\FitsStorageLimit;
 use App\Rules\SplitsAddUp;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -36,10 +38,10 @@ class UpdateTransactionRequest extends FormRequest
         $transaction = $this->route('transaction');
         $currentAccountIds = array_values(array_filter([$transaction->account_id, $transaction->transaction?->account_id]));
         $currentCategoryIds = array_values(array_filter([$transaction->category_id, ...$transaction->splits->pluck('category_id')]));
-        $keptAttachments = $transaction->files
+        [$removedAttachments, $keptAttachments] = $transaction->files
             ->concat($transaction->transaction->files ?? [])
-            ->whereNotIn('id', $this->array('remove_attachments'))
-            ->count();
+            ->partition(fn (File $file): bool => in_array($file->id, $this->array('remove_attachments'), true));
+        $maxAttachments = max(0, config()->integer('limits.attachment_count_per_transaction') - $keptAttachments->count());
 
         $activeAccount = Rule::exists('accounts', 'id')->withoutTrashed()->where(fn (Builder $query) => $query
             ->where('user_id', $this->user()->id)
@@ -87,8 +89,8 @@ class UpdateTransactionRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'tags' => ['array', 'max:10'],
             'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
-            'attachments' => ['array', 'max:'.max(0, Transaction::MAX_ATTACHMENTS - $keptAttachments)],
-            'attachments.*' => ['file', 'max:20480'],
+            'attachments' => ['array', 'max:'.$maxAttachments, new FitsStorageLimit($this->user(), (int) $removedAttachments->sum('size'))],
+            'attachments.*' => ['file', 'max:'.config()->integer('limits.attachment_size_mb') * 1024],
             'remove_attachments' => ['array'],
             'remove_attachments.*' => [
                 'uuid',
@@ -112,7 +114,8 @@ class UpdateTransactionRequest extends FormRequest
             'to_amount.required' => __('Enter the amount that arrives in the other currency.'),
             'splits.*.category_id.required' => __('Pick a category for each part.'),
             'splits.*.category_id.distinct' => __('Each part needs a different category.'),
-            'attachments.max' => __('A transaction can have up to :count files.', ['count' => Transaction::MAX_ATTACHMENTS]),
+            'attachments.max' => __('A transaction can have up to :count files.', ['count' => config()->integer('limits.attachment_count_per_transaction')]),
+            'attachments.*.max' => __('Each file can be up to :size MB.', ['size' => config()->integer('limits.attachment_size_mb')]),
         ];
     }
 

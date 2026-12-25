@@ -34,7 +34,9 @@ class RecurringTransactionReminderNotification extends AbstractPreferredNotifica
      */
     public function shouldSend(User $notifiable, string $channel): bool
     {
-        return $this->recurring->next_on->toDateString() === $this->date && $this->recurring->isDueTomorrow();
+        return parent::shouldSend($notifiable, $channel)
+            && $this->recurring->next_on->toDateString() === $this->date
+            && $this->recurring->isDueTomorrow();
     }
 
     /**
@@ -44,6 +46,14 @@ class RecurringTransactionReminderNotification extends AbstractPreferredNotifica
     protected function isInBell(): bool
     {
         return false;
+    }
+
+    /**
+     * Determine if the record the notification is about is in the trash.
+     */
+    protected function isAboutDeletedRecord(): bool
+    {
+        return $this->recurring->trashed();
     }
 
     /**

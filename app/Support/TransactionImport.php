@@ -320,6 +320,8 @@ class TransactionImport
      * the first digit or after the last one, so a hyphen inside the value doesn't make it negative.
      * Banks also write it as "−" or "–", or mark money out with "Dr", such as "500.00 Dr".
      *
+     * Words go together with the dot right after them, so the one in "Tk. 500" is not a decimal point.
+     *
      * @return numeric-string|null The amount with two decimals, negative for money out.
      */
     private function parseAmount(string $value): ?string
@@ -328,7 +330,7 @@ class TransactionImport
         $isNegative = preg_match('/^\D*-|-\D*$/u', $value) === 1
             || preg_match('/^dr\b|(?<!\pL)dr\.?$/iu', $value) === 1
             || (str_starts_with($value, '(') && str_ends_with($value, ')'));
-        $number = preg_replace('/[^0-9.,]/', '', $value) ?? '';
+        $number = preg_replace(['/[\pL\pM]+\.?/u', '/[^0-9.,]/'], '', $value) ?? '';
 
         if (preg_match('/\d/', $number) !== 1) {
             return null;

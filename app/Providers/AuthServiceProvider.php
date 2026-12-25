@@ -7,6 +7,7 @@ use App\Actions\Auth\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password;
@@ -41,6 +42,7 @@ class AuthServiceProvider extends ServiceProvider
         $this->configurePasswordReset();
         $this->configureEmailVerification();
         $this->configurePasswordConfirmation();
+        $this->configureGuestLimits();
     }
 
     /**
@@ -146,5 +148,28 @@ class AuthServiceProvider extends ServiceProvider
     private function configurePasswordConfirmation(): void
     {
         Fortify::confirmPasswordView(fn () => inertia('auth/confirm-password'));
+    }
+
+    /**
+     * Limit signing up and resetting a password by IP address, since both send emails to any address
+     * that is typed in. Fortify has no setting for it, so its routes get the limit here.
+     */
+    private function configureGuestLimits(): void
+    {
+        foreach (['register', 'password-reset'] as $name) {
+            RateLimiter::for($name, fn (Request $request): array => [
+                Limit::perMinute(5)->by('minute|'.$request->ip()),
+                Limit::perHour(30)->by('hour|'.$request->ip()),
+            ]);
+        }
+
+        $this->app->booted(function (): void {
+            $routes = Route::getRoutes();
+            $routes->refreshNameLookups();
+
+            $routes->getByName('register.store')?->middleware('throttle:register');
+            $routes->getByName('password.email')?->middleware('throttle:password-reset');
+            $routes->getByName('password.update')?->middleware('throttle:password-reset');
+        });
     }
 }

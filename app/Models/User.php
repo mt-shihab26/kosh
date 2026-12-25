@@ -222,6 +222,14 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get how much space the user's files take up, in bytes, the ones in the trash included.
+     */
+    public function storageUsed(): int
+    {
+        return (int) $this->files()->withTrashed()->sum('size');
+    }
+
+    /**
      * Get the user's latest notifications and how many are unread, for the bell in the header.
      *
      * @return array{unread: int, latest: list<array{id: string, title: string, body: string, url: string|null, read_at: string|null, created_at: string|null}>}

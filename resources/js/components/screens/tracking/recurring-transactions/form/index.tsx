@@ -69,6 +69,7 @@ export const RecurringTransactionForm = ({
         frequency: recurringTransaction?.frequency ?? ("monthly" as TFrequency),
         interval: String(recurringTransaction?.interval ?? 1),
         next_on: recurringTransaction?.next_on ?? template?.next_on ?? formatDateInput(),
+        original_next_on: recurringTransaction?.next_on ?? null,
         ends_on: recurringTransaction?.ends_on ?? "",
         auto_create: recurringTransaction?.auto_create ?? false,
         archived: recurringTransaction ? recurringTransaction.archived_at !== null : false,

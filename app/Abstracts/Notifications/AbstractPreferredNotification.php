@@ -41,7 +41,7 @@ abstract class AbstractPreferredNotification extends Notification implements Sho
     public array $backoff = [60, 600];
 
     /**
-     * Send nothing if the user or a record it is about was deleted in the meantime.
+     * Send nothing if the user or a record it is about was deleted for good in the meantime.
      */
     public bool $deleteWhenMissingModels = true;
 
@@ -79,6 +79,15 @@ abstract class AbstractPreferredNotification extends Notification implements Sho
         }
 
         return $channels;
+    }
+
+    /**
+     * Determine if the user and the record are still there when the queue gets to it, since the queue
+     * also loads the ones in the trash.
+     */
+    public function shouldSend(User $notifiable, string $channel): bool
+    {
+        return ! $notifiable->trashed() && ! $this->isAboutDeletedRecord();
     }
 
     /**
@@ -155,6 +164,14 @@ abstract class AbstractPreferredNotification extends Notification implements Sho
     protected function mailLines(User $user, bool $hasAmounts): array
     {
         return [$this->content($user, $hasAmounts)['body']];
+    }
+
+    /**
+     * Determine if the record the notification is about is in the trash.
+     */
+    protected function isAboutDeletedRecord(): bool
+    {
+        return false;
     }
 
     /**

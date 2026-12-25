@@ -83,9 +83,9 @@ Route::prefix('/space')->middleware('auth')->group(function () {
 
         Route::prefix('/import')->group(function () {
             Route::get('/', [ImportController::class, 'index'])->name('imports.index');
-            Route::post('columns', [ImportController::class, 'columns'])->name('imports.columns');
-            Route::post('preview', [ImportController::class, 'preview'])->name('imports.preview');
-            Route::post('/', [ImportController::class, 'store'])->name('imports.store');
+            Route::post('columns', [ImportController::class, 'columns'])->middleware('throttle:import-previews')->name('imports.columns');
+            Route::post('preview', [ImportController::class, 'preview'])->middleware('throttle:import-previews')->name('imports.preview');
+            Route::post('/', [ImportController::class, 'store'])->middleware('throttle:imports')->name('imports.store');
         });
 
         Route::prefix('/export')->group(function () {

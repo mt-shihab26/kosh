@@ -42,8 +42,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-const MAX_ATTACHMENTS = 10;
-
 const formatRate = (rate: number): string => rate.toFixed(rate >= 1 ? 4 : 8).replace(/\.?0+$/, "");
 
 export const TransactionForm = ({
@@ -57,6 +55,7 @@ export const TransactionForm = ({
     suggestions = [],
     template,
     rates,
+    attachmentLimits,
 }: {
     transaction?: TTransaction & {
         files: TFile[];
@@ -85,6 +84,7 @@ export const TransactionForm = ({
         splits: { category_id: string | null; amount: string }[];
     } | null;
     rates: Partial<Record<TCurrency, string>>;
+    attachmentLimits: { count: number; sizeMb: number };
 }) => {
     const isMobile = useIsMobile();
     const defaultCurrency = useShared().user.currency;
@@ -194,9 +194,9 @@ export const TransactionForm = ({
     );
     const hasTooManyAttachments =
         data.attachments.length > 0 &&
-        storedAttachments.length + data.attachments.length > MAX_ATTACHMENTS;
+        storedAttachments.length + data.attachments.length > attachmentLimits.count;
     const attachmentsError = hasTooManyAttachments
-        ? `A transaction can have up to ${MAX_ATTACHMENTS} files.`
+        ? `A transaction can have up to ${attachmentLimits.count} files.`
         : Object.entries(errors).find(
               ([key]) => key === "attachments" || key.startsWith("attachments."),
           )?.[1];
@@ -519,7 +519,7 @@ export const TransactionForm = ({
                     />
 
                     <AttachmentsInput
-                        hint={`Receipts, bills or any other file. Up to ${MAX_ATTACHMENTS} files, 20 MB each`}
+                        hint={`Receipts, bills or any other file. Up to ${attachmentLimits.count} files, ${attachmentLimits.sizeMb} MB each`}
                         error={attachmentsError}
                         storedFiles={storedAttachments}
                         newFiles={data.attachments}
