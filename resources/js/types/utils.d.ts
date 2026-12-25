@@ -9,7 +9,7 @@ export type TLink = {
 };
 
 export type TNotificationType =
-    | "budget_warning"
+    | "budget_warning" //
     | "budget_exceeded"
     | "recurring_reminder"
     | "recurring_due"
@@ -19,4 +19,6 @@ export type TNotificationType =
     | "import_failed"
     | "monthly_summary";
 
-export type TNotificationChannel = "push" | "email";
+export type TNotificationChannel =
+    | "push" //
+    | "email";
