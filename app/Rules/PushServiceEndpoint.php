@@ -16,6 +16,7 @@ class PushServiceEndpoint implements ValidationRule
      */
     private const array HOSTS = [
         'fcm.googleapis.com',
+        'jmt17.google.com',
         '*.push.services.mozilla.com',
         '*.notify.windows.com',
         '*.push.apple.com',
