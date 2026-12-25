@@ -5,7 +5,7 @@ namespace App\Models;
 use App\Enums\BudgetPeriod;
 use App\Enums\Currency;
 use App\Enums\TransactionType;
-use App\Notifications\BudgetExceededNotification;
+use App\Notifications\Budgets\BudgetExceededNotification;
 use App\Support\Decimal;
 use Carbon\CarbonInterface;
 use Database\Factories\BudgetFactory;

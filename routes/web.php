@@ -11,6 +11,7 @@ use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\CategoryController;
 use App\Http\Controllers\Settings\CurrencyController;
 use App\Http\Controllers\Settings\DataDownloadController;
+use App\Http\Controllers\Settings\NotificationController as NotificationSettingsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\TagController;
@@ -120,6 +121,13 @@ Route::prefix('/space')->middleware('auth')->group(function () {
         Route::prefix('/security')->middleware('verified')->group(function () {
             Route::get('/', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('settings.security.edit');
             Route::put('/', [SecurityController::class, 'update'])->middleware('throttle:6,1')->name('settings.security.password.update');
+        });
+
+        Route::prefix('/notifications')->middleware('verified')->group(function () {
+            Route::get('/', [NotificationSettingsController::class, 'edit'])->name('settings.notifications.edit');
+            Route::patch('/', [NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
+            Route::post('/device', [NotificationSettingsController::class, 'storeDevice'])->middleware('throttle:10,1')->name('settings.notifications.device.store');
+            Route::delete('/device', [NotificationSettingsController::class, 'destroyDevice'])->name('settings.notifications.device.destroy');
         });
 
         Route::prefix('/accounts')->middleware('verified')->group(function () {

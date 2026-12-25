@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Vite;
@@ -32,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureSearch();
+        $this->configureMail();
     }
 
     /**
@@ -62,6 +64,15 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Show the user's own text in emails as it is. An imported description could hold Markdown, such as
+     * a link to another site, which would otherwise become a real link.
+     */
+    protected function configureMail(): void
+    {
+        Markdown::withSecuredEncoding();
     }
 
     /**

@@ -1,15 +1,13 @@
 <?php
 
-namespace App\Notifications;
+namespace App\Notifications\Imports;
 
 use App\Models\Account;
-use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
+use App\Models\User;
+use App\Notifications\Shared\PreferredNotification;
 
-class ImportFinishedNotification extends Notification
+class ImportFinishedNotification extends PreferredNotification
 {
-    use Queueable;
-
     /**
      * Create a new notification instance.
      */
@@ -21,21 +19,19 @@ class ImportFinishedNotification extends Notification
     ) {}
 
     /**
-     * Get the notification's delivery channels.
-     *
-     * @return array<int, string>
+     * Get the key in NotificationController::TYPES the user's choices are saved under.
      */
-    public function via(object $notifiable): array
+    public function type(): string
     {
-        return ['database'];
+        return $this->failed ? 'import_failed' : 'import_finished';
     }
 
     /**
-     * Get the array representation of the notification, as the bell in the header shows it.
+     * Get the text of the notification and the page it opens. There are no amounts in it.
      *
      * @return array{title: string, body: string, url: string}
      */
-    public function toArray(object $notifiable): array
+    protected function content(User $user, bool $hasAmounts): array
     {
         if ($this->failed) {
             return [
@@ -54,5 +50,13 @@ class ImportFinishedNotification extends Notification
             ).($this->skipped > 0 ? ' '.trans_choice('{1} 1 row was skipped.|[2,*] :count rows were skipped.', $this->skipped) : ''),
             'url' => route('transactions.index', ['account_id' => $this->account->id, 'from' => '', 'to' => '']),
         ];
+    }
+
+    /**
+     * Determine if a push or email waits for the morning. The user just started the import, so it doesn't.
+     */
+    protected function waitsForMorning(): bool
+    {
+        return false;
     }
 }

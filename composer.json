@@ -6,6 +6,7 @@
         "php": "^8.5",
         "inertiajs/inertia-laravel": "^3.0",
         "intervention/image": "^4.4.4",
+        "laravel-notification-channels/webpush": "^13.0",
         "laravel/chisel": "^0.1.0",
         "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.48",
@@ -58,15 +59,18 @@
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
         "setup": [
+            "@putenv OPENSSL_CONF=/dev/null",
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
+            "@php -r \"preg_match('/^VAPID_PUBLIC_KEY=./m', file_get_contents('.env')) || passthru('php artisan webpush:vapid');\"",
             "@php artisan migrate --force",
             "bun install",
             "bun run build"
         ],
         "dev": [
             "Composer\\Config::disableProcessTimeout",
+            "@putenv OPENSSL_CONF=/dev/null",
             "@php artisan dev"
         ],
         "format": [

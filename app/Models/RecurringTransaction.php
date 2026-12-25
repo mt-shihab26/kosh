@@ -4,7 +4,10 @@ namespace App\Models;
 
 use App\Enums\RecurringTransactionFrequency;
 use App\Enums\TransactionType;
-use App\Notifications\RecurringTransactionDueNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionCreatedNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionDueNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionReminderNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionWaitingNotification;
 use Carbon\CarbonImmutable;
 use Database\Factories\RecurringTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -35,6 +38,8 @@ use Illuminate\Support\Facades\DB;
  * @property string $timezone
  * @property bool $auto_create
  * @property CarbonImmutable|null $due_at
+ * @property CarbonImmutable|null $reminded_for The next_on the user was reminded of the day before
+ * @property CarbonImmutable|null $followed_up_for The next_on the user was told is still waiting
  * @property CarbonImmutable|null $archived_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -49,6 +54,11 @@ class RecurringTransaction extends Model
 {
     /** @use HasFactory<RecurringTransactionFactory> */
     use HasFactory, HasUuids, SoftDeletes;
+
+    /**
+     * How many days a due occurrence waits before the user is told about it again.
+     */
+    private const int FOLLOW_UP_DAYS = 3;
 
     /**
      * Get the attributes that should be cast.
@@ -67,6 +77,8 @@ class RecurringTransaction extends Model
             'ends_on' => 'date:Y-m-d',
             'auto_create' => 'boolean',
             'due_at' => 'datetime',
+            'reminded_for' => 'date:Y-m-d',
+            'followed_up_for' => 'date:Y-m-d',
             'archived_at' => 'datetime',
         ];
     }
@@ -146,11 +158,14 @@ class RecurringTransaction extends Model
      * With auto_create, a transaction is created for each occurrence up to today, so days the
      * scheduler missed are caught up. Without it, the next occurrence is marked as due, and the
      * user is told once when shouldNotify is set, as the scheduled command does, until they confirm
-     * or skip it. Returns how many transactions were created.
+     * or skip it. They are also told once, however many transactions were created. Returns how many
+     * transactions were created.
      */
     public function process(bool $shouldNotify = false): int
     {
         $created = 0;
+        $firstOn = $this->next_on->toDateString();
+        $lastOn = $firstOn;
 
         while ($this->isDue()) {
             if (! $this->auto_create) {
@@ -166,15 +181,70 @@ class RecurringTransaction extends Model
                 break;
             }
 
+            $lastOn = $this->next_on->toDateString();
             $this->createTransactionAndAdvance();
             $created++;
         }
 
         if ($created > 0) {
+            if ($shouldNotify) {
+                $this->user->notify(new RecurringTransactionCreatedNotification($this, $created, $firstOn, $lastOn));
+            }
+
             Budget::notifyIfCrossed($this->user, Carbon::today($this->timezone));
         }
 
         return $created;
+    }
+
+    /**
+     * Determine if the next occurrence comes tomorrow, in the recurring transaction's timezone.
+     */
+    public function isDueTomorrow(): bool
+    {
+        return $this->archived_at === null
+            && $this->account->archived_at === null
+            && ! $this->hasEnded()
+            && $this->next_on->toDateString() === Carbon::tomorrow($this->timezone)->toDateString();
+    }
+
+    /**
+     * Tell the user, once, that the next occurrence comes tomorrow. Returns whether they were told.
+     *
+     * One that repeats every day is left out, since it would be a reminder every day.
+     */
+    public function remindOfTomorrow(): bool
+    {
+        $isEveryDay = $this->frequency === RecurringTransactionFrequency::Daily && $this->interval === 1;
+
+        if ($isEveryDay || ! $this->isDueTomorrow() || $this->reminded_for?->toDateString() === $this->next_on->toDateString()) {
+            return false;
+        }
+
+        $this->reminded_for = $this->next_on;
+        $this->save();
+        $this->user->notify(new RecurringTransactionReminderNotification($this));
+
+        return true;
+    }
+
+    /**
+     * Tell the user, once, that the due occurrence has waited a few days for them to confirm or skip
+     * it. Returns whether they were told.
+     */
+    public function followUp(): bool
+    {
+        $isWaiting = $this->isDue() && $this->due_at !== null && $this->due_at->lessThanOrEqualTo(Date::now()->subDays(self::FOLLOW_UP_DAYS));
+
+        if (! $isWaiting || $this->followed_up_for?->toDateString() === $this->next_on->toDateString()) {
+            return false;
+        }
+
+        $this->followed_up_for = $this->next_on;
+        $this->save();
+        $this->user->notify(new RecurringTransactionWaitingNotification($this));
+
+        return true;
     }
 
     /**

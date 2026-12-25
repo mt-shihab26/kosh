@@ -13,6 +13,14 @@ return [
     |
     */
 
+    '2026-12-25' => [
+        ['title' => 'Push notifications', 'text' => 'Get budget alerts and due recurring transactions on your phone or computer, even when Kosh is closed. Turn it on for each device under Notifications in your settings.'],
+        ['title' => 'Notifications by email', 'text' => 'Kosh can now email you too, such as when a budget is used up or a recurring transaction needs you. Choose what you get in your settings.'],
+        ['title' => 'Reminders for recurring transactions', 'text' => 'Hear about a recurring transaction the day before it is due, when Kosh adds it for you, and when it has waited 3 days for you.'],
+        ['title' => 'Monthly summary', 'text' => 'Get your income, spending and top categories on the 1st of each month. It is off until you turn it on.'],
+        ['title' => 'Security emails', 'text' => 'Kosh emails you when your password, email address, two-factor authentication or passkeys change, so you find out if it was not you.'],
+    ],
+
     '2026-12-24' => [
         ['title' => 'Up to 10 files per transaction', 'text' => 'A transaction can now have up to 10 files, 20 MB each. If one already has more, it keeps them all.'],
         ['title' => 'Fresher exchange rates', 'text' => 'Kosh now checks for new exchange rates every two hours instead of once a day.'],

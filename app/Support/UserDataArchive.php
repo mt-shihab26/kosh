@@ -73,7 +73,7 @@ class UserDataArchive
 
         return [
             'profile' => DB::table('users')->where('id', $this->user->id)
-                ->select(['id', 'name', 'email', 'email_verified_at', 'currency', 'hide_amounts', 'auto_exchange_rates', 'two_factor_confirmed_at', 'created_at', 'updated_at']),
+                ->select(['id', 'name', 'email', 'email_verified_at', 'currency', 'timezone', 'hide_amounts', 'auto_exchange_rates', 'notification_preferences', 'two_factor_confirmed_at', 'created_at', 'updated_at']),
             'accounts' => $this->owned('accounts')
                 ->select(['id', 'name', 'type', 'currency', 'opening_balance', 'description', 'color', 'icon', 'archived_at', ...$dates]),
             'categories' => $this->owned('categories')
@@ -111,6 +111,11 @@ class UserDataArchive
                 ->where('notifiable_id', $this->user->id)
                 ->orderBy('created_at')
                 ->select(['id', 'data', 'read_at', 'created_at']),
+            'push-devices' => DB::table('push_subscriptions')
+                ->where('subscribable_type', $this->user->getMorphClass())
+                ->where('subscribable_id', $this->user->id)
+                ->orderBy('created_at')
+                ->select(['endpoint', 'created_at']),
             'passkeys' => DB::table('passkeys')->where('user_id', $this->user->id)
                 ->orderBy('created_at')
                 ->select(['name', 'last_used_at', 'created_at']),

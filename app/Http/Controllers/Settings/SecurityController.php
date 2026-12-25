@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Settings;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\Security\SecurityEditRequest;
 use App\Http\Requests\Settings\Security\SecurityUpdateRequest;
+use App\Notifications\Auth\PasswordChangedNotification;
+use App\Support\PushDevice;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Validation\Rules\Password;
 use Inertia\Response;
@@ -50,7 +52,7 @@ class SecurityController extends Controller
     }
 
     /**
-     * Update the user's password, and log them out of every other browser.
+     * Update the user's password, log them out of every other browser and email them about it.
      */
     public function update(SecurityUpdateRequest $request): RedirectResponse
     {
@@ -58,7 +60,8 @@ class SecurityController extends Controller
             'password' => $request->password,
         ]);
 
-        $request->user()->logoutOtherSessions($request->session()->getId());
+        $request->user()->logoutOtherSessions($request->session()->getId(), PushDevice::subscriptionId($request));
+        $request->user()->notify(new PasswordChangedNotification($request->user()->timezone));
 
         return back()->with('success', __('Password updated.'));
     }

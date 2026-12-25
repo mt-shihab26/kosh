@@ -5,7 +5,7 @@ namespace App\Jobs;
 use App\Models\Account;
 use App\Models\Budget;
 use App\Models\User;
-use App\Notifications\ImportFinishedNotification;
+use App\Notifications\Imports\ImportFinishedNotification;
 use App\Support\CsvFile;
 use App\Support\TransactionImport;
 use Illuminate\Contracts\Queue\ShouldQueue;

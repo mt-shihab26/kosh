@@ -99,7 +99,7 @@ Then install everything:
 composer run setup
 ```
 
-`setup` installs the PHP and JavaScript dependencies, creates `.env` from `.env.example`, generates the app key, runs the migrations and builds the frontend.
+`setup` installs the PHP and JavaScript dependencies, creates `.env` from `.env.example`, generates the app key and the push notification keys, runs the migrations and builds the frontend.
 
 ### Start the development server
 

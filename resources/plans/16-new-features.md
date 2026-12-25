@@ -2,9 +2,9 @@
 
 What to build next, in this order.
 
-## [ ] 1. Push or email notifications
+## [x] 1. Push and email notifications
 
-Budget alerts and due recurring transactions only show inside the app, so people miss them unless they open it. Web Push is already planned as step 8 of `09-pwa.md`.
+Budget alerts, due recurring transactions and more now also arrive as a push and by email. See `17-notifications.md`.
 
 ## [ ] 2. Credit card details
 

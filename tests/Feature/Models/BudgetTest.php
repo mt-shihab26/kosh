@@ -4,7 +4,7 @@ use App\Models\Account;
 use App\Models\Budget;
 use App\Models\Category;
 use App\Models\Transaction;
-use App\Notifications\BudgetExceededNotification;
+use App\Notifications\Budgets\BudgetExceededNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 

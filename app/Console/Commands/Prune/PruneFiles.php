@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\Prune;
 
 use App\Models\File;
 use Illuminate\Console\Attributes\Description;

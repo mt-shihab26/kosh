@@ -9,7 +9,7 @@ use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\TransactionSplit;
 use App\Models\User;
-use App\Notifications\BudgetExceededNotification;
+use App\Notifications\Budgets\BudgetExceededNotification;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 

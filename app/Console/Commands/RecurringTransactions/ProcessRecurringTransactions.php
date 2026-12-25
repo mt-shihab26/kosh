@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\RecurringTransactions;
 
 use App\Models\RecurringTransaction;
 use Illuminate\Console\Attributes\Description;

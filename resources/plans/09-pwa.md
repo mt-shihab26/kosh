@@ -81,9 +81,9 @@ A small hand-written `public/sw.js`, not `vite-plugin-pwa` or Workbox: there's v
 
 ## Push notifications
 
-## [ ] 8. Web Push (separate decision)
+## [x] 8. Web Push
 
-The four notifications (budget exceeded, recurring transaction due, import finished, welcome) today only go to the database and the bell. Push would send them to the phone's lock screen. **This needs a new package**, so it waits for a yes.
+Built as part of `17-notifications.md`, which has the details and what is left to check on real phones. The first plan was:
 
 - Package: `laravel-notification-channels/webpush`. It adds a `push_subscriptions` table and a `webpush` channel.
 - VAPID keys with `php artisan webpush:vapid`, stored in `.env`.

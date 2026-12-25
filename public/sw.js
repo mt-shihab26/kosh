@@ -90,3 +90,37 @@ self.addEventListener("fetch", (event) => {
         event.respondWith(respondWithPage(request));
     }
 });
+
+self.addEventListener("push", (event) => {
+    const { title, ...options } = event.data?.json() ?? {};
+
+    event.waitUntil(self.registration.showNotification(title ?? "Kosh", options));
+});
+
+const openPage = async (url) => {
+    const windows = await self.clients.matchAll({ type: "window" });
+    const client = windows.find((client) => client.focused) ?? windows[0];
+
+    if (client) {
+        try {
+            await client.focus();
+            await client.navigate(url);
+
+            return;
+        } catch {
+            // The window can't be moved to the page, so a new one is opened below.
+        }
+    }
+
+    await self.clients.openWindow(url);
+};
+
+self.addEventListener("notificationclick", (event) => {
+    const url = new URL(event.notification.data?.url ?? "/space/dashboard", self.location.origin);
+
+    event.notification.close();
+
+    if (url.origin === self.location.origin) {
+        event.waitUntil(openPage(url.href));
+    }
+});

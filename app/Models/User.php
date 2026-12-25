@@ -7,8 +7,10 @@ use App\Enums\Color;
 use App\Enums\Currency;
 use App\Enums\Icon;
 use App\Enums\TransactionType;
+use App\Http\Controllers\Settings\NotificationController;
 use App\Support\Decimal;
 use App\Support\ExchangeRates;
+use Carbon\CarbonInterface;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -28,6 +30,7 @@ use Illuminate\Support\Str;
 use Laravel\Fortify\Contracts\PasskeyUser;
 use Laravel\Fortify\PasskeyAuthenticatable;
 use Laravel\Fortify\TwoFactorAuthenticatable;
+use NotificationChannels\WebPush\HasPushSubscriptions;
 
 /**
  * @property string $id
@@ -36,9 +39,13 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $email_verified_at
  * @property bool $hide_amounts
  * @property Currency $currency
+ * @property string $timezone The browser's timezone, such as "Asia/Dhaka", for notifications sent while the user is away
  * @property bool $auto_exchange_rates
  * @property array<string, numeric-string>|null $exchange_rates What 1 USD is worth in each currency, entered by the user
+ * @property array<string, array<string, bool>>|null $notification_preferences The channels the user turned on or off, by notification type
+ * @property Carbon|null $summarized_month The last month the user got a summary of
  * @property Carbon|null $guide_dismissed_at
+ * @property Carbon|null $welcomed_at
  * @property string $password
  * @property string|null $two_factor_secret
  * @property string|null $two_factor_recovery_codes
@@ -55,12 +62,12 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property-read Collection<int, File> $files
  * @property-read Collection<int, Tag> $tags
  */
-#[Fillable(['name', 'email', 'password', 'hide_amounts', 'currency', 'auto_exchange_rates', 'exchange_rates'])]
-#[Hidden(['password', 'exchange_rates', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
+#[Fillable(['name', 'email', 'password', 'hide_amounts', 'currency', 'auto_exchange_rates', 'exchange_rates', 'notification_preferences'])]
+#[Hidden(['password', 'exchange_rates', 'notification_preferences', 'summarized_month', 'welcomed_at', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, HasUuids, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
+    use HasFactory, HasPushSubscriptions, HasUuids, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
      * The default values of the user's attributes, matching the database defaults so a user that was
@@ -70,6 +77,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
      */
     protected $attributes = [
         'currency' => Currency::Bdt->value,
+        'timezone' => 'UTC',
         'auto_exchange_rates' => true,
     ];
 
@@ -86,7 +94,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
             'currency' => Currency::class,
             'auto_exchange_rates' => 'boolean',
             'exchange_rates' => 'array',
+            'notification_preferences' => 'array',
+            'summarized_month' => 'date:Y-m-d',
             'guide_dismissed_at' => 'datetime',
+            'welcomed_at' => 'datetime',
             'password' => 'hashed',
             'two_factor_confirmed_at' => 'datetime',
         ];
@@ -132,6 +143,7 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         File::withTrashed()->where('user_id', $this->id)->forceDelete();
         $this->passkeys()->delete();
         $this->notifications()->delete();
+        $this->pushSubscriptions()->delete();
         DB::table('password_reset_tokens')->where('email', $this->email)->delete();
         DB::connection(config('session.connection'))
             ->table(config('session.table', 'sessions'))
@@ -386,12 +398,146 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     }
 
     /**
+     * Get the income, expense and net of the user's transactions between two dates, both included, per currency.
+     *
+     * Transfers between the user's own accounts are left out, since no money comes in or goes out,
+     * and so are transactions on archived accounts. For example:
+     *
+     *     $user->incomeAndExpenses(Carbon::parse('2026-12-01'), Carbon::parse('2026-12-31'));
+     *     // ["BDT" => ["income" => "5000.00", "expense" => "2000.00", "net" => "3000.00"]]
+     *
+     * @return array<string, array{income: numeric-string, expense: numeric-string, net: numeric-string}>
+     */
+    public function incomeAndExpenses(CarbonInterface $from, CarbonInterface $to): array
+    {
+        $rows = $this->transactionsBetween($from, $to)
+            ->selectRaw('accounts.currency as currency')
+            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as income', [TransactionType::Income->value])
+            ->selectRaw('sum(case when transactions.type = ? then transactions.amount else 0 end) as expense', [TransactionType::Expense->value])
+            ->groupBy('accounts.currency')
+            ->orderBy('accounts.currency')
+            ->toBase()
+            ->get();
+
+        $summary = [];
+
+        foreach ($rows as $row) {
+            $income = Decimal::from($row->income);
+            $expense = Decimal::from($row->expense);
+
+            $summary[$row->currency] = ['income' => $income, 'expense' => $expense, 'net' => bcsub($income, $expense, 2)];
+        }
+
+        return $summary;
+    }
+
+    /**
+     * Get the user's biggest expense categories between two dates, both included, per currency.
+     *
+     * Each expense counts towards the top-level category above it, so spending on "Living › Food › Groceries"
+     * adds up under "Living". Expenses with no category add up under a null id. For example:
+     *
+     *     $user->topExpenseCategories(Carbon::parse('2026-12-01'), Carbon::parse('2026-12-31'), 2);
+     *     // ["BDT" => [
+     *     //     ["id" => "…", "name" => "Living", "color" => "blue", "icon" => "home", "logo" => null, "total" => "1200.00"],
+     *     //     ["id" => "…", "name" => "Transport", "color" => null, "icon" => null, "logo" => "https://…", "total" => "500.00"],
+     *     // ]]
+     *
+     * @return array<string, list<array{id: string|null, name: string|null, color: string|null, icon: string|null, logo: string|null, total: numeric-string}>>
+     */
+    public function topExpenseCategories(CarbonInterface $from, CarbonInterface $to, int $limit): array
+    {
+        $rows = $this->transactionsBetween($from, $to)
+            ->where('transactions.type', TransactionType::Expense)
+            ->withCategoryLines()
+            ->selectRaw('accounts.currency as currency, '.Transaction::LINE_CATEGORY.' as category_id, sum('.Transaction::LINE_AMOUNT.') as total')
+            ->groupByRaw('accounts.currency, '.Transaction::LINE_CATEGORY)
+            ->toBase()
+            ->get();
+
+        $categories = $this->categories()->with('logo')->get(['id', 'category_id', 'name', 'color', 'icon'])->keyBy('id');
+
+        $rootOf = function (?string $id) use ($categories): ?Category {
+            $category = $id !== null ? $categories->get($id) : null;
+
+            while ($category?->category_id !== null && $categories->has($category->category_id)) {
+                $category = $categories->get($category->category_id);
+            }
+
+            return $category;
+        };
+
+        $totals = [];
+
+        foreach ($rows as $row) {
+            $id = $rootOf($row->category_id)->id ?? '';
+            $totals[$row->currency][$id] = bcadd($totals[$row->currency][$id] ?? '0.00', Decimal::from($row->total), 2);
+        }
+
+        ksort($totals);
+
+        $topCategories = [];
+
+        foreach ($totals as $currency => $categoryTotals) {
+            uasort($categoryTotals, fn ($a, $b): int => bccomp($b, $a, 2));
+
+            $topCategories[$currency] = [];
+
+            foreach (array_slice($categoryTotals, 0, $limit, true) as $id => $total) {
+                $category = $categories->get($id);
+
+                $topCategories[$currency][] = [
+                    'id' => $category?->id,
+                    'name' => $category?->name,
+                    'color' => $category?->color?->value,
+                    'icon' => $category?->icon?->value,
+                    'logo' => $category?->logo?->url,
+                    'total' => $total,
+                ];
+            }
+        }
+
+        return $topCategories;
+    }
+
+    /**
+     * Get the user's transactions between two dates, both included, joined to their accounts.
+     *
+     * Transfers between the user's own accounts are left out, since no money comes in or goes out,
+     * and so are transactions on archived accounts.
+     *
+     * @return HasMany<Transaction, $this>
+     */
+    private function transactionsBetween(CarbonInterface $from, CarbonInterface $to): HasMany
+    {
+        return $this->transactions()
+            ->join('accounts', 'accounts.id', '=', 'transactions.account_id')
+            ->whereNull('accounts.deleted_at')
+            ->whereNull('accounts.archived_at')
+            ->whereNull('transactions.transaction_id')
+            ->where('transactions.occurred_at', '>=', $from->copy()->startOfDay()->utc())
+            ->where('transactions.occurred_at', '<', $to->copy()->addDay()->startOfDay()->utc());
+    }
+
+    /**
+     * Determine if the user wants a notification over a channel, "push" or "email": what they chose
+     * in their settings, or else the default from NotificationController::TYPES.
+     *
+     * @param  'push'|'email'  $channel
+     */
+    public function wantsNotification(string $type, string $channel): bool
+    {
+        return $this->notification_preferences[$type][$channel] ?? NotificationController::TYPES[$type][$channel] ?? false;
+    }
+
+    /**
      * Log the user out everywhere except the given session, such as after their password changes.
      *
      * Their other database sessions are deleted and their remember-me token is replaced, so no
-     * other browser stays logged in. Pass null to log them out of every session.
+     * other browser stays logged in. Push is turned off on their other devices too, since a device
+     * that is logged out should not show their money. Pass null to log them out of every session.
      */
-    public function logoutOtherSessions(?string $currentSessionId): void
+    public function logoutOtherSessions(?string $currentSessionId, ?int $currentPushSubscriptionId = null): void
     {
         if (config('session.driver') === 'database') {
             DB::connection(config('session.connection'))
@@ -400,6 +546,10 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
                 ->when($currentSessionId, fn ($query, string $id) => $query->where('id', '!=', $id))
                 ->delete();
         }
+
+        $this->pushSubscriptions()
+            ->when($currentPushSubscriptionId, fn ($query, int $id) => $query->whereKeyNot($id))
+            ->delete();
 
         $this->setRememberToken(Str::random(60));
         $this->save();

@@ -8,7 +8,7 @@ use App\Models\Category;
 use App\Models\Transaction;
 use App\Models\TransactionSplit;
 use App\Models\User;
-use App\Notifications\BudgetExceededNotification;
+use App\Notifications\Budgets\BudgetExceededNotification;
 use Illuminate\Support\Facades\Notification;
 use Inertia\Testing\AssertableInertia as Assert;
 
