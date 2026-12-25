@@ -40,7 +40,7 @@ class HandleInertiaRequests extends Middleware
             ...parent::share($request),
             'shared' => [
                 'name' => config('app.name'),
-                'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+                'sidebar' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
                 'user' => $request->user(),
                 'balance' => fn () => $request->user()?->balances(AccountType::Cash) ?? [],
                 'notifications' => fn () => $request->user()?->notificationFeed() ?? ['unread' => 0, 'latest' => []],

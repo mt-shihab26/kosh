@@ -116,7 +116,7 @@ abstract class AbstractPreferredNotification extends Notification implements Sho
 
     /**
      * Get the push message. Amounts are left out when the user hides them, since a lock screen is
-     * even easier to look at than the app.
+     * even easier to look at than the app. Opening it also marks it as read in the bell.
      */
     public function toWebPush(User $notifiable): WebPushMessage
     {
@@ -127,7 +127,7 @@ abstract class AbstractPreferredNotification extends Notification implements Sho
             ->body($content['body'])
             ->icon('/android-chrome-192x192.png')
             ->tag((string) $this->id)
-            ->data(['url' => $content['url']])
+            ->data(['url' => $this->isInBell() ? route('notifications.show', $this->id) : $content['url']])
             ->options(['TTL' => 24 * 60 * 60]);
     }
 

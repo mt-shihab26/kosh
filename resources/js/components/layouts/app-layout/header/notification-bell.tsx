@@ -107,7 +107,7 @@ export const NotificationBell = () => {
                                 return notification.url ? (
                                     <Link
                                         key={notification.id}
-                                        href={notification.url}
+                                        href={route("notifications.show", notification.id)}
                                         onClick={() => setIsSheetOpen(false)}
                                         className="flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors active:bg-muted"
                                     >
@@ -130,7 +130,9 @@ export const NotificationBell = () => {
     }
 
     return (
-        <DropdownMenu onOpenChange={markAsRead}>
+        <DropdownMenu
+            onOpenChange={(isOpen, { reason }) => reason !== "item-press" && markAsRead(isOpen)}
+        >
             <DropdownMenuTrigger
                 render={
                     <Button
@@ -159,7 +161,11 @@ export const NotificationBell = () => {
                                 key={notification.id}
                                 className="cursor-pointer items-start"
                                 render={
-                                    notification.url ? <Link href={notification.url} /> : <div />
+                                    notification.url ? (
+                                        <Link href={route("notifications.show", notification.id)} />
+                                    ) : (
+                                        <div />
+                                    )
                                 }
                             >
                                 <span

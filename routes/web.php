@@ -42,6 +42,7 @@ Route::prefix('/space')->middleware('auth')->group(function () {
 
         Route::post('/dashboard/dismiss-guide', [DashboardController::class, 'dismissGuide'])->name('dashboard.dismiss-guide');
         Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+        Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->whereUuid('notification')->name('notifications.show');
         Route::get('/files/{file}', [FileController::class, 'show'])->name('files.show');
     });
 

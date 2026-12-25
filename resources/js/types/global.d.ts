@@ -17,7 +17,7 @@ declare module "@inertiajs/core" {
         sharedPageProps: {
             shared: {
                 name: string;
-                sidebarOpen: boolean;
+                sidebar: boolean;
                 balance: Partial<Record<TCurrency, string>>;
                 notifications: { unread: number; latest: TNotification[] };
                 user: TUser;
