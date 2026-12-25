@@ -80,16 +80,3 @@ export type TIcon =
     | "other";
 
 export type TFileCollection = "account_logos" | "category_logos" | "attachments";
-
-export type TNotificationType =
-    | "budget_warning"
-    | "budget_exceeded"
-    | "recurring_reminder"
-    | "recurring_due"
-    | "recurring_waiting"
-    | "recurring_created"
-    | "import_finished"
-    | "import_failed"
-    | "monthly_summary";
-
-export type TNotificationChannel = "push" | "email";

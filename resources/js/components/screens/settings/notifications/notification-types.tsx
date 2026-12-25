@@ -1,4 +1,4 @@
-import type { TNotificationChannel, TNotificationType } from "@/types/enums";
+import type { TNotificationChannel, TNotificationType } from "@/types/utils";
 
 import { useState } from "react";
 import { router } from "@inertiajs/react";
@@ -11,14 +11,18 @@ const channels: { value: TNotificationChannel; label: string }[] = [
 ];
 
 export const NotificationTypes = ({
-    types,
+    groups,
 }: {
-    types: {
-        value: TNotificationType;
-        label: string;
-        description: string;
-        push: boolean;
-        email: boolean;
+    groups: {
+        title: string;
+        description: string | null;
+        types: {
+            value: TNotificationType | null;
+            label: string;
+            description: string;
+            push: boolean | null;
+            email: boolean;
+        }[];
     }[];
 }) => {
     const [isSaving, setIsSaving] = useState(false);
@@ -36,33 +40,68 @@ export const NotificationTypes = ({
     };
 
     return (
-        <div className="divide-y border-y">
-            <div className="flex items-center gap-2 py-2 text-xs font-medium text-muted-foreground">
-                <span className="flex-1">Notification</span>
-                {channels.map((channel) => (
-                    <span key={channel.value} className="w-14 text-center">
-                        {channel.label}
-                    </span>
-                ))}
-            </div>
-            {types.map((type) => (
-                <div key={type.value} className="flex items-center gap-2 py-3">
-                    <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium">{type.label}</p>
-                        <p className="text-sm text-muted-foreground">{type.description}</p>
+        <div className="space-y-8">
+            {groups.map((group) => (
+                <section key={group.title}>
+                    <div className="flex items-end gap-2 pb-2">
+                        <div className="min-w-0 flex-1">
+                            <h3 className="text-sm font-medium">{group.title}</h3>
+                            {group.description !== null && (
+                                <p className="text-sm text-muted-foreground">{group.description}</p>
+                            )}
+                        </div>
+                        {channels.map((channel) => (
+                            <span
+                                key={channel.value}
+                                className="w-14 text-center text-xs font-medium text-muted-foreground"
+                            >
+                                {channel.label}
+                            </span>
+                        ))}
                     </div>
-                    {channels.map((channel) => (
-                        <span key={channel.value} className="flex w-14 justify-center">
-                            <Switch
-                                className="cursor-pointer"
-                                aria-label={`${type.label}: ${channel.label}`}
-                                checked={type[channel.value]}
-                                onCheckedChange={(isOn) => save(type.value, channel.value, isOn)}
-                                disabled={isSaving}
-                            />
-                        </span>
-                    ))}
-                </div>
+                    <div className="divide-y border-y">
+                        {group.types.map(({ value, ...type }) => (
+                            <div key={type.label} className="flex items-center gap-2 py-3">
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-sm">{type.label}</p>
+                                    <p className="text-sm text-muted-foreground">
+                                        {type.description}
+                                    </p>
+                                </div>
+                                {channels.map((channel) => {
+                                    const isOn = type[channel.value];
+
+                                    return (
+                                        <span
+                                            key={channel.value}
+                                            className="flex w-14 justify-center"
+                                        >
+                                            {isOn === null ? (
+                                                <span className="text-sm text-muted-foreground">
+                                                    <span aria-hidden>–</span>
+                                                    <span className="sr-only">
+                                                        {`${type.label}: no ${channel.label.toLowerCase()}`}
+                                                    </span>
+                                                </span>
+                                            ) : (
+                                                <Switch
+                                                    className="cursor-pointer"
+                                                    aria-label={`${type.label}: ${channel.label}`}
+                                                    checked={isOn}
+                                                    onCheckedChange={(isChecked) =>
+                                                        value !== null &&
+                                                        save(value, channel.value, isChecked)
+                                                    }
+                                                    disabled={isSaving || value === null}
+                                                />
+                                            )}
+                                        </span>
+                                    );
+                                })}
+                            </div>
+                        ))}
+                    </div>
+                </section>
             ))}
         </div>
     );

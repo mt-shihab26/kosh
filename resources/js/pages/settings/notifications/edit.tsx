@@ -7,7 +7,7 @@ import { Heading } from "@/components/screens/settings/shared/heading";
 import { SettingsLayout } from "@/components/screens/settings/settings-layout";
 
 const NotificationsEdit = ({
-    types,
+    groups,
     pushKey,
     isDeviceSubscribed,
 }: {
@@ -37,11 +37,7 @@ const NotificationsEdit = ({
                         title="What to send"
                         description="Choose what you get as a push and by email. Amounts are left out when you hide them in Currency."
                     />
-                    <NotificationTypes types={types} />
-                    <p className="text-sm text-muted-foreground">
-                        You always get an email when your password, email address, two-factor
-                        authentication or passkeys change.
-                    </p>
+                    <NotificationTypes groups={groups} />
                 </div>
             </SettingsLayout>
         </AppLayout>
