@@ -112,13 +112,14 @@ class CategoryController extends Controller
         [$from, $to] = $request->bounds();
 
         $category->load(["logo", "category", "categories" => fn ($q) => $q->with("logo")->withCount("categories")->orderBy("name")]);
-        $category->setAttribute("transactions_count", $request->user()->transactions()->inCategories([$category->id])->count());
+        $categoryIds = [$category->id, ...$category->descendantIds()];
+        $category->setAttribute("transactions_count", $request->user()->transactions()->inCategories($categoryIds)->count());
         $totals = Category::totalsFor($request->user(), $from, $to);
         $category->setAttribute("totals", $totals[$category->id] ?? []);
         $category->categories->each(fn (Category $subcategory) => $subcategory->setAttribute("totals", $totals[$subcategory->id] ?? []));
 
         $recentTransactions = $request->user()->transactions()
-            ->inCategories([$category->id, ...$category->descendantIds()])
+            ->inCategories($categoryIds)
             ->when($from, fn (Builder $q, Carbon $from) => $q->where("occurred_at", ">=", $from))
             ->when($to, fn (Builder $q, Carbon $to) => $q->where("occurred_at", "<", $to))
             ->with(["account:id,name,currency", "category:id,name,color,icon", "category.logo", "transaction:id,account_id", "transaction.account:id,name"])

@@ -4,6 +4,7 @@ namespace App\Http\Requests\Settings\Categories;
 
 use App\Enums\Color;
 use App\Enums\Icon;
+use App\Rules\FitsStorageLimit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Foundation\Http\FormRequest;
@@ -37,7 +38,7 @@ class StoreCategoryRequest extends FormRequest
             'color' => ['nullable', Rule::enum(Color::class)],
             'icon' => ['nullable', Rule::enum(Icon::class)],
             'description' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000', new FitsStorageLimit($this->user())],
             'remove_logo' => ['boolean'],
         ];
     }

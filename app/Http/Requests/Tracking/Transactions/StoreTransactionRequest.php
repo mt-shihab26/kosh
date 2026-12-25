@@ -2,7 +2,7 @@
 
 namespace App\Http\Requests\Tracking\Transactions;
 
-use App\Models\Transaction;
+use App\Rules\FitsStorageLimit;
 use App\Rules\SplitsAddUp;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Database\Query\Builder;
@@ -80,8 +80,8 @@ class StoreTransactionRequest extends FormRequest
             'description' => ['nullable', 'string', 'max:255'],
             'tags' => ['array', 'max:10'],
             'tags.*' => ['string', 'max:50', 'distinct:ignore_case'],
-            'attachments' => ['array', 'max:'.Transaction::MAX_ATTACHMENTS],
-            'attachments.*' => ['file', 'max:20480'],
+            'attachments' => ['array', 'max:'.config()->integer('limits.attachment_count_per_transaction'), new FitsStorageLimit($this->user())],
+            'attachments.*' => ['file', 'max:'.config()->integer('limits.attachment_size_mb') * 1024],
             'add_another' => ['boolean'],
         ];
     }
@@ -99,7 +99,8 @@ class StoreTransactionRequest extends FormRequest
             'to_amount.required' => __('Enter the amount that arrives in the other currency.'),
             'splits.*.category_id.required' => __('Pick a category for each part.'),
             'splits.*.category_id.distinct' => __('Each part needs a different category.'),
-            'attachments.max' => __('A transaction can have up to :count files.', ['count' => Transaction::MAX_ATTACHMENTS]),
+            'attachments.max' => __('A transaction can have up to :count files.', ['count' => config()->integer('limits.attachment_count_per_transaction')]),
+            'attachments.*.max' => __('Each file can be up to :size MB.', ['size' => config()->integer('limits.attachment_size_mb')]),
         ];
     }
 

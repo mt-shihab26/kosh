@@ -12,7 +12,7 @@ export const ReportLinks = () => {
     return (
         <nav
             aria-label="Reports"
-            className="-mx-4 flex overflow-x-auto border-b px-4 sm:mx-0 sm:px-0"
+            className="-mx-4 flex overflow-x-auto overflow-y-hidden border-b px-4 sm:mx-0 sm:px-0"
         >
             {reportLinks
                 .flatMap((section) => section.links)

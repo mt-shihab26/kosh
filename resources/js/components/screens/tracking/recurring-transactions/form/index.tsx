@@ -9,8 +9,9 @@ import type {
 
 import { formatDateInput, formatSchedule } from "@/lib/formats";
 
-import { useForm, usePage } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useShared } from "@/hooks/use-shared";
 
 import { Link } from "@inertiajs/react";
 import { RiInformationLine } from "@remixicon/react";
@@ -53,7 +54,7 @@ export const RecurringTransactionForm = ({
     } | null;
 }) => {
     const isMobile = useIsMobile();
-    const defaultCurrency = usePage().props.shared.auth.user.currency;
+    const defaultCurrency = useShared().user.currency;
     const defaultAccountId =
         accountId ?? accounts.find((account) => !account.archived)?.value ?? "";
 
@@ -68,6 +69,7 @@ export const RecurringTransactionForm = ({
         frequency: recurringTransaction?.frequency ?? ("monthly" as TFrequency),
         interval: String(recurringTransaction?.interval ?? 1),
         next_on: recurringTransaction?.next_on ?? template?.next_on ?? formatDateInput(),
+        original_next_on: recurringTransaction?.next_on ?? null,
         ends_on: recurringTransaction?.ends_on ?? "",
         auto_create: recurringTransaction?.auto_create ?? false,
         archived: recurringTransaction ? recurringTransaction.archived_at !== null : false,

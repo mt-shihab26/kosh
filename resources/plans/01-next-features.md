@@ -75,7 +75,7 @@ Both live on one page, `/import-export` (`ImportExportController`), linked from 
     - Linked in the site footer. New entries go at the top of `config/changelog.php`.
 - [x] **Branded error pages:** 404 (not found), 419 (page expired), 429 (too many requests), 500 (server error) and 503 (maintenance).
     - The pages are in `resources/views/errors` and share `components/layouts/error.blade.php`, which needs no database, session or built assets.
-    - Inside the app, `App\Exceptions\RespondToInertiaErrors` shows a failed action as a message, and a failed page load as the full error page.
+    - Inside the app, `App\Exceptions\RespondToErrors` shows a failed action as a message, and a failed page load as the full error page.
 - [x] **Security headers:** set for every page, public and logged in, by the `AddSecurityHeaders` middleware.
     - Other sites can't show Kosh inside a frame (`X-Frame-Options` and `frame-ancestors`).
     - `X-Content-Type-Options: nosniff`, and a `Referrer-Policy` that gives other sites only the domain, not the full page address.

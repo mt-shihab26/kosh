@@ -102,7 +102,8 @@ class BudgetController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Changing the period makes the budget start again with the period today falls in.
+     * Changing the period makes the budget start again with the period today falls in. Changing what it
+     * limits lets its alerts go out again.
      */
     public function update(UpdateBudgetRequest $request, Budget $budget): RedirectResponse
     {
@@ -112,6 +113,11 @@ class BudgetController extends Controller
 
         if ($budget->isDirty("period")) {
             $budget->starts_on = $budget->period->startOf(Carbon::today(Timezone::of($request)));
+        }
+
+        if ($budget->isDirty(["amount", "category_id", "currency", "period"])) {
+            $budget->alerted_percent = null;
+            $budget->alerted_from = null;
         }
 
         if ($request->has("archived")) {

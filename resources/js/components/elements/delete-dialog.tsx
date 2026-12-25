@@ -54,7 +54,7 @@ export const DeleteDialog = ({
                     <Button
                         className="cursor-pointer"
                         variant="destructive"
-                        onClick={() => destroy(url)}
+                        onClick={() => destroy(url, { onSuccess: () => onOpenChange?.(false) })}
                         disabled={processing || blocked}
                     >
                         {processing && <Spinner />}

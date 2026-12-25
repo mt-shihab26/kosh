@@ -122,16 +122,19 @@ export const DateRangeFilter = ({
             aria-label="Date range"
             className={cn(
                 "cursor-pointer",
-                "flex h-10 w-full shrink-0 items-center gap-2 border text-sm whitespace-nowrap md:w-auto",
+                "flex h-10 w-full min-w-0 items-center gap-2 border text-sm whitespace-nowrap md:w-auto md:shrink-0",
                 borderedInputClassName,
                 isActive && activeFilterClassName,
             )}
         >
             <RiCalendarLine
-                className={cn("size-4", isActive ? "text-primary" : "text-muted-foreground")}
+                className={cn(
+                    "size-4 shrink-0",
+                    isActive ? "text-primary" : "text-muted-foreground",
+                )}
             />
-            {labelFor(value)}
-            <RiArrowDownSLine className="ml-auto size-4 text-muted-foreground" />
+            <span className="truncate">{labelFor(value)}</span>
+            <RiArrowDownSLine className="ml-auto size-4 shrink-0 text-muted-foreground" />
         </button>
     );
 

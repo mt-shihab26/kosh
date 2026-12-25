@@ -17,10 +17,14 @@ export type TUser = {
     email_verified_at: string | null;
     hide_amounts: boolean;
     currency: TCurrency;
+    timezone: string;
     auto_exchange_rates: boolean;
+    guide_dismissed_at: string | null;
+    two_factor_confirmed_at: string | null;
     two_factor_enabled?: boolean;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TAccount = {
@@ -36,6 +40,7 @@ export type TAccount = {
     archived_at: string | null;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TCategory = {
@@ -49,6 +54,7 @@ export type TCategory = {
     archived_at: string | null;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TTransaction = {
@@ -65,6 +71,7 @@ export type TTransaction = {
     description: string | null;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TRecurringTransaction = {
@@ -83,9 +90,12 @@ export type TRecurringTransaction = {
     timezone: string;
     auto_create: boolean;
     due_at: string | null;
+    reminded_for: string | null;
+    followed_up_for: string | null;
     archived_at: string | null;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TBudget = {
@@ -97,8 +107,11 @@ export type TBudget = {
     currency: TCurrency;
     starts_on: string;
     archived_at: string | null;
+    alerted_percent: number | null;
+    alerted_from: string | null;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TBudgetProgress = {
@@ -126,6 +139,7 @@ export type TFile = {
     thumbnail_url: string;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TTag = {
@@ -136,6 +150,7 @@ export type TTag = {
     description: string | null;
     created_at: string;
     updated_at: string;
+    deleted_at: string | null;
 };
 
 export type TNotification = {

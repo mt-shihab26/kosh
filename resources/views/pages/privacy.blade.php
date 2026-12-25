@@ -32,7 +32,13 @@
                 </li>
                 <li>
                     <strong>Technical details:</strong> the IP address and browser of each login session, and your
-                    timezone. We use these to keep you logged in, protect your account and show the right dates.
+                    timezone. We use these to keep you logged in, protect your account, show the right dates and send
+                    notifications at a good time.
+                </li>
+                <li>
+                    <strong>Your notification settings:</strong> what you want to get by push and email, and an address
+                    from your browser for each device you turn push on for. We delete that address when you turn push
+                    off, log out on the device or delete your account.
                 </li>
                 <li><strong>Your messages:</strong> what you write to us, so we can answer.</li>
             </ul>
@@ -50,8 +56,14 @@
                     data.
                 </li>
                 <li>
-                    <strong>Email:</strong> {{ config('legal.email_provider') }} delivers account emails, such as the
-                    ones that confirm your address or reset your password.
+                    <strong>Email:</strong> {{ config('legal.email_provider') }} delivers our emails: the ones about
+                    your account and security, and the notifications you choose to get by email. Those can name a
+                    category or account and show amounts. Amounts are left out while you hide them in Kosh.
+                </li>
+                <li>
+                    <strong>Push notifications:</strong> only if you turn them on. Your browser's push service, run by
+                    Google, Apple, Mozilla or Microsoft, delivers them. The text is encrypted, so only your device can
+                    read it.
                 </li>
             </ul>
             <p>
@@ -121,6 +133,7 @@
                 <li><strong>Appearance:</strong> your light or dark theme.</li>
                 <li><strong>Sidebar:</strong> whether the sidebar is open.</li>
                 <li><strong>Timezone:</strong> shows dates in your local time.</li>
+                <li><strong>Push device:</strong> which push address is this device's, only if you turn push on.</li>
             </ul>
         </x-screens.legal.section>
 

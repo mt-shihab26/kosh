@@ -13,6 +13,27 @@ return [
     |
     */
 
+    '2026-12-26' => [
+        ['title' => 'Save and add another starts fresh', 'text' => 'The form is now empty after you save, apart from the account, so you no longer add the same transaction twice by mistake.'],
+        ['title' => 'No more Undo in messages', 'text' => 'The message after you delete something no longer has an Undo button. You can still restore it from the Trash page.'],
+        ['title' => 'Two-factor setup in dark mode', 'text' => 'The QR code is now dark on white in both themes, so every authenticator app can scan it. After a wrong code, you can type the next one right away.'],
+        ['title' => 'Push in more browsers', 'text' => 'Some Chrome and Chromium browsers were told that push is not supported. You can now turn it on there too.'],
+        ['title' => 'Clearer imports and exports', 'text' => 'Kosh now tells you when an import cannot reach the server or a column is missing, and when the dates of an export are the wrong way round.'],
+        ['title' => 'Smoother lists and reports', 'text' => 'Search no longer drops letters while you type, category counts include their subcategories, and the report filters fit on phones.'],
+    ],
+
+    '2026-12-25' => [
+        ['title' => 'Push notifications', 'text' => 'Get budget alerts and due recurring transactions on your phone or computer, even when Kosh is closed. Turn it on for each device under Notifications in your settings.'],
+        ['title' => 'Notifications by email', 'text' => 'Kosh can now email you too, such as when a budget is used up or a recurring transaction needs you. Choose what you get in your settings.'],
+        ['title' => 'Reminders for recurring transactions', 'text' => 'Hear about a recurring transaction the day before it is due, when Kosh adds it for you, and when it has waited 3 days for you.'],
+        ['title' => 'Monthly summary', 'text' => 'Get your income, spending and top categories on the 1st of each month. It is off until you turn it on.'],
+        ['title' => 'Security emails', 'text' => 'Kosh emails you when your password, email address, two-factor authentication or passkeys change, so you find out if it was not you.'],
+        ['title' => '1 GB for your files', 'text' => 'Each user can now store up to 1 GB of files. Kosh tells you how much you have used when a new file does not fit.'],
+        ['title' => 'Right amounts in more imports', 'text' => 'Amounts written with Tk. or Rs. in a CSV file are now read correctly.'],
+        ['title' => 'No catching up after restoring', 'text' => 'When you restore or unarchive a recurring transaction, or restore its account, it skips the dates it missed and goes on from the next one.'],
+        ['title' => 'Budget alerts after a change', 'text' => 'If you raise a budget after an alert, Kosh alerts you again when you reach the new limit.'],
+    ],
+
     '2026-12-24' => [
         ['title' => 'Up to 10 files per transaction', 'text' => 'A transaction can now have up to 10 files, 20 MB each. If one already has more, it keeps them all.'],
         ['title' => 'Fresher exchange rates', 'text' => 'Kosh now checks for new exchange rates every two hours instead of once a day.'],

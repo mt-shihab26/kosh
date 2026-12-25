@@ -7,6 +7,7 @@ use App\Enums\Color;
 use App\Enums\Currency;
 use App\Enums\Icon;
 use App\Models\Account;
+use App\Rules\FitsStorageLimit;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -45,7 +46,7 @@ class UpdateAccountRequest extends FormRequest
                 Rule::when($account->hasHistory(), [Rule::in([$account->currency->value])]),
             ],
             'description' => ['nullable', 'string', 'max:255'],
-            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000'],
+            'logo' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024', 'dimensions:max_width=4000,max_height=4000', new FitsStorageLimit($this->user())],
             'remove_logo' => ['boolean'],
             'archived' => ['boolean'],
         ];
@@ -59,7 +60,7 @@ class UpdateAccountRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'currency.in' => __('The currency can\'t change once the account has transactions or recurring transactions.'),
+            'currency.in' => __('The currency can\'t change once the account has transactions or recurring transactions, including ones in the trash.'),
         ];
     }
 }

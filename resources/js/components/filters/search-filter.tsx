@@ -17,18 +17,28 @@ export const SearchFilter = ({
 }) => {
     const [search, setSearch] = useState(value);
     const [previousValue, setPreviousValue] = useState(value);
+    const [sentValue, setSentValue] = useState(value);
 
     if (value !== previousValue) {
         setPreviousValue(value);
-        setSearch(value);
+
+        if (value !== sentValue) {
+            setSentValue(value);
+            setSearch(value);
+        }
     }
 
     useEffect(() => {
-        if (search === value) {
+        const trimmed = search.trim();
+
+        if (trimmed === value) {
             return;
         }
 
-        const timeout = setTimeout(() => onChange(search), 300);
+        const timeout = setTimeout(() => {
+            setSentValue(trimmed);
+            onChange(trimmed);
+        }, 300);
 
         return () => clearTimeout(timeout);
     }, [search, value, onChange]);

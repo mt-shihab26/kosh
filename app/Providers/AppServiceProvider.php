@@ -3,15 +3,20 @@
 namespace App\Providers;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Builder as EloquentBuilder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Console\ServeCommand;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Http\Request;
+use Illuminate\Mail\Markdown;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 use InvalidArgumentException;
 
@@ -32,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         $this->configureSearch();
+        $this->configureMail();
+        $this->configureImportLimits();
     }
 
     /**
@@ -62,6 +69,30 @@ class AppServiceProvider extends ServiceProvider
                 ->uncompromised()
             : null,
         );
+    }
+
+    /**
+     * Show the user's own text in emails as it is. An imported description could hold Markdown, such as
+     * a link to another site, which would otherwise become a real link.
+     */
+    protected function configureMail(): void
+    {
+        Markdown::withSecuredEncoding();
+    }
+
+    /**
+     * Limit how often a user can import a file, and upload one to read its columns or preview it. The
+     * import page shows the message under the file.
+     */
+    protected function configureImportLimits(): void
+    {
+        RateLimiter::for('imports', fn (Request $request): Limit => Limit::perHour(config()->integer('limits.imports_per_hour'))
+            ->by($request->user()?->id)
+            ->response(fn () => throw ValidationException::withMessages(['file' => __('You have imported a lot of files. Try again in an hour.')])));
+
+        RateLimiter::for('import-previews', fn (Request $request): Limit => Limit::perMinute(config()->integer('limits.import_previews_per_minute'))
+            ->by($request->user()?->id)
+            ->response(fn () => throw ValidationException::withMessages(['file' => __('Too many tries. Wait a minute, then try again.')])));
     }
 
     /**

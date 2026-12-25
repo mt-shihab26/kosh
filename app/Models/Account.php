@@ -66,8 +66,8 @@ class Account extends Model
 
     /**
      * Take the account's recurring transactions along when it is deleted, and bring back the ones
-     * deleted with it when it is restored, matched by the same deleted_at. Its files stay until the
-     * account is deleted for good.
+     * deleted with it when it is restored, matched by the same deleted_at, without the dates they
+     * missed in the meantime. Its files stay until the account is deleted for good.
      */
     protected static function booted(): void
     {
@@ -81,7 +81,8 @@ class Account extends Model
             RecurringTransaction::onlyTrashed()
                 ->where('account_id', $account->id)
                 ->where('deleted_at', $account->deleted_at)
-                ->update(['deleted_at' => null]);
+                ->get()
+                ->each->restore();
         });
 
         static::forceDeleting(function (Account $account): void {
@@ -160,12 +161,13 @@ class Account extends Model
 
     /**
      * Determine if the account has transactions or recurring transactions, whose amounts are
-     * counted in its currency, so changing the currency would change what they mean.
+     * counted in its currency, so changing the currency would change what they mean. The ones in the
+     * trash count too, since they can be restored.
      */
     public function hasHistory(): bool
     {
-        return $this->transactions()->exists()
-            || RecurringTransaction::query()->where('account_id', $this->id)->exists();
+        return $this->transactions()->withTrashed()->exists()
+            || RecurringTransaction::withTrashed()->where('account_id', $this->id)->exists();
     }
 
     /**

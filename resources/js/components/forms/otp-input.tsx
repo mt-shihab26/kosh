@@ -1,3 +1,5 @@
+import { useEffect, useRef } from "react";
+
 import { InputError } from "./input-error";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 
@@ -21,9 +23,18 @@ export const OtpInput = ({
     disabled?: boolean;
     autoFocus?: boolean;
 }) => {
+    const inputRef = useRef<HTMLInputElement>(null);
+
+    useEffect(() => {
+        if (autoFocus && !disabled) {
+            inputRef.current?.focus();
+        }
+    }, [autoFocus, disabled]);
+
     return (
         <div className="flex w-full flex-col items-center space-y-3">
             <InputOTP
+                ref={inputRef}
                 id={id}
                 name={name}
                 maxLength={OTP_MAX_LENGTH}

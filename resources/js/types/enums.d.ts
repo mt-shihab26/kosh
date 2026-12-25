@@ -1,15 +1,14 @@
-export type TAccountType = "cash" | "bank" | "mfs" | "credit_card" | "loan";
-
-export type TCurrency = "BDT" | "USD" | "EUR" | "GBP" | "INR" | "SAR" | "AED";
-
-export type TTransactionType = "income" | "expense";
-
-export type TFrequency = "daily" | "weekly" | "monthly" | "yearly";
-
-export type TBudgetPeriod = "weekly" | "monthly" | "yearly";
+export type TCurrency =
+    | "BDT" //
+    | "USD"
+    | "EUR"
+    | "GBP"
+    | "INR"
+    | "SAR"
+    | "AED";
 
 export type TColor =
-    | "slate"
+    | "slate" //
     | "red"
     | "orange"
     | "amber"
@@ -23,7 +22,7 @@ export type TColor =
     | "pink";
 
 export type TIcon =
-    | "wallet"
+    | "wallet" //
     | "bank"
     | "cash"
     | "card"
@@ -79,4 +78,29 @@ export type TIcon =
     | "tag"
     | "other";
 
-export type TFileCollection = "account_logos" | "category_logos" | "attachments";
+export type TAccountType =
+    | "cash" //
+    | "bank"
+    | "mfs"
+    | "credit_card"
+    | "loan";
+
+export type TTransactionType =
+    | "income" //
+    | "expense";
+
+export type TFrequency =
+    | "daily" //
+    | "weekly"
+    | "monthly"
+    | "yearly";
+
+export type TBudgetPeriod =
+    | "weekly" //
+    | "monthly"
+    | "yearly";
+
+export type TFileCollection =
+    | "account_logos" //
+    | "category_logos"
+    | "attachments";

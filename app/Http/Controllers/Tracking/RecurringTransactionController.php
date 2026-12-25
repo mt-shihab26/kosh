@@ -96,14 +96,17 @@ class RecurringTransactionController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * Changing the schedule makes it count from the new next date and clears the due mark.
+     * Changing the schedule makes it count from the new next date and clears the due mark. Unarchiving
+     * it skips the dates it missed in the meantime, unless the user picked a new next date.
      */
     public function update(UpdateRecurringTransactionRequest $request, RecurringTransaction $recurringTransaction): RedirectResponse
     {
         abort_unless($recurringTransaction->user_id === $request->user()->id, 404);
 
+        $archivedAt = $recurringTransaction->archived_at;
+
         $recurringTransaction->fill([
-            ...$request->safe()->except("archived"),
+            ...$request->safe()->except(["archived", "original_next_on"]),
             "timezone" => Timezone::of($request),
         ]);
 
@@ -120,7 +123,13 @@ class RecurringTransactionController extends Controller
             $recurringTransaction->due_at = null;
         }
 
+        $keepsNextDate = ! $recurringTransaction->isDirty("next_on");
+
         $recurringTransaction->save();
+
+        if ($archivedAt !== null && $recurringTransaction->archived_at === null && $keepsNextDate) {
+            $recurringTransaction->skipMissedSince($archivedAt);
+        }
 
         $created = $recurringTransaction->process();
 

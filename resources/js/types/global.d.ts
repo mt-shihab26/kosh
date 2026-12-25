@@ -14,19 +14,14 @@ declare module "react" {
 
 declare module "@inertiajs/core" {
     export interface InertiaConfig {
+        flashDataType: Partial<Record<"success" | "error" | "warning" | "info", string>>;
         sharedPageProps: {
             shared: {
                 name: string;
-                sidebarOpen: boolean;
-                cashBalances: Partial<Record<TCurrency, string>>;
-                notifications: {
-                    unread: number;
-                    latest: TNotification[];
-                };
-                auth: {
-                    user: TUser;
-                };
-                flash: Record<"success" | "error" | "warning" | "info" | "undo", string | null>;
+                sidebar: boolean;
+                balance: Partial<Record<TCurrency, string>>;
+                notifications: { unread: number; latest: TNotification[] };
+                user: TUser;
             };
         };
     }

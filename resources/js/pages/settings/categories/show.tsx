@@ -57,14 +57,7 @@ const ShowCategory = ({
     const toggleArchived = (): void => {
         router.patch(
             route("categories.update", category.id),
-            {
-                category_id: category.category_id,
-                name: category.name,
-                color: category.color,
-                icon: category.icon,
-                description: category.description,
-                archived: !category.archived_at,
-            },
+            { archived: !category.archived_at },
             { preserveScroll: true },
         );
     };

@@ -63,7 +63,7 @@ const Trash = ({ groups }: { groups: TTrashGroup[] }) => {
                                                 Deleted <DateTime value={item.deleted_at} />
                                             </span>
                                         </div>
-                                        <div className="flex shrink-0 gap-2">
+                                        <div className="flex shrink-0 flex-wrap gap-2">
                                             <Button
                                                 className="cursor-pointer"
                                                 variant="outline"

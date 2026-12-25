@@ -88,7 +88,7 @@ class HomeController extends Controller
         );
 
         return response()
-            ->view('sitemap', ['urls' => $urls])
+            ->view('pages.sitemap', ['urls' => $urls])
             ->header('Content-Type', 'application/xml');
     }
 

@@ -4,8 +4,12 @@ namespace App\Models;
 
 use App\Enums\RecurringTransactionFrequency;
 use App\Enums\TransactionType;
-use App\Notifications\RecurringTransactionDueNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionCreatedNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionDueNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionReminderNotification;
+use App\Notifications\RecurringTransactions\RecurringTransactionWaitingNotification;
 use Carbon\CarbonImmutable;
+use Carbon\CarbonInterface;
 use Database\Factories\RecurringTransactionFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Collection;
@@ -35,6 +39,8 @@ use Illuminate\Support\Facades\DB;
  * @property string $timezone
  * @property bool $auto_create
  * @property CarbonImmutable|null $due_at
+ * @property CarbonImmutable|null $reminded_for The next_on the user was reminded of the day before
+ * @property CarbonImmutable|null $followed_up_for The next_on the user was told is still waiting
  * @property CarbonImmutable|null $archived_at
  * @property CarbonImmutable|null $created_at
  * @property CarbonImmutable|null $updated_at
@@ -49,6 +55,11 @@ class RecurringTransaction extends Model
 {
     /** @use HasFactory<RecurringTransactionFactory> */
     use HasFactory, HasUuids, SoftDeletes;
+
+    /**
+     * How many days a due occurrence waits before the user is told about it again.
+     */
+    private const int FOLLOW_UP_DAYS = 3;
 
     /**
      * Get the attributes that should be cast.
@@ -67,8 +78,22 @@ class RecurringTransaction extends Model
             'ends_on' => 'date:Y-m-d',
             'auto_create' => 'boolean',
             'due_at' => 'datetime',
+            'reminded_for' => 'date:Y-m-d',
+            'followed_up_for' => 'date:Y-m-d',
             'archived_at' => 'datetime',
         ];
+    }
+
+    /**
+     * Leave out the dates missed in the trash when a recurring transaction is restored.
+     */
+    protected static function booted(): void
+    {
+        static::restoring(function (RecurringTransaction $recurring): void {
+            if ($recurring->deleted_at !== null) {
+                $recurring->skipMissedSince($recurring->deleted_at);
+            }
+        });
     }
 
     /**
@@ -146,35 +171,97 @@ class RecurringTransaction extends Model
      * With auto_create, a transaction is created for each occurrence up to today, so days the
      * scheduler missed are caught up. Without it, the next occurrence is marked as due, and the
      * user is told once when shouldNotify is set, as the scheduled command does, until they confirm
-     * or skip it. Returns how many transactions were created.
+     * or skip it. They are also told once, however many transactions were created. Returns how many
+     * transactions were created.
+     *
+     * Each step checks the row in the database again, so one that was changed, deleted or processed
+     * since this model was loaded is never handled twice.
      */
     public function process(bool $shouldNotify = false): int
     {
         $created = 0;
+        $firstOn = null;
+        $lastOn = null;
 
         while ($this->isDue()) {
             if (! $this->auto_create) {
-                if ($this->due_at === null) {
-                    $this->due_at = Date::now();
-                    $this->save();
-
-                    if ($shouldNotify) {
-                        $this->user->notify(new RecurringTransactionDueNotification($this));
-                    }
+                if ($this->due_at === null && $this->markAsDue() && $shouldNotify) {
+                    $this->user->notify(new RecurringTransactionDueNotification($this));
                 }
 
                 break;
             }
 
-            $this->createTransactionAndAdvance();
+            $transaction = $this->createDueTransaction();
+
+            if ($transaction === null) {
+                break;
+            }
+
+            $lastOn = $transaction->occurred_at->setTimezone($this->timezone)->toDateString();
+            $firstOn ??= $lastOn;
             $created++;
         }
 
-        if ($created > 0) {
+        if ($firstOn !== null) {
+            if ($shouldNotify) {
+                $this->user->notify(new RecurringTransactionCreatedNotification($this, $created, $firstOn, $lastOn));
+            }
+
             Budget::notifyIfCrossed($this->user, Carbon::today($this->timezone));
         }
 
         return $created;
+    }
+
+    /**
+     * Determine if the next occurrence comes tomorrow, in the recurring transaction's timezone.
+     */
+    public function isDueTomorrow(): bool
+    {
+        return $this->archived_at === null
+            && $this->account->archived_at === null
+            && ! $this->hasEnded()
+            && $this->next_on->toDateString() === Carbon::tomorrow($this->timezone)->toDateString();
+    }
+
+    /**
+     * Tell the user, once, that the next occurrence comes tomorrow. Returns whether they were told.
+     *
+     * One that repeats every day is left out, since it would be a reminder every day.
+     */
+    public function remindOfTomorrow(): bool
+    {
+        $isEveryDay = $this->frequency === RecurringTransactionFrequency::Daily && $this->interval === 1;
+
+        if ($isEveryDay || ! $this->isDueTomorrow() || $this->reminded_for?->toDateString() === $this->next_on->toDateString()) {
+            return false;
+        }
+
+        $this->reminded_for = $this->next_on;
+        $this->save();
+        $this->user->notify(new RecurringTransactionReminderNotification($this));
+
+        return true;
+    }
+
+    /**
+     * Tell the user, once, that the due occurrence has waited a few days for them to confirm or skip
+     * it. Returns whether they were told.
+     */
+    public function followUp(): bool
+    {
+        $isWaiting = $this->isDue() && $this->due_at !== null && $this->due_at->lessThanOrEqualTo(Date::now()->subDays(self::FOLLOW_UP_DAYS));
+
+        if (! $isWaiting || $this->followed_up_for?->toDateString() === $this->next_on->toDateString()) {
+            return false;
+        }
+
+        $this->followed_up_for = $this->next_on;
+        $this->save();
+        $this->user->notify(new RecurringTransactionWaitingNotification($this));
+
+        return true;
     }
 
     /**
@@ -238,6 +325,43 @@ class RecurringTransaction extends Model
     }
 
     /**
+     * Skip the dates missed since the recurring transaction stopped, such as when it was archived or
+     * deleted. One that stopped today missed nothing, so undoing a delete changes nothing.
+     */
+    public function skipMissedSince(CarbonInterface $stoppedAt): void
+    {
+        $stoppedOn = $stoppedAt->copy()->setTimezone($this->timezone)->toDateString();
+
+        if ($stoppedOn !== Carbon::today($this->timezone)->toDateString()) {
+            $this->skipMissed();
+        }
+    }
+
+    /**
+     * Mark the next occurrence as due in the database, if it is still the one this model has.
+     */
+    private function markAsDue(): bool
+    {
+        $dueAt = Date::now();
+
+        $marked = static::query()
+            ->whereKey($this->id)
+            ->whereNull('due_at')
+            ->whereNull('archived_at')
+            ->whereDate('next_on', $this->next_on->toDateString())
+            ->update(['due_at' => $dueAt]);
+
+        if ($marked !== 1) {
+            return false;
+        }
+
+        $this->due_at = $dueAt;
+        $this->syncOriginalAttribute('due_at');
+
+        return true;
+    }
+
+    /**
      * Mark the due occurrence as handled in the database, if it is still the one this model has.
      *
      * The update only changes a row that is still due on the same date, so when two requests
@@ -273,6 +397,25 @@ class RecurringTransaction extends Model
             RecurringTransactionFrequency::Monthly => $start->addMonthsNoOverflow(($next->year - $start->year) * 12 + $next->month - $start->month + $this->interval),
             RecurringTransactionFrequency::Yearly => $start->addYearsNoOverflow($next->year - $start->year + $this->interval),
         };
+    }
+
+    /**
+     * Create the transaction of the next occurrence from the row as it is in the database now.
+     *
+     * The row is locked first, so two runs at once take turns. Returns null when it was deleted, or
+     * when nothing is left to create after someone else's change.
+     */
+    private function createDueTransaction(): ?Transaction
+    {
+        return DB::transaction(function (): ?Transaction {
+            if (! static::query()->whereKey($this->id)->lockForUpdate()->exists()) {
+                return null;
+            }
+
+            $this->refresh();
+
+            return $this->auto_create && $this->isDue() ? $this->createTransactionAndAdvance() : null;
+        });
     }
 
     /**

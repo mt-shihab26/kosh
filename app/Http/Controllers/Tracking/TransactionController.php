@@ -134,6 +134,7 @@ class TransactionController extends Controller
             "suggestions" => $this->categorySuggestions($request->user()),
             "template" => $this->template($request),
             "rates" => $request->user()->exchangeRatesToBase(),
+            "attachmentLimits" => $this->attachmentLimits(),
         ]);
     }
 
@@ -209,6 +210,7 @@ class TransactionController extends Controller
             "categories" => $this->categoryOptions($request->user()),
             "tags" => Tag::optionsFor($request->user()),
             "rates" => $request->user()->exchangeRatesToBase(),
+            "attachmentLimits" => $this->attachmentLimits(),
         ]);
     }
 
@@ -217,7 +219,8 @@ class TransactionController extends Controller
      *
      * Turning a transfer into income or expense moves the attachments of its
      * other side to this one and deletes the other side, and turning income
-     * or expense into a transfer creates one.
+     * or expense into a transfer creates one. The attachments are saved
+     * together with the rest, so a failed upload changes nothing.
      */
     public function update(UpdateTransactionRequest $request, Transaction $transaction): RedirectResponse
     {
@@ -239,28 +242,27 @@ class TransactionController extends Controller
                 );
 
                 $this->saveSplits($transaction, []);
+            } else {
+                $transaction->fill([
+                    ...$this->sharedAttributes($validated),
+                    "type" => $validated["type"],
+                    "account_id" => $validated["account_id"],
+                    "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
+                    "transaction_id" => null,
+                    "exchange_rate" => null,
+                ])->save();
 
-                return;
+                $this->saveSplits($transaction, $validated["splits"] ?? []);
+
+                if ($other !== null) {
+                    $other->files()->update(["fileable_id" => $transaction->id]);
+                    $other->forceDelete();
+                }
             }
 
-            $transaction->fill([
-                ...$this->sharedAttributes($validated),
-                "type" => $validated["type"],
-                "account_id" => $validated["account_id"],
-                "category_id" => ($validated["splits"] ?? []) === [] ? ($validated["category_id"] ?? null) : null,
-                "transaction_id" => null,
-                "exchange_rate" => null,
-            ])->save();
-
-            $this->saveSplits($transaction, $validated["splits"] ?? []);
-
-            if ($other !== null) {
-                $other->files()->update(["fileable_id" => $transaction->id]);
-                $other->forceDelete();
-            }
+            $this->saveAttachments($request, $transaction, $validated["remove_attachments"] ?? []);
         });
 
-        $this->saveAttachments($request, $transaction, $validated["remove_attachments"] ?? []);
         $this->saveTags($request, $transaction->refresh());
         Budget::notifyIfCrossed($request->user(), Carbon::today(Timezone::of($request)));
 
@@ -406,7 +408,21 @@ class TransactionController extends Controller
     }
 
     /**
-     * Save the uploaded attachments on the transaction and delete the ones marked for removal.
+     * Get how many files a transaction can have and how big each can be, for the form.
+     *
+     * @return array{count: int, sizeMb: int}
+     */
+    private function attachmentLimits(): array
+    {
+        return [
+            "count" => config()->integer("limits.attachment_count_per_transaction"),
+            "sizeMb" => config()->integer("limits.attachment_size_mb"),
+        ];
+    }
+
+    /**
+     * Save the uploaded attachments on the transaction and delete the ones marked for removal, last,
+     * since a stored file can't be brought back when a later step fails.
      *
      * The files to remove come from the validated request, which checked that they belong to the
      * transaction or the other side of its transfer.
@@ -415,15 +431,15 @@ class TransactionController extends Controller
      */
     private function saveAttachments(Request $request, Transaction $transaction, array $removeIds): void
     {
+        foreach ($request->file("attachments", []) as $upload) {
+            File::saveUpload($transaction, $upload, FileCollection::Attachments);
+        }
+
         File::query()
             ->whereIn("id", $removeIds)
             ->where("user_id", $transaction->user_id)
             ->get()
             ->each->forceDelete();
-
-        foreach ($request->file("attachments", []) as $upload) {
-            File::saveUpload($transaction, $upload, FileCollection::Attachments);
-        }
     }
 
     /**

@@ -1,9 +1,10 @@
 <?php
 
-use App\Exceptions\RespondToInertiaErrors;
+use App\Exceptions\RespondToErrors;
 use App\Http\Middleware\AddSecurityHeaders;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\RememberTimezone;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -21,7 +22,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'timezone']);
 
+        $middleware->redirectUsersTo(fn (Request $request): string => $request->routeIs('password.request')
+            ? route('settings.security.edit')
+            : '/');
+
         $middleware->web(append: [
+            RememberTimezone::class,
             HandleAppearance::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
@@ -32,5 +38,6 @@ return Application::configure(basePath: dirname(__DIR__))
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
-        $exceptions->respond(new RespondToInertiaErrors);
-    })->create();
+        $exceptions->respond(new RespondToErrors);
+    })
+    ->create();

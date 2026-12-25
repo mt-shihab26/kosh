@@ -1,10 +1,10 @@
 import type { TCurrency } from "@/types/enums";
 import type { TCategoryOption } from "@/types/options";
 
-import { formatCurrency } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 
 import { RiAddLine, RiCloseLine } from "@remixicon/react";
+import { Money } from "@/components/elements/money";
 import { AmountInput } from "@/components/forms/amount-input";
 import { CategoryInput } from "@/components/forms/category-input";
 import { InputError } from "@/components/forms/input-error";
@@ -118,11 +118,14 @@ export const SplitInput = ({
                         left === 0 ? "text-muted-foreground" : "font-medium text-expense",
                     )}
                 >
-                    {left === 0
-                        ? "Adds up"
-                        : left > 0
-                          ? `${formatCurrency(left / 100, currency)} left to split`
-                          : `${formatCurrency(-left / 100, currency)} over the amount`}
+                    {left === 0 ? (
+                        "Adds up"
+                    ) : (
+                        <>
+                            <Money amount={Math.abs(left) / 100} currency={currency} />
+                            {left > 0 ? " left to split" : " over the amount"}
+                        </>
+                    )}
                 </span>
             </div>
 

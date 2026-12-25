@@ -15,8 +15,9 @@ import type {
 } from "@/types/options";
 
 import { useRef, useState } from "react";
-import { useForm, usePage } from "@inertiajs/react";
+import { useForm } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useShared } from "@/hooks/use-shared";
 
 import { cn } from "@/lib/utils";
 
@@ -41,8 +42,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-const MAX_ATTACHMENTS = 10;
-
 const formatRate = (rate: number): string => rate.toFixed(rate >= 1 ? 4 : 8).replace(/\.?0+$/, "");
 
 export const TransactionForm = ({
@@ -56,6 +55,7 @@ export const TransactionForm = ({
     suggestions = [],
     template,
     rates,
+    attachmentLimits,
 }: {
     transaction?: TTransaction & {
         files: TFile[];
@@ -84,9 +84,10 @@ export const TransactionForm = ({
         splits: { category_id: string | null; amount: string }[];
     } | null;
     rates: Partial<Record<TCurrency, string>>;
+    attachmentLimits: { count: number; sizeMb: number };
 }) => {
     const isMobile = useIsMobile();
-    const defaultCurrency = usePage().props.shared.auth.user.currency;
+    const defaultCurrency = useShared().user.currency;
     const [isDateOpen, setIsDateOpen] = useState(Boolean(transaction));
     const [isDetailsOpen, setIsDetailsOpen] = useState(
         Boolean(
@@ -147,7 +148,10 @@ export const TransactionForm = ({
         category_id: isSplit ? null : data.category_id || null,
         splits: isSplit ? data.splits : [],
         to_amount: isBetweenCurrencies ? toAmount : "",
-        occurred_at: formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
+        occurred_at:
+            transaction && data.occurred_at === formatDateTimeInput(transaction.occurred_at)
+                ? transaction.occurred_at
+                : formatUtcDateTime(isDateOpen ? data.occurred_at : formatDateTimeInput()),
         ...(transaction && { _method: "patch" }),
         ...(isAddingAnother.current && { add_another: true }),
     }));
@@ -193,9 +197,9 @@ export const TransactionForm = ({
     );
     const hasTooManyAttachments =
         data.attachments.length > 0 &&
-        storedAttachments.length + data.attachments.length > MAX_ATTACHMENTS;
+        storedAttachments.length + data.attachments.length > attachmentLimits.count;
     const attachmentsError = hasTooManyAttachments
-        ? `A transaction can have up to ${MAX_ATTACHMENTS} files.`
+        ? `A transaction can have up to ${attachmentLimits.count} files.`
         : Object.entries(errors).find(
               ([key]) => key === "attachments" || key.startsWith("attachments."),
           )?.[1];
@@ -243,7 +247,7 @@ export const TransactionForm = ({
             transaction
                 ? route("transactions.update", transaction.id)
                 : route("transactions.store"),
-            { forceFormData: true },
+            { forceFormData: true, preserveState: "errors" },
         );
     };
 
@@ -518,7 +522,7 @@ export const TransactionForm = ({
                     />
 
                     <AttachmentsInput
-                        hint={`Receipts, bills or any other file. Up to ${MAX_ATTACHMENTS} files, 20 MB each`}
+                        hint={`Receipts, bills or any other file. Up to ${attachmentLimits.count} files, ${attachmentLimits.sizeMb} MB each`}
                         error={attachmentsError}
                         storedFiles={storedAttachments}
                         newFiles={data.attachments}

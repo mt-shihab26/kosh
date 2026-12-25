@@ -31,6 +31,8 @@ return new class extends Migration
             $table->string("timezone")->default("UTC");
             $table->boolean("auto_create")->default(false);
             $table->timestamp("due_at")->nullable();
+            $table->date("reminded_for")->nullable();
+            $table->date("followed_up_for")->nullable();
             $table->timestamp("archived_at")->nullable();
 
             $table->timestamps();

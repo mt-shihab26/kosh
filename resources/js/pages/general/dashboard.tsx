@@ -46,6 +46,8 @@ const Dashboard = ({
                 },
             ]}
         >
+            <h1 className="sr-only">Dashboard</h1>
+
             <div className="flex flex-col gap-3 border border-primary/20 bg-primary/5 p-4 dark:bg-primary/10">
                 <TotalBalance balances={balances} owed={owed} combined={combined} />
                 <AccountBalances accounts={accounts} balances={accountBalances} />

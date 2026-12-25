@@ -11,6 +11,7 @@ use App\Http\Controllers\Settings\AccountController;
 use App\Http\Controllers\Settings\CategoryController;
 use App\Http\Controllers\Settings\CurrencyController;
 use App\Http\Controllers\Settings\DataDownloadController;
+use App\Http\Controllers\Settings\NotificationController as NotificationSettingsController;
 use App\Http\Controllers\Settings\ProfileController;
 use App\Http\Controllers\Settings\SecurityController;
 use App\Http\Controllers\Settings\TagController;
@@ -41,6 +42,7 @@ Route::prefix('/space')->middleware('auth')->group(function () {
 
         Route::post('/dashboard/dismiss-guide', [DashboardController::class, 'dismissGuide'])->name('dashboard.dismiss-guide');
         Route::post('/notifications/read', [NotificationController::class, 'read'])->name('notifications.read');
+        Route::get('/notifications/{notification}', [NotificationController::class, 'show'])->whereUuid('notification')->name('notifications.show');
         Route::get('/files/{file}', [FileController::class, 'show'])->name('files.show');
     });
 
@@ -81,9 +83,9 @@ Route::prefix('/space')->middleware('auth')->group(function () {
 
         Route::prefix('/import')->group(function () {
             Route::get('/', [ImportController::class, 'index'])->name('imports.index');
-            Route::post('columns', [ImportController::class, 'columns'])->name('imports.columns');
-            Route::post('preview', [ImportController::class, 'preview'])->name('imports.preview');
-            Route::post('/', [ImportController::class, 'store'])->name('imports.store');
+            Route::post('columns', [ImportController::class, 'columns'])->middleware('throttle:import-previews')->name('imports.columns');
+            Route::post('preview', [ImportController::class, 'preview'])->middleware('throttle:import-previews')->name('imports.preview');
+            Route::post('/', [ImportController::class, 'store'])->middleware('throttle:imports')->name('imports.store');
         });
 
         Route::prefix('/export')->group(function () {
@@ -120,6 +122,13 @@ Route::prefix('/space')->middleware('auth')->group(function () {
         Route::prefix('/security')->middleware('verified')->group(function () {
             Route::get('/', [SecurityController::class, 'edit'])->middleware('password.confirm')->name('settings.security.edit');
             Route::put('/', [SecurityController::class, 'update'])->middleware('throttle:6,1')->name('settings.security.password.update');
+        });
+
+        Route::prefix('/notifications')->middleware('verified')->group(function () {
+            Route::get('/', [NotificationSettingsController::class, 'edit'])->name('settings.notifications.edit');
+            Route::patch('/', [NotificationSettingsController::class, 'update'])->name('settings.notifications.update');
+            Route::post('/device', [NotificationSettingsController::class, 'storeDevice'])->middleware('throttle:10,1')->name('settings.notifications.device.store');
+            Route::delete('/device', [NotificationSettingsController::class, 'destroyDevice'])->name('settings.notifications.device.destroy');
         });
 
         Route::prefix('/accounts')->middleware('verified')->group(function () {

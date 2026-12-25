@@ -5,7 +5,7 @@ namespace App\Jobs;
 use App\Models\Account;
 use App\Models\Budget;
 use App\Models\User;
-use App\Notifications\ImportFinishedNotification;
+use App\Notifications\Imports\ImportFinishedNotification;
 use App\Support\CsvFile;
 use App\Support\TransactionImport;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -49,9 +49,17 @@ class ImportTransactions implements ShouldQueue
      * Create the transactions, delete the file and tell the user how it went.
      *
      * Everything is saved together, so a failed import leaves nothing behind and can be tried again.
+     * Nothing is imported when the user or account was deleted, or the account archived, while the
+     * job waited: the queue still loads deleted records.
      */
     public function handle(): void
     {
+        if ($this->user->trashed() || $this->account->trashed() || $this->account->archived_at !== null) {
+            $this->failed(null);
+
+            return;
+        }
+
         $import = new TransactionImport($this->user, $this->account, $this->mapping, $this->timezone);
         $rows = $import->parse(CsvFile::read(Storage::disk('local')->path($this->path)));
         $toCreate = array_filter($rows, fn (array $row): bool => ! in_array($row['row'], $this->skip, true));

@@ -78,7 +78,7 @@ Plan 04 #4 already lists this as "Next".
 ## [x] L10. Smaller logic cleanups
 
 - `Account::balance()` adds floats while `User::balances()` uses `Decimal`; switch to `Decimal::from` so the account page and the list can never differ by a cent (07, "Not bugs").
-- The header pill ("Tap for balance") only adds up `AccountType::Cash` accounts (`HandleInertiaRequests`, `cashBalances`). That's a fine choice, but the pill should say "Cash" in its tooltip or label, so nobody reads it as their total.
+- The header pill ("Tap for balance") only adds up `AccountType::Cash` accounts (`HandleInertiaRequests`, `balance`). That's a fine choice, but the pill should say "Cash" in its tooltip or label, so nobody reads it as their total.
 - `WelcomeGuide`: registration already creates the default accounts and categories (`createDefaultAccounts()`, `createDefaultCategories()`), so two of its three steps are always ticked. Replace them with steps that need doing: "Check your account balances" (opens Accounts), "Record a transaction", "Set a budget or import a CSV". Store the dismissal on the user instead of `localStorage`, so it doesn't come back on every new device.
 
 ---

@@ -9,8 +9,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { useState } from "react";
-import { router, usePage } from "@inertiajs/react";
+import { router } from "@inertiajs/react";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useShared } from "@/hooks/use-shared";
 import { formatRelativeTime } from "@/lib/formats";
 import { cn } from "@/lib/utils";
 
@@ -20,7 +21,7 @@ import { ResponsivePopup } from "@/components/elements/responsive-popup";
 import { Button } from "@/components/ui/button";
 
 export const NotificationBell = () => {
-    const { notifications } = usePage().props.shared;
+    const { notifications } = useShared();
     const isMobile = useIsMobile();
     const [isSheetOpen, setIsSheetOpen] = useState(false);
 
@@ -106,7 +107,7 @@ export const NotificationBell = () => {
                                 return notification.url ? (
                                     <Link
                                         key={notification.id}
-                                        href={notification.url}
+                                        href={route("notifications.show", notification.id)}
                                         onClick={() => setIsSheetOpen(false)}
                                         className="flex cursor-pointer items-start gap-3 px-4 py-3.5 transition-colors active:bg-muted"
                                     >
@@ -129,7 +130,9 @@ export const NotificationBell = () => {
     }
 
     return (
-        <DropdownMenu onOpenChange={markAsRead}>
+        <DropdownMenu
+            onOpenChange={(isOpen, { reason }) => reason !== "item-press" && markAsRead(isOpen)}
+        >
             <DropdownMenuTrigger
                 render={
                     <Button
@@ -158,7 +161,11 @@ export const NotificationBell = () => {
                                 key={notification.id}
                                 className="cursor-pointer items-start"
                                 render={
-                                    notification.url ? <Link href={notification.url} /> : <div />
+                                    notification.url ? (
+                                        <Link href={route("notifications.show", notification.id)} />
+                                    ) : (
+                                        <div />
+                                    )
                                 }
                             >
                                 <span
