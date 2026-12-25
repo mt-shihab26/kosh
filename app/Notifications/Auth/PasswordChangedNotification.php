@@ -2,7 +2,7 @@
 
 namespace App\Notifications\Auth;
 
-class PasswordChangedNotification extends SecurityAlertNotification
+class PasswordChangedNotification extends AbstractSecurityNotification
 {
     /**
      * Get the subject of the email.

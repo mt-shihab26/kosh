@@ -2,7 +2,7 @@
 
 namespace App\Notifications\Auth;
 
-class TwoFactorEnabledNotification extends SecurityAlertNotification
+class TwoFactorEnabledNotification extends AbstractSecurityNotification
 {
     /**
      * Get the subject of the email.

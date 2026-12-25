@@ -2,7 +2,7 @@
 
 namespace App\Notifications\Auth;
 
-class AccountDeletedNotification extends SecurityAlertNotification
+class AccountDeletedNotification extends AbstractSecurityNotification
 {
     /**
      * Get the subject of the email.

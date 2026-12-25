@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
  * An email about a change to how the user logs in. It can't be turned off, since it is how they find
  * out about a change someone else made.
  */
-abstract class SecurityAlertNotification extends Notification implements ShouldQueueAfterCommit
+abstract class AbstractSecurityNotification extends Notification implements ShouldQueueAfterCommit
 {
     use Queueable;
 

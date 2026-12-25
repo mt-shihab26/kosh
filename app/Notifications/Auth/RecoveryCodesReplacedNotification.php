@@ -2,7 +2,7 @@
 
 namespace App\Notifications\Auth;
 
-class RecoveryCodesReplacedNotification extends SecurityAlertNotification
+class RecoveryCodesReplacedNotification extends AbstractSecurityNotification
 {
     /**
      * Get the subject of the email.
