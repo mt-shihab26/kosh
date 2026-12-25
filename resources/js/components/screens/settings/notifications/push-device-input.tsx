@@ -35,7 +35,9 @@ export const PushDeviceInput = ({
                 disabled={isSaving || !canChange}
             />
             <p className="pl-7 text-sm text-muted-foreground">
-                {pushKey === null ? "Push notifications aren't available right now." : hints[status]}
+                {pushKey === null
+                    ? "Push notifications aren't available right now."
+                    : hints[status]}
             </p>
         </div>
     );

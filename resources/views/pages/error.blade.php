@@ -36,7 +36,9 @@
             @if ($action === 'home')
                 <a href="{{ url('/') }}" @class(['action', 'primary' => $loop->first])>Home page</a>
             @elseif ($action === 'back')
-                <button type="button" @class(['action', 'primary' => $loop->first]) onclick="history.back()">Go back</button>
+                <button type="button" @class(['action', 'primary' => $loop->first]) onclick="history.back()">
+                    Go back
+                </button>
             @else
                 <a
                     href="{{ request()->isMethod('GET') ? request()->fullUrl() : url('/') }}"

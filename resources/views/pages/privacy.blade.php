@@ -37,8 +37,8 @@
                 </li>
                 <li>
                     <strong>Your notification settings:</strong> what you want to get by push and email, and an address
-                    from your browser for each device you turn push on for. We delete that address when you turn push off,
-                    log out on the device or delete your account.
+                    from your browser for each device you turn push on for. We delete that address when you turn push
+                    off, log out on the device or delete your account.
                 </li>
                 <li><strong>Your messages:</strong> what you write to us, so we can answer.</li>
             </ul>
@@ -56,9 +56,9 @@
                     data.
                 </li>
                 <li>
-                    <strong>Email:</strong> {{ config('legal.email_provider') }} delivers our emails: the ones about your
-                    account and security, and the notifications you choose to get by email. Those can name a category or
-                    account and show amounts. Amounts are left out while you hide them in Kosh.
+                    <strong>Email:</strong> {{ config('legal.email_provider') }} delivers our emails: the ones about
+                    your account and security, and the notifications you choose to get by email. Those can name a
+                    category or account and show amounts. Amounts are left out while you hide them in Kosh.
                 </li>
                 <li>
                     <strong>Push notifications:</strong> only if you turn them on. Your browser's push service, run by
