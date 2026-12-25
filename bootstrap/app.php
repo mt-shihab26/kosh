@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state', 'timezone']);
 
+        $middleware->redirectUsersTo(fn (Request $request): string => $request->routeIs('password.request')
+            ? route('settings.security.edit')
+            : '/');
+
         $middleware->web(append: [
             RememberTimezone::class,
             HandleAppearance::class,
